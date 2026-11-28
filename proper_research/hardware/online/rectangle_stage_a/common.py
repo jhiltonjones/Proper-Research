@@ -472,13 +472,25 @@ def check_camera_healthy(
     actually populates -- confirmed empirically (0/20 valid readings
     despite 20/20 valid tip detections in the same frames).
 
-    2026-11-17: the raw chord length is now passed through
-    `measure_l0.apply_affine_insertion_correction` (same function
-    `measure_l0.measure_l_mm` and `reset_insertion.py` use) before any
-    tolerance comparison, since the raw reading was found to disagree
-    with physical ground truth by a 3D-pivot-location-shaped error that a
-    2D pixel-scale recalibration couldn't fix -- see that function's
-    docstring for the real data points the correction was fit from.
+    2026-11-17: the raw chord length used to be passed through
+    `measure_l0.apply_affine_insertion_correction` before any tolerance
+    comparison, since the raw reading was found to disagree with physical
+    ground truth by a 3D-pivot-location-shaped error that a 2D pixel-scale
+    recalibration couldn't fix.
+
+    2026-11-28 SUPERSEDED: confirmed directly against the live contact-model
+    prediction (at a confirmed-straight, near-zero-bending ~25mm insertion,
+    where chord==arc exactly) that the RAW chord matches the model/plan's
+    own `expected_insertion_m` convention to 0.54mm, while the
+    affine-corrected value disagreed by ~5.2mm -- the correction was moving
+    readings away from, not toward, the convention this check actually needs
+    to match against (`expected_insertion_m` always comes from the plan's
+    own raw/model-convention saved state). Reverted to comparing raw chord
+    directly; see `measure_l0.apply_affine_insertion_correction`'s own
+    docstring for the full finding. This also means `auto_retract` below was
+    previously driving the advancer to the WRONG physical length (chasing
+    the affine-corrected reading to match a raw-convention target) by the
+    same ~5mm every time it triggered.
 
     2026-11-17: `auto_retract=True` (default) -- if the insertion-length
     check finds a mismatch, this now AUTOMATICALLY drives the advancer
@@ -491,10 +503,7 @@ def check_camera_healthy(
     """
     from proper_research.hardware.online.state_stream import NewFrameTipMapper, StateStreamConfig
     from proper_research.hardware.online.camera_source import CameraConfig, CameraSource
-    from proper_research.hardware.online.advancer_excitation.measure_l0 import (
-        PIVOT_XYZ,
-        apply_affine_insertion_correction,
-    )
+    from proper_research.hardware.online.advancer_excitation.measure_l0 import PIVOT_XYZ
 
     def _measure_once() -> tuple[int, list[float]]:
         """One camera session: n_frames tip readings. Caller owns start/stop."""
@@ -522,7 +531,7 @@ def check_camera_healthy(
                     tip = np.asarray(est.tip_position_m, dtype=float)
                     if np.all(np.isfinite(tip)):
                         raw_mm = float(np.linalg.norm(tip - PIVOT_XYZ)) * 1e3
-                        lengths_mm.append(apply_affine_insertion_correction(raw_mm))
+                        lengths_mm.append(raw_mm)
                 time.sleep(0.1)
             return found, lengths_mm
         finally:

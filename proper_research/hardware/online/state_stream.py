@@ -113,7 +113,18 @@ class StateStreamConfig:
     calibration_points_path: str = (
         "/home/jack/Proper-Research/calibration_points.json"
     )
-    pivot_hint_px: tuple[int, int] = (318, 292)
+    # 2026-11-26: updated after the camera-move/recalibration -- the old
+    # (318, 292) was stale (from before the camera moved) and sat almost
+    # equidistant between the two markers of the current 2-marker rig
+    # (~32.5px vs ~35.5px), making order_beam_marker_candidates's
+    # nearest-to-pivot_hint base/tip assignment a near-coin-flip. Confirmed
+    # live: with the old hint, the marker 4.3px from the saved base_px
+    # click (manual_vessel_boundaries.json, [304, 325]) was labelled "tip"
+    # and the true tip marker was labelled "base" -- a full swap, which
+    # alone explained a ~55mm measured-vs-model tip discrepancy. New value
+    # is the saved base_px click itself, which is by definition near the
+    # true base marker.
+    pivot_hint_px: tuple[int, int] = (304, 325)
     marker_min_area_px2: float = 4.0
     marker_max_area_px2: float = 40000.0
     # 2026-09-14: how many red markers must be visible. Default (3-4) matches
@@ -176,8 +187,37 @@ class StateStreamConfig:
     # field. Kept in sync with that file's "known_distance_mm" by hand, as
     # always -- this is the exact field whose drift caused a real bug two
     # rounds earlier in this same session.
-    known_calibration_distance_mm: float = 80.62257748298549
-    saved_axis_signs_for_positive_beam_xy: tuple[float, float] = (-1.0, 1.0)
+    # RECALIBRATED 2026-11-25: the overhead camera was physically moved
+    # (raised), invalidating every prior pixel-based calibration above --
+    # unlike the 2026-11-17 history, this is not a back-solved/inferred
+    # value: the user re-clicked two known reference markers directly
+    # (via proper_research.vision.green_points) and measured their real
+    # separation as 30.0mm. Keep in sync with calibration_points.json's
+    # "known_distance_mm" by hand, same caveat as every entry above --
+    # NewFrameTipMapper still only reads "points_px" from that file, never
+    # "known_distance_mm".
+    known_calibration_distance_mm: float = 30.0
+    # 2026-11-25 fix: direct evidence (digitized vessel + source magnet +
+    # initial beam tip plotted together, tip computed via the real solver's
+    # own vision-independent forward kinematics) showed the vessel landing
+    # on the OPPOSITE side of the beam base from where the magnet/tip
+    # actually are after the camera move -- robot kinematics alone confirm
+    # insertion moves the tip in -X, vision-derived geometry progressed in
+    # +X. Flipped the X sign to match. This affects LIVE tip tracking
+    # (this exact field) -- verify independently (camera overlay /
+    # insertion-length check) before trusting a hardware run.
+    # 2026-11-26 fix: the X-sign fix above (2026-11-25) only re-verified
+    # the X component against the base/tip marker swap. Direct live
+    # evidence now (real commanded joint/insertion increments vs the
+    # model's own Jacobian prediction vs the camera-measured tip motion,
+    # vessel_s25start_contact_condition_A run 20261126T094008Z) shows Y's
+    # sign is ALSO wrong: the model predicts the commanded motion should
+    # move the tip +1.75mm in Y: the camera measures it moving -6.92mm --
+    # opposite sign, by far the largest real motion of any axis over 12
+    # ticks, while X's sign agreed (model +0.98mm, real +2.65mm). Flipped
+    # the Y sign to match. Verify independently before trusting another
+    # hardware run.
+    saved_axis_signs_for_positive_beam_xy: tuple[float, float] = (1.0, -1.0)
     saved_axis_convention: str = "image_cartesian"
     beam_axial_axis_R: tuple[float, float, float] = (-1.0, 0.0, 0.0)
     beam_plane_normal_axis_R: tuple[float, float, float] = (0.0, 0.0, -1.0)

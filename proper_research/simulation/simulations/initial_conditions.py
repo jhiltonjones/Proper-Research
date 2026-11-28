@@ -92,11 +92,13 @@ def make_initial_poses() -> tuple[np.ndarray, np.ndarray, float, float]:
     L_cmd = 0.025
     dt = 0.01
 
-    # X/Y from the single canonical rig_calibration.BEAM_BASE_XYZ_M; this
-    # function's own Z (-0.016567) predates and differs from that module's
-    # unraised-rig default.
+    # 2026-11-25 fix: X/Y already read live from rig_calibration.
+    # BEAM_BASE_XYZ_M; Z was hardcoded to -0.016567, a stale
+    # pre-recalibration value -- same bug already fixed elsewhere this
+    # session (detect_blue.py, measure_l0.py, advancer_excitation/
+    # common.py), just a live duplicate here that was missed.
     pivot_point = np.array(
-        [BEAM_BASE_XYZ_M[0], BEAM_BASE_XYZ_M[1], -0.016567,
+        [BEAM_BASE_XYZ_M[0], BEAM_BASE_XYZ_M[1], float(BEAM_BASE_XYZ_M[2]),
          3.14159265, 0.0, 0.0],
         dtype=float,
     )
@@ -105,7 +107,7 @@ def make_initial_poses() -> tuple[np.ndarray, np.ndarray, float, float]:
         [
             BEAM_BASE_XYZ_M[0] - 0.28,
             BEAM_BASE_XYZ_M[1],
-            -0.016567,
+            float(BEAM_BASE_XYZ_M[2]),
             -3.07793295,
             0.57537270,
             0.04503358,

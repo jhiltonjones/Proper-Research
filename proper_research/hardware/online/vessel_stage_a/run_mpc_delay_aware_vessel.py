@@ -708,6 +708,7 @@ def build_or_load_schedule(
 
 def main() -> None:
     global _DEADLINE_MS, _WORKER, _INSERTION_OFFSET_ABORT_M, _CONTACT, _MAGNET_Z_BOUNDS_M, _CONTROLLER_KIND
+    global _INPUT_TRACKING_WEIGHT
     global _JACOBIAN_ADAPTATION_MODE
     global _MAGNET_EXCLUSION_LUMEN_C_M, _MAGNET_EXCLUSION_RADIUS_M, _MAGNET_CONSTRAINTS_IN_QP
     global _BEAM_BASE_PIVOT_XYZ_R, _BEAM_BASE_EXCLUSION_RADIUS_M
@@ -1049,6 +1050,18 @@ def main() -> None:
                     metavar=("X", "Y", "Z"), help="defaults to BEAM_BASE_XYZ_M if unset.")
     p.add_argument("--dipole-alignment-sign", type=float, default=1.0, choices=(1.0, -1.0),
                     help="+1.0 (default): dipole points TOWARD the target. -1.0: away from it.")
+    p.add_argument("--input-tracking-weight-override", type=float, default=None,
+                    help="2026-11-27: override the input-tracking weight baked into "
+                         "_INPUT_TRACKING_WEIGHT (default 7.0, i.e. 'R700' -- the name "
+                         "'nullspace_r700' refers to this exact value). None (default) leaves "
+                         "it untouched, preserving every existing R700-labeled run's behavior. "
+                         "Added because --dipole-alignment-weight's QP term competes directly "
+                         "against this one for the same decision variables -- at the default "
+                         "R700 scale, a dipole weight of O(1) has negligible practical effect "
+                         "(confirmed live: no visible realignment). Lowering this value gives "
+                         "the dipole term more relative influence, at the cost of looser "
+                         "tracking-to-reference fidelity -- NOT a free parameter, tune "
+                         "deliberately and expect to re-verify tracking accuracy.")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--disable-magnet-exclusion-in-qp", action="store_true",
                     help="disable BOTH linearized magnet safety constraints wired directly into "
@@ -1093,6 +1106,12 @@ def main() -> None:
     )
     _CONTACT = bool(args.contact)
     _CONTROLLER_KIND = str(args.controller_kind)
+    if args.input_tracking_weight_override is not None:
+        print(f"[vessel-mpc] WARNING: overriding input_tracking_weight "
+              f"{_INPUT_TRACKING_WEIGHT} -> {args.input_tracking_weight_override} "
+              f"-- this run's 'R700' label is no longer accurate, tracking fidelity "
+              f"vs the reference will differ from every other R700 run.")
+        _INPUT_TRACKING_WEIGHT = float(args.input_tracking_weight_override)
 
     schedule = build_or_load_schedule(
         args.plan_dir, args.schedule_cache, lumen_file=args.lumen_file,

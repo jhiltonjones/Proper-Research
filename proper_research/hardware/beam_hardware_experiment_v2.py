@@ -356,7 +356,12 @@ class ExperimentConfig:
     )
     blue_roi_path: str = "blue_roi_box.json"
     green_roi_path: str = "green_roi_box.json"
-    pivot_hint_px: tuple[int, int] = (318, 292)
+    # 2026-11-26: stale value from before the camera move/recalibration --
+    # see state_stream.py's StateStreamConfig.pivot_hint_px for the live
+    # confirmed root cause (this exact value caused a base/tip marker
+    # swap, ~55mm tip-position error). Updated to the current base_px
+    # click (manual_vessel_boundaries.json).
+    pivot_hint_px: tuple[int, int] = (304, 325)
     vision_samples_per_point: int = 1
     settle_time_s: float = 1.0
 

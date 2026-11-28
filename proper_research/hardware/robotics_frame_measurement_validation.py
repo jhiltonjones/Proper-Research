@@ -38,8 +38,11 @@ from proper_research.rig_calibration import TCP_TO_MAGNET_POSE6 as _RIG_TCP_TO_M
 import proper_research.hardware.beam_hardware_experiment_v2 as experiment_v2
 from proper_research.rig_calibration import BEAM_BASE_XYZ_M
 
+# 2026-11-25 fix: X/Y already read live from BEAM_BASE_XYZ_M; Z was
+# hardcoded to -0.016567, a stale pre-recalibration value -- same bug
+# already fixed elsewhere this session, just a live duplicate here.
 _DEFAULT_T_ROBOT_BEAM_POSE6 = (
-    float(BEAM_BASE_XYZ_M[0]), float(BEAM_BASE_XYZ_M[1]), -0.016567, 0.0, -1.5707963, 0.0,
+    float(BEAM_BASE_XYZ_M[0]), float(BEAM_BASE_XYZ_M[1]), float(BEAM_BASE_XYZ_M[2]), 0.0, -1.5707963, 0.0,
 )
 
 
@@ -134,12 +137,32 @@ class FrameValidationConfig:
     # the documented convention above.  Check the [DEBUG] "+B.x(10mm) -> pixel
     # delta" line and camera_overlay.png (measured cyan vs model magenta must
     # overlie) before changing these.
-    saved_axis_signs_for_positive_beam_xy: tuple[float, float] = (-1.0, 1.0)
+    # 2026-11-25 fix: direct evidence (digitized vessel + source magnet +
+    # initial beam tip plotted together, tip computed via the real solver's
+    # own vision-independent forward kinematics) showed the vessel landing
+    # on the OPPOSITE side of the beam base from where the magnet/tip
+    # actually are after the camera move -- robot kinematics alone confirm
+    # insertion moves the tip in -X, vision-derived geometry progressed in
+    # +X. Flipped the X sign to match. Re-run this script's own +B.x(10mm)
+    # debug line / camera_overlay.png check to independently confirm.
+    # 2026-11-26 fix: the X-sign fix above only re-verified X. Direct live
+    # evidence (commanded motion vs model-Jacobian prediction vs camera-
+    # measured tip motion, vessel_s25start_contact_condition_A run
+    # 20261126T094008Z) shows Y's sign is ALSO wrong -- flipped to match.
+    # See state_stream.py's StateStreamConfig.saved_axis_signs_for_
+    # positive_beam_xy for the full evidence.
+    saved_axis_signs_for_positive_beam_xy: tuple[float, float] = (1.0, -1.0)
     # 2026-09-14: re-calibrated against a 1cm-square checkerboard grid
     # (diagonal baseline) -- see calibration_points.json's "source" field.
     # Only change this if the two saved calibration points were physically
     # re-clicked/re-derived at a different known separation.
-    known_calibration_distance_mm: float = 80.62257748298549
+    # RECALIBRATED 2026-11-25: overhead camera physically moved (raised).
+    # Re-clicked fresh via proper_research.vision.green_points and
+    # measured the two markers' real separation directly as 30.0mm. Must
+    # stay in sync with detect_blue.py's _DEFAULT_KNOWN_CALIBRATION_
+    # DISTANCE_MM and state_stream.py's StateStreamConfig.
+    # known_calibration_distance_mm.
+    known_calibration_distance_mm: float = 30.0
 
     # The planar calibration origin is manual_frame["base_px"], which rarely
     # matches the detected base red marker exactly (a few px = ~1 mm).  That

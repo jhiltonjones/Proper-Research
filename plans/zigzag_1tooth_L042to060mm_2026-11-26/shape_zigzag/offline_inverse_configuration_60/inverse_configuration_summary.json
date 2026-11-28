@@ -1,0 +1,2615 @@
+{
+  "configuration": {
+    "position_tolerance_m": 0.005,
+    "tangent_tolerance_rad": 3.139847324337799,
+    "initial_path_step_m": 0.002,
+    "minimum_path_step_m": 0.000125,
+    "maximum_path_step_m": 0.002,
+    "grow_step_after_successes": 999,
+    "step_growth_factor": 1.5,
+    "maximum_function_evaluations": 300,
+    "maximum_multistart_attempts": 20,
+    "node_timeout_s": 60.0,
+    "maximum_joint_step_rad": [
+      0.075,
+      0.075,
+      0.075,
+      0.075,
+      0.075,
+      0.075
+    ],
+    "maximum_insertion_step_m": 0.00075,
+    "continuity_weight": [
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.1
+    ],
+    "joint_centre_weight": [
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      0.0
+    ],
+    "tangent_residual_weight": 0.0,
+    "multistart_joint_perturbation_rad": 0.05,
+    "multistart_insertion_perturbation_m": 0.0005,
+    "random_seed": 7,
+    "start_at_initial_tip_projection": true,
+    "solve_initial_node": false,
+    "use_extrapolated_guess": true,
+    "use_jacobian_predictor_guess": true,
+    "jacobian_predictor_damping": 0.001,
+    "jacobian_predictor_use_tangent": false,
+    "insertion_non_decreasing": false,
+    "require_contact_model": false,
+    "source_magnet_lumen_exclusion_radius_m": null,
+    "source_magnet_lumen_constraint_tolerance_m": 1e-06,
+    "source_magnet_lumen_tube_radius_m": null,
+    "enforce_magnet_z_no_decrease": true,
+    "enforce_magnet_z_fixed": false,
+    "magnet_z_max_rise_m": null,
+    "magnet_beam_base_exclusion_radius_m": 0.23,
+    "require_analytical_magnet_position_jacobian": false,
+    "magnet_jacobian_joint_step_rad": 1e-06,
+    "magnet_jacobian_insertion_step_m": 1e-06,
+    "finite_difference_validation_at_start": true,
+    "finite_difference_validation_stride": 0,
+    "finite_difference_joint_step_rad": 1e-06,
+    "finite_difference_insertion_step_m": 1e-06,
+    "maximum_chain_rule_relative_error": 0.05,
+    "ftol": 1e-09,
+    "xtol": 1e-09,
+    "gtol": 1e-09,
+    "debug": true,
+    "tangent_error_selection_weight": 1.0,
+    "dipole_alignment_weight": 0.0,
+    "dipole_alignment_target_point_m": null,
+    "dipole_alignment_sign": 1.0,
+    "magnet_distance_weight": 0.0,
+    "magnet_distance_max_m": 0.5,
+    "magnet_distance_scale_m": 0.01,
+    "tcp_box_weight": 0.0,
+    "tcp_box_margin_m": 0.025,
+    "tcp_box_scale_m": 0.01,
+    "force_torque_preference": null
+  },
+  "summary": {
+    "all_nodes_feasible": true,
+    "termination_reason": "path_end_reached",
+    "num_nodes": 37,
+    "num_feasible_nodes": 37,
+    "last_feasible_index": 36,
+    "last_feasible_progress_m": 0.024639992104959842,
+    "path_total_length_m": 0.024639992104959842,
+    "initial_progress_m": 0.0,
+    "initial_projection_distance_m": 0.0,
+    "maximum_position_error_m": 0.004964307825239986,
+    "maximum_tangent_error_rad": 0.9768178461746779,
+    "contact_model": {
+      "enabled": false,
+      "use_in_jacobian": false
+    },
+    "source_magnet_lumen_exclusion_constraint": {
+      "enabled": true,
+      "radius_m": null,
+      "jacobian_source": "z_floor_or_base_only",
+      "minimum_distance_m": null,
+      "minimum_margin_m": null,
+      "all_nodes_satisfied": true
+    },
+    "chain_rule_start": {
+      "analytical": [
+        [
+          0.000999858681167057,
+          -0.0011381683038802295,
+          -0.0018673673381754863,
+          -0.0009929349680937798,
+          0.0007045237600087625,
+          -0.00016491248066582382,
+          -0.9998608047426402
+        ],
+        [
+          0.05780358123928054,
+          -0.019954451706001602,
+          -0.07226593522624558,
+          -0.049306012731335024,
+          0.04388504576786619,
+          -0.009623622853638353,
+          0.009534614303030306
+        ],
+        [
+          -0.0005630116344097255,
+          0.1018878234517857,
+          0.07954165916400872,
+          0.018174028964466273,
+          0.006610053733337163,
+          -0.00014926443294869623,
+          -0.004305790360082845
+        ],
+        [
+          0.047082829359282805,
+          -0.0539212718703801,
+          -0.08856776152792907,
+          -0.04712384490608858,
+          0.0331976620304368,
+          -0.007815854020502661,
+          0.003142378810764212
+        ],
+        [
+          2.208937961219274,
+          -0.7693789611852395,
+          -2.786436820179368,
+          -1.9011768001251899,
+          1.678956458699828,
+          -0.37045959110535287,
+          0.12284731826938206
+        ],
+        [
+          -0.015814485606517437,
+          3.916681847273889,
+          3.0611172744607495,
+          0.701659009131158,
+          0.25782410723103466,
+          -0.00572602019312456,
+          -0.05547556104279733
+        ]
+      ],
+      "finite_difference": [
+        [
+          0.0010002592643054697,
+          -0.0011380900111213066,
+          -0.001867100529739929,
+          -0.0009927608179971514,
+          0.00070471956048479,
+          -0.00016494922094878461,
+          -0.999870558182625
+        ],
+        [
+          0.05780917494702109,
+          -0.019930013861468865,
+          -0.07225868980942352,
+          -0.04931202918223576,
+          0.043890154288739325,
+          -0.009620752139394284,
+          0.009633549569176836
+        ],
+        [
+          -0.0005481168470489184,
+          0.10194382348699405,
+          0.07956561365665693,
+          0.018165993587865303,
+          0.006621969878689571,
+          -0.00014259699671059778,
+          -0.004350710028355742
+        ],
+        [
+          0.046319767577074344,
+          -0.05292783955557212,
+          -0.08690027697433322,
+          -0.046227939975995724,
+          0.03264239029077132,
+          -0.007679606339738854,
+          0.0009408684942258105
+        ],
+        [
+          2.1928010717122555,
+          -0.7594982381342597,
+          -2.7574047568156708,
+          -1.8823025994627736,
+          1.6659055208940317,
+          -0.36720906079062976,
+          0.03710822620191234
+        ],
+        [
+          -0.016017583854763262,
+          3.8852949459005153,
+          3.0341569643268023,
+          0.6939898358187396,
+          0.25578978062653496,
+          -0.005433504830093527,
+          -0.016786426325354764
+        ]
+      ],
+      "difference": [
+        [
+          -4.005831384127842e-07,
+          -7.829275892293382e-08,
+          -2.6680843555728154e-07,
+          -1.7415009662840632e-07,
+          -1.9580047602751113e-07,
+          3.674028296079732e-08,
+          9.753439984883094e-06
+        ],
+        [
+          -5.593707740551845e-06,
+          -2.4437844532737563e-05,
+          -7.24541682206592e-06,
+          6.016450900737935e-06,
+          -5.108520873133016e-06,
+          -2.870714244068706e-06,
+          -9.893526614652981e-05
+        ],
+        [
+          -1.4894787360807083e-05,
+          -5.600003520835062e-05,
+          -2.3954492648206593e-05,
+          8.035376600969146e-06,
+          -1.1916145352407898e-05,
+          -6.667436238098456e-06,
+          4.4919668272897124e-05
+        ],
+        [
+          0.0007630617822084601,
+          -0.0009934323148079807,
+          -0.0016674845535958466,
+          -0.0008959049300928529,
+          0.0005552717396654847,
+          -0.00013624768076380724,
+          0.0022015103165384017
+        ],
+        [
+          0.016136889507018637,
+          -0.009880723050979867,
+          -0.029032063363697347,
+          -0.018874200662416296,
+          0.013050937805796359,
+          -0.00325053031472311,
+          0.08573909206746971
+        ],
+        [
+          0.00020309824824582545,
+          0.03138690137337363,
+          0.026960310133947285,
+          0.0076691733124183425,
+          0.0020343266044997033,
+          -0.00029251536303103245,
+          -0.038689134717442564
+        ]
+      ],
+      "relative_frobenius_error": 0.016518771280591926,
+      "maximum_absolute_element_error": 0.08573909206746971
+    },
+    "state_layout": "q1_q2_q3_q4_q5_q6_insertion",
+    "jacobian_definition": "continuous d[tip_xyz,tangent_xyz]/d[q1..q6,L]"
+  },
+  "nodes": [
+    {
+      "node_index": 0,
+      "s_m": 0.0,
+      "q_rad": [
+        -0.8532819757328033,
+        -1.8744470228869876,
+        -1.7318862288374695,
+        -1.1344939472295286,
+        1.5625819799218186,
+        -2.0535198713825347
+      ],
+      "insertion_m": 0.042,
+      "magnet_pose6": [
+        0.3905749953860683,
+        -0.7197269947101491,
+        -0.03962700037030453,
+        -3.0779329498530585,
+        0.5753726999979706,
+        0.04503358022250894
+      ],
+      "tip_position_m": [
+        0.6285807296615401,
+        -0.7191754651796012,
+        -0.03987604439999461
+      ],
+      "tip_tangent": [
+        -0.9997332778574303,
+        0.021048501021898446,
+        -0.009504406828901954
+      ],
+      "desired_position_m": [
+        0.6285807296615401,
+        -0.7191754651796012,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.8320502943378717,
+        -0.5547001962251872,
+        0.0
+      ],
+      "position_error_m": 0.0,
+      "tangent_error_rad": 0.609118362870455,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "fixed_initial_state_feasible_and_committed",
+      "function_evaluations": 1,
+      "objective_value": 3.846849855025792e-07,
+      "jacobian_condition": 1046517.5674251495,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.229665435797052,
+      "minimum_state_margin": 0.017999999999999995,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0,
+      "delta_insertion_m": 0.0,
+      "attempt_count": 1,
+      "chain_rule_relative_error": 0.016518771280591926
+    },
+    {
+      "node_index": 1,
+      "s_m": 0.002,
+      "q_rad": [
+        -0.8594509942387056,
+        -1.878142490035113,
+        -1.7276276600907412,
+        -1.129413989805489,
+        1.5573756025209111,
+        -2.052355915638613
+      ],
+      "insertion_m": 0.04230559171551164,
+      "magnet_pose6": [
+        0.38750804019982593,
+        -0.728070692976228,
+        -0.03938942289589353,
+        -3.0832151556032255,
+        0.5880132314567497,
+        0.04322432023010927
+      ],
+      "tip_position_m": [
+        0.62827425249652,
+        -0.720236657958126,
+        -0.03985296594013799
+      ],
+      "tip_tangent": [
+        -0.9997756189286471,
+        -0.019354523308544522,
+        -0.008608961803833182
+      ],
+      "desired_position_m": [
+        0.6269166290728644,
+        -0.7202848655720516,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.8320502943378438,
+        -0.554700196225229,
+        0.0
+      ],
+      "position_error_m": 0.00135867507146051,
+      "tangent_error_rad": 0.5687041396145555,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 28,
+      "objective_value": 0.0915455619425145,
+      "jacobian_condition": 707883.7107736383,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.230829391540974,
+      "minimum_state_margin": 0.017694408284488358,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.011140727112006367,
+      "delta_insertion_m": 0.00030559171551163694,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 2,
+      "s_m": 0.004,
+      "q_rad": [
+        -0.8648996421176572,
+        -1.8822261102699926,
+        -1.7231690133521653,
+        -1.1240228251609568,
+        1.5525604332103422,
+        -2.0511738776256934
+      ],
+      "insertion_m": 0.04286692557359417,
+      "magnet_pose6": [
+        0.38520175287770875,
+        -0.7361697136882569,
+        -0.03928737717737818,
+        3.079045688088011,
+        -0.5978025868862037,
+        -0.04080056042856313
+      ],
+      "tip_position_m": [
+        0.6277447296551649,
+        -0.7212492951690611,
+        -0.0398443871914586
+      ],
+      "tip_tangent": [
+        -0.9983110020760445,
+        -0.05750986803739664,
+        -0.008231537659834028
+      ],
+      "desired_position_m": [
+        0.6252525284841887,
+        -0.7213942659645021,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.8320502943378254,
+        -0.5547001962252567,
+        0.0
+      ],
+      "position_error_m": 0.0024966147854642135,
+      "tangent_error_rad": 0.530516795004026,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 25,
+      "objective_value": 0.3064065099372133,
+      "jacobian_condition": 813006.8510300725,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.232011429553893,
+      "minimum_state_margin": 0.017133074426405825,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.010949473697343688,
+      "delta_insertion_m": 0.0005613338580825328,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 3,
+      "s_m": 0.006,
+      "q_rad": [
+        -0.8692575367436247,
+        -1.8865006363728996,
+        -1.7185898780169222,
+        -1.1184783675467915,
+        1.5484123906818612,
+        -2.0500233587264516
+      ],
+      "insertion_m": 0.04361692554285701,
+      "magnet_pose6": [
+        0.3839933900240423,
+        -0.7437114117236848,
+        -0.03923603454447594,
+        3.070700949297877,
+        -0.6050123397397188,
+        -0.03761110046932259
+      ],
+      "tip_position_m": [
+        0.6270535851454276,
+        -0.7222121176538784,
+        -0.039838183565901575
+      ],
+      "tip_tangent": [
+        -0.99565110423724,
+        -0.09282440735245658,
+        -0.007906202048370711
+      ],
+      "desired_position_m": [
+        0.623588427895513,
+        -0.7225036663569526,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.8332159028708356,
+        -0.552947790666658,
+        0.0
+      ],
+      "position_error_m": 0.003477606771280805,
+      "tangent_error_rad": 0.4929949877119764,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 21,
+      "objective_value": 0.5847059046500261,
+      "jacobian_condition": 800477.4857211385,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.233161948453135,
+      "minimum_state_margin": 0.016383074457142988,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.010368329671881343,
+      "delta_insertion_m": 0.0007499999692628379,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 4,
+      "s_m": 0.008,
+      "q_rad": [
+        -0.8720618462959006,
+        -1.8906937518275684,
+        -1.7141762401581981,
+        -1.1131250937525345,
+        1.5453023264993369,
+        -2.0489918385100916
+      ],
+      "insertion_m": 0.04436692554285701,
+      "magnet_pose6": [
+        0.38418063409571035,
+        -0.7501216459298328,
+        -0.039242345011421986,
+        3.063789867361862,
+        -0.6098422544051004,
+        -0.033783575589294186
+      ],
+      "tip_position_m": [
+        0.6263791875479875,
+        -0.7230774176980939,
+        -0.03983319014508416
+      ],
+      "tip_tangent": [
+        -0.9923240781047924,
+        -0.12342993858972322,
+        -0.007614083872089725
+      ],
+      "desired_position_m": [
+        0.621891380722547,
+        -0.7235592817450635,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.8890516867285101,
+        -0.4578068351665265,
+        0.0
+      ],
+      "position_error_m": 0.004513805439913862,
+      "tangent_error_rad": 0.35185661503466,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 21,
+      "objective_value": 0.9157274812547848,
+      "jacobian_condition": 758658.7287358321,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.234193468669495,
+      "minimum_state_margin": 0.015633074457142987,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0091826271797122,
+      "delta_insertion_m": 0.0007500000000000007,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 5,
+      "s_m": 0.009000000000000001,
+      "q_rad": [
+        -0.8720597098925412,
+        -1.892645313939324,
+        -1.7122508811227035,
+        -1.1107402339537906,
+        1.5446937375064613,
+        -2.048606658237545
+      ],
+      "insertion_m": 0.045116925542701115,
+      "magnet_pose6": [
+        0.38548556811047396,
+        -0.7521836459093215,
+        -0.03934782627827055,
+        3.0617754729576547,
+        -0.6100957964168777,
+        -0.03147135010454508
+      ],
+      "tip_position_m": [
+        0.6256635930791102,
+        -0.7234188688663125,
+        -0.03983940301308623
+      ],
+      "tip_tangent": [
+        -0.9908713624135377,
+        -0.13458712031885314,
+        -0.007762099781516773
+      ],
+      "desired_position_m": [
+        0.6209740671575338,
+        -0.723950050864526,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.9576846575681724,
+        -0.28781955572638296,
+        0.0
+      ],
+      "position_error_m": 0.0047196557369789385,
+      "tangent_error_rad": 0.15713864966974206,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 23,
+      "objective_value": 0.9911283657516006,
+      "jacobian_condition": 695649.5121945484,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.234578648942041,
+      "minimum_state_margin": 0.014883074457298882,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.00370430929055519,
+      "delta_insertion_m": 0.0007499999998441045,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 6,
+      "s_m": 0.010000000000000002,
+      "q_rad": [
+        -0.8709940750103083,
+        -1.8940574671149817,
+        -1.7108902256222314,
+        -1.1090417542053794,
+        1.5449200639962708,
+        -2.048403825352939
+      ],
+      "insertion_m": 0.045866925542701074,
+      "magnet_pose6": [
+        0.3874828711693498,
+        -0.7529971622799589,
+        -0.039457424404931996,
+        3.061208463090723,
+        -0.6086423915023559,
+        -0.02921241142691847
+      ],
+      "tip_position_m": [
+        0.624925638333608,
+        -0.7235269617325573,
+        -0.0398390014245089
+      ],
+      "tip_tangent": [
+        -0.9901854185824189,
+        -0.13954170453501652,
+        -0.007807017498501099
+      ],
+      "desired_position_m": [
+        0.6199942742631049,
+        -0.7240967234422722,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.9975394402602876,
+        0.07010752545335043,
+        0.0
+      ],
+      "position_error_m": 0.004964307825239986,
+      "tangent_error_rad": 0.2103107690892703,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 35,
+      "objective_value": 1.0858452102453016,
+      "jacobian_condition": 550526.7406431728,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.234781481826648,
+      "minimum_state_margin": 0.014133074457298923,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.002821052285858365,
+      "delta_insertion_m": 0.000749999999999959,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 7,
+      "s_m": 0.010500000000000002,
+      "q_rad": [
+        -0.8690038885293819,
+        -1.894487806215535,
+        -1.710561877554862,
+        -1.1085918304444173,
+        1.5460362098148648,
+        -2.0484586439904158
+      ],
+      "insertion_m": 0.046616925542701075,
+      "magnet_pose6": [
+        0.389713569793153,
+        -0.7521460331143357,
+        -0.039568676875136766,
+        3.0624684079375455,
+        -0.6056445302805862,
+        -0.027677127274962764
+      ],
+      "tip_position_m": [
+        0.62416934129202,
+        -0.7234824541978093,
+        -0.03984436793949204
+      ],
+      "tip_tangent": [
+        -0.9904707843605095,
+        -0.1374916568117491,
+        -0.007979325500157715
+      ],
+      "desired_position_m": [
+        0.6195113840761451,
+        -0.7240061906708793,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.9573656425635019,
+        0.2888789131088896,
+        0.0
+      ],
+      "position_error_m": 0.004687415995651975,
+      "tangent_error_rad": 0.43105784009876946,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 22,
+      "objective_value": 0.9789258424594298,
+      "jacobian_condition": 453272.39477722143,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.2347266631891705,
+      "minimum_state_margin": 0.013383074457298923,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.00238852766065842,
+      "delta_insertion_m": 0.0007500000000000007,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 8,
+      "s_m": 0.011000000000000003,
+      "q_rad": [
+        -0.8666534613287634,
+        -1.8943478908683629,
+        -1.7107553649683434,
+        -1.1088622323337136,
+        1.5474358876883278,
+        -2.0486434428002123
+      ],
+      "insertion_m": 0.047366925542701076,
+      "magnet_pose6": [
+        0.39188609215297004,
+        -0.7505251380613986,
+        -0.039626999729247714,
+        3.0644975306071176,
+        -0.6020039057709435,
+        -0.02669188855950745
+      ],
+      "tip_position_m": [
+        0.6234036175686161,
+        -0.7233562194481468,
+        -0.03984509669648731
+      ],
+      "tip_tangent": [
+        -0.9912463924680439,
+        -0.13178550677120526,
+        -0.00794793206723845
+      ],
+      "desired_position_m": [
+        0.6190473910999862,
+        -0.7238222097767256,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.8723794211380389,
+        0.4888293624311661,
+        0.0
+      ],
+      "position_error_m": 0.00438118862783525,
+      "tangent_error_rad": 0.6429637015400421,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 21,
+      "objective_value": 0.8678609150986751,
+      "jacobian_condition": 381801.3837984554,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.2345418643793735,
+      "minimum_state_margin": 0.012633074457298922,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0027654814481852213,
+      "delta_insertion_m": 0.0007500000000000007,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 9,
+      "s_m": 0.011500000000000003,
+      "q_rad": [
+        -0.864070209545544,
+        -1.8936285291673263,
+        -1.7114660332637126,
+        -1.1099275572018497,
+        1.548897732486505,
+        -2.0489421609022895
+      ],
+      "insertion_m": 0.04811692552094985,
+      "magnet_pose6": [
+        0.39378420442463613,
+        -0.7482365963535267,
+        -0.03962700030065325,
+        3.067115245945648,
+        -0.5979116545951125,
+        -0.026550260114680473
+      ],
+      "tip_position_m": [
+        0.622628567739322,
+        -0.7231344383396363,
+        -0.03984317224304837
+      ],
+      "tip_tangent": [
+        -0.9924631415894913,
+        -0.12229502910258433,
+        -0.007799900199070736
+      ],
+      "desired_position_m": [
+        0.6186438027333134,
+        -0.7235270548508199,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.8003419940195299,
+        0.5995437370274522,
+        0.0
+      ],
+      "position_error_m": 0.0040041953569558055,
+      "tangent_error_rad": 0.7655682440481566,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 20,
+      "objective_value": 0.7414418779217217,
+      "jacobian_condition": 326968.13124378823,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.234243146277297,
+      "minimum_state_margin": 0.011883074479050147,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0033251857469324447,
+      "delta_insertion_m": 0.0007499999782487748,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 10,
+      "s_m": 0.012000000000000004,
+      "q_rad": [
+        -0.8616051123006707,
+        -1.8927546132504667,
+        -1.7123372820239289,
+        -1.1112390550958753,
+        1.5502568440341749,
+        -2.049262574950813
+      ],
+      "insertion_m": 0.04886692552094985,
+      "magnet_pose6": [
+        0.39539274563545174,
+        -0.7458526683569725,
+        -0.03962700035076294,
+        3.0697713918645437,
+        -0.5939735851813658,
+        -0.026826209458078194
+      ],
+      "tip_position_m": [
+        0.6218526343465195,
+        -0.7228826888044302,
+        -0.03984454147271742
+      ],
+      "tip_tangent": [
+        -0.9936927388415605,
+        -0.11186888312926402,
+        -0.007752016574382799
+      ],
+      "desired_position_m": [
+        0.6182634722192295,
+        -0.7232050214695561,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.7331727650108599,
+        0.6800424226813578,
+        0.0
+      ],
+      "position_error_m": 0.0036037446576314244,
+      "tangent_error_rad": 0.8599532895732467,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 19,
+      "objective_value": 0.6195795769489119,
+      "jacobian_condition": 283472.0020812986,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.233922732228773,
+      "minimum_state_margin": 0.011133074479050147,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.003356990310700244,
+      "delta_insertion_m": 0.0007500000000000007,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 11,
+      "s_m": 0.012500000000000004,
+      "q_rad": [
+        -0.8592505021465167,
+        -1.8917188025946183,
+        -1.7133834624415063,
+        -1.1127637665102101,
+        1.55159487192477,
+        -2.0495947141204063
+      ],
+      "insertion_m": 0.04958655287929474,
+      "magnet_pose6": [
+        0.3967561822320511,
+        -0.7433491540900997,
+        -0.03962699347236592,
+        3.072512761680783,
+        -0.5902034043916319,
+        -0.027409495310440568
+      ],
+      "tip_position_m": [
+        0.6211063107630884,
+        -0.7225926351338381,
+        -0.039847353100387214
+      ],
+      "tip_tangent": [
+        -0.9949311062553068,
+        -0.10025952185053308,
+        -0.007753843169291621
+      ],
+      "desired_position_m": [
+        0.6179133917995584,
+        -0.7228480288929345,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.6838250285069072,
+        0.7296460308858863,
+        0.0
+      ],
+      "position_error_m": 0.0032032453341147957,
+      "tangent_error_rad": 0.918258434014501,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 23,
+      "objective_value": 0.5026023440747186,
+      "jacobian_condition": 249074.82911310325,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.23359059305918,
+      "minimum_state_margin": 0.010413447120705258,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0034549914789951015,
+      "delta_insertion_m": 0.0007196273583448889,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 12,
+      "s_m": 0.013000000000000005,
+      "q_rad": [
+        -0.8570322730202977,
+        -1.8905960435350955,
+        -1.7145280289249605,
+        -1.1143874509067055,
+        1.5529137420522656,
+        -2.049939605646925
+      ],
+      "insertion_m": 0.050229246456799756,
+      "magnet_pose6": [
+        0.39792608523959383,
+        -0.7408181222842808,
+        -0.03962700033949007,
+        3.0752642817732845,
+        -0.5866284200016644,
+        -0.028155977678608914
+      ],
+      "tip_position_m": [
+        0.6204378477874103,
+        -0.7222725817945466,
+        -0.03985052794002472
+      ],
+      "tip_tangent": [
+        -0.9960944173302263,
+        -0.08795149234118152,
+        -0.0077747513475409525
+      ],
+      "desired_position_m": [
+        0.6175852857764561,
+        -0.7224713726753047,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.649216169639768,
+        0.760603947582622,
+        0.0
+      ],
+      "position_error_m": 0.0028595941898005347,
+      "tangent_error_rad": 0.9523323370485962,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 23,
+      "objective_value": 0.4006300871095578,
+      "jacobian_condition": 222457.62919283548,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.233245701532661,
+      "minimum_state_margin": 0.009770753543200242,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.003462063025838841,
+      "delta_insertion_m": 0.0006426935775050158,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 13,
+      "s_m": 0.013500000000000005,
+      "q_rad": [
+        -0.8549367418985906,
+        -1.889437983919389,
+        -1.7157174580454588,
+        -1.1160320719711563,
+        1.5542409113627216,
+        -2.050280506766965
+      ],
+      "insertion_m": 0.05080738382324401,
+      "magnet_pose6": [
+        0.3989731052273662,
+        -0.7383011864902209,
+        -0.039627000188478756,
+        3.0779987975249217,
+        -0.5832499628173734,
+        -0.028940014797781622
+      ],
+      "tip_position_m": [
+        0.6198361689837576,
+        -0.7219321367906008,
+        -0.0398540744248709
+      ],
+      "tip_tangent": [
+        -0.9971319994570849,
+        -0.07527789375425581,
+        -0.007811169607632655
+      ],
+      "desired_position_m": [
+        0.6172692224127202,
+        -0.7220839401649187,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.6232745767741289,
+        0.7820030702925855,
+        0.0
+      ],
+      "position_error_m": 0.002571525158893437,
+      "tangent_error_rad": 0.9732453925208632,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 24,
+      "objective_value": 0.3240352551444936,
+      "jacobian_condition": 200946.19419644302,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.232904800412621,
+      "minimum_state_margin": 0.009192616176755986,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.003424830621528396,
+      "delta_insertion_m": 0.0005781373664442563,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 14,
+      "s_m": 0.014000000000000005,
+      "q_rad": [
+        -0.8529139537895778,
+        -1.8882529673861732,
+        -1.7169415739388771,
+        -1.1176930948863493,
+        1.5555874908328955,
+        -2.0506174357919726
+      ],
+      "insertion_m": 0.05133137161869756,
+      "magnet_pose6": [
+        0.3999450589109581,
+        -0.7357815271690477,
+        -0.039627000358329834,
+        3.080735856742616,
+        -0.5799926104297592,
+        -0.02974240106910825
+      ],
+      "tip_position_m": [
+        0.6192914382623478,
+        -0.7215751255546566,
+        -0.039856966238058074
+      ],
+      "tip_tangent": [
+        -0.9980288935150404,
+        -0.06226749297213615,
+        -0.007815819093940236
+      ],
+      "desired_position_m": [
+        0.616964724924516,
+        -0.721687458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.6101966746496469,
+        0.7922499720710081,
+        0.0
+      ],
+      "position_error_m": 0.0023295016001278483,
+      "tangent_error_rad": 0.9768178461746779,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 24,
+      "objective_value": 0.2659785522745177,
+      "jacobian_condition": 186991.06315115048,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.232567871387614,
+      "minimum_state_margin": 0.008668628381302439,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.003417629324643102,
+      "delta_insertion_m": 0.0005239877954535468,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 15,
+      "s_m": 0.014500000000000006,
+      "q_rad": [
+        -0.8509755793932972,
+        -1.8870860416468818,
+        -1.7181541483805873,
+        -1.1193009891004917,
+        1.5569594728568195,
+        -2.0509425770649963
+      ],
+      "insertion_m": 0.051810877610516656,
+      "magnet_pose6": [
+        0.40087928685500235,
+        -0.7333109604618016,
+        -0.03962700035230882,
+        3.08343281918528,
+        -0.5768805488240554,
+        -0.030469461657952255
+      ],
+      "tip_position_m": [
+        0.6187947110673313,
+        -0.7212075594829707,
+        -0.03986007587802708
+      ],
+      "tip_tangent": [
+        -0.9987571561374714,
+        -0.04922355265122203,
+        -0.007822079556166067
+      ],
+      "desired_position_m": [
+        0.616664724924516,
+        -0.721287458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.6022387848689406,
+        0.7983160063531121,
+        0.0
+      ],
+      "position_error_m": 0.002131544011579216,
+      "tangent_error_rad": 0.9737595478642529,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 25,
+      "objective_value": 0.22271453480325326,
+      "jacobian_condition": 175793.33646732834,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.23224273011459,
+      "minimum_state_margin": 0.008189122389483341,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0033410661596461424,
+      "delta_insertion_m": 0.0004795059918190972,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 16,
+      "s_m": 0.015000000000000006,
+      "q_rad": [
+        -0.8491767479052933,
+        -1.8859893830731231,
+        -1.7192927285342128,
+        -1.120835244714355,
+        1.5581953152140595,
+        -2.051241387921227
+      ],
+      "insertion_m": 0.05225485099783026,
+      "magnet_pose6": [
+        0.4017030556592605,
+        -0.7310075628782241,
+        -0.039626995030281775,
+        3.085926129356175,
+        -0.5739936506370372,
+        -0.031237397080316337
+      ],
+      "tip_position_m": [
+        0.6183374149518523,
+        -0.7208339541170296,
+        -0.03986034348274426
+      ],
+      "tip_tangent": [
+        -0.9992960994097809,
+        -0.03668921456978269,
+        -0.007823505521818683
+      ],
+      "desired_position_m": [
+        0.616364724924516,
+        -0.720887458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.5999999999999822,
+        0.8000000000000134,
+        0.0
+      ],
+      "position_error_m": 0.0019734779503853233,
+      "tangent_error_rad": 0.9640150366932034,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 24,
+      "objective_value": 0.19091346065251566,
+      "jacobian_condition": 155935.2454173355,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.231943919258359,
+      "minimum_state_margin": 0.007745149002169736,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0031153417251215403,
+      "delta_insertion_m": 0.0004439733873136051,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 17,
+      "s_m": 0.015500000000000007,
+      "q_rad": [
+        -0.8473906047739533,
+        -1.8848943679604044,
+        -1.7204281825816363,
+        -1.1223917525714548,
+        1.5593807327321123,
+        -2.051533238432021
+      ],
+      "insertion_m": 0.052670588992898844,
+      "magnet_pose6": [
+        0.4024829600697348,
+        -0.728719039897698,
+        -0.039627000369681475,
+        3.0883825949334596,
+        -0.5711296205353997,
+        -0.03208500541187741
+      ],
+      "tip_position_m": [
+        0.617912259537588,
+        -0.7204568275090889,
+        -0.03986006339702715
+      ],
+      "tip_tangent": [
+        -0.99967925145446,
+        -0.02408908962885643,
+        -0.007817286760980868
+      ],
+      "desired_position_m": [
+        0.616064724924516,
+        -0.720487458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.5999999999999822,
+        0.8000000000000134,
+        0.0
+      ],
+      "position_error_m": 0.001847857629481263,
+      "tangent_error_rad": 0.9514091606726492,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 23,
+      "objective_value": 0.16739552571706245,
+      "jacobian_condition": 134683.94162720852,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.231652068747565,
+      "minimum_state_margin": 0.007329411007101154,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.003097051726803481,
+      "delta_insertion_m": 0.00041573799506858244,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 18,
+      "s_m": 0.016000000000000007,
+      "q_rad": [
+        -0.8455970433708138,
+        -1.8838130610818669,
+        -1.7215516190494236,
+        -1.1239273076354739,
+        1.5605864532438383,
+        -2.0518184230507
+      ],
+      "insertion_m": 0.05306402885392148,
+      "magnet_pose6": [
+        0.4032813516557533,
+        -0.7264328471797795,
+        -0.03962700037018141,
+        -3.0884326521249514,
+        0.5678213610014281,
+        0.03286904912435604
+      ],
+      "tip_position_m": [
+        0.6175133159559515,
+        -0.7200766641466855,
+        -0.03986103784279871
+      ],
+      "tip_tangent": [
+        -0.9999042979036413,
+        -0.011402150089416472,
+        -0.00783492228197056
+      ],
+      "desired_position_m": [
+        0.6157647249245161,
+        -0.720087458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.6000000000000046,
+        0.7999999999999966,
+        0.0
+      ],
+      "position_error_m": 0.001748688742426134,
+      "tangent_error_rad": 0.9387204428498321,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 25,
+      "objective_value": 0.14992078458898042,
+      "jacobian_condition": 111000.0922173017,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.231366884128886,
+      "minimum_state_margin": 0.0069359711460785164,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0030888862302327394,
+      "delta_insertion_m": 0.0003934398610226375,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 19,
+      "s_m": 0.016500000000000008,
+      "q_rad": [
+        -0.8438020520891691,
+        -1.8827655668785257,
+        -1.7226417044206286,
+        -1.1254144783844755,
+        1.5618131087216913,
+        -2.052092236454014
+      ],
+      "insertion_m": 0.05344001220187747,
+      "magnet_pose6": [
+        0.404112624313562,
+        -0.7241717970227305,
+        -0.039627000166892634,
+        -3.087150023326547,
+        0.5642901404936169,
+        0.03356339371394092
+      ],
+      "tip_position_m": [
+        0.6171357433195582,
+        -0.7196945100551301,
+        -0.039861861946700904
+      ],
+      "tip_tangent": [
+        -0.9999684622508688,
+        0.0012916078980743538,
+        -0.007836214179728226
+      ],
+      "desired_position_m": [
+        0.615464724924516,
+        -0.719687458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.6000000000000357,
+        0.7999999999999733,
+        0.0
+      ],
+      "position_error_m": 0.0016710934557508806,
+      "tangent_error_rad": 0.9260266596100395,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 24,
+      "objective_value": 0.1369164585297823,
+      "jacobian_condition": 88220.44837580356,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.2310930707255725,
+      "minimum_state_margin": 0.00655998779812253,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.003049402925425907,
+      "delta_insertion_m": 0.0003759833479559868,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 20,
+      "s_m": 0.017000000000000008,
+      "q_rad": [
+        -0.8419945604387936,
+        -1.8817592857782375,
+        -1.723690059266393,
+        -1.126846939411804,
+        1.5630393417194695,
+        -2.052355061488034
+      ],
+      "insertion_m": 0.05380247364935796,
+      "magnet_pose6": [
+        0.4049819593525926,
+        -0.7219454238036908,
+        -0.039627000370195786,
+        -3.0858983592719067,
+        0.5607693947626923,
+        0.0341938899795731
+      ],
+      "tip_position_m": [
+        0.6167755902485872,
+        -0.7193104881791291,
+        -0.039862324874283685
+      ],
+      "tip_tangent": [
+        -0.999872112545206,
+        0.013948294838595348,
+        -0.00782327460099362
+      ],
+      "desired_position_m": [
+        0.615164724924516,
+        -0.719287458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.6000000000000316,
+        0.7999999999999763,
+        0.0
+      ],
+      "position_error_m": 0.0016110883486189801,
+      "tangent_error_rad": 0.913369669520087,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 25,
+      "objective_value": 0.12726078245123199,
+      "jacobian_condition": 137102.83492538205,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.230830245691552,
+      "minimum_state_margin": 0.006197526350642038,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0030005573748513314,
+      "delta_insertion_m": 0.0003624614474804916,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 21,
+      "s_m": 0.01750000000000001,
+      "q_rad": [
+        -0.8401713349060574,
+        -1.8808043465742381,
+        -1.7246852492924771,
+        -1.1282142745063672,
+        1.5642593468022488,
+        -2.052603911395184
+      ],
+      "insertion_m": 0.054154636381983,
+      "magnet_pose6": [
+        0.4058979680987795,
+        -0.7197637976827082,
+        -0.03962699971231182,
+        -3.0846894924358157,
+        0.5572605578858579,
+        0.034751867158561184
+      ],
+      "tip_position_m": [
+        0.6164296018179267,
+        -0.718925439981204,
+        -0.03986242766398923
+      ],
+      "tip_tangent": [
+        -0.9996176651679723,
+        0.026528576698444425,
+        -0.007794748391473193
+      ],
+      "desired_position_m": [
+        0.6148647249245159,
+        -0.7188874588635691,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.600000000000014,
+        0.7999999999999896,
+        0.0
+      ],
+      "position_error_m": 0.0015653969695662553,
+      "tangent_error_rad": 0.900786792162792,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 24,
+      "objective_value": 0.12014369699960152,
+      "jacobian_condition": 143036.32203197523,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.230581395784402,
+      "minimum_state_margin": 0.005845363618016998,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0029404774023436466,
+      "delta_insertion_m": 0.0003521627326250401,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 22,
+      "s_m": 0.01800000000000001,
+      "q_rad": [
+        -0.8383265037353593,
+        -1.879909412503004,
+        -1.7256162232835528,
+        -1.1295147321969805,
+        1.565464861313607,
+        -2.0528368552744145
+      ],
+      "insertion_m": 0.054499092288429495,
+      "magnet_pose6": [
+        0.4068670472587603,
+        -0.7176332431934626,
+        -0.0396270003609297,
+        -3.0835335224392884,
+        0.5537586941564977,
+        0.03524037951403998
+      ],
+      "tip_position_m": [
+        0.6160951368317692,
+        -0.7185397313507302,
+        -0.03986223492038785
+      ],
+      "tip_tangent": [
+        -0.9992093025703768,
+        0.03899563910662277,
+        -0.007753050205396643
+      ],
+      "desired_position_m": [
+        0.614564724924516,
+        -0.718487458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.5999999999999993,
+        0.8000000000000006,
+        0.0
+      ],
+      "position_error_m": 0.0015313666185807653,
+      "tangent_error_rad": 0.8883129452571926,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 24,
+      "objective_value": 0.1149705519920097,
+      "jacobian_condition": 130754.58946618994,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.230348451905172,
+      "minimum_state_margin": 0.005500907711570503,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.002875715546665886,
+      "delta_insertion_m": 0.0003444559064464947,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 23,
+      "s_m": 0.01850000000000001,
+      "q_rad": [
+        -0.8364503828179578,
+        -1.8790809863449849,
+        -1.7264755196443902,
+        -1.1307418518573102,
+        1.5666487488939551,
+        -2.053052486586009
+      ],
+      "insertion_m": 0.05483797223289007,
+      "magnet_pose6": [
+        0.40789892181197795,
+        -0.7155582033605989,
+        -0.03962700034025296,
+        -3.0824429150876664,
+        0.5502523440562817,
+        0.03565736022459414
+      ],
+      "tip_position_m": [
+        0.6157700089597382,
+        -0.7181535148971857,
+        -0.03986171262243317
+      ],
+      "tip_tangent": [
+        -0.9986521086022578,
+        0.05132938162454901,
+        -0.0076980884838920806
+      ],
+      "desired_position_m": [
+        0.614264724924516,
+        -0.7180874588635691,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.599999999999986,
+        0.8000000000000106,
+        0.0
+      ],
+      "position_error_m": 0.0015068008581495076,
+      "tangent_error_rad": 0.875966444853133,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 24,
+      "objective_value": 0.1113044770727268,
+      "jacobian_condition": 119930.62307050041,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.230132820593577,
+      "minimum_state_margin": 0.005162027767109931,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.002810412631262584,
+      "delta_insertion_m": 0.0003388799444605725,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 24,
+      "s_m": 0.01900000000000001,
+      "q_rad": [
+        -0.834533599115761,
+        -1.878325684697138,
+        -1.7272549409743236,
+        -1.13189246548742,
+        1.5678010547355825,
+        -2.0532490862159563
+      ],
+      "insertion_m": 0.05517299239741392,
+      "magnet_pose6": [
+        0.4090011145874454,
+        -0.7135432992088252,
+        -0.03962699996963681,
+        -3.081430444132141,
+        0.5467309749127036,
+        0.036006747222009514
+      ],
+      "tip_position_m": [
+        0.6154524363674382,
+        -0.7177670248851453,
+        -0.03986086887963455
+      ],
+      "tip_tangent": [
+        -0.9979519775743781,
+        0.06351078986261532,
+        -0.007630860135970617
+      ],
+      "desired_position_m": [
+        0.613964724924516,
+        -0.717687458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.5999999999999822,
+        0.8000000000000134,
+        0.0
+      ],
+      "position_error_m": 0.0014899148920690661,
+      "tangent_error_rad": 0.8637646777593507,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 24,
+      "objective_value": 0.10881479615231669,
+      "jacobian_condition": 110942.52094898217,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.22993622096363,
+      "minimum_state_margin": 0.0048270076025860795,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.002746344814975277,
+      "delta_insertion_m": 0.00033502016452385125,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 25,
+      "s_m": 0.01950000000000001,
+      "q_rad": [
+        -0.832567253660527,
+        -1.8776506292807484,
+        -1.7279455290845782,
+        -1.1329637308601932,
+        1.568914518469088,
+        -2.0534231281664677
+      ],
+      "insertion_m": 0.055505546202652044,
+      "magnet_pose6": [
+        0.410182121056511,
+        -0.711592531382182,
+        -0.03962699729387581,
+        -3.080506112640022,
+        0.5431871736422741,
+        0.036289946696614325
+      ],
+      "tip_position_m": [
+        0.6151409536232202,
+        -0.717380426320899,
+        -0.039859709657513794
+      ],
+      "tip_tangent": [
+        -0.9971154298566016,
+        0.07552341788607593,
+        -0.007552012492701108
+      ],
+      "desired_position_m": [
+        0.613664724924516,
+        -0.717287458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.5999999999999822,
+        0.8000000000000134,
+        0.0
+      ],
+      "position_error_m": 0.0014792433683516394,
+      "tangent_error_rad": 0.8517226258843652,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 28,
+      "objective_value": 0.10725177739063618,
+      "jacobian_condition": 103248.0458980997,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.229762179013118,
+      "minimum_state_margin": 0.004494453797347954,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0026864154160914397,
+      "delta_insertion_m": 0.0003325538052381255,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 26,
+      "s_m": 0.02000000000000001,
+      "q_rad": [
+        -0.8305281275214215,
+        -1.8770526813002757,
+        -1.728545111200385,
+        -1.1339921003709221,
+        1.569923223978978,
+        -2.0535756281762914
+      ],
+      "insertion_m": 0.055836746037243624,
+      "magnet_pose6": [
+        0.4114202256768971,
+        -0.7097073151480863,
+        -0.03962700037001721,
+        -3.079708422494173,
+        0.5395873767353034,
+        0.036609055160945876
+      ],
+      "tip_position_m": [
+        0.6148343620131769,
+        -0.7169937304703575,
+        -0.03985673433608246
+      ],
+      "tip_tangent": [
+        -0.9961528892069579,
+        0.0873174197675893,
+        -0.007422232127931024
+      ],
+      "desired_position_m": [
+        0.613364724924516,
+        -0.716887458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.5999999999999821,
+        0.8000000000000135,
+        0.0
+      ],
+      "position_error_m": 0.0014736009315093894,
+      "tangent_error_rad": 0.8398887418336053,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 26,
+      "objective_value": 0.10642339441134313,
+      "jacobian_condition": 96455.65583328261,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.229609679003294,
+      "minimum_state_margin": 0.004163253962756373,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0026407125594061632,
+      "delta_insertion_m": 0.00033119983459158064,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 27,
+      "s_m": 0.02050000000000001,
+      "q_rad": [
+        -0.8284265665938533,
+        -1.8765584080311997,
+        -1.729033283843895,
+        -1.1348913508639664,
+        1.5709290707417836,
+        -2.0537044783911753
+      ],
+      "insertion_m": 0.0561675039440865,
+      "magnet_pose6": [
+        0.4127885387673141,
+        -0.7078965529548965,
+        -0.039627000365019927,
+        -3.0790041840234568,
+        0.5359469041474828,
+        0.036767126119938834
+      ],
+      "tip_position_m": [
+        0.6145317091384055,
+        -0.716607080896475,
+        -0.03985608530403513
+      ],
+      "tip_tangent": [
+        -0.9950636245968492,
+        0.09896616518097985,
+        -0.007353988955109617
+      ],
+      "desired_position_m": [
+        0.613064724924516,
+        -0.716487458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.5999999999999819,
+        0.8000000000000136,
+        0.0
+      ],
+      "position_error_m": 0.0014719886141098255,
+      "tangent_error_rad": 0.82818891780891,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 24,
+      "objective_value": 0.10617931030399679,
+      "jacobian_condition": 90282.23173615563,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.229480828788411,
+      "minimum_state_margin": 0.0038324960559135007,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0025954110395154384,
+      "delta_insertion_m": 0.0003307579068428726,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 28,
+      "s_m": 0.02100000000000001,
+      "q_rad": [
+        -0.8262583582264112,
+        -1.8761885738799502,
+        -1.7293907493095027,
+        -1.13561471658641,
+        1.5719697626281357,
+        -2.0538074927269845
+      ],
+      "insertion_m": 0.05649852830592306,
+      "magnet_pose6": [
+        0.4143303962852365,
+        -0.7061706632802159,
+        -0.03962700036321448,
+        -3.0783922189367043,
+        0.5322624996260297,
+        0.036672283128656426
+      ],
+      "tip_position_m": [
+        0.6142321616040307,
+        -0.7162203989782643,
+        -0.03985652964192803
+      ],
+      "tip_tangent": [
+        -0.9938644163446138,
+        0.1103635504257077,
+        -0.00730812297464421
+      ],
+      "desired_position_m": [
+        0.6127647249245161,
+        -0.716087458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.5999999999999955,
+        0.8000000000000035,
+        0.0
+      ],
+      "position_error_m": 0.0014735753486885574,
+      "tangent_error_rad": 0.8167285077514955,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 24,
+      "objective_value": 0.10639624694995224,
+      "jacobian_condition": 84529.9157350821,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.229377814452602,
+      "minimum_state_margin": 0.003501471694076941,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0025656570127913832,
+      "delta_insertion_m": 0.0003310243618365599,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 29,
+      "s_m": 0.021500000000000012,
+      "q_rad": [
+        -0.8239736585415417,
+        -1.8759399841016153,
+        -1.729608476823589,
+        -1.1362394494069956,
+        1.5729265769766416,
+        -2.0538759882804576
+      ],
+      "insertion_m": 0.056830418707241336,
+      "magnet_pose6": [
+        0.4160103192186324,
+        -0.7045266865753597,
+        -0.03962700036873412,
+        -3.077935673997609,
+        0.5284768140485219,
+        0.0365194289707896
+      ],
+      "tip_position_m": [
+        0.6139350375062488,
+        -0.7158338601489304,
+        -0.039854286056793
+      ],
+      "tip_tangent": [
+        -0.9925591404947384,
+        0.12155134238652548,
+        -0.007184969337438101
+      ],
+      "desired_position_m": [
+        0.612464724924516,
+        -0.715687458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.6000000000000143,
+        0.7999999999999893,
+        0.0
+      ],
+      "position_error_m": 0.0014777434993449023,
+      "tangent_error_rad": 0.8054641896927921,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 87,
+      "objective_value": 0.10699087878835864,
+      "jacobian_condition": 79169.68683156797,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.229309318899128,
+      "minimum_state_margin": 0.0031695812927586622,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.002576728785455554,
+      "delta_insertion_m": 0.00033189040131827857,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 30,
+      "s_m": 0.022000000000000013,
+      "q_rad": [
+        -0.8215823833108068,
+        -1.875818295106027,
+        -1.7296843606527499,
+        -1.1367326578854158,
+        1.57382663812438,
+        -2.0539161040685054
+      ],
+      "insertion_m": 0.05716355974325812,
+      "magnet_pose6": [
+        0.41784517765126666,
+        -0.7029712313088572,
+        -0.03962700037002054,
+        -3.0776297896573723,
+        0.5245947629744103,
+        0.036245879916507295
+      ],
+      "tip_position_m": [
+        0.6136398728205766,
+        -0.7154472947808221,
+        -0.039851904593548315
+      ],
+      "tip_tangent": [
+        -0.9911576807547476,
+        0.13250161019639034,
+        -0.00705515245998129
+      ],
+      "desired_position_m": [
+        0.612164724924516,
+        -0.715287458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.6000000000000227,
+        0.799999999999983,
+        0.0
+      ],
+      "position_error_m": 0.0014839782902561253,
+      "tangent_error_rad": 0.7944239140469489,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 30,
+      "objective_value": 0.10787873795931363,
+      "jacobian_condition": 74073.59133553272,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.22926920311108,
+      "minimum_state_margin": 0.0028364402567418803,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.002606479953041255,
+      "delta_insertion_m": 0.0003331410360167819,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 31,
+      "s_m": 0.022500000000000013,
+      "q_rad": [
+        -0.819067821677066,
+        -1.875830098630916,
+        -1.7296080270294656,
+        -1.1371031884637455,
+        1.5746447694639185,
+        -2.053906947157832
+      ],
+      "insertion_m": 0.05749834433483021,
+      "magnet_pose6": [
+        0.41983853394187626,
+        -0.7015070152510011,
+        -0.03962699734836611,
+        -3.0774897251645252,
+        0.52062424342501,
+        0.03588212628810835
+      ],
+      "tip_position_m": [
+        0.6133461815307395,
+        -0.7150607181031106,
+        -0.039848923182867244
+      ],
+      "tip_tangent": [
+        -0.9896682299106797,
+        0.14320995295661174,
+        -0.006906813999750945
+      ],
+      "desired_position_m": [
+        0.611864724924516,
+        -0.714887458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.6000000000000285,
+        0.7999999999999787,
+        0.0
+      ],
+      "position_error_m": 0.0014918002549363335,
+      "tangent_error_rad": 0.78361166066742,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 27,
+      "objective_value": 0.10900799462658611,
+      "jacobian_condition": 69282.05868611333,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.229278360021754,
+      "minimum_state_margin": 0.0025016556651697858,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0026712734795131072,
+      "delta_insertion_m": 0.00033478459157209456,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 32,
+      "s_m": 0.023000000000000013,
+      "q_rad": [
+        -0.8164075203212968,
+        -1.8760387356919048,
+        -1.7292817577410111,
+        -1.137439751645401,
+        1.5753008735892386,
+        -2.053891582231149
+      ],
+      "insertion_m": 0.05783466786239519,
+      "magnet_pose6": [
+        0.4219856588361617,
+        -0.7001649021000423,
+        -0.0396269982737158,
+        -3.0775607481357246,
+        0.5164669548592639,
+        0.03557072331601065
+      ],
+      "tip_position_m": [
+        0.6130533833844117,
+        -0.7146788778287615,
+        -0.0398461959895246
+      ],
+      "tip_tangent": [
+        -0.9881224549252534,
+        0.15351942572556113,
+        -0.006767569533031714
+      ],
+      "desired_position_m": [
+        0.611564724924516,
+        -0.714487458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.6000000000000192,
+        0.7999999999999857,
+        0.0
+      ],
+      "position_error_m": 0.0015012115633921072,
+      "tangent_error_rad": 0.7731861852035713,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 42,
+      "objective_value": 0.11032397700530723,
+      "jacobian_condition": 64729.129263764735,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.2292937249484375,
+      "minimum_state_margin": 0.0021653321376048085,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0027876814478692336,
+      "delta_insertion_m": 0.0003363235275649773,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 33,
+      "s_m": 0.023500000000000014,
+      "q_rad": [
+        -0.8135303744388998,
+        -1.876379561717615,
+        -1.728823317266106,
+        -1.1375405659000166,
+        1.5759004909596606,
+        -2.053824907615455
+      ],
+      "insertion_m": 0.058173519396658595,
+      "magnet_pose6": [
+        0.4244000222503799,
+        -0.6988956511002131,
+        -0.03962700036995748,
+        -3.077858449316102,
+        0.5120849874019704,
+        0.03502829928308562
+      ],
+      "tip_position_m": [
+        0.6127620201016301,
+        -0.7142879762487321,
+        -0.03984201246318916
+      ],
+      "tip_tangent": [
+        -0.9864733007888387,
+        0.1637897959920023,
+        -0.006582519249624571
+      ],
+      "desired_position_m": [
+        0.611264724924516,
+        -0.7140874588635691,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.6000000000000069,
+        0.7999999999999949,
+        0.0
+      ],
+      "position_error_m": 0.0015110454135744422,
+      "tangent_error_rad": 0.7627831745592183,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 65,
+      "objective_value": 0.1118230311424689,
+      "jacobian_condition": 60330.30363538879,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.229360399564131,
+      "minimum_state_margin": 0.001826480603341403,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.002996405928216412,
+      "delta_insertion_m": 0.0003388515342634055,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 34,
+      "s_m": 0.024000000000000014,
+      "q_rad": [
+        -0.8104550653361657,
+        -1.8769176783539376,
+        -1.728123932344152,
+        -1.1375447036960664,
+        1.5763023829403213,
+        -2.0537181214302325
+      ],
+      "insertion_m": 0.05851483370039655,
+      "magnet_pose6": [
+        0.42701099299238765,
+        -0.6977555727510298,
+        -0.03962697424562406,
+        -3.0784311088753875,
+        0.5074946193392422,
+        0.03450541142924174
+      ],
+      "tip_position_m": [
+        0.6124705217838141,
+        -0.7139005035198451,
+        -0.03983815672997757
+      ],
+      "tip_tangent": [
+        -0.9847879338349149,
+        0.17364234205836362,
+        -0.006407996383080767
+      ],
+      "desired_position_m": [
+        0.6109647249245159,
+        -0.713687458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.5999999999999975,
+        0.8000000000000018,
+        0.0
+      ],
+      "position_error_m": 0.0015212651585372742,
+      "tangent_error_rad": 0.7527865151417036,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 33,
+      "objective_value": 0.11337312027461777,
+      "jacobian_condition": 56123.487122219,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.229467185749353,
+      "minimum_state_margin": 0.0014851662996034493,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.003226324911649853,
+      "delta_insertion_m": 0.00034131430373795374,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 35,
+      "s_m": 0.024500000000000015,
+      "q_rad": [
+        -0.8071737458842931,
+        -1.877652777468751,
+        -1.7272111762072222,
+        -1.1372901498861918,
+        1.576595476572232,
+        -2.0535381893214897
+      ],
+      "insertion_m": 0.05885892251505041,
+      "magnet_pose6": [
+        0.42990679775880764,
+        -0.6967537184700255,
+        -0.03962696299631058,
+        -3.079283979399552,
+        0.5027365276731703,
+        0.0337495464306539
+      ],
+      "tip_position_m": [
+        0.6121784803680949,
+        -0.7135148394153051,
+        -0.03983407423379632
+      ],
+      "tip_tangent": [
+        -0.9830854605690873,
+        0.1830416712085697,
+        -0.006222846522245795
+      ],
+      "desired_position_m": [
+        0.610664724924516,
+        -0.713287458863569,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.5999999999999883,
+        0.8000000000000089,
+        0.0
+      ],
+      "position_error_m": 0.0015313128201394,
+      "tangent_error_rad": 0.7432331729945836,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 46,
+      "objective_value": 0.1149550609432266,
+      "jacobian_condition": 52233.86475492062,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.2296471178580965,
+      "minimum_state_margin": 0.0011410774849495847,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.003510502656641186,
+      "delta_insertion_m": 0.00034408881465386454,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    },
+    {
+      "node_index": 36,
+      "s_m": 0.024639992104959842,
+      "q_rad": [
+        -0.8050796306006158,
+        -1.8786096697611703,
+        -1.7260598643817926,
+        -1.1367206106719323,
+        1.576138433559146,
+        -2.0532904948176856
+      ],
+      "insertion_m": 0.05915797172384115,
+      "magnet_pose6": [
+        0.4318984641551695,
+        -0.696765615293962,
+        -0.03962700035516453,
+        -3.0805915696618795,
+        0.5000172274340032,
+        0.03327013216795255
+      ],
+      "tip_position_m": [
+        0.6118962695998525,
+        -0.7133738406391312,
+        -0.03983425335258631
+      ],
+      "tip_tangent": [
+        -0.9826903422405394,
+        0.18515322043942448,
+        -0.0061624855441233
+      ],
+      "desired_position_m": [
+        0.6105807296615401,
+        -0.7131754651796012,
+        -0.03987604439999461
+      ],
+      "desired_tangent": [
+        -0.5999999999999857,
+        0.8000000000000108,
+        0.0
+      ],
+      "position_error_m": 0.0013310689853957209,
+      "tangent_error_rad": 0.7410846150451749,
+      "feasible": true,
+      "solver_success": true,
+      "termination_reason": "scipy_slsqp_status_0: Optimization terminated successfully; exclusion_jacobian=z_floor_or_base_only; fresh_postvalidated_and_committed",
+      "function_evaluations": 25,
+      "objective_value": 0.08683309998926039,
+      "jacobian_condition": 49036.59421318063,
+      "jacobian_effective_rank": 5,
+      "minimum_joint_margin_rad": 4.2298948123619,
+      "minimum_state_margin": 0.0008420282761588474,
+      "minimum_clearance_m": null,
+      "contact_active": false,
+      "source_magnet_lumen_distance_m": null,
+      "source_magnet_lumen_exclusion_radius_m": null,
+      "source_magnet_lumen_margin_m": null,
+      "source_magnet_lumen_segment_index": -1,
+      "source_magnet_lumen_constraint_satisfied": true,
+      "delta_q_norm_rad": 0.0026872097796043506,
+      "delta_insertion_m": 0.0002990492087907373,
+      "attempt_count": 1,
+      "chain_rule_relative_error": null
+    }
+  ]
+}

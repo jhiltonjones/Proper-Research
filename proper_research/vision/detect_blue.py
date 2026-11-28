@@ -25,9 +25,33 @@ VESSEL_LUMEN_FILE = "/home/jack/Proper-Research/vessel_lumen_robot_frame.json"
 # two-point estimate); the new value agrees with it to ~0.4% once measured
 # via the same (diagonal, not naively-averaged) method, so this is a
 # precision refinement, not a correction of a real error.
-_DEFAULT_KNOWN_CALIBRATION_DISTANCE_MM = 80.62257748298549
+# RECALIBRATED 2026-11-25: overhead camera physically moved (raised),
+# invalidating the value above. Re-clicked fresh via
+# proper_research.vision.green_points and measured the two markers'
+# real separation directly as 30.0mm (not back-solved/inferred). Must
+# stay in sync with state_stream.py's StateStreamConfig.
+# known_calibration_distance_mm and robotics_frame_measurement_
+# validation.py's own copy -- see those files' own history comments.
+_DEFAULT_KNOWN_CALIBRATION_DISTANCE_MM = 30.0
 _DEFAULT_SAVED_AXIS_CONVENTION = "image_cartesian"
-_DEFAULT_POSITIVE_AXIS_SIGNS = (-1.0, 1.0)
+# 2026-11-25 fix: camera was physically moved (raised) this session. Direct
+# evidence (plot of the digitized vessel + source magnet + initial beam tip,
+# all computed from the SAME p0/joints via the real solver's own forward
+# kinematics -- vision-independent) showed the vessel landing on the
+# OPPOSITE side of the beam base from where the magnet/tip actually are:
+# robot kinematics alone (no vision) confirm insertion moves the tip in -X,
+# while the vision-derived vessel geometry progressed in +X. Flipped the
+# X sign so a vessel digitized from the new camera position lands on the
+# correct side. This ALSO affects live tip tracking (NewFrameTipMapper
+# uses the same sign) -- verify live tracking independently (camera
+# overlay / insertion-length check) before trusting a hardware run.
+# 2026-11-26 fix: the X-sign fix above only re-verified X. Direct live
+# evidence (commanded motion vs model-Jacobian prediction vs camera-
+# measured tip motion, vessel_s25start_contact_condition_A run
+# 20261126T094008Z) shows Y's sign is ALSO wrong -- flipped to match. See
+# state_stream.py's StateStreamConfig.saved_axis_signs_for_positive_beam_xy
+# for the full evidence.
+_DEFAULT_POSITIVE_AXIS_SIGNS = (1.0, -1.0)
 _DEFAULT_BEAM_AXIAL_AXIS_R = (-1.0, 0.0, 0.0)
 _DEFAULT_BEAM_PLANE_NORMAL_AXIS_R = (0.0, 0.0, -1.0)
 _DEFAULT_T_ROBOT_BEAM_POSE6 = (
@@ -303,7 +327,7 @@ def resample_polyline_by_arclength_preserve_vertices(points, samples_per_segment
 
     return [tuple(map(float, p)) for p in out]
 def load_roi_box(path):
-    if not os.path.exists(path):
+    if path is None or not os.path.exists(path):
         return None
     with open(path, "r") as f:
         data = json.load(f)
@@ -684,11 +708,20 @@ def draw_manual_vessel_boundaries_with_origin_and_axis(
 
         cv2.putText(
             vis,
-            "b=base | a=axis/ref | l=left | r=right | m=center | 1=centerline mode | 2=boundary mode | 0=auto | z=undo | c=clear | s=save | q=quit""b=base | a=axis/ref | l=left | r=right | m=center | 1=centerline mode | 2=boundary mode | 0=auto | z=undo | c=clear | s=save | q=quit",
+            "b=base | a=axis/ref | l=left | r=right | m=center | 1=centerline mode | 2=boundary mode | 0=auto | z=undo | c=clear | s=save | q=quit",
             (10, 48),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.42,
             (255, 255, 255),
+            1,
+        )
+        cv2.putText(
+            vis,
+            "+X REF point: click BEHIND the base, AWAY from the vessel/insertion direction (not toward it)",
+            (10, 96),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.42,
+            (0, 255, 255),
             1,
         )
         cv2.putText(
@@ -1405,10 +1438,18 @@ if __name__ == "__main__":
         # Legacy workflow: (re)calibrate the BEAM's own frame. Only run this
         # if the beam-base markers/camera have moved and manual_vessel_boundaries.json
         # itself needs rebuilding -- NOT for digitising a new vessel.
+        # 2026-11-25: added --no-roi. blue_roi_box.json is itself a STALE,
+        # camera-position-dependent crop -- after the camera moves, the beam
+        # base can land entirely outside that old crop, making it physically
+        # impossible to click (confirmed live: user could not select the
+        # base after a camera move with the old ROI still in effect). Pass
+        # --no-roi to see the full, uncropped frame instead. Normal
+        # (ROI-cropped) behaviour is unchanged when this flag is omitted.
+        _beam_frame_roi_path = None if "--no-roi" in sys.argv else "blue_roi_box.json"
         manual = draw_manual_vessel_boundaries_with_origin_and_axis(
             image_filename="focused_image.jpg",
             save_path=MANUAL_VESSEL_BOUNDARY_FILE,
-            blue_roi_path="blue_roi_box.json",
+            blue_roi_path=_beam_frame_roi_path,
         )
     else:
         # Default: digitise a vessel's lumen for the offline planner, in the

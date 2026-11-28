@@ -425,7 +425,9 @@ def analyse(out_dir: Path):
         import matplotlib.pyplot as plt
     except Exception:
         return
-    bp = np.array([BEAM_BASE_XYZ_M[0], BEAM_BASE_XYZ_M[1], -0.016567])
+    # 2026-11-25 fix: Z was hardcoded to -0.016567, a stale pre-recalibration
+    # value -- same bug already fixed elsewhere this session.
+    bp = np.array([BEAM_BASE_XYZ_M[0], BEAM_BASE_XYZ_M[1], float(BEAM_BASE_XYZ_M[2])])
     u = np.array([-1.0, 0.0, 0.0]); v = np.array([0.0, 1.0, 0.0])
     col = {"inv": "tab:blue", "lti": "tab:orange", "ltv": "tab:red", "tf": "tab:green",
            "inv_ltv": "tab:purple"}

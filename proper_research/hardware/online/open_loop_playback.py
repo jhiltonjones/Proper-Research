@@ -252,7 +252,9 @@ def analyse(out_dir: Path, compare_dir: Path | None):
     if not rows:
         print("no usable results")
         return
-    bp = np.array([BEAM_BASE_XYZ_M[0], BEAM_BASE_XYZ_M[1], -0.016567])
+    # 2026-11-25 fix: Z was hardcoded to -0.016567, a stale pre-recalibration
+    # value -- same bug already fixed elsewhere this session.
+    bp = np.array([BEAM_BASE_XYZ_M[0], BEAM_BASE_XYZ_M[1], float(BEAM_BASE_XYZ_M[2])])
     u = np.array([-1.0, 0.0, 0.0]); v = np.array([0.0, 1.0, 0.0])
 
     print(f"\n{'run':22s} {'rms':>7s} {'mean':>7s} {'max':>7s} {'p95':>7s} {'hold':>7s} {'final':>7s}   [mm]")

@@ -149,6 +149,46 @@ class StagewiseTaskNullspaceDelayAwareMPC(dam.DelayAwareBeamOutputTrackingMPC):
         )
         hessian = base_hessian + 2.0 * (G.T @ self.Qpbar @ G)
         linear = base_linear + 2.0 * (G.T @ self.Qpbar @ constant_error)
+        # 2026-11-27 fix: this override completely reimplements the base
+        # class's _dynamic_qp_terms_exec without calling super(), so it was
+        # silently dropping every optional preference term the base class
+        # adds (magnet_exclusion_clearance, magnet_workspace_clearance,
+        # magnetic_force_preference, dipole_alignment) -- confirmed live: a
+        # vessel run through InsertionAnchoredTaskNullspaceMPC (nullspace_
+        # r700) with --dipole-alignment-weight 1.0 vs 50.0 produced
+        # IDENTICAL commanded trajectories (measured dipole-to-beam-base
+        # angle trajectory bit-for-bit indistinguishable in shape), proving
+        # the weight never reached the solved QP even though it correctly
+        # reached self._dipole_align_weight via __init__ -- the exact same
+        # bug class as the 2026-11-18/2026-11-24 magnet_exclusion/magnet_
+        # workspace fixes in this same controller family, just one layer
+        # deeper (constructor wiring was fixed; this QP-assembly override
+        # was missed). Mirrors delay_aware_mpc.py's base _dynamic_qp_terms_
+        # exec lines ~1270-1293 exactly.
+        if self._magnet_clear_gain:
+            clear_hessian, clear_linear = self._magnet_exclusion_clearance_qp_terms(
+                x_exec=x_exec, control_index=control_index,
+            )
+            hessian = hessian + clear_hessian
+            linear = linear + clear_linear
+        if self._magnet_ws_clear_gain:
+            ws_clear_hessian, ws_clear_linear = self._magnet_workspace_clearance_qp_terms(
+                x_exec=x_exec, control_index=control_index,
+            )
+            hessian = hessian + ws_clear_hessian
+            linear = linear + ws_clear_linear
+        if self._force_pref_lambda_F or self._force_pref_lambda_tau:
+            force_pref_hessian, force_pref_linear = self._magnetic_force_preference_qp_terms(
+                x_exec=x_exec, control_index=control_index,
+            )
+            hessian = hessian + force_pref_hessian
+            linear = linear + force_pref_linear
+        if self._dipole_align_weight:
+            dipole_hessian, dipole_linear = self._dipole_alignment_preference_qp_terms(
+                x_exec=x_exec, control_index=control_index,
+            )
+            hessian = hessian + dipole_hessian
+            linear = linear + dipole_linear
         hessian = 0.5 * (hessian + hessian.T)
         hessian = hessian + float(self.config.hessian_regularization) * np.eye(self.nu)
         return hessian, linear, {

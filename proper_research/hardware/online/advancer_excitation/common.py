@@ -68,9 +68,12 @@ def length_plan_from_plan_dir(plan_dir: str) -> LengthPlan:
     return LengthPlan(L_min_m=float(L.min()), L_max_m=float(L.max()), representative_rate_m_s=rate)
 
 
-# X/Y from the single canonical rig_calibration.py source; this file's own
-# Z (-0.016567) predates and differs from the unraised-rig default there.
-PIVOT_XYZ = np.array([BEAM_BASE_XYZ_M[0], BEAM_BASE_XYZ_M[1], -0.016567])   # StateStreamConfig.T_robot_beam_pose6[:3]
+# 2026-11-25 fix: X/Y already read live from the single canonical
+# rig_calibration.py source; Z was hardcoded to -0.016567, a stale
+# pre-recalibration value -- same bug already fixed in detect_blue.py's
+# _DEFAULT_T_ROBOT_BEAM_POSE6 and advancer_excitation/measure_l0.py's own
+# PIVOT_XYZ this session, just a live duplicate here that was missed.
+PIVOT_XYZ = np.array([BEAM_BASE_XYZ_M[0], BEAM_BASE_XYZ_M[1], float(BEAM_BASE_XYZ_M[2])])   # StateStreamConfig.T_robot_beam_pose6[:3]
 AXIAL_DIR_R = np.array([-1.0, 0.0, 0.0])                 # StateStreamConfig.beam_axial_axis_R
 
 

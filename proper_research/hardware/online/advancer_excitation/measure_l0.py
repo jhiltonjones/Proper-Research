@@ -34,9 +34,14 @@ from proper_research.hardware.online.messages import now_monotonic
 from proper_research.hardware.online.state_stream import NewFrameTipMapper, StateStreamConfig
 from proper_research.rig_calibration import BEAM_BASE_XYZ_M
 
-# X/Y from the single canonical rig_calibration.py source; this file's own
-# Z (-0.016567) predates and differs from the unraised-rig default there.
-PIVOT_XYZ = np.array([BEAM_BASE_XYZ_M[0], BEAM_BASE_XYZ_M[1], -0.016567])  # StateStreamConfig.T_robot_beam_pose6[:3]
+# 2026-11-25 fix: X/Y already read live from the single canonical
+# rig_calibration.py source; Z was hardcoded to -0.016567, a stale
+# pre-recalibration value that predates and differs from BEAM_BASE_XYZ_M's
+# own Z -- the exact same bug already found and fixed in detect_blue.py's
+# _DEFAULT_T_ROBOT_BEAM_POSE6 this session, just a live duplicate here that
+# was missed at the time. Now reads BEAM_BASE_XYZ_M[2] like the other two
+# axes, so this stays correct across any future beam-base recalibration.
+PIVOT_XYZ = np.array([BEAM_BASE_XYZ_M[0], BEAM_BASE_XYZ_M[1], float(BEAM_BASE_XYZ_M[2])])  # StateStreamConfig.T_robot_beam_pose6[:3]
 
 # 2026-11-17 empirical affine correction: true_mm = a*raw_mm + b.
 #
@@ -99,13 +104,41 @@ _AFFINE_CORRECTION_B = 1.535419
 
 def apply_affine_insertion_correction(raw_mm: float) -> float:
     """Map a raw ||tip-PIVOT_XYZ|| chord-length reading (mm) to the empirical
-    true-length estimate. See the fit derivation in the comment above."""
+    true-length estimate fit above. SUPERSEDED as of 2026-11-28 -- kept only
+    for historical reference, no longer called by `measure_l_mm` below.
+
+    2026-11-28: confirmed directly, via the full nonlinear contact-model
+    prediction compared against a live camera tip reading at a near-zero-
+    bending shallow insertion (~25mm, Y/Z error ~0 so chord==arc exactly,
+    ruling out any bending-related approximation): the model's own
+    forward_output matches the RAW, UNCORRECTED chord ||tip-PIVOT_XYZ|| to
+    0.54mm, while matching this affine-corrected value to only ~5.2mm. The
+    correction's premise (a residual 3D pivot-location error, fit from 3
+    ruler-measured points under the calibration_points.json in effect on
+    2026-09-14) is evidently stale or was itself miscalibrated -- applying
+    it now actively moves a correct raw reading AWAY from ground truth
+    rather than toward it. Do not re-enable without a fresh, independently
+    re-derived fit validated the same way (compare against the live
+    contact-model prediction at a confirmed-straight, near-zero-bending
+    insertion) -- see check_predicted_vs_actual_tip.py --insertion-offset-mm
+    for that validation harness."""
     return _AFFINE_CORRECTION_A * raw_mm + _AFFINE_CORRECTION_B
 
 
 def build_measurement_camera() -> tuple[CameraSource, NewFrameTipMapper]:
-    """The same production tip-only pipeline acquire.py uses, standalone."""
-    scfg = StateStreamConfig(exposure=29.0, marker_min_count=2, reconstruct_period_s=0.02)
+    """The same production tip-only pipeline acquire.py uses, standalone.
+
+    2026-11-26 fix: marker_max_count was left at StateStreamConfig's raw
+    default (4), while every other caller (the live MPC controller, this
+    session's check_predicted_vs_actual_tip.py) uses marker_max_count=2 via
+    raised_state_stream_config_factory -- confirmed by a direct field-by-
+    field config diff. The rig has had only 2 real markers since the middle
+    one was permanently removed (2026-09-29); allowing up to 4 here meant
+    this script's own detection could silently accept a spurious 3rd/4th
+    blob (reflection, shadow) that the production pipeline would correctly
+    reject, risking a different measurement for the same physical state.
+    """
+    scfg = StateStreamConfig(exposure=29.0, marker_min_count=2, marker_max_count=2, reconstruct_period_s=0.02)
     mapper = NewFrameTipMapper(scfg)
     camera = CameraSource(
         CameraConfig(
@@ -125,7 +158,14 @@ def build_measurement_camera() -> tuple[CameraSource, NewFrameTipMapper]:
 
 
 def measure_l_mm(camera: CameraSource, mapper: NewFrameTipMapper, *, n: int = 20, timeout_s: float = 20.0) -> np.ndarray:
-    """n fresh vision-measured insertion lengths (mm) from an already-started camera."""
+    """n fresh vision-measured insertion lengths (mm) from an already-started camera.
+
+    2026-11-28: returns the RAW ||tip-PIVOT_XYZ|| chord, no longer passed
+    through `apply_affine_insertion_correction` -- see that function's
+    docstring for the direct empirical confirmation (against the live
+    contact-model prediction) that the raw chord is what the model/offline
+    solver actually needs, and that the affine correction was moving
+    readings away from, not toward, ground truth."""
     L_mm = []
     deadline = now_monotonic() + timeout_s
     last_seq = -1
@@ -135,7 +175,7 @@ def measure_l_mm(camera: CameraSource, mapper: NewFrameTipMapper, *, n: int = 20
             last_seq = seq
             tip = np.asarray(est.tip_position_m, dtype=float)
             raw_mm = float(np.linalg.norm(tip - PIVOT_XYZ)) * 1e3
-            L_mm.append(apply_affine_insertion_correction(raw_mm))
+            L_mm.append(raw_mm)
         time.sleep(0.01)
     if not L_mm:
         raise RuntimeError(f"no tip detections within {timeout_s}s "

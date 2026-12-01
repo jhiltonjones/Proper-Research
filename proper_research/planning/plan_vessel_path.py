@@ -61,6 +61,19 @@ def _arguments() -> argparse.Namespace:
                          "default 50mm). Confirmed this vessel's true end needs "
                          "~64.5mm via insertion-synchronised tracking; only raise "
                          "this if the advancer/beam hardware genuinely supports it.")
+    p.add_argument("--contact", dest="contact", action="store_true", default=True,
+                    help="use the contact-aware model (default on) -- the real digitized "
+                         "wall is actually wired into the lumen_query either way (that is "
+                         "this script's whole point vs. plan_shape_path.py's permissive "
+                         "placeholder); this flag controls whether the PLANT/beam model "
+                         "itself can represent a wall contact force at all "
+                         "(build_vessel_planning_context's plant_contact kwarg).")
+    p.add_argument("--no-contact", dest="contact", action="store_false",
+                    help="solve with the free-space (no wall contact force) beam model, "
+                         "for a direct contact-vs-no-contact comparison on the same vessel "
+                         "geometry -- matches the --contact/--no-contact convention already "
+                         "used by run_mpc_delay_aware_vessel.py / "
+                         "run_inverse_jacobian_online_vessel.py.")
     p.add_argument("--jacobian-mode", choices=("fast", "accurate"), default="fast",
                     help="2026-11-24 fix: this flag was previously missing entirely -- "
                          "build_vessel_planning_context() always ran with its own "
@@ -132,8 +145,10 @@ def main() -> None:
                 args.insertion_max_mm * 1.0e-3 if args.insertion_max_mm is not None else None
             ),
             jacobian_mode=args.jacobian_mode,
+            plant_contact=args.contact,
         )
     )
+    print(f"[vessel] plant_contact={args.contact}")
     out_root = Path(args.output_root or out_root)
     out_root.mkdir(parents=True, exist_ok=True)
 
@@ -164,6 +179,8 @@ def main() -> None:
     }
     shared["tangent_tolerance_rad"] = math.radians(min(args.tangent_tolerance_deg, 179.95))
     shared["position_tolerance_m"] = args.position_tolerance_mm * 1.0e-3
+    if "require_contact_model" in shared:
+        shared["require_contact_model"] = args.contact
     # The beam's resting tip is 23.75mm from this vessel's literal digitized
     # entrance (centreline[0]) -- confirmed too far for an instant lateral
     # correction at near-zero insertion (every attempt to force node 0 to
@@ -317,7 +334,7 @@ def main() -> None:
             stagnation_function_evaluations=4000,
             dense_validation_enabled=True,
             compute_node_jacobian_diagnostics=False,
-            require_contact_model=True,
+            require_contact_model=args.contact,
             insertion_non_decreasing=False,
             fix_initial_state=True,
         )

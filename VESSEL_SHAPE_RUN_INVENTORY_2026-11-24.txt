@@ -379,11 +379,33 @@ Condition A (N15, scheduled Jacobian, --input-penalty planned), n=7 attempts:
 Condition A_N6 (N6, scheduled, planned), n=3: 141740Z RMSE=0.665mm, 144225Z RMSE=0.532mm,
   144415Z RMSE=0.599mm. mean=0.599+-0.054mm, all path_complete.
 
-Condition B (N15, FROZEN Jacobian), n=3, all path_complete or failed:
+Condition B (N15, FROZEN Jacobian), n=3, ALL FAIL (correction, see below):
   135432Z: tracking_error_exceeded(7.11>7.00mm), n=295, RMSE=2.328mm  [FAIL]
-  142334Z: path_complete, n=300, final=3.454mm (marginal pass), RMSE=1.392mm
+  142334Z: nominally path_complete, n=300, final=3.454mm, RMSE=1.392mm  [FAIL, see note]
   142657Z: tracking_error_exceeded(7.06>7.00mm), n=275, RMSE=2.044mm  [FAIL]
-  --> 2/3 hard fail, 1/3 marginal. mean RMSE=1.922+-0.392mm.
+  --> 3/3 fail. mean RMSE=1.922+-0.392mm (RMSE kept for comparability, but the
+      pass/fail count corrected -- see note).
+
+  NOTE on 142334Z, formerly logged as "1/3 marginal pass": inspected its
+  path_follow.jsonl tail on 2026-12-03 after the final_error_mm (3.454mm) ~=
+  max_error_mm (3.508mm) looked suspicious for a "pass" -- error_norm_mm rises
+  monotonically for the entire last 40+ ticks (2.17mm at tick 262 -> 3.45mm at
+  tick 299) with no peak/recovery, including during the terminal end-hold
+  phase where insertion_length_m is flat (~0.0367m, ticks 280-299) -- i.e. the
+  beam tip keeps drifting away from a STATIC held target, not catching up to
+  a moving one. All three B reps cross the 2.5-3mm error band at the same
+  insertion depth (~37-44mm) and all three error-accelerate sharply once past
+  it (135432Z: 96 ticks to go 2->3mm then only 6 ticks 3->4mm; 142657Z: 6
+  ticks 2->3mm then 9 ticks 3->4mm; 142334Z: 100 ticks 2->3mm, on the same
+  slow-accelerating trajectory, but reaches that depth later in absolute tick
+  count (268-281) than the other two (234-258), leaving only ~20 ticks before
+  the fixed 300-step path ends -- not enough for the same blow-up to finish
+  before the clock runs out. This is run-to-run timing variability (vision/
+  servo jitter shifting WHEN each run reaches the critical insertion depth),
+  not a difference in underlying stability: 142334Z is the same divergence
+  mechanism as the other two, censored by the path's fixed length rather than
+  genuinely converged/held. Treat condition B as 0/3 genuine completions on
+  this shape, not 1/3.
 
 Condition C (INV-7 reactive, virtual-boundary-hold gate), n=3, ALL FAIL:
   135809Z: tracking_error_exceeded(15.22>15.00mm), n=248, RMSE=5.412mm, virtual_boundary_hold_active on 94/248 ticks

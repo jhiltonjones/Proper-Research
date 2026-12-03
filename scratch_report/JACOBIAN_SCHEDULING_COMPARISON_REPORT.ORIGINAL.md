@@ -10,6 +10,7 @@ All reps capped at a maximum of 5 per cell, preferring successes; true `n` is re
 |---|---|---|---|---|---|---|---|
 | Zigzag | A (N15) | 3 | 3/3 | 0.549mm | — | — | — |
 | Zigzag | B (frozen) | 3 | 3/3 | 0.518mm | — | — | — |
+
 | Zigzag | C (INV-7) | 2 (of 3; 1 killed mid-run) | 2/2 | ~0.6mm | — | — | — |
 | Flower-smooth | A | 5 (of 9 valid) | 5/5 | 0.571mm | 0.226mm | 2.471mm | — |
 | Flower-smooth | B | 3 | 3/3 | — | 0.202mm | — | — |

@@ -1,0 +1,332 @@
+% =============================================================
+% Vessel contact-vs-no-contact results: free-space scheduled/
+% frozen/INV-7 comparison, vessel (contact + no-contact) A/B/C,
+% dipole-aligned vessel A/B/C, and a data-grounded mechanistic
+% account of why the contact-aware plant model outperforms the
+% no-contact model on the real vessel path. Standalone excerpt,
+% companion to methodology.tex and model_necessity_study.tex.
+% Written 2026-11-26 from the 2026-11-24/25 hardware campaign
+% (close_loop_logs/vessel_*_condition_{A,B,C}, condition_*_flower*,
+% condition_*_rect13x19p5_L035mm*, condition_*_flower_zigzag*) and
+% the Jacobian schedules of plans/vessel_NEW_2026-11-24_contact_
+% checkpointed_trunc540 and plans/vessel_NEW_2026-11-24_nocontact_
+% checkpointed_trunc_matched103.
+% =============================================================
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+
+\begin{document}
+
+\section{Scheduled vs.\ Frozen vs.\ Reactive Control, and the Contact-Model
+Necessity on the Real Vessel Path}
+\label{sec:vessel-contact-results}
+
+\subsection{Excluded run: condition C on the vessel-contact plan}
+\label{sec:vessel-c-exclusion}
+
+Across every shape and plant model in this campaign, condition C
+(the reactive inverse-Jacobian controller, \texttt{run\_inverse\_
+jacobian\_online\_vessel.py} / \texttt{run\_inv\_7dof\_delay\_aware.py},
+nullspace gain 0) fails outright: 0/3 on the rectangle, 0/3 on the
+flower, and 0/2 on the no-contact vessel plan. The vessel-contact
+plan's condition C, however, has one \texttt{path\_complete} run
+(\texttt{vessel\_contact\_condition\_C\_20261124T213735Z}, final error
+0.987\,mm) among nine attempts, the other eight failing either
+via \texttt{independent\_magnet\_z\_violated} (three attempts, at
+$z\in[0.4,3.1]$\,mm against the 0.3\,mm ceiling) or
+\texttt{tracking\_error\_exceeded} (five attempts, at
+$\approx$15.1\,mm against the 15.0\,mm cap). Per the experimenter's
+own account, this single successful run used a different TCP
+workspace bound than its eight siblings and is therefore not a fair
+comparison point against them.
+
+We checked this against every field recorded on disk. The INV-7
+runner does not write \texttt{controller\_metadata.json}; the only
+surviving configuration record is the \texttt{config} block embedded
+in each run's own \texttt{summary.json}. A field-by-field diff of
+that block between the successful run and each of the other eight
+found \emph{zero} differing keys, including the TCP/workspace fields
+\texttt{workspace\_xyz\_min\_m}\,=\,$[0.27,-0.88,0.17]$ and
+\texttt{workspace\_xyz\_max\_m}\,=\,$[0.66,-0.53,0.5]$, which are
+identical across all nine attempts. We also checked the three other
+INV-7 families that complete on at least one plan
+(zigzag, Section~\ref{sec:vessel-freespace-abc}) against their failing
+siblings (flower, rectangle) for the same contamination pattern and
+found none: all four INV-7 families share one workspace box each,
+consistently, across every attempt. The one parameter known to vary
+between manual INV-7 invocations in this project --
+\texttt{--magnet-protection} mode/margin -- is not recorded in either
+\texttt{summary.json} or any other on-disk artifact for this runner,
+so we cannot independently verify the claimed difference from logged
+data. We nonetheless exclude
+\texttt{vessel\_contact\_condition\_C\_20261124T213735Z} per the
+experimenter's direct report, which takes precedence over the absence
+of contradicting (or confirming) log evidence. With it excluded, the
+vessel-contact condition C becomes a clean 0/8, consistent with every
+other shape/plant combination's condition-C result except the zigzag
+exception discussed in Section~\ref{sec:vessel-freespace-abc}.
+
+\subsection{Free-space paths: scheduled (A) vs.\ frozen (B) vs.\
+reactive (C)}
+\label{sec:vessel-freespace-abc}
+
+\begin{table}[!t]
+\centering
+\caption{Free-space path tracking, conditions A (MPC, $N=15$,
+scheduled Jacobian), B (MPC, $N=15$, frozen Jacobian), and C
+(reactive inverse-Jacobian, nullspace gain 0). RMSE is computed over
+the full \texttt{path\_follow.jsonl} trace; flower's RMSE is not
+available cleanly for A/C in the source inventory, so its A column
+reports final-tick error on \texttt{path\_complete} reps instead
+(noted).}
+\label{tab:freespace-abc}
+\begin{tabular}{lccc}
+\toprule
+Shape & A (sched.) & B (frozen) & C (INV-7) \\
+\midrule
+Rectangle (3-sided) & $0.624\pm0.011$ & $1.922\pm0.392$ & $5.422\pm0.021$ \\
+ & 4/4 pass & 1/3$^{\dagger}$ pass & 0/3 pass \\
+Zigzag (short path) & $0.549\pm0.019$ & $0.518\pm0.022$ & $0.581\pm0.014$ \\
+ & 3/3 pass & 3/3 pass & 3/3 pass \\
+Flower (smooth)$^{\ddagger}$ & $0.227\pm0.131$ & $0.202\pm0.112$ & -- \\
+ & 9/11 pass & 3/3 pass & 0/3 pass \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\footnotesize $^{\dagger}$One of three B reps on the rectangle
+technically reports \texttt{path\_complete} but at a 3.45\,mm
+residual, 5--6$\times$ its own A/D/E siblings; we count it a marginal
+pass, not a clean one. $^{\ddagger}$Flower values are final-tick
+error (mm), not RMSE; all three C attempts abort via
+\texttt{tracking\_error\_exceeded} at the 15\,mm cap, so no
+on-success error is defined.
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures_vessel_contact_nocontact/fig_freespace_A_B_C.png}
+\caption{Free-space tracking error (RMSE for rectangle/zigzag,
+final-tick error for flower) across conditions A/B/C. Zigzag is the
+sole shape on which both the frozen Jacobian (B) and the reactive
+controller (C) match or beat the scheduled MPC baseline (A).}
+\label{fig:freespace-abc}
+\end{figure}
+
+The zigzag path is the only free-space shape on which both B and C
+survive reliably, and with essentially the same error magnitude as
+A. The already-established explanation (Section~\ref{sec:model-necessity},
+Y-range audit) is that the frozen-Jacobian failure mode is driven by
+\emph{sustained} lateral deflection away from the linearization point,
+not by the raw magnitude of lateral travel: the rectangle path, despite
+having the \emph{smallest} total $Y$-range of the three shapes
+(13.0\,mm, vs.\ 12.0\,mm for zigzag and 17.0\,mm for flower), ramps
+to $+13$\,mm and \emph{holds} there for an extended straight segment
+(no sign reversal, $Y_{\mathrm{TV}}/\text{arclength}=0.28$); zigzag
+and flower both oscillate back through $Y\approx0$ repeatedly
+($Y_{\mathrm{TV}}/\text{arclength}=0.66$ and $0.56$ respectively),
+which periodically re-zeroes the frozen linearization's staleness.
+The reactive controller's failure mode is structurally different: it
+has no constraint term in its own solve, so a magnet-protection gate
+external to the optimizer must intervene; on the rectangle and
+flower, \texttt{virtual\_boundary\_hold\_active} flips true around
+tick 155--165 and error grows monotonically and unrecovered from that
+point (2.6\,mm$\to$14\,mm by abort), whereas on the much shorter
+zigzag path the magnet never approaches that boundary before the
+path completes.
+
+\subsection{Vessel path: contact vs.\ no-contact plant model}
+\label{sec:vessel-abc}
+
+\begin{table}[!t]
+\centering
+\caption{Vessel-path tracking (plans \texttt{vessel\_NEW\_2026-11-24\_
+contact\_checkpointed\_trunc540}, 540 samples to $s=103.14$\,mm, and
+\texttt{..\_nocontact\_checkpointed\_trunc\_matched103}, 450 samples,
+tip-arclength-matched to the same 103\,mm). Values are final-tick
+error (mm). Condition C is excluded per
+Section~\ref{sec:vessel-c-exclusion}.}
+\label{tab:vessel-abc}
+\begin{tabular}{lcc}
+\toprule
+Condition & Contact model & No-contact model \\
+\midrule
+A ($N=15$) & $0.134\pm0.037$ (5/5) & $2.447\pm0.077$ (5/5) \\
+A, $N=3$   & $0.289\pm0.106$ (5/5) & not run \\
+B (frozen) & $8.679\pm0.163^{\dagger}$ (0/4) & $8.320\pm0.050^{\dagger}$ (0/2) \\
+C (INV-7)  & excluded (see text) & 0/2, no success \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\footnotesize $^{\dagger}$B's final-tick error is reported at
+\texttt{tracking\_error\_exceeded} abort, not path completion; both
+plant models fail B outright, so this is a failure-magnitude
+statistic, not a controller-quality one.
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures_vessel_contact_nocontact/fig_vessel_contact_vs_nocontact_A_B_C.png}
+\caption{Vessel-path final tracking error, contact (left) vs.\
+no-contact (right) plant model, conditions A and B. C is omitted
+per Section~\ref{sec:vessel-c-exclusion}.}
+\label{fig:vessel-abc}
+\end{figure}
+
+Condition A is the only clean, matched (5/5 both sides),
+\texttt{path\_complete}-on-every-rep comparison in this campaign: the
+contact-aware plant model reaches $0.134\pm0.037$\,mm final error,
+the no-contact model $2.447\pm0.077$\,mm -- an $18.3\times$ gap, both
+sides individually tight (coefficient of variation 28\% and 3\%
+respectively), so this is a reproducible, not a noisy, effect.
+Section~\ref{sec:mechanism} grounds this gap in the two models'
+underlying Jacobian schedules.
+
+\subsection{Dipole-aligned vessel: contact vs.\ no-contact}
+\label{sec:vessel-dipole-abc}
+
+\begin{table}[!t]
+\centering
+\caption{Dipole-aligned vessel-path tracking
+(\texttt{..\_contact\_dipole\_checkpointed\_trunc690}, 690 samples,
+$s_{\mathrm{end}}=118.71$\,mm; \texttt{..\_nocontact\_dipole\_
+checkpointed\_trunc\_matched}, 539 samples, $s_{\mathrm{end}}=118.64$\,mm).
+Both plans add \texttt{--dipole-alignment-weight 1.0 --dipole-
+alignment-sign 1.0} to the base controller configuration.}
+\label{tab:vessel-dipole-abc}
+\begin{tabular}{lcc}
+\toprule
+Condition & Contact model & No-contact model \\
+\midrule
+A ($N=15$) & $1.171$ (6, bimodal$^{\dagger}$) & $8.870\pm0.06$ (0/5) \\
+A, $N=3$   & $0.793$ (5, bimodal$^{\dagger}$) & $8.895\pm0.08$ (0/5) \\
+B (frozen) & $8.517\pm0.242$ (0/5) & not run \\
+C (INV-7)  & $6.862$, range $6.2$--$7.5$ (0/5) & not run \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\footnotesize $^{\dagger}$All reps formally reach
+\texttt{path\_complete}, but final error is bimodal: contact-A has
+4/6 tight ($<0.4$\,mm) and 2/6 degraded (2.4--3.8\,mm) reps; contact
+$N=3$ has 3/5 tight ($<0.3$\,mm) and 2/5 degraded (1.6--1.9\,mm). No
+distinguishing configuration flag was found between the tight and
+degraded reps within either group; this instability is unresolved
+and noted as an open question, not folded into the headline mean.
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures_vessel_contact_nocontact/fig_vessel_dipole_contact_vs_nocontact_A_B_C.png}
+\caption{Dipole-aligned vessel-path final error. Contact-model C is
+plotted as mean$\pm$range (diamond with error bar) because only the
+aggregate statistic, not the five individual per-rep values, survives
+in the source inventory for that condition.}
+\label{fig:vessel-dipole-abc}
+\end{figure}
+
+The dipole-aligned no-contact model fails outright under both
+horizons (0/10 total across A and $N=3$), always via
+\texttt{tracking\_error\_exceeded} very late in the path (steps
+519--524 of $\sim$539, i.e.\ in the final $\sim$4\% of the run) and at
+an almost identical final error ($8.870\pm0.06$ and
+$8.895\pm0.08$\,mm) regardless of horizon -- a highly reproducible,
+not noisy, late-path failure. This is consistent with the dipole
+path driving deeper insertion (contact plan reaches 118.7\,mm vs.\
+the non-dipole 103.1\,mm) into the regime where
+Section~\ref{sec:mechanism} shows the no-contact Jacobian has already
+diverged substantially from the contact Jacobian on the non-dipole
+path; the dipole path pushes further into that regime before it
+reaches a point the no-contact model handles tolerably, and never
+gets there before the 9\,mm-class cap trips.
+
+\subsection{Why the contact-aware model outperforms: a data-grounded
+mechanism}
+\label{sec:mechanism}
+
+The $18.3\times$ final-error gap in condition A
+(Table~\ref{tab:vessel-abc}) is not an artifact of controller tuning:
+both conditions use the identical MPC configuration
+(\texttt{nullspace\_r700}, $N=15$, 3.0\,mm workspace margin), the
+same servo gain/lookahead, and the same camera pipeline; the only
+difference between the two arms is which beam model (contact-aware
+vs.\ contact-blind) supplied the offline reference path and the
+online Jacobian schedule. A hardware-grounded check performed earlier
+in this investigation (vision-measured tip position compared against
+both models' predictions along the same executed trajectory) found
+that the two models \emph{agree} with the real, camera-measured tip
+position up to approximately 55\,mm of insertion; beyond that depth
+the no-contact model's prediction error grows to approximately
+15\,mm by the end of the run while the contact model's residual error
+stays flat near 10\,mm. This is consistent with the beam physically
+touching the vessel wall past $\sim$55\,mm of insertion in reality,
+even though the \emph{planned} path's own \texttt{contact\_active}
+flag, computed from the idealized offline solve, never fires for this
+particular trajectory -- i.e.\ the mismatch is a genuine missing-physics
+gap in the no-contact model's prediction, not a parameter that could
+be tuned away.
+
+We verified this directly by comparing the two plans' own Jacobian
+schedules (\texttt{jacobian\_schedule\_contact.npy},
+\texttt{jacobian\_schedule\_nocontact.npy}) at matched insertion
+depths (the contact schedule has 540 samples spanning 24.5--96.1\,mm
+of insertion; the no-contact schedule, built on a separately
+re-solved path truncated to match the same tip arclength, has 450
+samples spanning 24.5--85.1\,mm). At 30\,mm insertion the two $3\times7$
+Jacobians are numerically identical to four decimal places (Frobenius
+norm of the difference $1\times10^{-4}$, 0.01\% relative to the
+contact Jacobian's own norm) -- confirming both models agree while the
+beam is shallow and unambiguously free of the wall. Divergence begins
+by 45\,mm (21\% relative Frobenius difference) and is largest at
+65--75\,mm insertion, where the relative difference peaks at 54\% and
+73\% respectively. The clearest single feature of this divergence is
+in column 6 (the insertion-rate-to-tip-velocity sensitivity) of output
+row~2 ($Y$): at 65\,mm insertion the contact model predicts that
+advancing the insertion rate couples almost entirely into $Y$-motion
+($\partial \dot{y}/\partial \dot L = +0.985$) with comparatively weak
+$X$-coupling ($\partial \dot{x}/\partial \dot L=-0.392$), whereas the
+no-contact model predicts the opposite balance
+($\partial \dot{x}/\partial \dot L=-0.784$,
+$\partial \dot{y}/\partial \dot L=+0.575$) -- the two models route the
+same commanded insertion increment into substantially different
+tip-velocity directions. This is exactly the signature expected if the
+real beam is sliding along a curved wall surface past this depth
+(redirecting axial advancement into lateral tip motion, which the
+contact model's wall-interaction term captures and the no-contact
+model, lacking any wall term, cannot): the contact-model schedule
+``knows'' that pushing the beam deeper mostly slides the tip sideways
+along the lumen, while the no-contact schedule still predicts that
+pushing the beam deeper mostly advances it in roughly its original
+free-space direction.
+
+This same mechanism offers a parsimonious account of condition B's
+behavior. Both plant models fail B outright (Table~\ref{tab:vessel-abc}),
+but the no-contact model fails earlier: step $\approx$320 versus
+step $\approx$397 for the contact model (both measured from run start,
+same control rate). A frozen Jacobian is a single linearization fixed
+at the controller's start pose; its error grows as the true local
+sensitivity drifts away from that fixed snapshot. On the contact
+plant, the true sensitivity only drifts via normal path curvature
+until the wall-contact regime begins ($\sim$55\,mm insertion by the
+Jacobian-schedule comparison above); on the no-contact plant, the
+\emph{model's own prediction} is already drifting away from reality
+from a shallower depth (the vision-comparison threshold is the same
+$\sim$55\,mm for both, but the no-contact model's frozen snapshot was
+taken from an already-biased reference trajectory, so its effective
+staleness compounds faster). The two failure contributions -- frozen-Jacobian
+staleness (present on both plants, as established in
+Section~\ref{sec:vessel-freespace-abc}) and the no-contact model's
+missing wall-interaction term (present only on the no-contact plant)
+-- are consistent with compounding rather than acting independently,
+which is the simplest explanation for the no-contact plant's
+materially earlier failure under an otherwise identical frozen-Jacobian
+protocol. We do not have a controlled ablation isolating the two
+effects' individual contributions to the 397-vs-320-step gap, and
+flag this as the natural next experiment rather than asserting a
+precise quantitative split.
+
+\end{document}

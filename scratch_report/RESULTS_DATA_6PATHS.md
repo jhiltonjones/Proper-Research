@@ -147,21 +147,27 @@ N=540 samples. d_J(k): mean 0.781, median 0.877, max 1.606 (at k=530), end (k=53
 | contact-A | 1.473 | 0.122 | 4/4 path_complete |
 | contact-B | 3.090 | 8.679 | 0/4, tracking_error_exceeded |
 | contact-C | 11.129 | 14.957 | 0/4, tracking_error_exceeded (corrected selection — see `CURATED_RESULTS_SELECTION.md`) |
-| no-contact-A | 1.736 | 2.456 | 4/4 path_complete |
+| no-contact-A | 1.747 (n=5) | 2.447 (n=5) | 5/5 path_complete |
 
-Contact-A's advantage over no-contact-A (1.473mm vs 1.736mm RMSE, a ~1.18x gap) is
+**Update (2026-12-04)**: no-contact-A corrected from n=4 to n=5 — a 5th matched-config
+run (`220044Z`, RMSE 1.788mm, final 2.411mm) was previously dropped only to
+equalize cell sizes across the vessel table, not because it didn't exist. All 5
+genuinely complete the path; recomputed mean RMSE 1.747mm, final 2.447mm (barely
+moved from the n=4 figures).
+
+Contact-A's advantage over no-contact-A (1.473mm vs 1.747mm RMSE, a ~1.19x gap) is
 the smallest of the three vessel families — consistent with this path's own
 stem-wall-clearance profile (§5.1 of `CURATED_RESULTS_SECTION.md`: 25.7% of samples
 within 1mm of the wall, the tightest of the three).
 
-### 4.3 Representative computation times (n=4 per condition, pooled over all ticks)
+### 4.3 Representative computation times (n=5 for no-contact-A, n=4 elsewhere, pooled over all ticks)
 
 | Condition | Full loop period, mean (ms) | Full loop period, max (ms) | Solve/compute time, mean (ms) | Solve/compute time, max (ms) | Deadline misses |
 |---|---|---|---|---|---|
 | contact-A | 100.00 | 100.40 | 8.95 | 35.80 | 0/2243 |
 | contact-B | 100.00 | 100.30 | 11.37 | 35.11 | 0/1589 |
 | contact-C | 100.00 | 100.20 | 1.09 | 1.80 | 0/229 |
-| no-contact-A | 100.00 | 100.20 | 9.00 | 35.21 | 0/1881 |
+| no-contact-A (n=5) | 100.00 | 100.20 | 9.01 | 35.21 | 0/2352 |
 
 ---
 
@@ -187,22 +193,35 @@ drift.
 | contact-A | 1.343 | 3.285 | 4/4 path_complete |
 | contact-B | 2.606 | 7.325 | 0/4, max_control_steps (stalled 447–542/1070 steps) |
 | contact-C (hold230) | 5.219 | 14.851 | 0/4, tracking_error_exceeded |
-| no-contact-A | 2.313 | 9.687 | 4/4 path_complete |
+| no-contact-A (n=5) | 2.367 | 10.043 | 0/5, tcp_out_of_workspace (all 5 at the tail end of the reference path) |
+
+**Correction (2026-12-04, two parts)**: this row previously read "4/4 path_complete"
+— that was wrong. Checked `stop_reason` directly on all 4 matched-config runs
+(`202931Z`/`203315Z`/`203730Z`/`204132Z`): every one aborts via `tcp_out_of_workspace`
+a few ticks past the end of the 752-sample reference path, not a clean completion.
+Second, a 5th run (`200335Z`) previously excluded as "a different floor-margin
+config" was re-checked directly: its `plan_dir`, `horizon` (15), and every other
+logged config field are identical to the other 4, and no field anywhere
+substantiates a floor-margin difference — the earlier exclusion note couldn't be
+verified. `200335Z` shows the same failure mode (`tcp_out_of_workspace`, RMSE
+2.581mm, final 11.465mm) and is included as the 5th rep. n=5 mean RMSE 2.367mm,
+final 10.043mm (barely moved from the n=4 figures). The `np6` directory remains
+excluded — it genuinely uses horizon=6, not 15.
 
 Contact-A's advantage over no-contact-A is the largest of the three vessel families
-here (1.343mm vs 2.313mm RMSE, ~1.72x) — no-contact-A completes the path nominally
-but with much larger error, consistent with this being the vessel whose
-contact-model stem clearance is more moderate (median 3.81mm, 18.2% of samples
-within 1mm) than vessel-original's tighter profile but still large enough to matter.
+here (1.343mm vs 2.367mm RMSE, ~1.76x) — no-contact-A does not actually complete the
+path cleanly, consistent with this being the vessel whose contact-model stem
+clearance is more moderate (median 3.81mm, 18.2% of samples within 1mm) than
+vessel-original's tighter profile but still large enough to matter.
 
-### 5.3 Representative computation times (n=4 per condition, pooled over all ticks)
+### 5.3 Representative computation times (n=5 for no-contact-A, n=4 elsewhere, pooled over all ticks)
 
 | Condition | Full loop period, mean (ms) | Full loop period, max (ms) | Solve/compute time, mean (ms) | Solve/compute time, max (ms) | Deadline misses |
 |---|---|---|---|---|---|
 | contact-A | 100.00 | 100.70 | 13.49 | 41.22 | 0/4278 |
 | contact-B | 100.00 | 100.30 | 10.27 | 38.17 | 0/1994 |
 | contact-C | 100.00 | 100.30 | 1.10 | 4.01 | 0/1324 |
-| no-contact-A | 100.00 | 100.20 | 11.48 | 40.78 | 0/3032 |
+| no-contact-A (n=5) | 100.00 | 100.30 | 11.83 | 40.78 | 0/3774 |
 
 ---
 
@@ -219,21 +238,33 @@ N=482 samples. d_J(k): mean 0.577, median 0.631, max 0.994 (at k=382), end (k=48
 |---|---|---|---|
 | contact-A | 1.041 | 0.392 | 4/4 path_complete |
 | contact-B | 3.301 | 3.667 | 4/4 nominally path_complete, highly inconsistent (final errors span 0.07–8.2mm across reps) |
-| contact-C (hold230) | 5.305 | 14.856 | 0/4, tracking_error_exceeded (corrected selection, excludes the one early-stopping exclusion-violation run — see `CURATED_RESULTS_SELECTION.md`) |
+| contact-C (hold230) | 4.428 (n=5) | 12.569 (n=5) | 1/5 independent_magnet_exclusion_violated, 4/5 tracking_error_exceeded |
 | no-contact-A | 0.984 | 0.984 | 4/4 path_complete |
+
+**Update (2026-12-04)**: contact-C now uses all 5 raw reps, including `173723Z`
+(`independent_magnet_exclusion_violated`, previously excluded as a different failure
+mode). Since every one of the 5 is a failure regardless of which mechanism trips
+first, there's no selection-bias concern in reporting all 5 together here — RMSE
+mean recomputed as 4.428mm (down from 4/5's 5.305mm, pulled by `173723Z`'s much
+shorter, lower-RMSE run), final-error mean 12.569mm. The per-rep breakdown stays
+informative on its own: 4 runs fail via the tracking-error cap (RMSE 5.15-5.45mm,
+final ~14.7-15.0mm) and 1 fails via the magnet-exclusion gate (RMSE 0.917mm, final
+3.423mm, stopped at tick 191) — see `CURATED_RESULTS_SELECTION.md` for why that run
+is a materially different, shorter failure and shouldn't be blended into a single
+"typical" number without flagging it.
 
 This is the only one of the three vessels where contact-A and no-contact-A are
 essentially tied (1.041mm vs 0.984mm RMSE) — consistent with its stem clearance
 being by far the most generous of the three (median 5.89mm, only 0.6% of samples
 within 1mm of the wall).
 
-### 6.3 Representative computation times (n=4 per condition, pooled over all ticks)
+### 6.3 Representative computation times (n=5 for contact-C, n=4 elsewhere, pooled over all ticks)
 
 | Condition | Full loop period, mean (ms) | Full loop period, max (ms) | Solve/compute time, mean (ms) | Solve/compute time, max (ms) | Deadline misses |
 |---|---|---|---|---|---|
 | contact-A | 100.00 | 100.30 | 9.86 | 27.81 | 0/2011 |
 | contact-B | 100.00 | 100.30 | 13.82 | 39.35 | 0/2012 |
-| contact-C | 100.00 | 100.10 | 1.01 | 2.85 | 0/1074 |
+| contact-C (n=5) | 100.00 | 100.20 | 0.99 | 2.85 | 0/1265 |
 | no-contact-A | 100.00 | 100.20 | 9.89 | 37.91 | 0/2008 |
 
 ---

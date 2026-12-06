@@ -1,0 +1,17 @@
+{
+  "shape": "flower",
+  "stalk_mm": 10.0,
+  "leaf_amplitude_mm": 10.0,
+  "smoothing_window_mm": 3.0,
+  "L0_m": 0.05005138633366744,
+  "insertion_max_override_m": 0.081,
+  "beam_base_xyz_m": [
+    0.670575,
+    -0.719727,
+    -0.039627
+  ],
+  "all_nodes_feasible": true,
+  "time_param_dir": "plans/flower_stalk10mm_3leaves10mm_smooth3mm_L046mm_trunc_start50mm_2026-12-04/time_parameterized_configuration_path",
+  "time_param_samples": 362,
+  "truncation_note": "truncated from the L046mm plan: dropped first 29 samples so insertion starts at ~50.05mm instead of 46.00mm; beam_base_xyz_m is unchanged (same physical base calibration) tip0 in shape_centreline.npz was also recomputed for this L0 (was previously a straight copy of the original 46mm-L0 tip0, causing a ~4mm X-axis frame-fit offset -- fixed 2026-12-04)."
+}

@@ -148,8 +148,11 @@ JOINT_ACCELERATION_LIMIT_RAD_S2 = 0.40
 # mm at the real start pose, vs the 25mm gate that applies to every
 # other (solved) node. See BOX_ADJUSTMENT_NOTE.txt (plan dirs and
 # here) for the recomputation and the revert.
-WORKSPACE_XYZ_MIN_M: tuple[float, float, float] = (0.24469, -0.89361, 0.36544)
-WORKSPACE_XYZ_MAX_M: tuple[float, float, float] = (0.58971, -0.49576, 0.46496)
+# X_min tightened 2026-12-06 from 0.24469m to 0.3m (per explicit request) --
+# verified this doesn't break any currently-built plan's tip trajectory
+# (today's flower/S-curve/rectangle-magnetY plans all stay >=0.58m).
+WORKSPACE_XYZ_MIN_M: tuple[float, float, float] = (0.3, -0.89361, 0.36544)
+WORKSPACE_XYZ_MAX_M: tuple[float, float, float] = (0.58971, -0.49576, 0.41496) #change z value back to 0.46
 
 # 2026-11-19 (stale-default correction): ONE shared definition of the
 # rectangle plan family's magnet-to-beam-base exclusion boundary and its

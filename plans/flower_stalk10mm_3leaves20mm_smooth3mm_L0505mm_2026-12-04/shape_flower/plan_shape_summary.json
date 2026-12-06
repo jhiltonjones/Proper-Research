@@ -1,0 +1,16 @@
+{
+  "shape": "flower",
+  "stalk_mm": 10.0,
+  "leaf_amplitude_mm": 20.0,
+  "smoothing_window_mm": 3.0,
+  "L0_m": 0.0505,
+  "insertion_max_override_m": 0.085,
+  "beam_base_xyz_m": [
+    0.670575,
+    -0.719727,
+    -0.039627
+  ],
+  "all_nodes_feasible": true,
+  "time_param_dir": "/home/jack/Proper-Research/.claude/worktrees/contact-mechanism-analysis/plans/flower_stalk10mm_3leaves20mm_smooth3mm_L0505mm_2026-12-04/time_parameterized_configuration_path",
+  "time_param_samples": 725
+}

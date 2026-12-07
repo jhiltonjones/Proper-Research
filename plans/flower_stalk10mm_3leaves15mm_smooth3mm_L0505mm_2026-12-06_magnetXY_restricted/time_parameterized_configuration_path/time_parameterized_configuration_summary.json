@@ -1,0 +1,100 @@
+{
+  "configuration": {
+    "sample_period_s": 0.1,
+    "state_velocity_limit": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.002
+    ],
+    "state_acceleration_limit": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.02
+    ],
+    "velocity_safety_factor": 0.8,
+    "acceleration_safety_factor": 0.75,
+    "maximum_path_speed_m_s": 0.003,
+    "maximum_path_acceleration_m_s2": 0.02,
+    "start_path_speed_m_s": 0.0,
+    "end_path_speed_m_s": 0.0,
+    "timing_subdivisions_per_interval": 4,
+    "beam_validation_samples_per_interval": 3,
+    "validate_nonlinear_beam": true,
+    "require_nonlinear_beam_feasible": false,
+    "require_saved_global_feasible": false,
+    "require_saved_dense_feasible": false,
+    "beam_validation_position_tolerance_m": null,
+    "beam_validation_tangent_tolerance_rad": null,
+    "interpolation": "natural_cubic",
+    "linear_program_tolerance": 1e-10,
+    "constraint_tolerance": 1e-08,
+    "debug": true
+  },
+  "summary": {
+    "time_parameterized": true,
+    "globally_feasible": true,
+    "source_global_feasible": false,
+    "source_dense_validation_feasible": false,
+    "beam_validation_performed": true,
+    "beam_validation_feasible": true,
+    "duration_s": 59.300000000000004,
+    "raw_duration_s": 53.89623540244588,
+    "number_mpc_samples": 594,
+    "number_timing_grid_points": 1717,
+    "number_spatial_beam_validation_samples": 1717,
+    "maximum_velocity_limit_ratio": 0.9190078907497224,
+    "maximum_acceleration_limit_ratio": 0.9641717076747993,
+    "maximum_state_rate": [
+      0.047687621547869166,
+      0.019146522604529828,
+      0.019852153614230563,
+      0.022048071972646917,
+      0.033585907247801125,
+      0.0735206312599778,
+      0.0014611711162205423
+    ],
+    "maximum_state_acceleration": [
+      0.3056436460955694,
+      0.14710257600254606,
+      0.09642530120980893,
+      0.17266480362649536,
+      0.1582501412170977,
+      0.25945062881928466,
+      0.01446257561512199
+    ],
+    "maximum_path_speed_m_s": 0.0027266223643733164,
+    "maximum_absolute_path_acceleration_m_s2": 0.016521043373112745,
+    "maximum_beam_position_error_m": 5.235907668827493e-05,
+    "maximum_beam_tangent_error_rad": 3.127456880715946,
+    "endpoint_state_rate_norms": [
+      0.0,
+      0.0
+    ],
+    "interpolation": "natural_cubic",
+    "constraint_model": "kinematic configuration velocity and acceleration limits",
+    "torque_constraints_included": false,
+    "jerk_constraints_included": false,
+    "path_parameter": "lumen_arc_length_m",
+    "state_layout": "q1_q2_q3_q4_q5_q6_insertion",
+    "input_layout": "qd1_qd2_qd3_qd4_qd5_qd6_insertion_rate",
+    "controllable_interval_at_start": [
+      0.0,
+      3.845088434029439e-06
+    ]
+  },
+  "output_files": {
+    "csv": "plans/flower_stalk10mm_3leaves15mm_smooth3mm_L0505mm_2026-12-06_magnetXY_restricted_unfixed/time_parameterized_configuration_path/time_parameterized_configuration_path.csv",
+    "json": "plans/flower_stalk10mm_3leaves15mm_smooth3mm_L0505mm_2026-12-06_magnetXY_restricted_unfixed/time_parameterized_configuration_path/time_parameterized_configuration_summary.json",
+    "npz": "plans/flower_stalk10mm_3leaves15mm_smooth3mm_L0505mm_2026-12-06_magnetXY_restricted_unfixed/time_parameterized_configuration_path/time_parameterized_configuration_path.npz",
+    "spatial_validation_csv": "plans/flower_stalk10mm_3leaves15mm_smooth3mm_L0505mm_2026-12-06_magnetXY_restricted_unfixed/time_parameterized_configuration_path/time_parameterized_spatial_validation.csv",
+    "plot": "plans/flower_stalk10mm_3leaves15mm_smooth3mm_L0505mm_2026-12-06_magnetXY_restricted_unfixed/time_parameterized_configuration_path/time_parameterized_configuration_path.png"
+  }
+}

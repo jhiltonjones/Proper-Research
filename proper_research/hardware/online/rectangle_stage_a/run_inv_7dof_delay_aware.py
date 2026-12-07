@@ -150,6 +150,25 @@ def main() -> None:
                          "optimizer-level awareness of the boundary -- it is a reactive, "
                          "after-the-fact freeze, demonstrating the ABSENCE of predictive "
                          "handling, not a substitute for it.")
+    p.add_argument("--magnet-y-max-mm", type=float, default=None,
+                    help="2026-12-06: magnet-Y hold -- SAME pattern as "
+                         "--experimental-virtual-boundary-hold-radius-mm above, but gated on "
+                         "the magnet's own measured Y position (in the robot frame) instead "
+                         "of its clearance to the beam base. ADDITIVE, non-destructive. "
+                         "Default None -- behavior is byte-identical to not passing this "
+                         "flag. When set, any tick whose measured magnet Y exceeds this value "
+                         "(minus --magnet-y-hold-margin-mm) gets its command ZEROED for that "
+                         "tick only -- held, not aborted. Ported from the vessel runner's own "
+                         "--magnet-protection hold mechanism after a real hardware run on the "
+                         "S-curve magnetY-restricted plan showed this controller breaching "
+                         "y_max with nothing watching for it (up to 5mm, 40/371 ticks). Pass "
+                         "the plan's own y_max value (see its magnetY_restricted build "
+                         "summary), e.g. -719.73 for the S-curve/flower/rectangle Y-restricted "
+                         "plans built 2026-12-04/06 (all share the same initial joint config).")
+    p.add_argument("--magnet-y-hold-margin-mm", type=float, default=0.0,
+                    help="see --magnet-y-max-mm. Extra buffer (mm) before y_max itself at "
+                         "which the hold starts triggering; default 0.0 holds exactly at "
+                         "y_max. Ignored unless --magnet-y-max-mm is also set.")
     args = p.parse_args()
 
     # 2026-11-20: ported verbatim from run_mpc_delay_aware_insertion_anchor.py's
@@ -194,7 +213,16 @@ def main() -> None:
             args.experimental_virtual_boundary_hold_radius_mm * 1e-3
             if args.experimental_virtual_boundary_hold_radius_mm is not None else None
         ),
+        magnet_y_max_m=(
+            args.magnet_y_max_mm * 1e-3 if args.magnet_y_max_mm is not None else None
+        ),
+        magnet_y_hold_margin_m=args.magnet_y_hold_margin_mm * 1e-3,
     )
+    if args.magnet_y_max_mm is not None:
+        print(f"[inv_7dof_delay_aware] magnet-Y HOLD (not abort) ENABLED: "
+              f"y_max={args.magnet_y_max_mm:.2f}mm, hold_margin="
+              f"{args.magnet_y_hold_margin_mm:.2f}mm -- command zeroed only while "
+              f"measured magnet Y exceeds this bound; run continues")
     if args.experimental_virtual_boundary_hold_radius_mm is not None:
         print(f"[inv_7dof_delay_aware] CONSTRAINT STUDY virtual-boundary HOLD (not abort) "
               f"ENABLED at {args.experimental_virtual_boundary_hold_radius_mm:.1f}mm -- "

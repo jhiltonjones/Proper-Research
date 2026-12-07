@@ -117,6 +117,8 @@ def _worker_main(
     exact_qn_zero_config_kwargs: Optional[dict] = None,
     magnet_exclusion_kwargs: Optional[dict] = None,
     magnet_workspace_kwargs: Optional[dict] = None,
+    magnet_y_bound_kwargs: Optional[dict] = None,
+    magnet_z_floor_kwargs: Optional[dict] = None,
     magnet_exclusion_clearance_kwargs: Optional[dict] = None,
     magnet_workspace_clearance_kwargs: Optional[dict] = None,
     tcp_workspace_kwargs: Optional[dict] = None,
@@ -223,6 +225,8 @@ def _worker_main(
             magnet_exclusion=magnet_exclusion_kwargs,
             dipole_alignment_preference=dipole_alignment_preference_kwargs,
             jacobian_adaptation=jacobian_adaptation_kwargs,
+            magnet_y_bound=magnet_y_bound_kwargs,
+            magnet_z_floor=magnet_z_floor_kwargs,
             # 2026-11-24: same fix, same class, for magnet_workspace/magnet_
             # workspace_clearance -- missed in the 2026-11-18 pass above.
             # Root-caused live: a vessel-navigation nullspace_r700 run
@@ -255,6 +259,12 @@ def _worker_main(
             print(f"[worker] (nullspace_r700) magnet z-workspace constraint wired INTO the QP "
                   f"(z in [{magnet_workspace_kwargs['z_min_m']*1e3:.1f}, "
                   f"{magnet_workspace_kwargs['z_max_m']*1e3:.1f}]mm)")
+        if magnet_y_bound_kwargs is not None:
+            print(f"[worker] (nullspace_r700) magnet Y-bound constraint wired INTO the QP "
+                  f"(y <= {magnet_y_bound_kwargs['y_max_m']*1e3:.3f}mm)")
+        if magnet_z_floor_kwargs is not None:
+            print(f"[worker] (nullspace_r700) magnet Z-floor constraint wired INTO the QP "
+                  f"(z >= {magnet_z_floor_kwargs['z_min_m']*1e3:.3f}mm)")
         if magnet_workspace_clearance_kwargs is not None:
             print(f"[worker] (nullspace_r700) magnet z-workspace SOFT clearance cost wired "
                   f"INTO the QP (gain={magnet_workspace_clearance_kwargs['gain']:.3g}, "
@@ -323,6 +333,8 @@ def _worker_main(
             reference_position_jacobians=schedule, delay_samples=delay_samples, beta_d=beta_d,
             magnet_exclusion=magnet_exclusion_kwargs,
             magnet_workspace=magnet_workspace_kwargs,
+            magnet_y_bound=magnet_y_bound_kwargs,
+            magnet_z_floor=magnet_z_floor_kwargs,
             magnet_exclusion_clearance=magnet_exclusion_clearance_kwargs,
             magnet_workspace_clearance=magnet_workspace_clearance_kwargs,
             tcp_workspace=tcp_workspace_kwargs,
@@ -341,6 +353,12 @@ def _worker_main(
             print(f"[worker] magnet z-workspace constraint wired INTO the QP "
                   f"(z in [{magnet_workspace_kwargs['z_min_m']*1e3:.1f}, "
                   f"{magnet_workspace_kwargs['z_max_m']*1e3:.1f}]mm)")
+        if magnet_y_bound_kwargs is not None:
+            print(f"[worker] magnet Y-bound constraint wired INTO the QP "
+                  f"(y <= {magnet_y_bound_kwargs['y_max_m']*1e3:.3f}mm)")
+        if magnet_z_floor_kwargs is not None:
+            print(f"[worker] magnet Z-floor constraint wired INTO the QP "
+                  f"(z >= {magnet_z_floor_kwargs['z_min_m']*1e3:.3f}mm)")
         if tcp_workspace_kwargs is not None:
             _tcp_min, _tcp_max = tcp_workspace_kwargs["xyz_min"], tcp_workspace_kwargs["xyz_max"]
             print(f"[worker] TCP Cartesian-workspace constraint wired INTO the QP "
@@ -798,6 +816,8 @@ class MPCWorkerHandle:
         exact_qn_zero_config_kwargs: Optional[dict] = None,
         magnet_exclusion_kwargs: Optional[dict] = None,
         magnet_workspace_kwargs: Optional[dict] = None,
+        magnet_y_bound_kwargs: Optional[dict] = None,
+        magnet_z_floor_kwargs: Optional[dict] = None,
         magnet_exclusion_clearance_kwargs: Optional[dict] = None,
         magnet_workspace_clearance_kwargs: Optional[dict] = None,
         tcp_workspace_kwargs: Optional[dict] = None,
@@ -849,6 +869,8 @@ class MPCWorkerHandle:
                 exact_qn_zero_config_kwargs=exact_qn_zero_config_kwargs,
                 magnet_exclusion_kwargs=magnet_exclusion_kwargs,
                 magnet_workspace_kwargs=magnet_workspace_kwargs,
+                magnet_y_bound_kwargs=magnet_y_bound_kwargs,
+                magnet_z_floor_kwargs=magnet_z_floor_kwargs,
                 magnet_exclusion_clearance_kwargs=magnet_exclusion_clearance_kwargs,
                 magnet_workspace_clearance_kwargs=magnet_workspace_clearance_kwargs,
                 tcp_workspace_kwargs=tcp_workspace_kwargs,

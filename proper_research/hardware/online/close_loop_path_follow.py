@@ -2032,6 +2032,13 @@ def main() -> None:
                     # so this stays None and the adapter's behavior is
                     # unchanged for them.
                     "virtual_boundary_hold_radius_m": _magnet_clip_override.get("virtual_boundary_hold_radius_m"),
+                    # 2026-12-06: magnet-Y hold (same "hold, not abort" shape
+                    # as virtual_boundary_hold_radius_m above, see
+                    # controller_adapters.py's own docstring note). None
+                    # unless the calling script's override dict sets it, so
+                    # every existing caller is unaffected.
+                    "magnet_y_max_m": _magnet_clip_override.get("magnet_y_max_m"),
+                    "magnet_y_hold_margin_m": _magnet_clip_override.get("magnet_y_hold_margin_m"),
                 }
                 print(f"[path] {cfg.controller_kind}: shared external measured-state "
                       f"safety check ENABLED (reactive controller, no predictive "

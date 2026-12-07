@@ -151,7 +151,7 @@ JOINT_ACCELERATION_LIMIT_RAD_S2 = 0.40
 # X_min tightened 2026-12-06 from 0.24469m to 0.3m (per explicit request) --
 # verified this doesn't break any currently-built plan's tip trajectory
 # (today's flower/S-curve/rectangle-magnetY plans all stay >=0.58m).
-WORKSPACE_XYZ_MIN_M: tuple[float, float, float] = (0.3, -0.89361, 0.36544)
+WORKSPACE_XYZ_MIN_M: tuple[float, float, float] = (0.34, -0.89361, 0.36544)
 WORKSPACE_XYZ_MAX_M: tuple[float, float, float] = (0.58971, -0.49576, 0.41496) #change z value back to 0.46
 
 # 2026-11-19 (stale-default correction): ONE shared definition of the

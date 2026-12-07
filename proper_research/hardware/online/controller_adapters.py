@@ -138,6 +138,8 @@ class OfflineJointControllerAdapter:
         magnet_exclusion_radius_m: Optional[float] = None,
         lumen_C_m: Optional[Array] = None,
         virtual_boundary_hold_radius_m: Optional[float] = None,
+        magnet_y_max_m: Optional[float] = None,
+        magnet_y_hold_margin_m: Optional[float] = None,
     ) -> None:
         self.controller = controller
         self.reference = reference
@@ -175,6 +177,23 @@ class OfflineJointControllerAdapter:
         # completely unaffected -- this parameter did not exist for them.
         self._virtual_boundary_hold_radius_m = virtual_boundary_hold_radius_m
         self._virtual_boundary_hold_active_last_tick = False
+
+        # 2026-12-06: magnet-Y hold (SAME "hold, not abort" pattern as
+        # virtual_boundary_hold_radius_m above, applied to a measured
+        # magnet-Y margin instead of the exclusion-sphere gap -- ported
+        # from the vessel runner's --magnet-protection hold mechanism
+        # (make_magnet_exclusion_hold_gate) after a real hardware run on
+        # the S-curve magnetY-restricted plan showed the reactive INV-7
+        # controller breaching y_max with no monitor at all watching for
+        # it. Default None: every existing caller is unaffected -- this
+        # parameter did not exist for them. magnet_y_hold_margin_m is an
+        # EXTRA buffer (m) before y_max itself, so the hold can trigger
+        # slightly early if desired; default 0.0 holds exactly at y_max.
+        self._magnet_y_max_m = magnet_y_max_m
+        self._magnet_y_hold_margin_m = (
+            0.0 if magnet_y_hold_margin_m is None else float(magnet_y_hold_margin_m)
+        )
+        self._magnet_y_hold_active_last_tick = False
 
         self._t0: Optional[float] = None
         self._counter = 0
@@ -282,7 +301,30 @@ class OfflineJointControllerAdapter:
             and external_gap_m < self._virtual_boundary_hold_radius_m
         ):
             virtual_hold_active = True
+
+        # 2026-12-06: magnet-Y hold -- same "reactive, measured-state,
+        # hold-not-abort" shape as the gap-based check just above, but on
+        # the magnet's Y position against self._magnet_y_max_m. A second,
+        # independent FK call (magnet_transform_fn is a cheap pure
+        # function; this is a 10Hz loop) rather than threading a y value
+        # through check_measured_external_safety, so that function's
+        # existing 2-tuple return/signature (and its own tests) stay
+        # untouched.
+        magnet_y_margin_m = None
+        if self._magnet_y_max_m is not None and self._magnet_transform_fn is not None:
+            magnet_xyz = np.asarray(
+                self._magnet_transform_fn(measured_state[:6]), dtype=float
+            ).reshape(3)
+            magnet_y_margin_m = self._magnet_y_max_m - float(magnet_xyz[1])
+            if (
+                external_abort_reason is None
+                and magnet_y_margin_m < self._magnet_y_hold_margin_m
+            ):
+                virtual_hold_active = True
         self._virtual_boundary_hold_active_last_tick = virtual_hold_active
+        self._magnet_y_hold_active_last_tick = virtual_hold_active and (
+            magnet_y_margin_m is not None and magnet_y_margin_m < self._magnet_y_hold_margin_m
+        )
 
         if external_abort_reason is not None:
             command = np.zeros(7, dtype=float)
@@ -341,6 +383,9 @@ class OfflineJointControllerAdapter:
                 "external_measured_clearance_gap_m": external_gap_m,
                 "virtual_boundary_hold_active": virtual_hold_active,
                 "virtual_boundary_hold_radius_m": self._virtual_boundary_hold_radius_m,
+                "magnet_y_margin_m": magnet_y_margin_m,
+                "magnet_y_max_m": self._magnet_y_max_m,
+                "magnet_y_hold_active": self._magnet_y_hold_active_last_tick,
             })
 
         # 2026-09-11: widened for controller-internals diagnosis (why does one
@@ -419,6 +464,9 @@ class OfflineJointControllerAdapter:
             "external_measured_clearance_gap_m": external_gap_m,
             "virtual_boundary_hold_active": virtual_hold_active,
             "virtual_boundary_hold_radius_m": self._virtual_boundary_hold_radius_m,
+            "magnet_y_margin_m": magnet_y_margin_m,
+            "magnet_y_max_m": self._magnet_y_max_m,
+            "magnet_y_hold_active": self._magnet_y_hold_active_last_tick,
         }
         return SolveResult(u0=command, infeasible=infeasible, info=info)
 
@@ -515,6 +563,8 @@ def build_offline_solver(
     tcp_constraint_violation_abort_m: float = 2.0e-3,
     external_check_magnet_transform_fn: Optional[Any] = None,
     virtual_boundary_hold_radius_m: Optional[float] = None,
+    magnet_y_max_m: Optional[float] = None,
+    magnet_y_hold_margin_m: Optional[float] = None,
 ) -> OfflineJointControllerAdapter:
     """Build one of the five offline controllers and wrap it for the runner.
 
@@ -813,6 +863,8 @@ def build_offline_solver(
         magnet_exclusion_radius_m=magnet_exclusion_radius_m,
         lumen_C_m=magnet_exclusion_lumen_C_m,
         virtual_boundary_hold_radius_m=virtual_boundary_hold_radius_m,
+        magnet_y_max_m=magnet_y_max_m,
+        magnet_y_hold_margin_m=magnet_y_hold_margin_m,
     )
 
 

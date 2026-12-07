@@ -204,6 +204,24 @@ _MEASURED_CLEARANCE_ABORT_MM: float = common.MAGNET_BEAM_BASE_REVIEWED_BOUNDARY_
 _DIPOLE_ALIGNMENT_WEIGHT: float = 0.0
 _INPUT_PENALTY_MODE: str = "planned"
 _JACOBIAN_ADAPTATION_MODE: str = "off"
+# 2026-12-06: ADDITIVE, opt-in-only magnet-Y ceiling, same convention as
+# --experimental-magnet-exclusion-radius-mm (default None -- behavior is
+# byte-identical to not passing --magnet-y-bound-mm at all). See delay_
+# aware_mpc.py's _configure_magnet_y_bound docstring for why this exists:
+# confirmed on real hardware (S-curve Y-restricted plan, 2026-12-06) that
+# closed-loop tracking alone breaches an offline-replanned-but-not-
+# online-enforced Y bound by up to 13.9mm, with no production runner
+# ever checking it inside the QP before this.
+_MAGNET_Y_BOUND_MM: "float | None" = None
+_MAGNET_Y_BOUND_IN_QP: bool = False
+_MAGNET_Y_BOUND_LIVE_RELINEARIZE: bool = False
+# 2026-12-07: mirror image of the Y-bound above -- a FLOOR instead of a
+# ceiling, on the magnet's own Z. Same ADDITIVE, opt-in-only convention
+# (default None -- behavior is byte-identical to not passing
+# --magnet-z-floor-mm at all).
+_MAGNET_Z_FLOOR_MM: "float | None" = None
+_MAGNET_Z_FLOOR_IN_QP: bool = False
+_MAGNET_Z_FLOOR_LIVE_RELINEARIZE: bool = False
 
 
 def build_magnet_exclusion_schedule(reference) -> tuple[np.ndarray, np.ndarray]:
@@ -231,6 +249,8 @@ def spawn_and_warm_worker(
     position_tracking_weight: float,
     tcp_workspace_kwargs: dict | None = None,
     magnet_exclusion_kwargs: dict | None = None,
+    magnet_y_bound_kwargs: dict | None = None,
+    magnet_z_floor_kwargs: dict | None = None,
     dipole_alignment_preference_kwargs: dict | None = None,
     zero_centered_input_penalty: bool = False,
     jacobian_adaptation_kwargs: dict | None = None,
@@ -292,6 +312,8 @@ def spawn_and_warm_worker(
         insertion_state_anchor_weight=_INSERTION_STATE_ANCHOR_WEIGHT,
         tcp_workspace_kwargs=tcp_workspace_kwargs,
         magnet_exclusion_kwargs=magnet_exclusion_kwargs,
+        magnet_y_bound_kwargs=magnet_y_bound_kwargs,
+        magnet_z_floor_kwargs=magnet_z_floor_kwargs,
         dipole_alignment_preference_kwargs=dipole_alignment_preference_kwargs,
         jacobian_adaptation_kwargs=jacobian_adaptation_kwargs,
     )
@@ -377,6 +399,12 @@ def _wrapped_build_offline_solver(kind, **kwargs):
             ),
             "magnet_exclusion_experimental_radius_mm": _MAGNET_EXCLUSION_EXPERIMENTAL_RADIUS_MM,
             "magnet_exclusion_effective_radius_mm": _MAGNET_EXCLUSION_EFFECTIVE_RADIUS_MM,
+            "magnet_y_bound_in_qp": _MAGNET_Y_BOUND_IN_QP,
+            "magnet_y_bound_mm": _MAGNET_Y_BOUND_MM,
+            "magnet_y_bound_live_relinearize": _MAGNET_Y_BOUND_LIVE_RELINEARIZE,
+            "magnet_z_floor_in_qp": _MAGNET_Z_FLOOR_IN_QP,
+            "magnet_z_floor_mm": _MAGNET_Z_FLOOR_MM,
+            "magnet_z_floor_live_relinearize": _MAGNET_Z_FLOOR_LIVE_RELINEARIZE,
             # 2026-11-19: BOTH thresholds recorded explicitly, by name, so
             # neither is ever implicit from the other. "measured_clearance_
             # abort_mm" is THIS run's actual post-hoc monitor radius (the
@@ -707,6 +735,49 @@ def main() -> None:
                          "this flag -- it only raises the single QP radius value actually "
                          "used for the in-QP constraint this run. INV (run_inv_7dof_delay_"
                          "aware.py) has no QP to put this in and cannot be affected by it.")
+    p.add_argument("--magnet-y-bound-mm", type=float, default=None,
+                    help="2026-12-06: ADDITIVE, opt-in-only hard ceiling on the magnet's own "
+                         "Cartesian Y position (mm, same robot-base frame as the magnet "
+                         "exclusion/workspace constraints), wired directly into the QP as a "
+                         "linearized 'magnet y <= this value' inequality -- the production "
+                         "port of the simulation-only MagnetYBoundDelayAwareMPC mechanism "
+                         "(proper_research/studies/magnet_y_constraint/mpc_magnet_y_bound.py). "
+                         "Default None -- behavior is byte-identical to not passing this flag "
+                         "at all, same pattern as --experimental-magnet-exclusion-radius-mm. "
+                         "Pass the plan's own y_max (e.g. from its magnet-Y-restricted offline "
+                         "replan) to enforce it online too, not just rely on the offline "
+                         "reference being Y-compliant -- see delay_aware_mpc.py's "
+                         "_configure_magnet_y_bound docstring for why this is needed.")
+    p.add_argument("--disable-magnet-y-bound-in-qp", action="store_true",
+                    help="force the magnet-Y-ceiling constraint off even if --magnet-y-bound-mm "
+                         "was passed a value -- a clean kill switch for scripts that always "
+                         "pass the value flag. Mirrors --disable-magnet-exclusion-in-qp's "
+                         "naming convention; unlike that flag, this constraint has no on-by-"
+                         "default value, so this is rarely needed except as a quick override.")
+    p.add_argument("--magnet-y-bound-live-relinearize", action="store_true",
+                    help="re-anchor the magnet-Y constraint's linearization to the CURRENT "
+                         "commanded joints every solve (fresh FK+Jacobian), instead of the "
+                         "offline plan's fixed nominal-Y schedule. Needed for condition A "
+                         "(live-relinearize), which already uses this re-anchoring for its "
+                         "beam-tracking Jacobian -- see _configure_magnet_y_bound's "
+                         "live_relinearize parameter and _magnet_workspace_bounds's own "
+                         "docstring for the shared recipe this reuses.")
+    p.add_argument("--magnet-z-floor-mm", type=float, default=None,
+                    help="2026-12-07: MIRROR IMAGE of --magnet-y-bound-mm -- a hard FLOOR "
+                         "(mm) on the magnet's own Cartesian Z position instead of a ceiling "
+                         "on Y, wired directly into the QP as a linearized 'magnet z >= this "
+                         "value' inequality (delay_aware_mpc.py's _configure_magnet_zfloor). "
+                         "Default None -- behavior is byte-identical to not passing this flag "
+                         "at all, same pattern as --magnet-y-bound-mm.")
+    p.add_argument("--disable-magnet-z-floor-in-qp", action="store_true",
+                    help="force the magnet-Z-floor constraint off even if --magnet-z-floor-mm "
+                         "was passed a value -- same kill-switch convention as "
+                         "--disable-magnet-y-bound-in-qp.")
+    p.add_argument("--magnet-z-floor-live-relinearize", action="store_true",
+                    help="re-anchor the magnet-Z-floor constraint's linearization to the "
+                         "CURRENT commanded joints every solve, instead of the offline plan's "
+                         "fixed nominal-Z schedule -- same convention and rationale as "
+                         "--magnet-y-bound-live-relinearize.")
     p.add_argument("--dipole-alignment-weight", type=float, default=0.0,
                     help="soft actuation-preference cost weight: encourages the source "
                          "magnet's own dipole moment to point TOWARD the beam base. PURE "
@@ -934,6 +1005,58 @@ def main() -> None:
         print("[insertion_anchor] --disable-magnet-exclusion-in-qp set: no magnet-to-beam-base "
               "keep-out constraint visible to the optimizer")
 
+    global _MAGNET_Y_BOUND_MM, _MAGNET_Y_BOUND_IN_QP, _MAGNET_Y_BOUND_LIVE_RELINEARIZE
+    _MAGNET_Y_BOUND_MM = args.magnet_y_bound_mm
+    _MAGNET_Y_BOUND_LIVE_RELINEARIZE = bool(args.magnet_y_bound_live_relinearize)
+    magnet_y_bound_kwargs = None
+    _MAGNET_Y_BOUND_IN_QP = (
+        args.magnet_y_bound_mm is not None and not args.disable_magnet_y_bound_in_qp
+    )
+    if _MAGNET_Y_BOUND_IN_QP:
+        _yb_reference = load_configuration_reference(args.plan_dir, require_planned_beam_feasible=False)
+        _yb_jacobians, _yb_positions = build_magnet_exclusion_schedule(_yb_reference)
+        _y_max_m = float(args.magnet_y_bound_mm) * 1.0e-3
+        magnet_y_bound_kwargs = dict(
+            position_jacobians=_yb_jacobians, nominal_positions_m=_yb_positions, y_max_m=_y_max_m,
+            live_relinearize=_MAGNET_Y_BOUND_LIVE_RELINEARIZE,
+        )
+        if _MAGNET_Y_BOUND_LIVE_RELINEARIZE:
+            magnet_y_bound_kwargs["dh"] = _robot_kin.dh
+            magnet_y_bound_kwargs["T_F_M"] = _robot_kin.T_F_M
+        print(f"[insertion_anchor] magnet-Y-bound constraint will be wired INTO the QP "
+              f"(y <= {args.magnet_y_bound_mm:.3f}mm, live_relinearize="
+              f"{_MAGNET_Y_BOUND_LIVE_RELINEARIZE}) -- pass --disable-magnet-y-bound-in-qp "
+              f"or omit --magnet-y-bound-mm to turn this off")
+    else:
+        print("[insertion_anchor] magnet-Y-bound constraint NOT active (pass "
+              "--magnet-y-bound-mm to enable; byte-identical to baseline otherwise)")
+
+    global _MAGNET_Z_FLOOR_MM, _MAGNET_Z_FLOOR_IN_QP, _MAGNET_Z_FLOOR_LIVE_RELINEARIZE
+    _MAGNET_Z_FLOOR_MM = args.magnet_z_floor_mm
+    _MAGNET_Z_FLOOR_LIVE_RELINEARIZE = bool(args.magnet_z_floor_live_relinearize)
+    magnet_z_floor_kwargs = None
+    _MAGNET_Z_FLOOR_IN_QP = (
+        args.magnet_z_floor_mm is not None and not args.disable_magnet_z_floor_in_qp
+    )
+    if _MAGNET_Z_FLOOR_IN_QP:
+        _zf_reference = load_configuration_reference(args.plan_dir, require_planned_beam_feasible=False)
+        _zf_jacobians, _zf_positions = build_magnet_exclusion_schedule(_zf_reference)
+        _z_min_m = float(args.magnet_z_floor_mm) * 1.0e-3
+        magnet_z_floor_kwargs = dict(
+            position_jacobians=_zf_jacobians, nominal_positions_m=_zf_positions, z_min_m=_z_min_m,
+            live_relinearize=_MAGNET_Z_FLOOR_LIVE_RELINEARIZE,
+        )
+        if _MAGNET_Z_FLOOR_LIVE_RELINEARIZE:
+            magnet_z_floor_kwargs["dh"] = _robot_kin.dh
+            magnet_z_floor_kwargs["T_F_M"] = _robot_kin.T_F_M
+        print(f"[insertion_anchor] magnet-Z-floor constraint will be wired INTO the QP "
+              f"(z >= {args.magnet_z_floor_mm:.3f}mm, live_relinearize="
+              f"{_MAGNET_Z_FLOOR_LIVE_RELINEARIZE}) -- pass --disable-magnet-z-floor-in-qp "
+              f"or omit --magnet-z-floor-mm to turn this off")
+    else:
+        print("[insertion_anchor] magnet-Z-floor constraint NOT active (pass "
+              "--magnet-z-floor-mm to enable; byte-identical to baseline otherwise)")
+
     _DIPOLE_ALIGNMENT_WEIGHT = float(args.dipole_alignment_weight)
     dipole_alignment_preference_kwargs = None
     if args.dipole_alignment_weight > 0.0:
@@ -1007,6 +1130,8 @@ def main() -> None:
         position_error_scale_mm=0.5, position_tracking_weight=1.0,
         tcp_workspace_kwargs=tcp_workspace_kwargs,
         magnet_exclusion_kwargs=magnet_exclusion_kwargs,
+        magnet_y_bound_kwargs=magnet_y_bound_kwargs,
+        magnet_z_floor_kwargs=magnet_z_floor_kwargs,
         dipole_alignment_preference_kwargs=dipole_alignment_preference_kwargs,
         zero_centered_input_penalty=(args.input_penalty == "zero_centered"),
         jacobian_adaptation_kwargs=jacobian_adaptation_kwargs,

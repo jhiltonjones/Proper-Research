@@ -125,6 +125,8 @@ class DelayAwareBeamOutputTrackingMPC(beam_module.BeamOutputTrackingMPC):
         beta_d: float = 1.0,
         magnet_exclusion: dict | None = None,
         magnet_workspace: dict | None = None,
+        magnet_y_bound: dict | None = None,
+        magnet_z_floor: dict | None = None,
         magnet_exclusion_clearance: dict | None = None,
         magnet_workspace_clearance: dict | None = None,
         tcp_workspace: dict | None = None,
@@ -162,6 +164,39 @@ class DelayAwareBeamOutputTrackingMPC(beam_module.BeamOutputTrackingMPC):
         self._magnet_ws_live_relinearize: bool = False
         if magnet_workspace is not None:
             self._configure_magnet_workspace(**magnet_workspace)
+
+        # 2026-12-06: ADDITIVE, non-destructive, opt-in-only (default None
+        # -- behaviour byte-identical to not passing this kwarg at all),
+        # same convention as magnet_exclusion/magnet_workspace above.
+        # Ports the simulation-only MagnetYBoundDelayAwareMPC mechanism
+        # (proper_research/studies/magnet_y_constraint/mpc_magnet_y_bound.py)
+        # into the real production QP: a single-sided "magnet y stays
+        # <= y_max_m" linear inequality, the proactive in-optimizer
+        # counterpart to relying solely on an offline-replanned reference
+        # being Y-compliant -- confirmed on real hardware (S-curve
+        # Y-restricted plan, 2026-12-06) that closed-loop tracking error
+        # alone breaches y_max by up to 13.9mm even when the offline
+        # reference itself never does, because neither production runner
+        # enforced this online. Structurally this is `_configure_magnet_
+        # workspace` simplified to one-sided and one Cartesian axis (row 1,
+        # not row 2) -- see that method's own docstring for the shared
+        # linearization recipe this reuses unchanged.
+        self._magnet_yceil_max: float | None = None
+        self._magnet_yceil_live_relinearize: bool = False
+        if magnet_y_bound is not None:
+            self._configure_magnet_yceil(**magnet_y_bound)
+
+        # 2026-12-07: mirror image of magnet_y_bound above -- a FLOOR
+        # instead of a ceiling, on the Z row (index 2) instead of Y
+        # (index 1). ADDITIVE, opt-in-only, same convention. Distinct
+        # `_magnet_zfloor_*` attribute prefix used from the start to avoid
+        # the exact collision risk found and fixed for magnet_y_bound
+        # (which briefly collided with the pre-existing simulation-only
+        # MagnetYBoundDelayAwareMPC study class's own _magnet_y_* names).
+        self._magnet_zfloor_min: float | None = None
+        self._magnet_zfloor_live_relinearize: bool = False
+        if magnet_z_floor is not None:
+            self._configure_magnet_zfloor(**magnet_z_floor)
 
         # 2026-09-30: soft clearance-cost term, added SEPARATELY from (and
         # never replacing) the hard magnet_exclusion constraint above -- see
@@ -281,6 +316,8 @@ class DelayAwareBeamOutputTrackingMPC(beam_module.BeamOutputTrackingMPC):
             if (
                 self._magnet_excl_radius is not None
                 or self._magnet_ws_z_min is not None
+                or self._magnet_yceil_max is not None
+                or self._magnet_zfloor_min is not None
                 or self._tcp_ws_min is not None
             ):
                 self._setup_osqp_with_magnet_exclusion()
@@ -731,6 +768,189 @@ class DelayAwareBeamOutputTrackingMPC(beam_module.BeamOutputTrackingMPC):
         return lower, upper
 
     # ------------------------------------------------------------------
+    # magnet Y-coordinate ceiling, wired directly into the QP (2026-12-06)
+    # -- the production port of the simulation-only MagnetYBoundDelayAware
+    # MPC mechanism (proper_research/studies/magnet_y_constraint/
+    # mpc_magnet_y_bound.py). ADDITIVE, opt-in-only, same convention as
+    # magnet_exclusion/magnet_workspace. See __init__'s 2026-12-06 comment
+    # for why this exists: real-hardware confirmation that closed-loop
+    # tracking alone breaches an offline-replanned-but-not-online-enforced
+    # Y bound by up to 13.9mm, with no production runner ever checking it
+    # inside the QP.
+    # ------------------------------------------------------------------
+    def _configure_magnet_yceil(
+        self, *, position_jacobians: Any, nominal_positions_m: Any,
+        y_max_m: float,
+        live_relinearize: bool = False, dh: Any = None, T_F_M: Any = None,
+    ) -> None:
+        """Add a linearized "magnet y <= y_max_m" ONE-SIDED inequality to
+        every horizon stage of the QP. Structurally `_configure_magnet_
+        workspace` simplified: one Cartesian axis (row 1, not row 2) and
+        one-sided (only the upper bound is finite; the lower bound is a
+        permissive placeholder, matching this mechanism's own simulation-
+        only precedent in mpc_magnet_y_bound.py's `_magnet_y_bound_bounds`)
+        -- costs the same self.N extra rows as the z-workspace bound, not
+        2N, since there is still only one linear row per stage even though
+        only one side of it is actually constraining."""
+        jacobians = np.asarray(position_jacobians, dtype=float)
+        positions = np.asarray(nominal_positions_m, dtype=float)
+        n_joints = self.n - 1
+        expected_j = (self.reference.sample_count, 3, n_joints)
+        expected_p = (self.reference.sample_count, 3)
+        if jacobians.shape != expected_j or not np.all(np.isfinite(jacobians)):
+            raise ValueError(
+                "magnet_y_bound['position_jacobians'] must have shape "
+                f"{expected_j}; received {jacobians.shape}."
+            )
+        if positions.shape != expected_p or not np.all(np.isfinite(positions)):
+            raise ValueError(
+                "magnet_y_bound['nominal_positions_m'] must have shape "
+                f"{expected_p}; received {positions.shape}."
+            )
+
+        self._magnet_yceil_jacobians = jacobians[:, 1, :].copy()  # (S,6) -- y-row only
+        self._magnet_yceil_nominal_y = positions[:, 1].copy()      # (S,)
+        self._magnet_yceil_max = float(y_max_m)
+
+        self._magnet_yceil_live_relinearize = bool(live_relinearize)
+        if self._magnet_yceil_live_relinearize:
+            if dh is None or T_F_M is None:
+                raise ValueError(
+                    "magnet_y_bound['live_relinearize']=True requires both "
+                    "'dh' and 'T_F_M' (the robot's own kinematic parameters, "
+                    "needed to compute a fresh FK/Jacobian anchor every solve)."
+                )
+            self._magnet_yceil_dh = dh
+            self._magnet_yceil_T_F_M = np.asarray(T_F_M, dtype=float)
+
+        placeholder = np.full((self.N, self.nu), 1.0e-30, dtype=float)
+        self._magnet_yceil_row_start = self.A.shape[0]
+        self.A = np.vstack((self.A, placeholder))
+
+    def _magnet_yceil_bounds(
+        self, *, x_exec: Array, control_index: int,
+    ) -> tuple[Array, Array]:
+        if self._magnet_yceil_max is None:
+            return np.empty(0, dtype=float), np.empty(0, dtype=float)
+        indices = self._reference_indices(control_index, future=True)
+        free_cmd = (self.Ec @ x_exec).reshape(self.N, self.n)[:, :6]     # (N,6)
+
+        if self._magnet_yceil_live_relinearize:
+            # Same re-anchoring recipe as _magnet_workspace_bounds's own
+            # live_relinearize branch -- see that method's docstring.
+            from proper_research.hardware import ur_magnet_ik_jacobian_validation as urik
+            q_now = free_cmd[0]
+            y_live = float(urik.forward_kinematics(q_now, self._magnet_yceil_dh, self._magnet_yceil_T_F_M).T_R_target[1, 3])
+            c_live = urik.geometric_jacobian(q_now, self._magnet_yceil_dh, self._magnet_yceil_T_F_M)[1, :6]
+            c = np.tile(c_live, (self.N, 1))                            # (N,6)
+            y_nom = np.full(self.N, y_live, dtype=float)
+            q_nom = np.tile(q_now, (self.N, 1))                         # (N,6)
+        else:
+            c = self._magnet_yceil_jacobians[indices]                          # (N,6)
+            q_nom = np.asarray(self.reference.state, dtype=float)[indices][:, :6]  # (N,6)
+            y_nom = self._magnet_yceil_nominal_y[indices]                       # (N,)
+
+        rows = np.zeros((self.N, self.nu), dtype=float)
+        lower = np.empty(self.N, dtype=float)
+        upper = np.empty(self.N, dtype=float)
+        for j in range(self.N):
+            stage_rows = slice(j * self.n, j * self.n + 6)
+            rows[j, :] = c[j] @ self.Sc[stage_rows, :]
+            offset = y_nom[j] - c[j] @ q_nom[j] + c[j] @ free_cmd[j]
+            lower[j] = -1.0e9 - offset  # permissive; only the ceiling binds
+            upper[j] = self._magnet_yceil_max - offset
+        self.A[self._magnet_yceil_row_start:self._magnet_yceil_row_start + self.N, :] = rows
+        return lower, upper
+
+    # ------------------------------------------------------------------
+    # magnet Z-coordinate floor, wired directly into the QP (2026-12-07)
+    # -- the MIRROR IMAGE of magnet Y-ceiling above: a FLOOR instead of a
+    # ceiling, on the Z row (index 2) instead of Y (index 1). ADDITIVE,
+    # opt-in-only, same convention. Uses a DISTINCT `_magnet_zfloor_*`
+    # attribute prefix from the start -- see __init__'s 2026-12-07 comment
+    # for why: magnet_y_bound's own internals briefly collided with the
+    # pre-existing simulation-only MagnetYBoundDelayAwareMPC study class's
+    # identically-named attributes before being renamed; this prefix is
+    # chosen to never repeat that collision.
+    # ------------------------------------------------------------------
+    def _configure_magnet_zfloor(
+        self, *, position_jacobians: Any, nominal_positions_m: Any,
+        z_min_m: float,
+        live_relinearize: bool = False, dh: Any = None, T_F_M: Any = None,
+    ) -> None:
+        """Add a linearized "magnet z >= z_min_m" ONE-SIDED inequality to
+        every horizon stage of the QP. Structurally `_configure_magnet_
+        yceil` flipped: Z row (index 2), floor not ceiling (only the lower
+        bound is finite; the upper bound is a permissive placeholder)."""
+        jacobians = np.asarray(position_jacobians, dtype=float)
+        positions = np.asarray(nominal_positions_m, dtype=float)
+        n_joints = self.n - 1
+        expected_j = (self.reference.sample_count, 3, n_joints)
+        expected_p = (self.reference.sample_count, 3)
+        if jacobians.shape != expected_j or not np.all(np.isfinite(jacobians)):
+            raise ValueError(
+                "magnet_z_floor['position_jacobians'] must have shape "
+                f"{expected_j}; received {jacobians.shape}."
+            )
+        if positions.shape != expected_p or not np.all(np.isfinite(positions)):
+            raise ValueError(
+                "magnet_z_floor['nominal_positions_m'] must have shape "
+                f"{expected_p}; received {positions.shape}."
+            )
+
+        self._magnet_zfloor_jacobians = jacobians[:, 2, :].copy()  # (S,6) -- z-row only
+        self._magnet_zfloor_nominal_z = positions[:, 2].copy()      # (S,)
+        self._magnet_zfloor_min = float(z_min_m)
+
+        self._magnet_zfloor_live_relinearize = bool(live_relinearize)
+        if self._magnet_zfloor_live_relinearize:
+            if dh is None or T_F_M is None:
+                raise ValueError(
+                    "magnet_z_floor['live_relinearize']=True requires both "
+                    "'dh' and 'T_F_M' (the robot's own kinematic parameters, "
+                    "needed to compute a fresh FK/Jacobian anchor every solve)."
+                )
+            self._magnet_zfloor_dh = dh
+            self._magnet_zfloor_T_F_M = np.asarray(T_F_M, dtype=float)
+
+        placeholder = np.full((self.N, self.nu), 1.0e-30, dtype=float)
+        self._magnet_zfloor_row_start = self.A.shape[0]
+        self.A = np.vstack((self.A, placeholder))
+
+    def _magnet_zfloor_bounds(
+        self, *, x_exec: Array, control_index: int,
+    ) -> tuple[Array, Array]:
+        if self._magnet_zfloor_min is None:
+            return np.empty(0, dtype=float), np.empty(0, dtype=float)
+        indices = self._reference_indices(control_index, future=True)
+        free_cmd = (self.Ec @ x_exec).reshape(self.N, self.n)[:, :6]     # (N,6)
+
+        if self._magnet_zfloor_live_relinearize:
+            from proper_research.hardware import ur_magnet_ik_jacobian_validation as urik
+            q_now = free_cmd[0]
+            z_live = float(urik.forward_kinematics(q_now, self._magnet_zfloor_dh, self._magnet_zfloor_T_F_M).T_R_target[2, 3])
+            c_live = urik.geometric_jacobian(q_now, self._magnet_zfloor_dh, self._magnet_zfloor_T_F_M)[2, :6]
+            c = np.tile(c_live, (self.N, 1))                            # (N,6)
+            z_nom = np.full(self.N, z_live, dtype=float)
+            q_nom = np.tile(q_now, (self.N, 1))                         # (N,6)
+        else:
+            c = self._magnet_zfloor_jacobians[indices]                          # (N,6)
+            q_nom = np.asarray(self.reference.state, dtype=float)[indices][:, :6]  # (N,6)
+            z_nom = self._magnet_zfloor_nominal_z[indices]                       # (N,)
+
+        rows = np.zeros((self.N, self.nu), dtype=float)
+        lower = np.empty(self.N, dtype=float)
+        upper = np.empty(self.N, dtype=float)
+        for j in range(self.N):
+            stage_rows = slice(j * self.n, j * self.n + 6)
+            rows[j, :] = c[j] @ self.Sc[stage_rows, :]
+            offset = z_nom[j] - c[j] @ q_nom[j] + c[j] @ free_cmd[j]
+            lower[j] = self._magnet_zfloor_min - offset
+            upper[j] = 1.0e9 - offset  # permissive; only the floor binds
+        self.A[self._magnet_zfloor_row_start:self._magnet_zfloor_row_start + self.N, :] = rows
+        return lower, upper
+
+    # ------------------------------------------------------------------
     # TCP Cartesian workspace box, wired directly into the QP (2026-10-14)
     # -- proactive counterpart to close_loop_path_follow.py's post-hoc
     # tcp_out_of_workspace monitor. SEPARATE from _configure_magnet_
@@ -1146,12 +1366,18 @@ class DelayAwareBeamOutputTrackingMPC(beam_module.BeamOutputTrackingMPC):
         ws_lower, ws_upper = self._magnet_workspace_bounds(
             x_exec=x_exec, control_index=control_index,
         )
+        yb_lower, yb_upper = self._magnet_yceil_bounds(
+            x_exec=x_exec, control_index=control_index,
+        )
+        zf_lower, zf_upper = self._magnet_zfloor_bounds(
+            x_exec=x_exec, control_index=control_index,
+        )
         tcp_lower, tcp_upper = self._tcp_workspace_bounds(
             x_exec=x_exec, control_index=control_index,
         )
         return (
-            np.concatenate((input_lower, state_lower, increment_lower, magnet_lower, ws_lower, tcp_lower)),
-            np.concatenate((input_upper, state_upper, increment_upper, magnet_upper, ws_upper, tcp_upper)),
+            np.concatenate((input_lower, state_lower, increment_lower, magnet_lower, ws_lower, yb_lower, zf_lower, tcp_lower)),
+            np.concatenate((input_upper, state_upper, increment_upper, magnet_upper, ws_upper, yb_upper, zf_upper, tcp_upper)),
         )
 
     def _linear_cost_exec(
@@ -1403,6 +1629,8 @@ class DelayAwareBeamOutputTrackingMPC(beam_module.BeamOutputTrackingMPC):
             if (
                 self._magnet_excl_radius is not None
                 or self._magnet_ws_z_min is not None
+                or self._magnet_yceil_max is not None
+                or self._magnet_zfloor_min is not None
                 or self._tcp_ws_min is not None
             ):
                 update_kwargs["Ax"] = self._a_values(self.A)

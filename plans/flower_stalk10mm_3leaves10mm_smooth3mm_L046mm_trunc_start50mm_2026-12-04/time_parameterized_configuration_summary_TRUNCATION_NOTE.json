@@ -1,0 +1,6 @@
+{
+  "truncated_from": 391,
+  "truncated_to": 362,
+  "dropped_from_start": 29,
+  "note": "dropped the first 29 samples (insertion 46.00mm -> 49.91mm) so the truncated path starts at ~50.05mm insertion and runs unmodified to the original end (~65.6mm). time_s re-zeroed to start at 0; original summary.json copied unmodified below -- its own sample-count fields describe the ORIGINAL full path, not this truncated one."
+}

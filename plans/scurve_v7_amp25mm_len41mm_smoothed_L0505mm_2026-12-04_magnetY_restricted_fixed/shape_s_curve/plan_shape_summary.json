@@ -1,0 +1,18 @@
+{
+  "shape": "s_curve",
+  "note": "magnet-Y-restricted replan, same desired tip path as plans/scurve_v7_amp25mm_len41mm_smoothed_L0505mm_2026-12-04",
+  "L0_m": 0.0505,
+  "beam_base_xyz_m": [
+    0.670575,
+    -0.719727,
+    -0.039627
+  ],
+  "insertion_max_override_m": 0.17,
+  "y_max_m": -0.7197269947101491,
+  "all_nodes_feasible": true,
+  "elapsed_s": 4299.207333669998,
+  "node_timeout_s": 60.0,
+  "time_param_dir": "plans/scurve_v7_amp25mm_len41mm_smoothed_L0505mm_2026-12-04_magnetY_restricted/time_parameterized_configuration_path",
+  "timing_preserved": true,
+  "time_param_samples": 350
+}

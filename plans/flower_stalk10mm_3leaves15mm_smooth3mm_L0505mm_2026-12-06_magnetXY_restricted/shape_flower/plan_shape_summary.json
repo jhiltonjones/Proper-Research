@@ -1,0 +1,19 @@
+{
+  "shape": "flower",
+  "note": "magnet-XY-restricted replan, same desired tip path as plans/flower_stalk10mm_3leaves15mm_smooth3mm_L0505mm_2026-12-06",
+  "L0_m": 0.0505,
+  "beam_base_xyz_m": [
+    0.670575,
+    -0.719727,
+    -0.039627
+  ],
+  "insertion_max_override_m": 0.085,
+  "x_min_m": 0.36,
+  "y_max_m": -0.7197269947101491,
+  "all_nodes_feasible": true,
+  "elapsed_s": 4122.5241438839585,
+  "node_timeout_s": 60.0,
+  "time_param_dir": "plans/flower_stalk10mm_3leaves15mm_smooth3mm_L0505mm_2026-12-06_magnetXY_restricted_unfixed/time_parameterized_configuration_path",
+  "timing_preserved": true,
+  "time_param_samples": 594
+}

@@ -1,0 +1,18 @@
+{
+  "shape": "rectangle_3sided",
+  "note": "magnet-Y-restricted replan ATTEMPT 3: insertion_max_m fixed to 0.07 (matching plans/rectangle_13x19p5mm_3sided_from_L0_35mm_insmax70mm_2026-11-24), same desired tip path, same y_max",
+  "L0_m": 0.035,
+  "beam_base_xyz_m": [
+    0.670575,
+    -0.719727,
+    -0.039627
+  ],
+  "y_max_m": -0.7197269947101491,
+  "all_nodes_feasible": true,
+  "elapsed_s": 1571.5279282527044,
+  "node_timeout_s": 60.0,
+  "insertion_max_m_fix": 0.07,
+  "time_param_dir": "plans/rectangle_13x19p5mm_3sided_magnetY_restricted_2026-12-04_attempt3/time_parameterized_configuration_path",
+  "timing_preserved": true,
+  "time_param_samples": 333
+}

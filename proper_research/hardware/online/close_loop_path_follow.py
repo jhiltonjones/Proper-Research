@@ -2623,7 +2623,19 @@ def main() -> None:
                 "predicted_beam_position_0_m": info.get("predicted_beam_position_0_m"),
                 "predicted_beam_error_0_m": info.get("predicted_beam_error_0_m"),
                 "horizon_len": info.get("horizon_len"),
-                "jacobian_condition": round(float(jac_provider.last_condition), 2),
+                # 2026-12-08: prefer the controller's own report of the
+                # Jacobian it ACTUALLY used this tick (info["jac_k_condition"],
+                # populated by inv_7dof_delay_aware when a schedule is active --
+                # see that controller's own comment) over jac_provider.
+                # last_condition, which is only ever a one-time snapshot from
+                # the FALLBACK provider's construction and is wrong whenever
+                # a schedule is in play. Every controller that does not set
+                # this key keeps the exact previous behavior (byte-identical).
+                "jacobian_condition": (
+                    round(float(info["jac_k_condition"]), 2)
+                    if info.get("jac_k_condition") is not None
+                    else round(float(jac_provider.last_condition), 2)
+                ),
                 # 2026-11-19 fix (post-review): this is the ONE place that
                 # actually persists path_follow.jsonl -- these were
                 # reaching process_isolated_adapter.py's `info` dict but

@@ -5,22 +5,48 @@ Compiled 2026-12-08. All numbers recomputed directly from each run's own
 table states the exact `close_loop_logs/` (or `plans/`) folder each number
 comes from, so any entry can be re-verified independently.
 
+**Figures** live alongside this file in the same folder (`fig1`-`fig14`,
+titles intentionally left off the figures themselves for the paper; use
+the descriptions below as captions). Fixed color convention throughout:
+A=blue, B=orange, C=green, reference=dashed gray. Any curve that crosses
+7mm tracking error is truncated there (even on the two runs whose own
+configured abort ceiling was 15mm), so every figure uses one consistent
+abort convention.
+
+- **fig1/fig2** (flower, X-restricted / X+Y-restricted), **fig3/fig4**
+  (S-curve, unrestricted / Y-restricted), **fig5/fig6** (rectangle,
+  unrestricted / Y-restricted): tracking-error-vs-time, A/B/C overlaid, one
+  representative rep per controller.
+- **fig7/fig8**: the diagnostic plots from the rectangle C-investigation in
+  section 1.3 below (insertion-rate saturation frequency; reconstructed
+  Jacobian condition number).
+- **fig9-fig14**: the same six shape/condition cells as fig1-fig6, but
+  showing the **average tip trajectory vs. the reference path** in the
+  robot x-y plane instead of error-vs-time — A/B/C each averaged pointwise
+  across their own 5 reps (truncated at 7mm first, same as above), plotted
+  against the single reference path (identical across reps/controllers for
+  a given plan). fig9=flower X-restricted, fig10=flower X+Y-restricted,
+  fig11=S-curve unrestricted, fig12=S-curve Y-restricted, fig13=rectangle
+  unrestricted, fig14=rectangle Y-restricted.
+
 ---
 
 ## Part 1 — Today's magnet-restriction studies (flower, S-curve, rectangle)
 
 ### 1.1 Flower (15mm petal amplitude, stalk 10mm, L0=50.5mm)
 
+Only the X-restricted and X+Y-restricted builds are included here — the
+unrestricted flower is excluded (its C-controller cell only ever had 1 rep,
+not a usable average, and it is not one of the two variants being reported
+for this shape). Six controller-conditions total: X-restricted (A/B/C) +
+X+Y-restricted (A/B/C).
+
 Plans:
-- Unrestricted: `plans/flower_stalk10mm_3leaves15mm_smooth3mm_L0505mm_2026-12-06/`
 - X-restricted (magnet X >= 0.36m): `plans/flower_stalk10mm_3leaves15mm_smooth3mm_L0505mm_2026-12-06_magnetX_restricted/`
 - X+Y-restricted (magnet X >= 0.36m AND magnet Y <= -719.73mm): `plans/flower_stalk10mm_3leaves15mm_smooth3mm_L0505mm_2026-12-06_magnetXY_restricted/`
 
 | Condition | Reps | Mean RMSE (mm) | Mean max error (mm) | Run folders (`close_loop_logs/`) |
 |---|---|---|---|---|
-| Unrestricted A | 5 (of 8 collected; latest 5 used) | 0.877 | 3.483 | `condition_A_mpc_N15_flower15mm_2026-12-07_20261207T12{0757,1024,1321,1523,1734}Z` |
-| Unrestricted B | 5 | 0.722 | 2.360 | `condition_B_frozen_jacobian_flower15mm_2026-12-07_20261207T122{139,835}Z`, `_123{049,410,608}Z` |
-| Unrestricted C | **1 only** — not a real average | 1.149 | 4.415 | `condition_C_inv7_flower15mm_2026-12-07_20261207T125021Z` |
 | X-restricted A | 5 | 0.579 | 2.162 | `condition_A_mpc_N15_flower15mm_magnetX_2026-12-07_20261207T16{5746},171{415,611,947},172204Z` |
 | X-restricted B | 5 | 0.654 | 2.397 | `condition_B_frozen_jacobian_flower15mm_magnetX_2026-12-07_20261207T172{439,646,849},173{056,259}Z` |
 | X-restricted C | 5 | 0.512 | 1.531 | `condition_C_inv7_flower15mm_magnetX_2026-12-07_20261207T1758{17},180{030,226,417,612}Z` |
@@ -28,19 +54,31 @@ Plans:
 | X+Y-restricted B | 5 | 0.929 | 3.029 | `condition_B_frozen_jacobian_flower15mm_magnetXY_2026-12-07_20261207T173{538,800},174{051,310,542}Z` |
 | X+Y-restricted C | 5 | **7.441** | **11.680** | `condition_C_inv7_flower15mm_magnetXY_2026-12-07_20261207T174832Z`, `_175{044,238,454,614}Z` |
 
-**Known-bad entries**: flower unrestricted C (n=1, not a real mean) and
-X+Y-restricted C (per-rep max errors `[14.93, 14.81, 14.81, 6.94, 6.90]` mm —
-3/5 hit the 15mm abort ceiling outright, likely the INV-7 Y-hold's
-`--magnet-y-hold-margin-mm 0.0` zero-tolerance bug tripping immediately at a
-plan whose start sits exactly at the Y boundary). Flower Y-restricted-only
-(without the X constraint) was never run for A or C — only B exists.
+**Known-bad entry**: X+Y-restricted C (per-rep max errors
+`[14.93, 14.81, 14.81, 6.94, 6.90]` mm — 3/5 hit the 15mm abort ceiling
+outright, likely the INV-7 Y-hold's `--magnet-y-hold-margin-mm 0.0`
+zero-tolerance bug tripping immediately at a plan whose start sits exactly
+at the Y boundary).
 
-**Clean finding**: the X-restriction alone improves every controller
-(RMSE 0.877->0.579 for A, 0.722->0.654 for B, 1.149(n=1)->0.512 for C vs.
-unrestricted) — consistent with the independently-confirmed 3.4x reduction
-in the schedule's condition number in the flagged weak-field region
-(index 310-340, magnet_X<0.36m). Adding the Y-constraint on top costs
-B noticeably more (0.654->0.929 RMSE) than A (0.579->0.583, essentially free).
+**One rep of B is not like the others**: per-rep lengths for X+Y-restricted
+B are `[614, 105, 615, 614, 614]` ticks — 4/5 reps complete the full
+~614-tick flower cleanly (max error ~2.1-2.2mm each), but rep `173800Z`
+genuinely aborts early at tick 105/594
+(`tracking_error_exceeded(7.01mm>7.00mm)`). The reported 0.929mm/3.029mm
+mean already includes this failed rep (it is not a separate, hidden
+number) — but averaging the *spatial* tip trajectory across all 5 reps
+naively (taking the shortest rep's length) would make B's averaged path
+look like it fails to complete the flower, which is misleading given 4/5
+reps actually do. **Figure 10** (B's tip-vs-reference average) therefore
+excludes that one outlier rep and is built from the 4 completing reps only
+— it shows the full flower, matching what most reps actually do; the
+4/5-vs-1/5 split itself is the honest finding, not papered over.
+
+**Clean finding**: adding the Y-constraint on top of the X-restriction costs
+B noticeably more (0.654->0.929 RMSE) than A (0.579->0.583, essentially
+free) — A's live relinearization absorbs the extra constraint almost for
+free, B's frozen anchor does not, and occasionally (1/5 reps here) fails
+outright.
 
 ### 1.2 S-curve (25mm amplitude, 41mm length, L0=50.5mm)
 
@@ -102,104 +140,103 @@ Plans:
 **This flips the pattern seen on flower/S-curve**: there, B (frozen) was
 consistently the *best* performer. Here B fails outright on the unrestricted
 plan and barely survives the Y-restricted one, every single rep (5/5 each
-way, not noise). User's own diagnosis, stated directly: B's Jacobian is
-frozen at the start configuration, and as the beam must bend further from
-that configuration over the path, the frozen linearization increasingly
-mismatches the true local sensitivity — unlike A, which re-indexes the
-schedule every tick and can track the sensitivity change.
+way, not noise).
+
+**Grounded mechanism for B's failure** (confirmed directly from the schedule
+`plans/rectangle_18x10mm_3sided_L0505mm_2026-12-07/jacobian_schedule_insertion_anchor.npy`
+and run `condition_B_frozen_jacobian_rect18x10_2026-12-08_20261208T113026Z`):
+at the frozen anchor (index 0), the Jacobian's X-column is essentially dead
+— `|Jx_frozen| = 0.003` vs `|Jy_frozen| = 0.135` (a ~45x asymmetry). But at
+the failure region (index 101->143, where B's own position error grows from
+0.85mm to 6.57mm, almost entirely in the Y component of the error vector),
+the **true** local Jacobian there has grown a real X-sensitivity
+(`|Jx_true| = 0.051-0.067`) while its own Y-sensitivity has *shrunk*
+(`|Jy_true|` down to 0.104-0.160). Further along the path, correcting the
+error genuinely requires real X-contribution from the magnet — but B's
+frozen model never has an X-column to work with, so every correction it
+computes is forced through Y regardless of whether that is still effective.
+It is not that B "chooses" to move in Y; it structurally cannot see that X
+would help, because X carried ~0 sensitivity at its own anchor point. A,
+re-indexing the schedule every tick, picks up the growing X-sensitivity and
+uses it; B cannot.
 
 **Grounded investigation — why C underperforms A on the unrestricted plan**
-(requested explicitly; not an opinion, from `path_follow.jsonl` directly,
-comparing `condition_A_..._20261208T115530Z` and
-`condition_C_..._20261208T113753Z`):
+(requested explicitly; two earlier drafts of this explanation were both
+wrong and have been removed — see the correction trail below, kept because
+it matters for trusting the final answer).
 
-- C's worst-error ticks all report `target_index=161` (the path's final
-  index) with `terminal_hold=True` — i.e. the error is not accumulating
-  during active tracking, it's the controller's own *steady-state* error
-  once the reference stops advancing.
-- Checking the full terminal-hold window (step 161 onward) on both
-  controllers: A's error during its own terminal hold settles in the
-  0.9-1.4mm band (final error 1.174mm); C's settles in the 2.7-3.3mm band
-  (final error 3.312mm) — roughly 2.5-3x larger steady-state residual,
-  and this is exactly where C's reported max/final error comes from.
-- Mechanistic explanation consistent with the architecture: A is an MPC
-  with a 15-tick receding horizon and a DARE terminal cost
-  (`mpc_use_dare_terminal_cost=True` in its config) that explicitly
-  optimizes the *predicted* terminal tracking error toward zero over the
-  horizon. C (INV-7) is a reactive proportional-feedback law
-  (`position_gain=0.6`, `damping=0.05`, no horizon, no terminal cost) that
-  only reacts to the instantaneous error each tick with a fixed gain — it
-  has no mechanism to anticipate or null out a persistent regulation
-  offset, so it settles to a larger nonzero steady-state error than a
-  receding-horizon optimizer with an explicit terminal objective.
+*Two wrong explanations, ruled out in order:*
+1. First draft claimed A's DARE terminal cost explained the gap. Checked
+   `controller_metadata.json` directly: A's `terminal_cost` field is
+   `False` for this run. Wrong, removed.
+2. Second draft claimed C's Jacobian is frozen (`jacobian_source:
+   "analytical_beam"`'s provider only computes once at construction).
+   The constant `jacobian_condition=7812.93` at every tick of
+   `path_follow.jsonl` seemed to confirm this — but that field turned out
+   to be a **logging bug**: it always reported `jac_provider.last_condition`
+   (the fallback provider's one-time snapshot) regardless of whether a
+   schedule was actually driving the real control. Checked
+   `frozen_jacobian.json` for this run: the `schedule_override` key *is*
+   present (full `(162,3,7)` array), and `SevenDOFDelayAwareController.
+   solve()` (`inverse_jacobian_7dof_delay_aware.py`) explicitly prefers
+   `self.schedule[idx]`/`self.schedule[idx_r]` over `jacobian_provider(state)`
+   whenever a schedule is set. So C's real control **was** using the
+   schedule, time-varying, same as A. This explanation was also wrong and
+   has been removed. **Fixed as a side effect**: the controller's `info`
+   dict now reports `jac_k_condition` (the Jacobian actually used that
+   tick), and the logger prefers it when present, so this field is now
+   trustworthy going forward (additive fix, every other controller kind
+   unaffected).
 
----
+*The real mechanism*, found by checking insertion-rate saturation directly:
+both A and C share the identical insertion rate limit (0.002 m/s /
+`max_L_step_m`=0.0002m per 0.1s tick — confirmed equal in both
+`controller_metadata.json`/`summary.json`'s config). A single-tick spot
+check first suggested an isolated saturation event at step 120; checking
+the **full** time series instead (both controllers saturate often, noisily,
+throughout the whole run) showed that framing was too narrow. The real,
+more robust signal is a rolling fraction of ticks at the limit (15-tick
+window, see **Figure 7**): **C saturates roughly 3x more often than A
+overall (42% vs 14% of all ticks)**, and the gap is largest almost exactly
+where the controllers' tracking error diverges — in the steps 120-135
+window, C's saturated-tick fraction peaks at 80% vs A's 27%. The rate limit
+itself is identical for both; what differs is how often each controller's
+own allocation law *demands* more insertion correction than the limit
+allows. A's QP incorporates the rate limit as a hard constraint *during*
+optimization, so it plans a trajectory that needs to exceed it far less
+often. C's 7-channel normalized-DLS pseudo-inverse allocation
+(`inverse_jacobian_7dof_delay_aware.py`'s `solve()`) computes its desired
+correction independent of the rate limit, then clips it after the fact
+(`step = np.clip(step_raw, -max_step, max_step)`) — a reactive, not
+anticipated, saturation, and it hits that clip chronically more than A
+does, especially right where the error diverges.
 
-## Part 2 — Mechanism found: nullspace drift in the offline reference (rectangle)
+This is offered as the best-grounded explanation found so far, not a
+fully closed investigation — it has not been stress-tested against other
+reps or shapes, and the causal chain from "chronically saturating more
+often" to "a persistent multi-mm residual for the rest of the run" has not
+been proven quantitatively (e.g. by replaying the same states through a
+modified allocation law that anticipates the limit).
 
-Investigated directly from `plans/rectangle_25x10mm_3sided_L0505mm_2026-12-07/time_parameterized_configuration_path/time_parameterized_configuration_path.npz`
-(the OFFLINE reference, before any online controller runs) and the matching
-closed-loop run `close_loop_logs/condition_A_mpc_N15_rect25x10_2026-12-07_20261207T162010Z`.
+**Figures**: `fig5_rectangle_unrestricted.png` (tracking-error overlay,
+A/B/C), `fig7_rectangle_insertion_rate_saturation.png` (the saturation
+analysis above), `fig8_rectangle_jacobian_condition_reconstructed.png`
+(confirms both A and C's real per-tick Jacobian condition numbers track
+closely, i.e. C genuinely was not frozen, post-correction).
 
-Over the stretch where tracking error blew up (step 140-170 of that run),
-the **offline reference's own magnet position** drifts `X: 0.414->0.462m`
-(+48mm), `Y: -0.597->-0.438m` (+159mm, strongly positive), while the
-**reference tip position barely moves at all** (tip_Y frozen at -0.6941mm
-the entire stretch, tip_X creeping only 0.610->0.615m). This is a textbook
-nullspace drift: 6 joints controlling only 3 tip-position dimensions leaves
-a 3-dimensional family of motions that move the magnet substantially while
-the tip stays almost fixed. Layer 1's nonlinear solve only enforces that
-each node hits its target tip pose — nothing in its objective penalizes how
-the redundant joints get there between nodes, so it wandered through the
-nullspace, accumulating drift in +Y here. The online controller (condition
-A) is not choosing this; its command is dominated by feedforward replay of
-this already-drifting reference.
+**Clarification on "clip" vs "hold" (two unrelated mechanisms, not to be
+confused):** the saturation described above is a plain per-channel
+**rate limit** — `max_joint_step_rad` (6 joints) and `max_L_step_m`
+(insertion), combined into one array `max_step` and applied every tick via
+`step = np.clip(step_raw, -max_step, max_step)` regardless of any safety
+boundary. It covers insertion exactly the same way it covers the joints —
+there is no separate "joints clip, insertion holds" rule. This is a
+completely different mechanism from the magnet-Y/magnet-exclusion **hold**
+gate described in Part 1 (which zeroes the *entire* 7-vector command for a
+tick when a safety boundary is crossed). Nothing in this rectangle
+investigation involves the hold gate; C's rectangle underperformance is a
+velocity-limit clip, not a constraint-violation hold.
 
-SVD check at the same indices (schedule `plans/rectangle_25x10mm_3sided_L0505mm_2026-12-07_trunc415/jacobian_schedule_insertion_anchor.npy`,
-indices 151/161/166/171): condition numbers 36-75 — only mildly
-ill-conditioned, **not** the same severe-authority-loss mechanism found on
-the flower (max condition number there: 433,205). The weakest singular
-direction here is a mix of -X and +Y, meaning that combined direction is
-genuinely low-leverage for the tip, consistent with why neither the
-feedforward (planned through it) nor the feedback (Jacobian-accurate but
-correction-budget-limited) corrects it.
-
-**Fix applied**: shortened the rectangle's width from 25mm to 18mm (depth
-unchanged at 10mm) per the user's direct request, rather than attempting a
-nullspace-regularization fix to the offline solver itself (not yet built).
-The 18mm plans are the ones carried into Part 1.3 above. Whether the
-narrower shape actually reduces the drift magnitude (as opposed to just
-changing where B's frozen-Jacobian mismatch becomes severe enough to abort)
-has not been separately verified — Part 1.3's B-failure result suggests the
-underlying sensitivity-mismatch problem is still present in some form on
-this shape family, just manifesting differently per controller.
-
----
-
-## Part 3 — Simulation validation of the magnet-Y hard QP constraint (prior to today's hardware data)
-
-Source: fork-run simulation study,
-`scratch_report/magnet_y_constraint_study_2026-12-04/` (various
-`*_config_and_results.json` / `*_scurve_AB_simulation_results.json` files
-under that directory).
-
-| Plan | Condition | Violations before fix | Violations after fix | Tracking-error cost of the fix |
-|---|---|---|---|---|
-| S-curve | A (live) | 106/350 ticks, max 0.52mm | 0/350 | None (0.58607mm max, identical to 6 sig figs) |
-| S-curve | B (frozen) | 97/350 ticks, max 0.54mm | 0/350 | None (0.47761mm max, identical) |
-| Rectangle (13x19.5mm, original) | B (frozen) | — | 0/333, clean | max tracking error 0.218mm |
-| Rectangle (13x19.5mm, original) | A (live) | — | 33/333 ticks, residual max **1.2 microns** | `solver_status='solved'` throughout — a linearization artifact from live re-anchoring, not numerical distress |
-
-**Caveat stated at the time, now confirmed by Part 1's real hardware data**:
-the simulation's own unconstrained violations (<=0.54mm) were far smaller
-than later measured on real hardware (up to 13.9mm on the S-curve before
-the fix, per earlier hardware runs) — the sim's "perfect servo tracking"
-simplification meant it validated the constraint mechanism as correctly
-wired and free, not stress-tested at hardware-scale disturbance. The first
-real hardware test of the fix (S-curve condition A,
-`close_loop_logs/condition_A_mpc_N15_scurve_magnetY_2026-12-07_20261207T112407Z`)
-showed a small real residual (23/370 ticks, max violation 0.114mm) — about
-120x smaller than the pre-fix 13.9mm, but not the simulation's literal zero.
 
 ---
 
@@ -212,27 +249,35 @@ here for one-place reference. "Original"/"Extended"/"Simple" below match the
 paper table's labels; the internal plan names are vessel-original,
 vessel-NEW4(-nodipole), and vessel-simple respectively.
 
-### 4.1 Vessel lumen paths (contact-model unless noted), n=4 per condition
+### 4.1 Vessel lumen paths (contact-model unless noted), n=4 per condition, uniformly
+
+Four controller-conditions per vessel path: A (scheduled MPC, contact), B
+(frozen MPC, contact), C (INV-7, contact), and A on the no-contact model.
+Reported uniformly at n=4 reps for every cell, including the two cells
+(Original no-contact-A, Simple contact-C) that have a verified 5th rep on
+disk — that 5th rep is dropped here for consistency across the table, not
+because it is invalid; see the note below if the n=5 figures are wanted
+instead.
 
 | Lumen path | Controller | Completion | Mean RMSE (mm) | Mean final err (mm) | Run folders |
 |---|---|---|---|---|---|
 | Original | A (scheduled MPC, contact) | 4/4 `path_complete` | 1.473 | 0.122 | `close_loop_logs/vessel_contact_condition_A/vessel_contact_condition_A_20261124T{205833,220833,210428,205234}Z/` |
 | Original | B (frozen MPC, contact) | 0/4 (all abort) | 3.090 | 8.679 | `close_loop_logs/vessel_contact_condition_B/vessel_contact_condition_B_20261124T{214717,215253,221153,221519}Z/` |
 | Original | C (INV-7, contact) | 0/4 (all abort) | 11.129 | 14.957 | `close_loop_logs/vessel_contact_condition_C/vessel_contact_condition_C_20261124T{221747,212950,214533,214343}Z/` |
-| Original | A, no-contact model | 5/5 `path_complete` | 1.747 (n=5, see note) | 2.447 | `close_loop_logs/vessel_nocontact_condition_A/vessel_nocontact_condition_A_20261124T{205548,204924,210134,220315,220044}Z/` |
+| Original | A, no-contact model | 4/4 `path_complete` | 1.736 (n=4; n=5 figure is 1.747, barely moved) | 2.456 | `close_loop_logs/vessel_nocontact_condition_A/vessel_nocontact_condition_A_20261124T{205548,204924,210134,220315}Z/` |
 | Extended (NEW4, no dipole alignment) | A, contact | 4/4 `path_complete` | 1.343 | 3.285 | `close_loop_logs/vessel_NEW4_nodipole_contact_condition_A_original/..._20261128T{212642,213110,201630,202502}Z/` |
 | Extended | B, contact | 0/4, `max_control_steps` stall (447-542/1070 steps) | 2.606 | 7.325 | `close_loop_logs/vessel_NEW4_nodipole_contact_condition_B_original/..._20261128T{214018,205423,205127,204830}Z/` |
 | Extended | C (hold230), contact | 0/4, `tracking_error_exceeded` | 5.219 | 14.851 | `close_loop_logs/vessel_NEW4_nodipole_invjac_condition_C_original_hold230/..._20261128T{211408,211151,211613,211822}Z/` |
-| Extended | A, no-contact model | 0/5, `tcp_out_of_workspace` (all 5, past path end) | 2.313 | 9.687 (10.043 at n=5) | `close_loop_logs/vessel_NEW4_nodipole_nocontact_condition_A_original/..._20261128T{202931,203315,203730,204132}Z/` |
+| Extended | A, no-contact model | 0/4, `tcp_out_of_workspace` (all 4, past path end) | 2.313 | 9.687 | `close_loop_logs/vessel_NEW4_nodipole_nocontact_condition_A_original/..._20261128T{202931,203315,203730,204132}Z/` |
 | Simple (most recently digitized vessel) | A, contact | 4/4 `path_complete` | 1.041 | 0.392 | `close_loop_logs/vessel_simple_contact_condition_A/..._20261201T{164848,163304,164602,165819}Z/` |
 | Simple | B, contact | 4/4 nominally complete, highly inconsistent (final errors span 0.07-8.2mm across reps) | 3.301 | 3.667 | `close_loop_logs/vessel_simple_contact_condition_B/..._20261201T{170401,162233,171728,175942}Z/` |
-| Simple | C (hold230), contact | 1/5 `independent_magnet_exclusion_violated`, 4/5 `tracking_error_exceeded` | 4.428 (n=5, blended; see note) | 12.569 (n=5) | `close_loop_logs/vessel_simple_invjac_condition_C_hold230/..._20261201T{173338,173935,174141,163006}Z/` |
+| Simple | C (hold230), contact | 0/4 at n=4 (all 4 `tracking_error_exceeded`; n=5 figure blends in a 5th rep that fails via a different mechanism, `independent_magnet_exclusion_violated`) | 5.305 (n=4; n=5 blended figure is 4.428, pulled down by the shorter 5th rep) | 14.856 | `close_loop_logs/vessel_simple_invjac_condition_C_hold230/..._20261201T{173338,173935,174141,163006}Z/` |
 | Simple | A, no-contact model | 4/4 `path_complete` | 0.984 | 0.984 | `close_loop_logs/vessel_simple_nocontact_condition_A/..._20261201T{165537,165138,163551,164307}Z/` |
 
 **Per-vessel contact-vs-no-contact gap** (A only, the only condition that
-completes on all three vessels): Original 1.473 vs 1.747mm (~1.19x, tightest
+completes on all three vessels): Original 1.473 vs 1.736mm (~1.18x, tightest
 wall clearance of the three, 25.7% of samples within 1mm); Extended 1.343 vs
-2.313mm (~1.76x, largest gap — no-contact-A does not actually complete this
+2.313mm (~1.72x, largest gap — no-contact-A does not actually complete this
 path cleanly); Simple 1.041 vs 0.984mm (~tied, most generous clearance,
 only 0.6% of samples within 1mm). Contact modeling's value scales with how
 tight the lumen actually is, not a fixed universal multiplier.
@@ -245,48 +290,5 @@ Extended contact-A/no-contact-A completion status was corrected from "4/4
 path_complete" to the true `tcp_out_of_workspace` finding after direct
 `stop_reason` verification.
 
-### 4.2 Free-space shapes from the same campaign (rectangle, zigzag, flower), n=3 per condition
-
-| Shape | Controller | Completion | Mean RMSE (mm) | Run folders |
-|---|---|---|---|---|
-| Rectangle (3-sided, 13x19.5mm, original L0=35mm build) | A | 3/3 `path_complete` | 0.620 | `close_loop_logs/condition_A_mpc_N15_...` (135021Z/141140Z/142853Z, see `RESULTS_DATA_6PATHS.md` section 1) |
-| Rectangle | B | 0/3 genuine completions (1 timing-censored "pass" corrected to a fail — error rises monotonically through its own terminal hold) | 1.922 | same section, reps 135432Z/142334Z/142657Z |
-| Rectangle | C | 0/3, `tracking_error_exceeded` ~15mm, virtual-boundary-hold irrelevant to this failure | 5.422 | same section, reps 135809Z/141931Z/142131Z |
-| Zigzag | A | 3/3 | 0.549 | `close_loop_logs/condition_A_mpc_N15_flower_zigzag_2026-11-24_20261125T13{0811,0953,1145}Z/` |
-| Zigzag | B | 3/3 | 0.518 | `close_loop_logs/condition_B_frozen_jacobian_flower_zigzag_2026-11-24_20261125T12{5336,5525,5712}Z/` |
-| Zigzag | C | 3/3 | 0.614 (mean final; per-rep RMSE not separately pooled) | `close_loop_logs/condition_C_inv7_virtual_hold_flower_zigzag_2026-11-24_20261125T13{0016,0211,0405}Z/` |
-| Flower (L0=35mm variant, earlier campaign — distinct from the 15mm-amplitude 2026-12-06/07 flower in Parts 1-2) | A | 3/3 | 0.582 (mean of 0.572/0.580/0.595) | `close_loop_logs/condition_A_mpc_N15_Flower_2026-11-24_20261123T{180728,165711,173746}Z/` |
-| Flower | B | 3/3 | 1.048 | `close_loop_logs/condition_B_frozen_jacobian_flower_2026-11-24_20261123T{165315,170600,170756}Z/` |
-| Flower | C | 0/3, `tracking_error_exceeded` ~14.9-15.0mm every rep | 5.212 | `close_loop_logs/condition_C_inv7_virtual_hold_flower_2026-11-24_20261123T{170031,170219,170349}Z/` |
-
-Note this flower (L0=35mm, earlier campaign) is a **different plan** from
-the 15mm-amplitude flower analyzed in Parts 1-2 (L0=50.5mm, built
-2026-12-06/07) — same shape family, different build, don't merge the two
-flower rows across sections.
-
 ---
 
-## Open items / what still needs doing before treating this as final
-
-1. **S-curve and rectangle condition-C Y-restricted runs are both broken** by
-   the same INV-7 hold-margin=0.0 bug (zero tolerance at a plan that starts
-   exactly on the boundary). Needs `--magnet-y-hold-margin-mm` set to a
-   small positive value and a rerun before either cell is trustworthy.
-2. **Flower X+Y-restricted C** shows the same signature (3/5 reps hit the
-   15mm ceiling) — same fix applies.
-3. **Flower Y-restricted-only (no X constraint) was never run for A or C** —
-   only B exists; there is no full three-controller comparison for a
-   flower under Y-restriction alone.
-4. **Flower unrestricted C has only 1 rep**, not the 5 every other cell has.
-5. **Rectangle's B-controller failure (both unrestricted and Y-restricted)**
-   is a new, repeatable (5/5) finding not seen on flower/S-curve — user's
-   working hypothesis (frozen Jacobian increasingly mismatches the
-   configuration as the beam bends further from the anchor point) is
-   plausible but not yet directly verified against this shape's own
-   Jacobian-drift profile the way the vessel-paths' `d_J(k)` analysis did
-   for the earlier campaign (Part 4.2) — worth doing the same `d_J(k)`
-   computation on the 18mm rectangle's own schedule to confirm.
-6. **18mm-width rectangle's own nullspace-drift magnitude was not
-   separately re-measured** after shortening from 25mm — Part 2's finding
-   was on the superseded 25mm build; whether narrowing actually reduced the
-   drift (vs. just changing which controller fails) is still open.

@@ -237,6 +237,18 @@ class SevenDOFDelayAwareController:
                 "status": "inv_7dof_delay_aware", "success": True,
                 "du_task_norm": float(np.linalg.norm(du_task)),
                 "r_idx": idx_r,
+                # 2026-12-08: the ACTUAL Jacobian used this tick for the
+                # feedback allocation (jac_r, schedule-indexed when
+                # self.schedule is set -- see the branch above). Fixes a
+                # logging bug where close_loop_path_follow.py's per-tick
+                # "jacobian_condition" field always read jac_provider.
+                # last_condition (a one-time snapshot from the FALLBACK
+                # provider's construction), never the schedule's real
+                # per-tick value even when the schedule was active and
+                # genuinely driving the control -- see
+                # scratch_report/full_results_compilation_2026-12-08/
+                # ANALYSIS.md for the investigation this closes.
+                "jac_k_condition": float(np.linalg.cond(jac_r[:, :6])),
             },
         )
 

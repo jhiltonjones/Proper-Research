@@ -1,0 +1,14 @@
+[
+  {
+    "trajectory_id": "expanded_502_0006",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_502_0016",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_502_0037",
+    "reason": "magnet_exclusion"
+  }
+]

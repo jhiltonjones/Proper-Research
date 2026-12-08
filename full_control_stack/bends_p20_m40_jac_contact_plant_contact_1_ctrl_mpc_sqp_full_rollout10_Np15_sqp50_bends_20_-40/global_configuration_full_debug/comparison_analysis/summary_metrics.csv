@@ -1,0 +1,10 @@
+metric,before,after,improvement_percent,unit,interpretation
+scaled configuration path length,2.6933060597506375,2.6933060597506375,0.0,dimensionless,overall movement through scaled configuration space
+max scaled first-derivative norm,100.20123688361322,100.20123688361322,0.0,1/m,peak q'(s) demand proxy for time parameterisation
+RMS scaled first-derivative norm,96.23818241414526,96.23818241414526,0.0,1/m,typical q'(s) demand
+max scaled second-derivative norm,73395.44162727812,73395.44162727812,0.0,1/m^2,peak q''(s) demand proxy; often most relevant smoothing gain
+RMS scaled second-derivative norm,10795.920369551108,10795.920369551108,0.0,1/m^2,typical q''(s) demand
+weighted first-difference objective term,5.186601142451847,5.186601142451847,0.0,objective units,exact first-difference smoothing term used by global objective
+weighted second-difference objective term,43.6276910800579,43.6276910800579,0.0,objective units,exact second-difference smoothing term used by global objective
+maximum tip position error,1.127770789146694e-05,1.127770789146694e-05,0.0,m,tracking is a hard constraint; increase can be acceptable if within tolerance
+maximum tip tangent error,0.4674233496384906,0.4674233496384906,0.0,rad,tracking is a hard constraint; increase can be acceptable if within tolerance

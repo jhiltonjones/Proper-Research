@@ -1,0 +1,211 @@
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][17:09:25.054][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][17:09:25.054][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][17:09:25.054][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][17:09:25.056][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][17:09:25.056][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+[UR-IK DEBUG][17:09:26.613][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][17:09:26.613][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][17:09:26.614][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][17:09:26.616][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][17:09:26.616][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[vessel-context] insertion_max_m overridden to 200.0 mm (library default 50.0 mm) -- controller_pack rebuilt with the real lumen wired in (jacobian_mode='fast').
+[vessel-context] real lumen wired into bundle.models['contact'] (60 samples, radius 6.44-10.20 mm). plant model = 'contact', jacobian model = 'contact' (both see the real wall iff they are 'contact').
+=== real_vessel (contact_envelope_v1/test.npz) (n_sampled=15/150 spanning gap_min range) ===
+  gap_stored=   43.3um  gap_live=   43.3um  F_max=0.729492N  C_sum=3.003e-05J  nodes_active=3/10
+  gap_stored=   49.1um  gap_live=   49.1um  F_max=0.506504N  C_sum=1.272e-05J  nodes_active=1/10
+  gap_stored=   49.5um  gap_live=   49.6um  F_max=0.491938N  C_sum=1.248e-05J  nodes_active=1/10
+  gap_stored=   49.9um  gap_live=   49.9um  F_max=0.484103N  C_sum=1.234e-05J  nodes_active=1/10
+  gap_stored=   51.3um  gap_live=   51.4um  F_max=0.445213N  C_sum=1.569e-05J  nodes_active=3/10
+  gap_stored=   55.3um  gap_live=   55.2um  F_max=0.359180N  C_sum=2.091e-05J  nodes_active=4/10
+  gap_stored=   57.2um  gap_live=   57.2um  F_max=0.325494N  C_sum=2.024e-05J  nodes_active=3/10
+  gap_stored=   65.7um  gap_live=   65.7um  F_max=0.215221N  C_sum=7.171e-06J  nodes_active=1/10
+  gap_stored=   73.5um  gap_live=   73.5um  F_max=0.154541N  C_sum=5.749e-06J  nodes_active=1/10
+  gap_stored=  602.2um  gap_live=  602.2um  F_max=0.000286N  C_sum=1.017e-07J  nodes_active=0/10
+  gap_stored= 2967.1um  gap_live= 2967.1um  F_max=0.000002N  C_sum=2.053e-08J  nodes_active=0/10
+  gap_stored= 2967.1um  gap_live= 2967.1um  F_max=0.000002N  C_sum=1.790e-08J  nodes_active=0/10
+  gap_stored= 2967.1um  gap_live= 2967.1um  F_max=0.000002N  C_sum=2.022e-08J  nodes_active=0/10
+  gap_stored= 2967.1um  gap_live= 2967.1um  F_max=0.000002N  C_sum=1.829e-08J  nodes_active=0/10
+  gap_stored= 2967.1um  gap_live= 2967.1um  F_max=0.000002N  C_sum=1.907e-08J  nodes_active=0/10
+  -> 9/15 sampled points genuinely exercise contact (F_max > 0.001N)
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][17:09:51.730][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][17:09:51.730][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][17:09:51.731][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][17:09:51.733][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][17:09:51.733][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+[UR-IK DEBUG][17:09:53.329][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][17:09:53.329][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][17:09:53.330][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][17:09:53.332][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][17:09:53.332][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[vessel-context] insertion_max_m overridden to 200.0 mm (library default 50.0 mm) -- controller_pack rebuilt with the real lumen wired in (jacobian_mode='fast').
+[vessel-context] real lumen wired into bundle.models['contact'] (60 samples, radius 8.00-8.00 mm). plant model = 'contact', jacobian model = 'contact' (both see the real wall iff they are 'contact').
+=== synthbend15deg (contact_envelope_synthbend_v1/test.npz) (n_sampled=15/46 spanning gap_min range) ===
+  gap_stored=  142.6um  gap_live=  142.6um  F_max=0.021438N  C_sum=1.553e-06J  nodes_active=1/10
+  gap_stored=  143.1um  gap_live=  143.1um  F_max=0.021229N  C_sum=1.543e-06J  nodes_active=1/10
+  gap_stored=  146.6um  gap_live=  146.6um  F_max=0.019762N  C_sum=1.482e-06J  nodes_active=1/10
+  gap_stored=  147.2um  gap_live=  147.2um  F_max=0.019513N  C_sum=1.471e-06J  nodes_active=1/10
+  gap_stored=  151.7um  gap_live=  151.7um  F_max=0.017842N  C_sum=1.398e-06J  nodes_active=1/10
+  gap_stored=  165.4um  gap_live=  165.4um  F_max=0.013768N  C_sum=1.155e-06J  nodes_active=1/10
+  gap_stored=  334.0um  gap_live=  334.0um  F_max=0.001676N  C_sum=2.914e-07J  nodes_active=1/10
+  gap_stored= 1600.7um  gap_live= 1600.7um  F_max=0.000015N  C_sum=2.041e-08J  nodes_active=0/10
+  gap_stored= 4374.2um  gap_live= 4374.2um  F_max=0.000001N  C_sum=7.868e-09J  nodes_active=0/10
+  gap_stored= 6449.4um  gap_live= 6449.4um  F_max=0.000000N  C_sum=6.541e-09J  nodes_active=0/10
+  gap_stored= 6969.2um  gap_live= 6969.2um  F_max=0.000000N  C_sum=6.390e-09J  nodes_active=0/10
+  gap_stored= 6995.3um  gap_live= 6995.3um  F_max=0.000000N  C_sum=6.381e-09J  nodes_active=0/10
+  gap_stored= 6996.8um  gap_live= 6996.8um  F_max=0.000000N  C_sum=6.380e-09J  nodes_active=0/10
+  gap_stored= 6999.5um  gap_live= 6999.5um  F_max=0.000000N  C_sum=6.378e-09J  nodes_active=0/10
+  gap_stored= 6999.7um  gap_live= 6999.7um  F_max=0.000000N  C_sum=6.378e-09J  nodes_active=0/10
+  -> 7/15 sampled points genuinely exercise contact (F_max > 0.001N)
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][17:10:18.085][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][17:10:18.085][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][17:10:18.086][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][17:10:18.089][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][17:10:18.089][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+[UR-IK DEBUG][17:10:20.129][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][17:10:20.129][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][17:10:20.130][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][17:10:20.132][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][17:10:20.132][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[vessel-context] insertion_max_m overridden to 200.0 mm (library default 50.0 mm) -- controller_pack rebuilt with the real lumen wired in (jacobian_mode='fast').
+[vessel-context] real lumen wired into bundle.models['contact'] (60 samples, radius 8.00-8.00 mm). plant model = 'contact', jacobian model = 'contact' (both see the real wall iff they are 'contact').
+=== synthbend35deg (contact_envelope_synthbend_v1/test.npz) (n_sampled=15/48 spanning gap_min range) ===
+  gap_stored=   87.9um  gap_live=   87.8um  F_max=0.091063N  C_sum=4.037e-06J  nodes_active=1/10
+  gap_stored=   89.2um  gap_live=   89.2um  F_max=0.086999N  C_sum=3.919e-06J  nodes_active=1/10
+  gap_stored=   90.7um  gap_live=   90.7um  F_max=0.082793N  C_sum=3.799e-06J  nodes_active=1/10
+  gap_stored=   91.1um  gap_live=   91.1um  F_max=0.081656N  C_sum=3.752e-06J  nodes_active=1/10
+  gap_stored=   92.2um  gap_live=   92.2um  F_max=0.078825N  C_sum=3.684e-06J  nodes_active=1/10
+  gap_stored=   93.7um  gap_live=   93.8um  F_max=0.074927N  C_sum=3.569e-06J  nodes_active=1/10
+  gap_stored=   99.4um  gap_live=   99.4um  F_max=0.063009N  C_sum=3.262e-06J  nodes_active=1/10
+  gap_stored=  103.6um  gap_live=  103.5um  F_max=0.055822N  C_sum=3.222e-06J  nodes_active=2/10
+  gap_stored=  112.2um  gap_live=  112.2um  F_max=0.043889N  C_sum=2.481e-06J  nodes_active=1/10
+  gap_stored= 1183.5um  gap_live= 1183.6um  F_max=0.000038N  C_sum=2.989e-08J  nodes_active=0/10
+  gap_stored= 6535.2um  gap_live= 6535.2um  F_max=0.000000N  C_sum=6.504e-09J  nodes_active=0/10
+  gap_stored= 6990.5um  gap_live= 6990.5um  F_max=0.000000N  C_sum=6.384e-09J  nodes_active=0/10
+  gap_stored= 6993.8um  gap_live= 6993.8um  F_max=0.000000N  C_sum=6.381e-09J  nodes_active=0/10
+  gap_stored= 6999.1um  gap_live= 6999.1um  F_max=0.000000N  C_sum=6.378e-09J  nodes_active=0/10
+  gap_stored= 6999.8um  gap_live= 6999.8um  F_max=0.000000N  C_sum=6.378e-09J  nodes_active=0/10
+  -> 9/15 sampled points genuinely exercise contact (F_max > 0.001N)
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][17:10:58.636][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][17:10:58.636][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][17:10:58.637][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][17:10:58.639][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][17:10:58.639][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+[UR-IK DEBUG][17:11:00.572][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][17:11:00.572][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][17:11:00.573][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][17:11:00.575][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][17:11:00.575][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[vessel-context] insertion_max_m overridden to 200.0 mm (library default 50.0 mm) -- controller_pack rebuilt with the real lumen wired in (jacobian_mode='fast').
+[vessel-context] real lumen wired into bundle.models['contact'] (60 samples, radius 8.00-8.00 mm). plant model = 'contact', jacobian model = 'contact' (both see the real wall iff they are 'contact').
+=== synthbend55deg (contact_envelope_synthbend_v1/test.npz) (n_sampled=15/47 spanning gap_min range) ===
+  gap_stored=   68.9um  gap_live=   68.9um  F_max=0.187272N  C_sum=6.530e-06J  nodes_active=1/10
+  gap_stored=   71.5um  gap_live=   71.5um  F_max=0.167511N  C_sum=6.059e-06J  nodes_active=1/10
+  gap_stored=   73.4um  gap_live=   73.4um  F_max=0.155208N  C_sum=5.808e-06J  nodes_active=1/10
+  gap_stored=   74.5um  gap_live=   74.5um  F_max=0.148620N  C_sum=5.757e-06J  nodes_active=1/10
+  gap_stored=   78.2um  gap_live=   78.3um  F_max=0.128282N  C_sum=5.490e-06J  nodes_active=2/10
+  gap_stored=   81.6um  gap_live=   81.5um  F_max=0.113548N  C_sum=5.499e-06J  nodes_active=2/10
+  gap_stored=  100.9um  gap_live=  100.9um  F_max=0.060248N  C_sum=5.023e-06J  nodes_active=2/10
+  gap_stored=  112.7um  gap_live=  112.9um  F_max=0.043148N  C_sum=4.707e-06J  nodes_active=2/10
+  gap_stored=  175.9um  gap_live=  175.9um  F_max=0.011454N  C_sum=1.017e-06J  nodes_active=1/10
+  gap_stored= 1878.0um  gap_live= 1878.0um  F_max=0.000009N  C_sum=1.569e-08J  nodes_active=0/10
+  gap_stored= 5163.3um  gap_live= 5163.3um  F_max=0.000000N  C_sum=7.066e-09J  nodes_active=0/10
+  gap_stored= 6293.4um  gap_live= 6293.4um  F_max=0.000000N  C_sum=6.568e-09J  nodes_active=0/10
+  gap_stored= 6993.5um  gap_live= 6993.5um  F_max=0.000000N  C_sum=6.382e-09J  nodes_active=0/10
+  gap_stored= 6999.1um  gap_live= 6999.1um  F_max=0.000000N  C_sum=6.378e-09J  nodes_active=0/10
+  gap_stored= 6999.7um  gap_live= 6999.7um  F_max=0.000000N  C_sum=6.378e-09J  nodes_active=0/10
+  -> 9/15 sampled points genuinely exercise contact (F_max > 0.001N)
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][17:11:31.878][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][17:11:31.878][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][17:11:31.879][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][17:11:31.881][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][17:11:31.881][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+[UR-IK DEBUG][17:11:33.470][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][17:11:33.471][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][17:11:33.471][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][17:11:33.473][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][17:11:33.473][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[vessel-context] insertion_max_m overridden to 200.0 mm (library default 50.0 mm) -- controller_pack rebuilt with the real lumen wired in (jacobian_mode='fast').
+[vessel-context] real lumen wired into bundle.models['contact'] (60 samples, radius 8.00-8.00 mm). plant model = 'contact', jacobian model = 'contact' (both see the real wall iff they are 'contact').
+=== synthbend75deg (contact_envelope_synthbend_v1/test.npz) (n_sampled=15/50 spanning gap_min range) ===
+  gap_stored=   56.9um  gap_live=   56.9um  F_max=0.328253N  C_sum=9.519e-06J  nodes_active=1/10
+  gap_stored=   57.5um  gap_live=   57.5um  F_max=0.318607N  C_sum=9.434e-06J  nodes_active=1/10
+  gap_stored=   62.5um  gap_live=   62.5um  F_max=0.249143N  C_sum=9.845e-06J  nodes_active=3/10
+  gap_stored=   70.2um  gap_live=   70.3um  F_max=0.176587N  C_sum=1.482e-05J  nodes_active=3/10
+  gap_stored=   74.3um  gap_live=   74.3um  F_max=0.149921N  C_sum=1.269e-05J  nodes_active=4/10
+  gap_stored=   74.9um  gap_live=   74.9um  F_max=0.145922N  C_sum=5.524e-06J  nodes_active=1/10
+  gap_stored=  113.8um  gap_live=  113.8um  F_max=0.042046N  C_sum=2.410e-06J  nodes_active=1/10
+  gap_stored= 1069.0um  gap_live= 1069.0um  F_max=0.000051N  C_sum=3.449e-08J  nodes_active=0/10
+  gap_stored= 6203.7um  gap_live= 6203.7um  F_max=0.000000N  C_sum=6.590e-09J  nodes_active=0/10
+  gap_stored= 6959.1um  gap_live= 6959.1um  F_max=0.000000N  C_sum=6.390e-09J  nodes_active=0/10
+  gap_stored= 6988.4um  gap_live= 6988.4um  F_max=0.000000N  C_sum=6.385e-09J  nodes_active=0/10
+  gap_stored= 6992.5um  gap_live= 6992.5um  F_max=0.000000N  C_sum=6.382e-09J  nodes_active=0/10
+  gap_stored= 6994.0um  gap_live= 6994.0um  F_max=0.000000N  C_sum=6.382e-09J  nodes_active=0/10
+  gap_stored= 6996.5um  gap_live= 6996.5um  F_max=0.000000N  C_sum=6.380e-09J  nodes_active=0/10
+  gap_stored= 6999.8um  gap_live= 6999.8um  F_max=0.000000N  C_sum=6.378e-09J  nodes_active=0/10
+  -> 7/15 sampled points genuinely exercise contact (F_max > 0.001N)
+wrote proper_research/learning/runs/contact_provenance_v1/part1_contact_force_audit.json

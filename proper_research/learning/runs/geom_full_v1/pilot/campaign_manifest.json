@@ -1,0 +1,52 @@
+{
+  "geometries": [
+    {
+      "tag": "mg_a25_L_mid_r8",
+      "n_bends": 1,
+      "radius_m": 0.008,
+      "n_ok": 9,
+      "n_failed": 0,
+      "n_penetrating_kept": 0,
+      "failure_reasons": {},
+      "wall_s": 19.969841957092285,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/pilot/geom_mg_a25_L_mid_r8/dataset.npz"
+    },
+    {
+      "tag": "mg_a65_L_mid_r8",
+      "n_bends": 1,
+      "radius_m": 0.008,
+      "n_ok": 9,
+      "n_failed": 0,
+      "n_penetrating_kept": 0,
+      "failure_reasons": {},
+      "wall_s": 25.80477285385132,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/pilot/geom_mg_a65_L_mid_r8/dataset.npz"
+    },
+    {
+      "tag": "mg_a45_R_mid_r8",
+      "n_bends": 1,
+      "radius_m": 0.008,
+      "n_ok": 9,
+      "n_failed": 0,
+      "n_penetrating_kept": 0,
+      "failure_reasons": {},
+      "wall_s": 26.483888864517212,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/pilot/geom_mg_a45_R_mid_r8/dataset.npz"
+    },
+    {
+      "tag": "mg_a45_L_mid_r6",
+      "n_bends": 1,
+      "radius_m": 0.006,
+      "n_ok": 9,
+      "n_failed": 0,
+      "n_penetrating_kept": 0,
+      "failure_reasons": {},
+      "wall_s": 26.0850613117218,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/pilot/geom_mg_a45_L_mid_r6/dataset.npz"
+    }
+  ],
+  "shared_n_configs": 9,
+  "n_rejected_shared": 1,
+  "pooled_path": "proper_research/learning/runs/geom_full_v1/pilot/pooled.npz",
+  "total_wall_s": 101.47880005836487
+}

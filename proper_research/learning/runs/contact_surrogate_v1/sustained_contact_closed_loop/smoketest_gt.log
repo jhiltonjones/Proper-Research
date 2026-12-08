@@ -1,0 +1,29 @@
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][13:55:00.457][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][13:55:00.457][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][13:55:00.457][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][13:55:00.459][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][13:55:00.459][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[UR-IK DEBUG][13:55:01.999][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][13:55:01.999][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][13:55:01.999][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][13:55:02.001][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][13:55:02.001][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[vessel-context] insertion_max_m overridden to 200.0 mm (library default 50.0 mm) -- controller_pack rebuilt with the real lumen wired in (jacobian_mode='fast').
+[vessel-context] real lumen wired into bundle.models['contact'] (60 samples, radius 6.44-10.20 mm). plant model = 'contact', jacobian model = 'contact' (both see the real wall iff they are 'contact').
+[offline_mpc_comparison_contact] loaded reference: 540 samples
+[offline_mpc_comparison_contact] sliced reference to original [205:231]: 26 samples remain
+[offline_mpc_comparison_contact] constraints ENABLED: magnet_exclusion(radius=205.0mm), magnet_workspace(z=[-76.7,-2.7]mm), tcp_workspace(x=[285,645]mm y=[-865,-545]mm z=[185,485]mm) -- matching vessel_contact_condition_A's own real-run argv/metadata
+[offline_mpc_comparison_contact] precomputing ground_truth Jacobian schedule over 26 samples...
+[offline_mpc_comparison_contact] running ground_truth closed-loop simulation (6 steps, via solve_delay_aware)...
+[offline_mpc_comparison_contact] ground_truth: {"n_control_steps": 6, "n_infeasible_ticks": 0, "maximum_absolute_joint_error_deg": 0.08149990267513872, "mean_absolute_joint_error_deg": 0.04511181131496017, "maximum_absolute_insertion_error_mm": 0.2867164026446531, "mean_absolute_insertion_error_mm": 0.1441879707979171, "maximum_beam_position_error_mm": 1.8126169838870128, "mean_beam_position_error_mm": 1.5289851597212756, "final_beam_position_error_mm": 1.2953455638353648, "maximum_velocity_limit_ratio": 0.1402681149064957, "maximum_acceleration_limit_ratio": 0.3337674852425392, "mean_control_tick_wall_s": 0.027387507002761897, "max_control_tick_wall_s": 0.040296874998603016, "contact_tracking": {"gap_min_m_trace": [0.001195162153832502, 0.0010417000215779005, 0.0008886844219365168, 0.0007363607722580701, 0.0005858551336023043, 0.00044092529096749575], "contact_force_max_n_trace": [3.660741962365974e-05, 5.528769018317484e-05, 8.904279761422652e-05, 0.00015651085520959518, 0.0003107414943014247, 0.0007287492499328365], "n_ticks_genuinely_contacting": 0, "n_ticks_total": 6, "max_contact_force_n": 0.0007287492499328365, "min_gap_min_m": 0.00044092529096749575}}
+[offline_mpc_comparison_contact] wrote report to proper_research/learning/runs/contact_surrogate_v1/sustained_contact_closed_loop/smoketest_gt.json

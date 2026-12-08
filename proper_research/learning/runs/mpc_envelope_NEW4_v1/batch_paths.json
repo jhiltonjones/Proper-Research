@@ -1,0 +1,4 @@
+{
+  "train_nocontact": "proper_research/learning/runs/mpc_envelope_NEW4_v1/train_nocontact/dataset.npz",
+  "test_nocontact": "proper_research/learning/runs/mpc_envelope_NEW4_v1/test_nocontact/dataset.npz"
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "trajectory_id": "expanded_500_0009",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_500_0013",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_500_0023",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_500_0033",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_500_0102",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_500_0104",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_500_0107",
+    "reason": "magnet_exclusion"
+  }
+]

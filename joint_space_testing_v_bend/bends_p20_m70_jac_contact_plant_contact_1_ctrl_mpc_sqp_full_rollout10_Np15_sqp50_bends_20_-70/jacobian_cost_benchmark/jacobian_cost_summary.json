@@ -1,0 +1,60 @@
+{
+  "configuration": {
+    "arms": [
+      "full",
+      "reuse"
+    ],
+    "repeats_per_state": 3,
+    "warmup_states": 2,
+    "maximum_states": 24,
+    "state_stride": 1,
+    "compare_against_arm": "full",
+    "debug": true
+  },
+  "summary": {
+    "arms": {
+      "full": {
+        "sample_count": 66,
+        "median_call_wall_ms": 979.1033329674974,
+        "p95_call_wall_ms": 3659.4445314258337,
+        "median_jacobian_wall_ms": null,
+        "median_hessian_ms": null,
+        "median_gtheta_ms": null,
+        "median_linear_solve_ms": null,
+        "median_kinematics_ms": null,
+        "median_gradient_evaluations": null,
+        "hessian_fraction_of_jacobian": null,
+        "hessian_reuse_rate": 0.0,
+        "median_cond_H_beam": null,
+        "median_relative_jacobian_error": 0.0,
+        "maximum_relative_jacobian_error": 0.0
+      },
+      "reuse": {
+        "sample_count": 66,
+        "median_call_wall_ms": 822.8964373702183,
+        "p95_call_wall_ms": 3298.977926489897,
+        "median_jacobian_wall_ms": null,
+        "median_hessian_ms": null,
+        "median_gtheta_ms": null,
+        "median_linear_solve_ms": null,
+        "median_kinematics_ms": null,
+        "median_gradient_evaluations": null,
+        "hessian_fraction_of_jacobian": null,
+        "hessian_reuse_rate": 0.0,
+        "median_cond_H_beam": null,
+        "median_relative_jacobian_error": 0.0,
+        "maximum_relative_jacobian_error": 0.0
+      }
+    },
+    "contact": {
+      "contact_cost_correlation": null,
+      "contact_reuse_correlation": null,
+      "note": "Contact-set size did not vary across the sampled states, or contact diagnostics were unavailable. Re-run over states that span free and engaged contact to make this meaningful."
+    },
+    "jacobian_source": "plant_diagnostic_joint_adapter.continuous_output_jacobian (analytical implicit sensitivity; no finite-difference output Jacobian is used anywhere in this benchmark)",
+    "reuse_speedup": 1.1898257040660902,
+    "reuse_relative_jacobian_error": 0.0,
+    "hessian_fraction_of_jacobian": null,
+    "state_count": 24
+  }
+}

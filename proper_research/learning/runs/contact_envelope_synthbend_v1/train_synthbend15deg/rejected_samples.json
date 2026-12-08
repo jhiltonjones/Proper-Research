@@ -1,0 +1,34 @@
+[
+  {
+    "trajectory_id": "expanded_0_0002",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_0_0024",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_0_0050",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_0_0053",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_0_0055",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_0_0075",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_0_0099",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_0_0104",
+    "reason": "magnet_exclusion"
+  }
+]

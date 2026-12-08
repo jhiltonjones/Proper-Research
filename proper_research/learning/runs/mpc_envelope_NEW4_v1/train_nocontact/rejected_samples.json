@@ -1,0 +1,110 @@
+[
+  {
+    "trajectory_id": "expanded_1_0006",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0048",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0079",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0084",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0094",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0099",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0111",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0112",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0121",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0166",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0209",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0218",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0237",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0266",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0275",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0283",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0290",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0310",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0323",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0326",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0327",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0332",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0345",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0384",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0388",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0390",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0392",
+    "reason": "magnet_exclusion"
+  }
+]

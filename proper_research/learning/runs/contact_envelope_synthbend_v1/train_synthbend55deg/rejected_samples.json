@@ -1,0 +1,66 @@
+[
+  {
+    "trajectory_id": "expanded_2_0005",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0017",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0022",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0026",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0031",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0043",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0054",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0057",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0058",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0061",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0069",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0071",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0085",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0104",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0109",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_2_0110",
+    "reason": "magnet_exclusion"
+  }
+]

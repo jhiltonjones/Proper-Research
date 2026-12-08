@@ -1,0 +1,3562 @@
+[
+  {
+    "trajectory_id": "expanded_0002",
+    "step_index": 0,
+    "xy": [
+      -0.030751962541005037,
+      0.2734184086250049
+    ],
+    "spin_rad": 0.9418697384209321,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0005",
+    "step_index": 0,
+    "xy": [
+      -0.17966062021162685,
+      0.24823925513319334
+    ],
+    "spin_rad": 1.5546975805221273,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0009",
+    "step_index": 0,
+    "xy": [
+      -0.014642405290174475,
+      0.345871699553641
+    ],
+    "spin_rad": -0.4294910616615251,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0014",
+    "step_index": 0,
+    "xy": [
+      -0.003883845635209807,
+      0.23372395429853154
+    ],
+    "spin_rad": -0.3211537368122546,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0026",
+    "step_index": 0,
+    "xy": [
+      -0.07440047260968857,
+      0.21478440178612515
+    ],
+    "spin_rad": 1.0285734907683457,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0027",
+    "step_index": 0,
+    "xy": [
+      -0.1458937364926351,
+      -0.2951482123455997
+    ],
+    "spin_rad": 3.0170718247852353,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0031",
+    "step_index": 0,
+    "xy": [
+      -0.04614809396841997,
+      0.3069721249923946
+    ],
+    "spin_rad": 1.1490888862513777,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0033",
+    "step_index": 0,
+    "xy": [
+      -0.04845266074011421,
+      0.33908615089750505
+    ],
+    "spin_rad": -0.28406732846703103,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0034",
+    "step_index": 0,
+    "xy": [
+      -0.16740259917793998,
+      0.2875156972697722
+    ],
+    "spin_rad": 1.7244591355849852,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0035",
+    "step_index": 0,
+    "xy": [
+      -0.1596851179168443,
+      0.26417855936334017
+    ],
+    "spin_rad": 0.5384027571625053,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0040",
+    "step_index": 0,
+    "xy": [
+      -0.032006140758754985,
+      0.3057856821315602
+    ],
+    "spin_rad": -0.26062724004072624,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0041",
+    "step_index": 0,
+    "xy": [
+      -0.3001192152573137,
+      -0.09612169577858566
+    ],
+    "spin_rad": 3.108550808531626,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0045",
+    "step_index": 0,
+    "xy": [
+      -0.15177385460885628,
+      0.21266339939538792
+    ],
+    "spin_rad": -0.4875530819933029,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0049",
+    "step_index": 0,
+    "xy": [
+      -0.12059357745959262,
+      0.2963733327235261
+    ],
+    "spin_rad": -0.21667813697233992,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0052",
+    "step_index": 0,
+    "xy": [
+      -0.14709639456205048,
+      0.30781832361242695
+    ],
+    "spin_rad": -0.5921677895447236,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0071",
+    "step_index": 0,
+    "xy": [
+      -0.057133819312578105,
+      0.27353127743815875
+    ],
+    "spin_rad": -2.17928754783712,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0074",
+    "step_index": 0,
+    "xy": [
+      -0.1178380657570153,
+      0.2589318954905875
+    ],
+    "spin_rad": 3.020425055710751,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0079",
+    "step_index": 0,
+    "xy": [
+      -0.018250433761483716,
+      0.3110296679356068
+    ],
+    "spin_rad": 2.6487815757504336,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0085",
+    "step_index": 0,
+    "xy": [
+      -0.06785462230522905,
+      0.2776542550318201
+    ],
+    "spin_rad": -0.6537993655223197,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0094",
+    "step_index": 0,
+    "xy": [
+      -0.013469451551628412,
+      0.3071518031487875
+    ],
+    "spin_rad": 0.7460417027471455,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0101",
+    "step_index": 0,
+    "xy": [
+      -0.290939932432624,
+      0.16341823810673184
+    ],
+    "spin_rad": -3.080829428548282,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0115",
+    "step_index": 0,
+    "xy": [
+      -0.059756218070233943,
+      0.32344061709336513
+    ],
+    "spin_rad": -2.5974475600918163,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0117",
+    "step_index": 0,
+    "xy": [
+      -0.06510802877987783,
+      0.3155744806164727
+    ],
+    "spin_rad": 2.693643958581032,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0123",
+    "step_index": 0,
+    "xy": [
+      -0.08662143107933513,
+      0.27572594476232304
+    ],
+    "spin_rad": -2.898873638127735,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0127",
+    "step_index": 0,
+    "xy": [
+      -0.14867247338526474,
+      0.29232762257012124
+    ],
+    "spin_rad": -0.20372787780691878,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0134",
+    "step_index": 0,
+    "xy": [
+      -0.07945305983209172,
+      0.33826919699403035
+    ],
+    "spin_rad": -0.3808799266449128,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0137",
+    "step_index": 0,
+    "xy": [
+      -0.0875939649764648,
+      0.32336887489845645
+    ],
+    "spin_rad": 2.595359875168735,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0146",
+    "step_index": 0,
+    "xy": [
+      -0.1390889292496697,
+      0.2973435041668295
+    ],
+    "spin_rad": -0.06825310897460268,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0179",
+    "step_index": 0,
+    "xy": [
+      -0.08250958409182703,
+      0.32058529819243636
+    ],
+    "spin_rad": -0.43935981131431695,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0213",
+    "step_index": 0,
+    "xy": [
+      -0.11795953921422253,
+      0.3033808813532756
+    ],
+    "spin_rad": 1.7841051107265253,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0222",
+    "step_index": 0,
+    "xy": [
+      -0.23221485847930778,
+      0.1593465088308911
+    ],
+    "spin_rad": -2.5857508139049177,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0223",
+    "step_index": 0,
+    "xy": [
+      -0.188344046131203,
+      0.22358466873048452
+    ],
+    "spin_rad": -0.1844548571619821,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0226",
+    "step_index": 0,
+    "xy": [
+      -0.17993483738641652,
+      0.2447114455802633
+    ],
+    "spin_rad": 0.39819299880346226,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0230",
+    "step_index": 0,
+    "xy": [
+      -0.06770112681372101,
+      0.33515482900791815
+    ],
+    "spin_rad": -0.7102764358099296,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0239",
+    "step_index": 0,
+    "xy": [
+      -0.11194899761835438,
+      0.2601728923371596
+    ],
+    "spin_rad": 1.0761290497376033,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0263",
+    "step_index": 0,
+    "xy": [
+      -0.013168100136840392,
+      0.3142628113378893
+    ],
+    "spin_rad": 0.4226252724412303,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0265",
+    "step_index": 0,
+    "xy": [
+      -0.0023775587469355786,
+      0.29292247289891343
+    ],
+    "spin_rad": 1.6076390634795819,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0270",
+    "step_index": 0,
+    "xy": [
+      -0.06739163921912208,
+      0.21864977336926888
+    ],
+    "spin_rad": 0.44171279376849626,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0272",
+    "step_index": 0,
+    "xy": [
+      -0.12034117832851934,
+      0.32424308786111466
+    ],
+    "spin_rad": -0.6276296369154457,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0291",
+    "step_index": 0,
+    "xy": [
+      -0.15265756511707526,
+      0.24955289332420352
+    ],
+    "spin_rad": 0.3108046251696068,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0293",
+    "step_index": 0,
+    "xy": [
+      -0.047203836484939914,
+      0.27710806416079975
+    ],
+    "spin_rad": 0.5375919209558224,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0301",
+    "step_index": 0,
+    "xy": [
+      -0.07302130856985854,
+      -0.274335489946935
+    ],
+    "spin_rad": 2.951686771149143,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0305",
+    "step_index": 0,
+    "xy": [
+      -0.07322253738777387,
+      0.2541577019023527
+    ],
+    "spin_rad": -2.1995037713330547,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0307",
+    "step_index": 0,
+    "xy": [
+      -0.18904862629139071,
+      0.25397588569287843
+    ],
+    "spin_rad": 0.8053215579231834,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0308",
+    "step_index": 0,
+    "xy": [
+      -0.2397479685198086,
+      0.17147884933828572
+    ],
+    "spin_rad": -2.7954465076878456,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0312",
+    "step_index": 0,
+    "xy": [
+      -0.08810446437931278,
+      0.33333028629225586
+    ],
+    "spin_rad": -0.4651349203034801,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0314",
+    "step_index": 0,
+    "xy": [
+      -0.014903192381463504,
+      0.26426649904014593
+    ],
+    "spin_rad": 1.3765272832870816,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0318",
+    "step_index": 0,
+    "xy": [
+      -0.06280069452719074,
+      0.22032491566757564
+    ],
+    "spin_rad": -2.5831205812429396,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0319",
+    "step_index": 0,
+    "xy": [
+      -0.06884932092014606,
+      0.26273052312252043
+    ],
+    "spin_rad": 1.2911034877760745,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0321",
+    "step_index": 0,
+    "xy": [
+      -0.1163463782340903,
+      0.30557516386821393
+    ],
+    "spin_rad": -0.9143525337115956,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0325",
+    "step_index": 0,
+    "xy": [
+      -0.01097816843583944,
+      0.30133127335113047
+    ],
+    "spin_rad": -2.2023503528521178,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0328",
+    "step_index": 0,
+    "xy": [
+      -0.02521389783909419,
+      0.2684275897496527
+    ],
+    "spin_rad": 2.2789715835305246,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0331",
+    "step_index": 0,
+    "xy": [
+      -0.13095311834020967,
+      0.30677034285751076
+    ],
+    "spin_rad": 2.542336508954246,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0335",
+    "step_index": 0,
+    "xy": [
+      -0.166156170439951,
+      0.26886462740720074
+    ],
+    "spin_rad": 3.135156607392934,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0336",
+    "step_index": 0,
+    "xy": [
+      -0.15769111250633172,
+      0.29743541321430905
+    ],
+    "spin_rad": -0.5828395937902431,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0347",
+    "step_index": 0,
+    "xy": [
+      -0.28413910922143526,
+      0.17670494795162983
+    ],
+    "spin_rad": -3.098512459678404,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0352",
+    "step_index": 0,
+    "xy": [
+      -0.09073912246500938,
+      0.2929704178632081
+    ],
+    "spin_rad": -2.944612092046793,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0354",
+    "step_index": 0,
+    "xy": [
+      -0.031179630039882424,
+      0.3360377479212324
+    ],
+    "spin_rad": 0.890299510250623,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0358",
+    "step_index": 0,
+    "xy": [
+      -0.07617669532713504,
+      0.33855646124176514
+    ],
+    "spin_rad": 3.0576526417795735,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0364",
+    "step_index": 0,
+    "xy": [
+      -0.10046406202986845,
+      0.33107067863626066
+    ],
+    "spin_rad": -2.3264153629797795,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0372",
+    "step_index": 0,
+    "xy": [
+      -0.14299786577416845,
+      0.1688963547536644
+    ],
+    "spin_rad": -2.8386657226878427,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0381",
+    "step_index": 0,
+    "xy": [
+      -0.1400403119208321,
+      0.31735746339105436
+    ],
+    "spin_rad": 0.3296708426774743,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0395",
+    "step_index": 0,
+    "xy": [
+      -0.057351473889537624,
+      0.29091464388004545
+    ],
+    "spin_rad": 1.7212304129766607,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0400",
+    "step_index": 0,
+    "xy": [
+      -0.20352417068696874,
+      0.1328008050510211
+    ],
+    "spin_rad": -3.0178104094502376,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0403",
+    "step_index": 0,
+    "xy": [
+      -0.11446355875377982,
+      0.2693217424146759
+    ],
+    "spin_rad": 0.9783892804238338,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0407",
+    "step_index": 0,
+    "xy": [
+      -0.1880471133856393,
+      0.20095391599206244
+    ],
+    "spin_rad": -0.28709396354754796,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0408",
+    "step_index": 0,
+    "xy": [
+      -0.15423819037332276,
+      0.22000683272365104
+    ],
+    "spin_rad": -2.249066572469618,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0412",
+    "step_index": 0,
+    "xy": [
+      -0.04351699319805059,
+      0.2745547000583224
+    ],
+    "spin_rad": -0.4800234373656967,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0424",
+    "step_index": 0,
+    "xy": [
+      -0.004549302058444418,
+      0.2427431340950956
+    ],
+    "spin_rad": 0.8672704975828783,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0425",
+    "step_index": 0,
+    "xy": [
+      -0.14961391165621862,
+      0.21368876984807425
+    ],
+    "spin_rad": 0.20971177087229845,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0429",
+    "step_index": 0,
+    "xy": [
+      -0.11686195550368281,
+      0.28811269101352527
+    ],
+    "spin_rad": 1.2149998073924713,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0430",
+    "step_index": 0,
+    "xy": [
+      -0.11688230677176215,
+      0.2942888370052503
+    ],
+    "spin_rad": -2.458878502046448,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0432",
+    "step_index": 0,
+    "xy": [
+      -0.05331215277527234,
+      0.33669353523254814
+    ],
+    "spin_rad": 1.1148558691278019,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0442",
+    "step_index": 0,
+    "xy": [
+      -0.0954494615092854,
+      0.3125835693095635
+    ],
+    "spin_rad": -0.35537714396727493,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0443",
+    "step_index": 0,
+    "xy": [
+      -0.01502554595738956,
+      0.326949654075996
+    ],
+    "spin_rad": -0.557484562551759,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0454",
+    "step_index": 0,
+    "xy": [
+      -0.23139421575977764,
+      0.1934133063230774
+    ],
+    "spin_rad": -2.9562550528025975,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0462",
+    "step_index": 0,
+    "xy": [
+      -0.05130029807927558,
+      0.21019772773023399
+    ],
+    "spin_rad": -0.409640025116862,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0465",
+    "step_index": 0,
+    "xy": [
+      -0.12883652196587717,
+      0.2834222448083415
+    ],
+    "spin_rad": 2.1015781198512267,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0480",
+    "step_index": 0,
+    "xy": [
+      -0.08783059528508448,
+      0.32158370087038696
+    ],
+    "spin_rad": -2.2718137571484873,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0486",
+    "step_index": 0,
+    "xy": [
+      -0.03401354317606696,
+      0.3155118446012562
+    ],
+    "spin_rad": -0.9935650205700685,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0494",
+    "step_index": 0,
+    "xy": [
+      -0.18875103851872724,
+      0.22029102996921773
+    ],
+    "spin_rad": 2.787819796152629,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0498",
+    "step_index": 0,
+    "xy": [
+      -0.043501118318853255,
+      0.3263400523090258
+    ],
+    "spin_rad": -2.694811325824536,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0501",
+    "step_index": 0,
+    "xy": [
+      -0.07125336831248305,
+      0.26073535449235075
+    ],
+    "spin_rad": 0.503369901934766,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0512",
+    "step_index": 0,
+    "xy": [
+      -0.1407592696726087,
+      0.22428062547377303
+    ],
+    "spin_rad": -0.21482330204910338,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0514",
+    "step_index": 0,
+    "xy": [
+      -0.13400422177755525,
+      0.21375502077819253
+    ],
+    "spin_rad": 1.3889160425693055,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0517",
+    "step_index": 0,
+    "xy": [
+      -0.09882542025399958,
+      0.26841181015364873
+    ],
+    "spin_rad": 0.026035023305785596,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0521",
+    "step_index": 0,
+    "xy": [
+      -0.2542919206350317,
+      0.18761268416017962
+    ],
+    "spin_rad": -2.7459265756575806,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0528",
+    "step_index": 0,
+    "xy": [
+      -0.01645191706949031,
+      0.3487262168373088
+    ],
+    "spin_rad": 1.744305029647007,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0529",
+    "step_index": 0,
+    "xy": [
+      -0.06384206170607781,
+      0.25561682138032893
+    ],
+    "spin_rad": -0.5064771456591437,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0530",
+    "step_index": 0,
+    "xy": [
+      -0.09482450943562248,
+      0.2381313641685858
+    ],
+    "spin_rad": 1.2223866038895654,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0535",
+    "step_index": 0,
+    "xy": [
+      -0.17880555494260297,
+      0.26050998855211266
+    ],
+    "spin_rad": -2.2994489299026166,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0541",
+    "step_index": 0,
+    "xy": [
+      -0.008026541805533506,
+      0.2615139969421914
+    ],
+    "spin_rad": 2.0548234266860486,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0543",
+    "step_index": 0,
+    "xy": [
+      -0.11933415776756094,
+      0.295010953351421
+    ],
+    "spin_rad": 3.1271443709192837,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0544",
+    "step_index": 0,
+    "xy": [
+      -0.0863622297874244,
+      0.3322058790936061
+    ],
+    "spin_rad": -0.15018594646194156,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0548",
+    "step_index": 0,
+    "xy": [
+      -0.2301158790266065,
+      0.21966939389877965
+    ],
+    "spin_rad": -2.8452099624549585,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0554",
+    "step_index": 0,
+    "xy": [
+      -0.01089741767959649,
+      0.32086315057415515
+    ],
+    "spin_rad": 1.9975213309255575,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0556",
+    "step_index": 0,
+    "xy": [
+      -0.010105829601456449,
+      0.21881746360992987
+    ],
+    "spin_rad": 0.3225347440387745,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0560",
+    "step_index": 0,
+    "xy": [
+      -0.11334290485834707,
+      0.30539607394714235
+    ],
+    "spin_rad": 2.1932364437583387,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0561",
+    "step_index": 0,
+    "xy": [
+      -0.10503687695905488,
+      0.20017248687263386
+    ],
+    "spin_rad": 0.41104738878015484,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0566",
+    "step_index": 0,
+    "xy": [
+      -0.06795047132394341,
+      0.23904201690716795
+    ],
+    "spin_rad": 1.109556879675855,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0571",
+    "step_index": 0,
+    "xy": [
+      -0.22739118536914607,
+      0.1884085401411935
+    ],
+    "spin_rad": 3.126537827671517,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0572",
+    "step_index": 0,
+    "xy": [
+      -0.09286990748961053,
+      0.3326344856324969
+    ],
+    "spin_rad": 2.8521338638733584,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0582",
+    "step_index": 0,
+    "xy": [
+      -0.17279765733502236,
+      0.24461713304750085
+    ],
+    "spin_rad": 0.5928255363470486,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0587",
+    "step_index": 0,
+    "xy": [
+      -0.05891951932345853,
+      0.32147631184205755
+    ],
+    "spin_rad": -2.3688677453806632,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0593",
+    "step_index": 0,
+    "xy": [
+      -0.062233954004221645,
+      0.20075437861833248
+    ],
+    "spin_rad": 0.9748162524576456,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0605",
+    "step_index": 0,
+    "xy": [
+      -0.18502869045659714,
+      0.22437374250034156
+    ],
+    "spin_rad": 3.045008234949402,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0612",
+    "step_index": 0,
+    "xy": [
+      -0.14738013569174543,
+      0.31132968370221575
+    ],
+    "spin_rad": 0.9153536287663172,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0620",
+    "step_index": 0,
+    "xy": [
+      -0.007328204526601686,
+      0.32565199628295
+    ],
+    "spin_rad": 0.2743204361766423,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0630",
+    "step_index": 0,
+    "xy": [
+      -0.21148387912892627,
+      0.2700601394642136
+    ],
+    "spin_rad": 0.6181164077028103,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0634",
+    "step_index": 0,
+    "xy": [
+      -0.0686339344856236,
+      0.2046361690270084
+    ],
+    "spin_rad": 2.7003598638429076,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0635",
+    "step_index": 0,
+    "xy": [
+      -0.22816359766770913,
+      0.2572095501868192
+    ],
+    "spin_rad": -2.6616870045935617,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0640",
+    "step_index": 0,
+    "xy": [
+      -0.2067417911612915,
+      0.21236712743366298
+    ],
+    "spin_rad": 3.0739422380025285,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0650",
+    "step_index": 0,
+    "xy": [
+      -0.17804168555999766,
+      0.229445199876146
+    ],
+    "spin_rad": 0.3074373019072679,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0666",
+    "step_index": 0,
+    "xy": [
+      -0.13447508080330794,
+      0.20474917990712643
+    ],
+    "spin_rad": -0.10323937363176024,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0668",
+    "step_index": 0,
+    "xy": [
+      -0.3018213816981655,
+      -0.13573845281181005
+    ],
+    "spin_rad": 3.0934381354696017,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0676",
+    "step_index": 0,
+    "xy": [
+      -0.016328165846934483,
+      0.24323223839605831
+    ],
+    "spin_rad": 1.904416254102791,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0677",
+    "step_index": 0,
+    "xy": [
+      -0.19031695048074504,
+      0.2729183720192748
+    ],
+    "spin_rad": 0.8538025537132261,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0681",
+    "step_index": 0,
+    "xy": [
+      -0.10155897289977575,
+      0.2738129391275136
+    ],
+    "spin_rad": 1.0601813203109243,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0705",
+    "step_index": 0,
+    "xy": [
+      -0.03052338314908591,
+      0.32991108671253144
+    ],
+    "spin_rad": 2.8964682585867894,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0706",
+    "step_index": 0,
+    "xy": [
+      -0.05137849132410222,
+      0.22134053037229912
+    ],
+    "spin_rad": 0.5144113737127313,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0710",
+    "step_index": 0,
+    "xy": [
+      -0.1849742572911152,
+      0.24632368803198165
+    ],
+    "spin_rad": -2.476501908966203,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0713",
+    "step_index": 0,
+    "xy": [
+      -0.19222761622485968,
+      0.24149061009493622
+    ],
+    "spin_rad": 1.503793123107702,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0716",
+    "step_index": 0,
+    "xy": [
+      -0.002568493713594755,
+      -0.34742405890835676
+    ],
+    "spin_rad": 3.027828621304348,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0718",
+    "step_index": 0,
+    "xy": [
+      -0.013637150053819741,
+      0.21865941299238772
+    ],
+    "spin_rad": -0.5378487452929068,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0719",
+    "step_index": 0,
+    "xy": [
+      -0.18958988207803953,
+      0.2632109910464272
+    ],
+    "spin_rad": -2.344047688738257,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0720",
+    "step_index": 0,
+    "xy": [
+      -0.16455455661909404,
+      0.2619443361447694
+    ],
+    "spin_rad": 1.1530083760501626,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0725",
+    "step_index": 0,
+    "xy": [
+      -0.03632288462923198,
+      0.23503582552613125
+    ],
+    "spin_rad": 0.2882408247872576,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0735",
+    "step_index": 0,
+    "xy": [
+      -0.06668366549940961,
+      0.2672588094676739
+    ],
+    "spin_rad": 2.1951947797227143,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0744",
+    "step_index": 0,
+    "xy": [
+      -0.20506035185348154,
+      0.24081968713786647
+    ],
+    "spin_rad": 0.4347894112816808,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0746",
+    "step_index": 0,
+    "xy": [
+      -0.20731711159296048,
+      0.27027461583267476
+    ],
+    "spin_rad": 1.8020691417059622,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0761",
+    "step_index": 0,
+    "xy": [
+      -0.11125828428252357,
+      0.18979517938454477
+    ],
+    "spin_rad": -0.03245250499972637,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0767",
+    "step_index": 0,
+    "xy": [
+      -0.10680871458031078,
+      0.25173961176585524
+    ],
+    "spin_rad": 0.7542268350362801,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0769",
+    "step_index": 0,
+    "xy": [
+      -0.10782491354574224,
+      0.29678736489335045
+    ],
+    "spin_rad": -2.8988186235073803,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0775",
+    "step_index": 0,
+    "xy": [
+      -0.0568321308971562,
+      0.3118761016883252
+    ],
+    "spin_rad": 0.889653896301932,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0777",
+    "step_index": 0,
+    "xy": [
+      -0.09374801804769134,
+      0.3192424500890962
+    ],
+    "spin_rad": -0.362578960657056,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0785",
+    "step_index": 0,
+    "xy": [
+      -0.063732682251887,
+      0.25713667589412936
+    ],
+    "spin_rad": 0.7654026063668352,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0788",
+    "step_index": 0,
+    "xy": [
+      -0.13685953944269583,
+      0.17886448543157346
+    ],
+    "spin_rad": -2.5947559529121937,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0789",
+    "step_index": 0,
+    "xy": [
+      -0.2331003295510693,
+      -0.2225737953069467
+    ],
+    "spin_rad": 3.055816481761372,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0791",
+    "step_index": 0,
+    "xy": [
+      -0.12068072241211386,
+      0.25821603465053033
+    ],
+    "spin_rad": 2.0091913260831906,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0792",
+    "step_index": 0,
+    "xy": [
+      -0.06866246401998408,
+      0.28935456261106884
+    ],
+    "spin_rad": 0.2739505940343527,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0794",
+    "step_index": 0,
+    "xy": [
+      -0.06353923802895063,
+      0.3420497470546759
+    ],
+    "spin_rad": -0.5252068067739569,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0796",
+    "step_index": 0,
+    "xy": [
+      -0.05995043244764431,
+      0.2631342033875967
+    ],
+    "spin_rad": 3.011289052972295,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0798",
+    "step_index": 0,
+    "xy": [
+      -0.08460416149720473,
+      0.2718808045994418
+    ],
+    "spin_rad": 2.237646313146201,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0826",
+    "step_index": 0,
+    "xy": [
+      -0.08227662356808424,
+      0.32108735125419563
+    ],
+    "spin_rad": 1.6504935942932892,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0828",
+    "step_index": 0,
+    "xy": [
+      -0.22091556105159377,
+      0.24657882105606452
+    ],
+    "spin_rad": -2.7796907217544975,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0840",
+    "step_index": 0,
+    "xy": [
+      -0.18224946305767784,
+      0.2571536749779716
+    ],
+    "spin_rad": -0.30425672569236717,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0852",
+    "step_index": 0,
+    "xy": [
+      -0.1355288926072102,
+      0.3134346574348817
+    ],
+    "spin_rad": 2.1701786942820274,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0855",
+    "step_index": 0,
+    "xy": [
+      -0.07485312527723005,
+      0.3377411564490984
+    ],
+    "spin_rad": 1.8898510765169174,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0858",
+    "step_index": 0,
+    "xy": [
+      -0.10418127296665851,
+      0.28445574754462094
+    ],
+    "spin_rad": -2.059192061179571,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0866",
+    "step_index": 0,
+    "xy": [
+      -0.08054034204737387,
+      0.1973948509779072
+    ],
+    "spin_rad": 2.4452160945608,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0870",
+    "step_index": 0,
+    "xy": [
+      -0.15980120382310664,
+      0.19011098044447153
+    ],
+    "spin_rad": 0.0409833857491961,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0871",
+    "step_index": 0,
+    "xy": [
+      -0.1581810225097435,
+      -0.1709443020044513
+    ],
+    "spin_rad": 3.100146917189557,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0872",
+    "step_index": 0,
+    "xy": [
+      -0.1318641698599347,
+      0.2782996235349046
+    ],
+    "spin_rad": 1.9727196356111967,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0875",
+    "step_index": 0,
+    "xy": [
+      -0.044162758610180236,
+      0.3250342477885535
+    ],
+    "spin_rad": 1.403575056151456,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0878",
+    "step_index": 0,
+    "xy": [
+      -0.11880870060193052,
+      0.24443110153127903
+    ],
+    "spin_rad": 0.42637475679261616,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0879",
+    "step_index": 0,
+    "xy": [
+      -0.07945414978045882,
+      0.29800370405827764
+    ],
+    "spin_rad": -2.6334663500449627,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0887",
+    "step_index": 0,
+    "xy": [
+      -0.15098728040372827,
+      0.31408547901782885
+    ],
+    "spin_rad": -2.2676359185635313,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0890",
+    "step_index": 0,
+    "xy": [
+      -0.03458485362584651,
+      0.2674629754439769
+    ],
+    "spin_rad": -2.501431304315157,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0902",
+    "step_index": 0,
+    "xy": [
+      -0.24301371397900337,
+      0.20675335095879566
+    ],
+    "spin_rad": -2.8342700247054498,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0909",
+    "step_index": 0,
+    "xy": [
+      -0.09334563219491117,
+      0.20340248046796347
+    ],
+    "spin_rad": 0.60966300210651,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0914",
+    "step_index": 0,
+    "xy": [
+      -0.027123603017021707,
+      0.28758774711701696
+    ],
+    "spin_rad": -0.17373571820710498,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0918",
+    "step_index": 0,
+    "xy": [
+      -0.10282236247554129,
+      0.19626344384289685
+    ],
+    "spin_rad": -0.035733364830183516,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0927",
+    "step_index": 0,
+    "xy": [
+      -0.06318743044497505,
+      0.2579641703825382
+    ],
+    "spin_rad": 1.8293484392568535,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0928",
+    "step_index": 0,
+    "xy": [
+      -0.12392874964394632,
+      0.3075747310313642
+    ],
+    "spin_rad": -0.704523280601909,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0930",
+    "step_index": 0,
+    "xy": [
+      -0.03881191448704238,
+      0.2350040054558548
+    ],
+    "spin_rad": -3.007953477622611,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0942",
+    "step_index": 0,
+    "xy": [
+      -0.22717404763218757,
+      0.1377866300615827
+    ],
+    "spin_rad": -3.127587386398102,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0945",
+    "step_index": 0,
+    "xy": [
+      -0.07740604457768784,
+      0.3096035330306567
+    ],
+    "spin_rad": -0.8967693138936629,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0951",
+    "step_index": 0,
+    "xy": [
+      -0.16672943271030974,
+      -0.25298029430487196
+    ],
+    "spin_rad": 3.083841878617689,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0952",
+    "step_index": 0,
+    "xy": [
+      -0.03652418142808969,
+      0.3254631494550478
+    ],
+    "spin_rad": -0.08251016297414596,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0957",
+    "step_index": 0,
+    "xy": [
+      -0.04463585779121986,
+      0.23789230883257378
+    ],
+    "spin_rad": 1.7956365708128694,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0964",
+    "step_index": 0,
+    "xy": [
+      -0.07705664309317077,
+      0.2797161672880416
+    ],
+    "spin_rad": -0.4423634025005567,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0966",
+    "step_index": 0,
+    "xy": [
+      -0.280740901114456,
+      0.1342460952813916
+    ],
+    "spin_rad": -2.9830000612470755,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0969",
+    "step_index": 0,
+    "xy": [
+      -0.05130821010539482,
+      0.24165357828678788
+    ],
+    "spin_rad": 1.890961254631132,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0970",
+    "step_index": 0,
+    "xy": [
+      -0.09443598413267934,
+      0.19522066870021113
+    ],
+    "spin_rad": 1.7377438891631622,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0974",
+    "step_index": 0,
+    "xy": [
+      -0.18962505181554584,
+      0.2352107888110396
+    ],
+    "spin_rad": -2.4966542968012853,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0977",
+    "step_index": 0,
+    "xy": [
+      -0.07461305463020718,
+      -0.24348136245137902
+    ],
+    "spin_rad": 3.047362509223048,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0990",
+    "step_index": 0,
+    "xy": [
+      -0.05600229190161246,
+      0.29770624230398396
+    ],
+    "spin_rad": -2.3499224985084886,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0991",
+    "step_index": 0,
+    "xy": [
+      -0.03237994487194116,
+      0.2849721200105593
+    ],
+    "spin_rad": -0.712017592160475,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0992",
+    "step_index": 0,
+    "xy": [
+      -0.0848692069345429,
+      0.3314174426652076
+    ],
+    "spin_rad": -2.9392391694317888,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_0994",
+    "step_index": 0,
+    "xy": [
+      -0.055511844442345366,
+      0.3363550485789646
+    ],
+    "spin_rad": 3.070764903156038,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1008",
+    "step_index": 0,
+    "xy": [
+      -0.1157717897693825,
+      0.19671803561129092
+    ],
+    "spin_rad": 0.952641467663474,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1009",
+    "step_index": 0,
+    "xy": [
+      -0.11328391948127202,
+      0.29177804655770895
+    ],
+    "spin_rad": -2.4106480935264982,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1016",
+    "step_index": 0,
+    "xy": [
+      -0.1519876780287441,
+      0.30325856095001275
+    ],
+    "spin_rad": 1.6135043341872788,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1020",
+    "step_index": 0,
+    "xy": [
+      -0.16652933817758997,
+      0.2202454461785339
+    ],
+    "spin_rad": 1.5246340192917893,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1037",
+    "step_index": 0,
+    "xy": [
+      -0.04785488107968372,
+      0.32453519244086976
+    ],
+    "spin_rad": 1.2996726886480392,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1043",
+    "step_index": 0,
+    "xy": [
+      -0.13534732604163474,
+      0.2537718690691942
+    ],
+    "spin_rad": 1.843674757869493,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1047",
+    "step_index": 0,
+    "xy": [
+      -0.19365879843495976,
+      0.15839110456268699
+    ],
+    "spin_rad": -3.051536148807114,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1050",
+    "step_index": 0,
+    "xy": [
+      -0.17700677515084062,
+      0.21523993789719056
+    ],
+    "spin_rad": 1.3214488941549056,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1053",
+    "step_index": 0,
+    "xy": [
+      -0.2084905788522454,
+      0.27505704853181323
+    ],
+    "spin_rad": -0.7449246844196368,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1060",
+    "step_index": 0,
+    "xy": [
+      -0.05947665065320433,
+      0.20599420376267488
+    ],
+    "spin_rad": 0.334090347724933,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1063",
+    "step_index": 0,
+    "xy": [
+      -0.09762403138930796,
+      0.3322968622247804
+    ],
+    "spin_rad": -2.2216139218834328,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1065",
+    "step_index": 0,
+    "xy": [
+      -0.20122409245787504,
+      0.26496444497851235
+    ],
+    "spin_rad": -2.823665821535316,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1080",
+    "step_index": 0,
+    "xy": [
+      -0.177004442239392,
+      0.23121725968216153
+    ],
+    "spin_rad": 2.6373902821928006,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1083",
+    "step_index": 0,
+    "xy": [
+      -0.16442059990874036,
+      0.26123860207656446
+    ],
+    "spin_rad": -2.696954188528248,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1087",
+    "step_index": 0,
+    "xy": [
+      -0.02949734512794867,
+      0.22888323055952936
+    ],
+    "spin_rad": -0.31577794250701563,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1097",
+    "step_index": 0,
+    "xy": [
+      -0.14932553194366174,
+      0.27841255341243715
+    ],
+    "spin_rad": -2.6845052290537743,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1105",
+    "step_index": 0,
+    "xy": [
+      -0.09015031127944838,
+      0.2529548752262732
+    ],
+    "spin_rad": -0.14649444964153416,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1107",
+    "step_index": 0,
+    "xy": [
+      -0.09907737446841987,
+      0.27696379029675333
+    ],
+    "spin_rad": -2.8409105635658407,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1111",
+    "step_index": 0,
+    "xy": [
+      -0.02249779420235061,
+      0.2378359849329762
+    ],
+    "spin_rad": 0.876492108842419,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1114",
+    "step_index": 0,
+    "xy": [
+      -0.17287953836708758,
+      0.1303407303020908
+    ],
+    "spin_rad": -2.9015271626733963,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1118",
+    "step_index": 0,
+    "xy": [
+      -0.06783766248169494,
+      0.30668292386095863
+    ],
+    "spin_rad": 2.2290034156424134,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1124",
+    "step_index": 0,
+    "xy": [
+      -0.035082857594719984,
+      0.3466633962211364
+    ],
+    "spin_rad": 0.8237481660266271,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1127",
+    "step_index": 0,
+    "xy": [
+      -0.18206754483982535,
+      0.19279545212346622
+    ],
+    "spin_rad": 0.22234976467423404,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1132",
+    "step_index": 0,
+    "xy": [
+      -0.042249723910053764,
+      0.21782369088366155
+    ],
+    "spin_rad": -2.8819677416923954,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1137",
+    "step_index": 0,
+    "xy": [
+      -0.034814537860355335,
+      0.2467217582876618
+    ],
+    "spin_rad": -0.6019346925310796,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1141",
+    "step_index": 0,
+    "xy": [
+      -0.12743191140218868,
+      0.3020803343608118
+    ],
+    "spin_rad": 2.9236772440097885,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1150",
+    "step_index": 0,
+    "xy": [
+      -0.11093218255313674,
+      0.2340775921341385
+    ],
+    "spin_rad": -2.750986824041862,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1153",
+    "step_index": 0,
+    "xy": [
+      -0.1582918976320609,
+      0.27949599134580694
+    ],
+    "spin_rad": 1.5388835164801917,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1168",
+    "step_index": 0,
+    "xy": [
+      -0.057500932864717344,
+      0.21290197555572465
+    ],
+    "spin_rad": -2.590928914099371,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1174",
+    "step_index": 0,
+    "xy": [
+      -0.16059136421792367,
+      0.2285666970764638
+    ],
+    "spin_rad": 1.2560946123653773,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1175",
+    "step_index": 0,
+    "xy": [
+      -0.13360718584529166,
+      0.24164817170077726
+    ],
+    "spin_rad": 2.5363082073466727,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1185",
+    "step_index": 0,
+    "xy": [
+      -0.08511330554433488,
+      0.32694946740982866
+    ],
+    "spin_rad": 2.1421923695567324,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1186",
+    "step_index": 0,
+    "xy": [
+      -0.058046373315094844,
+      0.3208081375530475
+    ],
+    "spin_rad": 1.9299463011478026,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1187",
+    "step_index": 0,
+    "xy": [
+      -0.23777084634667411,
+      0.11049189611339735
+    ],
+    "spin_rad": -3.0155762444503704,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1188",
+    "step_index": 0,
+    "xy": [
+      -0.10536381623102739,
+      0.27538587530625674
+    ],
+    "spin_rad": -2.5356986529571017,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1190",
+    "step_index": 0,
+    "xy": [
+      -0.1896000332072132,
+      0.21392111523609206
+    ],
+    "spin_rad": 0.3587104482202313,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1195",
+    "step_index": 0,
+    "xy": [
+      -0.1979226474409034,
+      0.2579995745087859
+    ],
+    "spin_rad": -2.343692346407433,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1210",
+    "step_index": 0,
+    "xy": [
+      -0.1380758362013033,
+      0.31372622220269847
+    ],
+    "spin_rad": -0.5371277202976621,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1214",
+    "step_index": 0,
+    "xy": [
+      -0.1935133363666298,
+      0.25881707082250477
+    ],
+    "spin_rad": 0.7748165688613531,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1222",
+    "step_index": 0,
+    "xy": [
+      -0.19933292059599877,
+      0.215123119459386
+    ],
+    "spin_rad": 2.9590377211783077,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1226",
+    "step_index": 0,
+    "xy": [
+      -0.14064185118184938,
+      0.3193763177509404
+    ],
+    "spin_rad": -2.9891140186188,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1231",
+    "step_index": 0,
+    "xy": [
+      -0.13913070894814197,
+      0.23175947830966082
+    ],
+    "spin_rad": 1.4299222138698136,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1234",
+    "step_index": 0,
+    "xy": [
+      -0.06936758435993774,
+      0.34292915036989396
+    ],
+    "spin_rad": 1.6224344166343196,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1239",
+    "step_index": 0,
+    "xy": [
+      -0.1886648377690781,
+      0.27026865630550395
+    ],
+    "spin_rad": 0.774525401327659,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1244",
+    "step_index": 0,
+    "xy": [
+      -0.2520864030178669,
+      0.20349572756808068
+    ],
+    "spin_rad": -3.022871631145933,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1246",
+    "step_index": 0,
+    "xy": [
+      -0.051409104135014,
+      0.2226490998579881
+    ],
+    "spin_rad": 1.9400525385686191,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1255",
+    "step_index": 0,
+    "xy": [
+      -0.051812435198142166,
+      0.3377848637170009
+    ],
+    "spin_rad": -0.8151848221997181,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1256",
+    "step_index": 0,
+    "xy": [
+      -0.0407930763408394,
+      -0.21025283611912887
+    ],
+    "spin_rad": 3.0427077733501435,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1258",
+    "step_index": 0,
+    "xy": [
+      -0.21190357369138038,
+      -0.22984969369111016
+    ],
+    "spin_rad": 3.1344638301315144,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1264",
+    "step_index": 0,
+    "xy": [
+      -0.07702383942857001,
+      0.29160929174998956
+    ],
+    "spin_rad": 1.9610118961711982,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1265",
+    "step_index": 0,
+    "xy": [
+      -0.18949756596076828,
+      0.2536228831859618
+    ],
+    "spin_rad": 1.4137533013888133,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1270",
+    "step_index": 0,
+    "xy": [
+      -0.12563355965833228,
+      0.22107581097999235
+    ],
+    "spin_rad": 0.794837248418377,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1277",
+    "step_index": 0,
+    "xy": [
+      -0.13861513130157616,
+      0.2871217760508227
+    ],
+    "spin_rad": 0.7436094745711284,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1279",
+    "step_index": 0,
+    "xy": [
+      -0.031150972225290383,
+      -0.2530325916171179
+    ],
+    "spin_rad": 3.102533890424005,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1280",
+    "step_index": 0,
+    "xy": [
+      -0.051969572994652914,
+      0.3137883384897253
+    ],
+    "spin_rad": 2.576464696867175,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1281",
+    "step_index": 0,
+    "xy": [
+      -0.019921173550076804,
+      0.2769168054729353
+    ],
+    "spin_rad": 1.1196577050537293,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1295",
+    "step_index": 0,
+    "xy": [
+      -0.0928680899347526,
+      0.25441423192672963
+    ],
+    "spin_rad": -0.060284180383995516,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1303",
+    "step_index": 0,
+    "xy": [
+      -0.09657569222125476,
+      0.21588550250015429
+    ],
+    "spin_rad": 0.5801969485251234,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1304",
+    "step_index": 0,
+    "xy": [
+      -0.030107352534081287,
+      0.25609956084423174
+    ],
+    "spin_rad": 0.07912751039887676,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1320",
+    "step_index": 0,
+    "xy": [
+      -0.12382816426563482,
+      0.2275325730079257
+    ],
+    "spin_rad": -0.057807069205672135,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1325",
+    "step_index": 0,
+    "xy": [
+      -0.03035341516907123,
+      0.24679703882076406
+    ],
+    "spin_rad": 2.9956564622266417,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1334",
+    "step_index": 0,
+    "xy": [
+      -0.04665599013904638,
+      0.2335619733039618
+    ],
+    "spin_rad": 1.0050238757071788,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1335",
+    "step_index": 0,
+    "xy": [
+      -0.03964957572055108,
+      0.21933006245308298
+    ],
+    "spin_rad": 1.4745695334686055,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1352",
+    "step_index": 0,
+    "xy": [
+      -0.010187727220917521,
+      0.2581742240457189
+    ],
+    "spin_rad": 0.8406298552058794,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1360",
+    "step_index": 0,
+    "xy": [
+      -0.050094176040678895,
+      0.2555626476244291
+    ],
+    "spin_rad": -2.2438736046368195,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1365",
+    "step_index": 0,
+    "xy": [
+      -0.16565463273948347,
+      0.17205575329264786
+    ],
+    "spin_rad": 3.0951959649336285,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1366",
+    "step_index": 0,
+    "xy": [
+      -0.08325627069491223,
+      0.2629947786742739
+    ],
+    "spin_rad": 2.925099169206132,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1370",
+    "step_index": 0,
+    "xy": [
+      -0.2237661314689072,
+      0.13858788224571358
+    ],
+    "spin_rad": 3.110135380057598,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1380",
+    "step_index": 0,
+    "xy": [
+      -0.15186405932636202,
+      0.19330134307882046
+    ],
+    "spin_rad": 2.933087282820505,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1382",
+    "step_index": 0,
+    "xy": [
+      -0.05142023362936184,
+      0.33297500806665814
+    ],
+    "spin_rad": 0.3065752998462393,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1385",
+    "step_index": 0,
+    "xy": [
+      -0.15393328869020198,
+      0.3016106542729533
+    ],
+    "spin_rad": 0.9518739583909989,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1387",
+    "step_index": 0,
+    "xy": [
+      -0.0345560366885828,
+      0.27964862515595074
+    ],
+    "spin_rad": 0.06721497259326008,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1389",
+    "step_index": 0,
+    "xy": [
+      -0.15782001983609867,
+      -0.291886074390465
+    ],
+    "spin_rad": 2.9378394058271904,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1392",
+    "step_index": 0,
+    "xy": [
+      -0.16453401559255576,
+      0.3035004652044476
+    ],
+    "spin_rad": 1.9122974948379032,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1397",
+    "step_index": 0,
+    "xy": [
+      -0.030205669206270224,
+      0.29430888370955194
+    ],
+    "spin_rad": 1.8918002477726021,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1409",
+    "step_index": 0,
+    "xy": [
+      -0.12113432607411273,
+      0.26447205190109446
+    ],
+    "spin_rad": 1.7031899810332816,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1410",
+    "step_index": 0,
+    "xy": [
+      -0.14708162880249698,
+      0.27825385057181484
+    ],
+    "spin_rad": 1.6624983052280802,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1411",
+    "step_index": 0,
+    "xy": [
+      -0.09657227562623315,
+      0.25296290247144904
+    ],
+    "spin_rad": 0.7447856532421028,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1412",
+    "step_index": 0,
+    "xy": [
+      -0.17079977942303023,
+      0.29521017918531106
+    ],
+    "spin_rad": -2.6936555937454894,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1422",
+    "step_index": 0,
+    "xy": [
+      -0.1309605554540979,
+      0.206543032271834
+    ],
+    "spin_rad": 0.29188928982392104,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1424",
+    "step_index": 0,
+    "xy": [
+      -0.021046328598675036,
+      0.3003334615244523
+    ],
+    "spin_rad": 0.5923559264218038,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1425",
+    "step_index": 0,
+    "xy": [
+      -0.013158106220944677,
+      0.25155923845412964
+    ],
+    "spin_rad": -2.995374117904037,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1431",
+    "step_index": 0,
+    "xy": [
+      -0.12838331117464424,
+      -0.32234357735000424
+    ],
+    "spin_rad": 3.088397658921211,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1444",
+    "step_index": 0,
+    "xy": [
+      -0.10947475405421749,
+      0.2889712799737557
+    ],
+    "spin_rad": 2.983402856200315,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1448",
+    "step_index": 0,
+    "xy": [
+      -0.2192683295563078,
+      -0.20533246112467213
+    ],
+    "spin_rad": 3.1215325091696378,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1458",
+    "step_index": 0,
+    "xy": [
+      -0.0820417406389536,
+      0.3146302937978231
+    ],
+    "spin_rad": -0.6359263018180887,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1459",
+    "step_index": 0,
+    "xy": [
+      -0.13850121418241867,
+      -0.24121235048206294
+    ],
+    "spin_rad": 3.1255000772064343,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1461",
+    "step_index": 0,
+    "xy": [
+      -0.24909392725540022,
+      0.14813323130771586
+    ],
+    "spin_rad": -2.697581609563189,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1465",
+    "step_index": 0,
+    "xy": [
+      -0.1238422894016508,
+      0.234664969473731
+    ],
+    "spin_rad": 0.6255334496450103,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1472",
+    "step_index": 0,
+    "xy": [
+      -0.19615024188997265,
+      -0.23755832147747738
+    ],
+    "spin_rad": 2.927580607374891,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1478",
+    "step_index": 0,
+    "xy": [
+      -0.12572798022291504,
+      0.3080337252234466
+    ],
+    "spin_rad": 1.280647137706582,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1493",
+    "step_index": 0,
+    "xy": [
+      -0.015231883121341817,
+      0.22225098961276832
+    ],
+    "spin_rad": 1.7513501915286358,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1497",
+    "step_index": 0,
+    "xy": [
+      -0.16905812464625838,
+      0.2432528414637421
+    ],
+    "spin_rad": 0.6082420772129887,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1501",
+    "step_index": 0,
+    "xy": [
+      -0.07804366369124206,
+      0.25869680752813673
+    ],
+    "spin_rad": 0.6060772933172263,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1511",
+    "step_index": 0,
+    "xy": [
+      -0.1619756570956289,
+      0.28936479946717125
+    ],
+    "spin_rad": 0.15323260996565263,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1516",
+    "step_index": 0,
+    "xy": [
+      -0.1404486839374357,
+      0.27586462442679127
+    ],
+    "spin_rad": -0.10166726242888356,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1520",
+    "step_index": 0,
+    "xy": [
+      -0.06749014231552292,
+      0.2549676993147075
+    ],
+    "spin_rad": -2.623984819998515,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1525",
+    "step_index": 0,
+    "xy": [
+      -0.07227261550810805,
+      0.3176448007243681
+    ],
+    "spin_rad": 0.7781907393957261,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1532",
+    "step_index": 0,
+    "xy": [
+      -0.25552220728847225,
+      0.22201451663016436
+    ],
+    "spin_rad": 3.0836745463387056,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1535",
+    "step_index": 0,
+    "xy": [
+      -0.10823086821025762,
+      0.2492760708988149
+    ],
+    "spin_rad": 1.6036018786428548,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1539",
+    "step_index": 0,
+    "xy": [
+      -0.08748806435403418,
+      0.2826967664314757
+    ],
+    "spin_rad": 1.9180310926576842,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1543",
+    "step_index": 0,
+    "xy": [
+      -0.15014144927214443,
+      0.28310289231897967
+    ],
+    "spin_rad": -2.8156607650855103,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1552",
+    "step_index": 0,
+    "xy": [
+      -0.22261164960483723,
+      -0.16603640529746116
+    ],
+    "spin_rad": 2.9627769504119104,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1553",
+    "step_index": 0,
+    "xy": [
+      -0.022390803504259222,
+      0.3427045077711985
+    ],
+    "spin_rad": 2.573330178420661,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1560",
+    "step_index": 0,
+    "xy": [
+      -0.12391860919378339,
+      0.31232940362885797
+    ],
+    "spin_rad": -0.3165513199921557,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1578",
+    "step_index": 0,
+    "xy": [
+      -0.024038239273011342,
+      0.27183422636106064
+    ],
+    "spin_rad": -0.17384691612167746,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1584",
+    "step_index": 0,
+    "xy": [
+      -0.056966142874562344,
+      0.2638974144656222
+    ],
+    "spin_rad": -0.32448947196194894,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1586",
+    "step_index": 0,
+    "xy": [
+      -0.1322636444870438,
+      0.2877722167859067
+    ],
+    "spin_rad": -2.5826155200721996,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1589",
+    "step_index": 0,
+    "xy": [
+      -0.039555792184669064,
+      0.2714292213365851
+    ],
+    "spin_rad": -2.38044013822662,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1591",
+    "step_index": 0,
+    "xy": [
+      -0.16272974355576075,
+      0.30298374656835797
+    ],
+    "spin_rad": 0.32312927252798507,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1597",
+    "step_index": 0,
+    "xy": [
+      -0.012130902945369193,
+      0.29915365493357693
+    ],
+    "spin_rad": 1.7859126735528315,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1605",
+    "step_index": 0,
+    "xy": [
+      -0.021968342861668766,
+      0.3148805701342938
+    ],
+    "spin_rad": -2.2327487361841563,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1610",
+    "step_index": 0,
+    "xy": [
+      -0.06856606592577852,
+      0.20667401355287635
+    ],
+    "spin_rad": 1.0737048254571009,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1654",
+    "step_index": 0,
+    "xy": [
+      -0.03039999966005634,
+      0.30525722384964504
+    ],
+    "spin_rad": 0.7037429823851027,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1661",
+    "step_index": 0,
+    "xy": [
+      -0.18489123167698382,
+      0.227521893363169
+    ],
+    "spin_rad": -0.30239939401004967,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1669",
+    "step_index": 0,
+    "xy": [
+      -0.11501479292604308,
+      0.3042377769851713
+    ],
+    "spin_rad": 0.9608307241178355,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1670",
+    "step_index": 0,
+    "xy": [
+      -0.13699118407392127,
+      0.22732113424421213
+    ],
+    "spin_rad": 3.116830699112437,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1671",
+    "step_index": 0,
+    "xy": [
+      -0.030620664530152497,
+      0.31089808773188266
+    ],
+    "spin_rad": -2.8513930675911543,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1674",
+    "step_index": 0,
+    "xy": [
+      -0.08794174345748083,
+      0.28455240690289946
+    ],
+    "spin_rad": 0.8368690236303036,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1675",
+    "step_index": 0,
+    "xy": [
+      -0.058513810521142906,
+      0.23499364435972164
+    ],
+    "spin_rad": 3.003616150366593,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1678",
+    "step_index": 0,
+    "xy": [
+      -0.017283714987724994,
+      0.2724092321526481
+    ],
+    "spin_rad": -2.765496385803326,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1680",
+    "step_index": 0,
+    "xy": [
+      -0.09632151427794847,
+      0.20533160474274562
+    ],
+    "spin_rad": -2.853150634664017,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1689",
+    "step_index": 0,
+    "xy": [
+      -0.025458456355870955,
+      0.22045533576279072
+    ],
+    "spin_rad": -2.6192148658598366,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1691",
+    "step_index": 0,
+    "xy": [
+      -0.16497111390506758,
+      0.29170060036157147
+    ],
+    "spin_rad": 2.7858206370027685,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1697",
+    "step_index": 0,
+    "xy": [
+      -0.010974096238450897,
+      0.30385549067955964
+    ],
+    "spin_rad": -2.82195485091485,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1708",
+    "step_index": 0,
+    "xy": [
+      -0.04139405288327893,
+      0.3424795800849611
+    ],
+    "spin_rad": 2.608871960355834,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1723",
+    "step_index": 0,
+    "xy": [
+      -0.1635583479476589,
+      0.24607466955772694
+    ],
+    "spin_rad": -2.624491761909977,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1729",
+    "step_index": 0,
+    "xy": [
+      -0.13984443109611838,
+      -0.17249671602634803
+    ],
+    "spin_rad": 3.1212004741010864,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1731",
+    "step_index": 0,
+    "xy": [
+      -0.08629131212199939,
+      0.33578628062041965
+    ],
+    "spin_rad": 1.257175183306318,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1734",
+    "step_index": 0,
+    "xy": [
+      -0.1137431372857842,
+      -0.3242161265304434
+    ],
+    "spin_rad": 2.926700731840335,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1735",
+    "step_index": 0,
+    "xy": [
+      -0.07268945924549002,
+      0.20637570193604035
+    ],
+    "spin_rad": -3.062330390133934,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1739",
+    "step_index": 0,
+    "xy": [
+      -0.006785930904996136,
+      0.312335154361841
+    ],
+    "spin_rad": 0.32909351783803586,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1745",
+    "step_index": 0,
+    "xy": [
+      -0.09272216989614737,
+      -0.32186475271627174
+    ],
+    "spin_rad": 2.929864736975638,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1747",
+    "step_index": 0,
+    "xy": [
+      -0.17666893212720214,
+      0.27289780053880097
+    ],
+    "spin_rad": -0.316406238143184,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1754",
+    "step_index": 0,
+    "xy": [
+      -0.1904088131227478,
+      0.2747830715424739
+    ],
+    "spin_rad": 0.07013317227890764,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1756",
+    "step_index": 0,
+    "xy": [
+      -0.1436549211993693,
+      0.1937950449861263
+    ],
+    "spin_rad": 2.9187839234806523,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1762",
+    "step_index": 0,
+    "xy": [
+      -0.1962435314476094,
+      0.2864492466969676
+    ],
+    "spin_rad": 0.5588364998881162,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1769",
+    "step_index": 0,
+    "xy": [
+      -0.01847456361145806,
+      0.330386874556029
+    ],
+    "spin_rad": 2.8649844559683886,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1774",
+    "step_index": 0,
+    "xy": [
+      -0.22468267622126412,
+      -0.139809391105655
+    ],
+    "spin_rad": 3.0445936232567297,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1785",
+    "step_index": 0,
+    "xy": [
+      -0.16345046590233894,
+      0.19439174656944022
+    ],
+    "spin_rad": 0.32202733476358375,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1788",
+    "step_index": 0,
+    "xy": [
+      -0.0798541519965966,
+      0.32006539368115283
+    ],
+    "spin_rad": 2.4375763575609186,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1796",
+    "step_index": 0,
+    "xy": [
+      -0.2374186307953578,
+      0.15259967899225296
+    ],
+    "spin_rad": 3.016368192185591,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1800",
+    "step_index": 0,
+    "xy": [
+      -0.15938717630824611,
+      0.2681514147365398
+    ],
+    "spin_rad": -0.1885142731505979,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1802",
+    "step_index": 0,
+    "xy": [
+      -0.04967296192496106,
+      0.3094936283292015
+    ],
+    "spin_rad": 1.1572217380778616,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1811",
+    "step_index": 0,
+    "xy": [
+      -0.15612749406037726,
+      0.273215005789482
+    ],
+    "spin_rad": 1.692932826786435,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1817",
+    "step_index": 0,
+    "xy": [
+      -0.0048142030334091925,
+      0.22817223402914472
+    ],
+    "spin_rad": -2.5990098914874635,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1820",
+    "step_index": 0,
+    "xy": [
+      -0.03286301859410983,
+      0.2515340031073363
+    ],
+    "spin_rad": -3.0509938438253528,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1825",
+    "step_index": 0,
+    "xy": [
+      -0.10750476808915649,
+      0.20616846609020326
+    ],
+    "spin_rad": 2.859382849693068,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1833",
+    "step_index": 0,
+    "xy": [
+      -0.07723034001335856,
+      0.2175034271266502
+    ],
+    "spin_rad": 0.7140703070479034,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1839",
+    "step_index": 0,
+    "xy": [
+      -0.008352116157228013,
+      -0.3376497511007038
+    ],
+    "spin_rad": 3.0234165539965,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1846",
+    "step_index": 0,
+    "xy": [
+      -0.12838006664939614,
+      0.24906911251527766
+    ],
+    "spin_rad": -3.1146741027742233,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1857",
+    "step_index": 0,
+    "xy": [
+      -0.06667205768143196,
+      0.29931087720924326
+    ],
+    "spin_rad": 1.35405892854505,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1867",
+    "step_index": 0,
+    "xy": [
+      -0.04268084031533629,
+      0.26661998694594885
+    ],
+    "spin_rad": -0.6598440291282829,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1869",
+    "step_index": 0,
+    "xy": [
+      -0.23364660443414378,
+      0.2546924355415509
+    ],
+    "spin_rad": 0.36638925580792475,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1875",
+    "step_index": 0,
+    "xy": [
+      -0.2511529922521351,
+      0.22953989468939628
+    ],
+    "spin_rad": -2.6082827789936647,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1888",
+    "step_index": 0,
+    "xy": [
+      -0.17830954317855388,
+      0.21142598979172172
+    ],
+    "spin_rad": 1.502621596080211,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1891",
+    "step_index": 0,
+    "xy": [
+      -0.0483785191681113,
+      0.2552677642697869
+    ],
+    "spin_rad": 1.1627926657660197,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1896",
+    "step_index": 0,
+    "xy": [
+      -0.024201074532283654,
+      0.3289011179589662
+    ],
+    "spin_rad": 1.1006085342453351,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1903",
+    "step_index": 0,
+    "xy": [
+      -0.16276605615596362,
+      0.23136952982264847
+    ],
+    "spin_rad": 0.7132020108811769,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1906",
+    "step_index": 0,
+    "xy": [
+      -0.14676263674244241,
+      0.18417907719152193
+    ],
+    "spin_rad": -0.05799188503960659,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1908",
+    "step_index": 0,
+    "xy": [
+      -0.1773666035210238,
+      0.2017855120792812
+    ],
+    "spin_rad": -3.046212085194815,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1912",
+    "step_index": 0,
+    "xy": [
+      -0.051236916764857296,
+      0.2561783849788386
+    ],
+    "spin_rad": 1.5949680964613022,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1913",
+    "step_index": 0,
+    "xy": [
+      -0.14674439961174293,
+      0.22492318233400263
+    ],
+    "spin_rad": 1.6936426620165255,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1920",
+    "step_index": 0,
+    "xy": [
+      -0.02539332999267737,
+      0.249896991587161
+    ],
+    "spin_rad": -0.32322800589311074,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1926",
+    "step_index": 0,
+    "xy": [
+      -0.1352404034771605,
+      0.2419632093653066
+    ],
+    "spin_rad": 2.932997887219172,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1929",
+    "step_index": 0,
+    "xy": [
+      -0.12342855778535368,
+      0.2748865069749829
+    ],
+    "spin_rad": 2.0381925289518033,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1933",
+    "step_index": 0,
+    "xy": [
+      -0.22256188271209187,
+      0.19375094388634254
+    ],
+    "spin_rad": -3.0398222438370253,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1937",
+    "step_index": 0,
+    "xy": [
+      -0.11621918343051589,
+      0.21035812955309366
+    ],
+    "spin_rad": 1.0218874063343304,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1940",
+    "step_index": 0,
+    "xy": [
+      -0.023545511984568394,
+      0.29903894538517095
+    ],
+    "spin_rad": 1.6755617449701379,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1946",
+    "step_index": 0,
+    "xy": [
+      -0.008876670144187195,
+      0.27383106797872947
+    ],
+    "spin_rad": 1.4217365075573027,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1960",
+    "step_index": 0,
+    "xy": [
+      -0.07611349835579645,
+      0.28363574474077324
+    ],
+    "spin_rad": 3.0094682807054745,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1969",
+    "step_index": 0,
+    "xy": [
+      -0.12035164772133528,
+      0.32258772942714714
+    ],
+    "spin_rad": 2.592552500633831,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1972",
+    "step_index": 0,
+    "xy": [
+      -0.06363458943383954,
+      0.33153057100337546
+    ],
+    "spin_rad": 2.4763843043931106,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1976",
+    "step_index": 0,
+    "xy": [
+      -0.10820686360577311,
+      0.2060333062302888
+    ],
+    "spin_rad": 0.7892155474662544,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1980",
+    "step_index": 0,
+    "xy": [
+      -0.10790886421366157,
+      0.19301075183985392
+    ],
+    "spin_rad": 0.09430139597143103,
+    "status": "ik_not_converged:line_search_stalled"
+  },
+  {
+    "trajectory_id": "expanded_1991",
+    "step_index": 0,
+    "xy": [
+      -0.2030377642838618,
+      -0.1790555003618097
+    ],
+    "spin_rad": 3.0639149507593593,
+    "status": "ik_not_converged:line_search_stalled"
+  }
+]

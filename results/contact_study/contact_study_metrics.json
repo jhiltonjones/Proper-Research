@@ -1,0 +1,452 @@
+{
+  "manifest": {
+    "reference_dir": "full_control_stack/bends_p30_m50_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_30_-50/time_parameterized_configuration_path",
+    "anatomies": [
+      {
+        "anatomy": "radius_x1",
+        "radius_scale": 1.0,
+        "tortuosity_scale": 1.0,
+        "confounded": 0,
+        "reference_dir": null
+      },
+      {
+        "anatomy": "radius_x0p75",
+        "radius_scale": 0.75,
+        "tortuosity_scale": 1.0,
+        "confounded": 0,
+        "reference_dir": null
+      },
+      {
+        "anatomy": "radius_x0p55",
+        "radius_scale": 0.55,
+        "tortuosity_scale": 1.0,
+        "confounded": 0,
+        "reference_dir": null
+      },
+      {
+        "anatomy": "radius_x0p4",
+        "radius_scale": 0.4,
+        "tortuosity_scale": 1.0,
+        "confounded": 0,
+        "reference_dir": null
+      }
+    ],
+    "controllers": [
+      "naive_inverse_jacobian",
+      "mpc_lti",
+      "mpc_ltv_offline",
+      "mpc_ltv_sqp_online"
+    ],
+    "jacobian_models": [
+      "no_contact",
+      "contact"
+    ],
+    "initial_conditions": 1,
+    "plant": "contact enabled in every cell; only the controller Jacobian varies",
+    "stage": "closed",
+    "settings": {
+      "horizon": 15,
+      "terminal_hold_steps": 15,
+      "position_tolerance_mm": 1.5,
+      "tangent_tolerance_deg": 90.0,
+      "beam_position_scale_mm": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "beam_position_weight": 1.0,
+      "beam_terminal_multiplier": 20.0,
+      "state_tracking_weight": 0.01,
+      "input_tracking_weight": 0.001,
+      "input_increment_weight": 0.001,
+      "joint_acceleration_limit": 0.5,
+      "insertion_acceleration_limit": 0.02,
+      "velocity_safety_factor": 0.8,
+      "acceleration_safety_factor": 0.8,
+      "lti_freeze_index": 0,
+      "sqp_inner_iterations": 1,
+      "sqp_relinearise_horizon": false,
+      "resolved_rate_gain": 1.0,
+      "resolved_rate_damping": 0.001,
+      "nullspace_gain": 1.0,
+      "solver": "auto",
+      "max_control_steps": null,
+      "stop_on_qp_failure": false,
+      "verbose": false
+    }
+  },
+  "v1_jacobians_differ": {
+    "overall": "structural",
+    "per_anatomy": {
+      "radius_x1": {
+        "classification": "structural",
+        "largest_principal_angle_deg": 10.587625341066275,
+        "median_relative_gap": 0.0034503920425561206,
+        "max_relative_gap": 0.7573549276193543,
+        "gain_ratio_smallest_singular_value": {
+          "max": 1.000227917665988,
+          "rms": 0.8096462752394957,
+          "median": 0.9882581798256538
+        }
+      },
+      "radius_x0p75": {
+        "classification": "structural",
+        "largest_principal_angle_deg": 14.098227637552295,
+        "median_relative_gap": 0.14636894612013931,
+        "max_relative_gap": 0.9419343250711856,
+        "gain_ratio_smallest_singular_value": {
+          "max": 0.9995611119489428,
+          "rms": 0.5753673294195818,
+          "median": 0.2373651744629514
+        }
+      },
+      "radius_x0p55": {
+        "classification": "structural",
+        "largest_principal_angle_deg": 75.61895891563935,
+        "median_relative_gap": 0.28022697139278063,
+        "max_relative_gap": 2.6716023376685514,
+        "gain_ratio_smallest_singular_value": {
+          "max": 0.9960879571924127,
+          "rms": 0.4736776033611419,
+          "median": 0.0022972940501340125
+        }
+      },
+      "radius_x0p4": {
+        "classification": "structural",
+        "largest_principal_angle_deg": 88.42830229024462,
+        "median_relative_gap": 0.34295670571400333,
+        "max_relative_gap": 1.219368904887154,
+        "gain_ratio_smallest_singular_value": {
+          "max": 0.48346830949966857,
+          "rms": 0.08746516646081784,
+          "median": 0.0009076508058973914
+        }
+      }
+    }
+  },
+  "v2_disturbance_or_model": {
+    "outcome": "explained but not recovered",
+    "cells": 12,
+    "confirmed_cells": 0,
+    "explained_not_recovered_cells": 12,
+    "structural_labelled": 12,
+    "median_r_squared": 0.9689206272351127,
+    "median_gap_recovery_error": 26.565616434013165,
+    "detail": "12 cells show d_hat strongly explained by tracking error, but the fitted matrix does not match the measured Jacobian gap. Something input-dependent is driving the residual, and contact is not established as the whole of it. Check whether nominal_reference_positions_m was passed \u2014 the planner's own tip error lands in d_hat otherwise."
+  },
+  "v3_dose_response": {
+    "outcome": "flat",
+    "rising_controllers": [],
+    "tested_controllers": [
+      "mpc_lti",
+      "mpc_ltv_offline",
+      "mpc_ltv_sqp_online",
+      "naive_inverse_jacobian"
+    ],
+    "confounded_cells_excluded": 0,
+    "dose_axis": "1/radius_scale - 1, a KNOB not a measurement \u2014 the beam models reported no contact diagnostics, so the dose axis is nominal",
+    "per_controller": {
+      "mpc_lti": {
+        "metric": "rms_beam_position_error_mm",
+        "anatomies": 4,
+        "engagement": [
+          0.0,
+          0.33333333333333326,
+          0.8181818181818181,
+          1.5
+        ],
+        "contact_free": [
+          0.009554647286752316,
+          0.9584058417737411,
+          0.4501225039594404,
+          0.15855787728990065
+        ],
+        "contact_aware": [
+          0.009210671271684312,
+          1.0777535750016045,
+          0.46193154625439264,
+          0.18616349101583188
+        ],
+        "penalty": [
+          0.00034397601506800345,
+          -0.1193477332278634,
+          -0.011809042294952221,
+          -0.027605613725931233
+        ],
+        "penalty_ratio": [
+          1.037345379606095,
+          0.8892625030469644,
+          0.9744355145460258,
+          0.8517130637414638
+        ],
+        "slope": 0.011123630955578794,
+        "intercept": -0.04697822231306473,
+        "slope_90_percent_interval": [
+          -0.35907512772879413,
+          0.2217985500491292
+        ],
+        "r_squared": 0.017753904146554866,
+        "penalty_rises_with_engagement": false,
+        "verdict": "No detectable rise. On this set of anatomies the contact-free model is not measurably penalised more as contact increases \u2014 either engagement did not vary enough, or the observer is coping.",
+        "outcome": "flat"
+      },
+      "mpc_ltv_offline": {
+        "metric": "rms_beam_position_error_mm",
+        "anatomies": 4,
+        "engagement": [
+          0.0,
+          0.33333333333333326,
+          0.8181818181818181,
+          1.5
+        ],
+        "contact_free": [
+          0.009766344648778414,
+          0.21623847605818175,
+          0.4746293439651252,
+          0.18591988884162367
+        ],
+        "contact_aware": [
+          0.009339474435812276,
+          0.22612761778888818,
+          3.7533266846422233,
+          3.3447550263692336
+        ],
+        "penalty": [
+          0.00042687021296613885,
+          -0.00988914173070643,
+          -3.2786973406770983,
+          -3.15883513752761
+        ],
+        "penalty_ratio": [
+          1.0457060208151865,
+          0.9562674306331794,
+          0.12645564424413222,
+          0.05558550248848617
+        ],
+        "slope": -2.475092259298976,
+        "intercept": 0.028937469301662452,
+        "slope_90_percent_interval": [
+          -6.741916910326929,
+          0.1757978979525814
+        ],
+        "r_squared": 0.7543475999177437,
+        "penalty_rises_with_engagement": false,
+        "verdict": "No detectable rise. On this set of anatomies the contact-free model is not measurably penalised more as contact increases \u2014 either engagement did not vary enough, or the observer is coping.",
+        "outcome": "flat"
+      },
+      "mpc_ltv_sqp_online": {
+        "metric": "rms_beam_position_error_mm",
+        "anatomies": 4,
+        "engagement": [
+          0.0,
+          0.33333333333333326,
+          0.8181818181818181,
+          1.5
+        ],
+        "contact_free": [
+          0.009845697064212304,
+          0.19664800293920903,
+          0.37939887278939805,
+          0.16659821178749734
+        ],
+        "contact_aware": [
+          0.009740284574195165,
+          0.1481791980873558,
+          0.3359552636257874,
+          0.16089038128916547
+        ],
+        "penalty": [
+          0.00010541249001713889,
+          0.04846880485185323,
+          0.04344360916361062,
+          0.005707830498331873
+        ],
+        "penalty_ratio": [
+          1.0108223213823144,
+          1.32709587767697,
+          1.1293136731800142,
+          1.035476517940953
+        ],
+        "slope": -0.0035489683788105892,
+        "intercept": 0.02678395010811931,
+        "slope_90_percent_interval": [
+          -0.05534580870907546,
+          0.14509017708550828
+        ],
+        "r_squared": 0.008520677628339413,
+        "penalty_rises_with_engagement": false,
+        "verdict": "No detectable rise. On this set of anatomies the contact-free model is not measurably penalised more as contact increases \u2014 either engagement did not vary enough, or the observer is coping.",
+        "outcome": "flat"
+      },
+      "naive_inverse_jacobian": {
+        "metric": "rms_beam_position_error_mm",
+        "anatomies": 4,
+        "engagement": [
+          0.0,
+          0.33333333333333326,
+          0.8181818181818181,
+          1.5
+        ],
+        "contact_free": [
+          0.02918954553217202,
+          1.195014233822777,
+          8.793344608242737,
+          3.0866946184845885
+        ],
+        "contact_aware": [
+          0.7823206133034387,
+          0.6716692612847012,
+          0.5014124340049247,
+          0.2644124463107213
+        ],
+        "penalty": [
+          -0.7531310677712667,
+          0.5233449725380758,
+          8.291932174237813,
+          2.822282172173867
+        ],
+        "penalty_ratio": [
+          0.03731148717776438,
+          1.779170646483173,
+          17.53714908505115,
+          11.673787151673238
+        ],
+        "slope": 3.1244597694783383,
+        "intercept": 0.6499689580267854,
+        "slope_90_percent_interval": [
+          -8.022153336360448,
+          16.022711103505696
+        ],
+        "r_squared": 0.2591804870931578,
+        "penalty_rises_with_engagement": false,
+        "verdict": "No detectable rise. On this set of anatomies the contact-free model is not measurably penalised more as contact increases \u2014 either engagement did not vary enough, or the observer is coping.",
+        "outcome": "flat"
+      }
+    }
+  },
+  "v4_observer_ceiling": {
+    "outcome": "not run",
+    "detail": "No observer stage in this study."
+  },
+  "ladder": [
+    {
+      "anatomy": "radius_x0p4",
+      "jacobian_model": "contact",
+      "naive_inverse_jacobian": 0.2644124463107213,
+      "naive_inverse_jacobian_p95_ms": 2007.60629606666,
+      "mpc_lti": 0.18616349101583188,
+      "mpc_lti_p95_ms": 1.2650049,
+      "mpc_ltv_offline": 3.3447550263692336,
+      "mpc_ltv_offline_p95_ms": 254.00995964999998,
+      "mpc_ltv_sqp_online": 0.16089038128916547,
+      "mpc_ltv_sqp_online_p95_ms": 4.895768199999996
+    },
+    {
+      "anatomy": "radius_x0p4",
+      "jacobian_model": "no_contact",
+      "naive_inverse_jacobian": 3.0866946184845885,
+      "naive_inverse_jacobian_p95_ms": 346.60751653136685,
+      "mpc_lti": 0.15855787728990065,
+      "mpc_lti_p95_ms": 12.989944849999992,
+      "mpc_ltv_offline": 0.18591988884162367,
+      "mpc_ltv_offline_p95_ms": 94.52745269999991,
+      "mpc_ltv_sqp_online": 0.16659821178749734,
+      "mpc_ltv_sqp_online_p95_ms": 12.905468849999998
+    },
+    {
+      "anatomy": "radius_x0p55",
+      "jacobian_model": "contact",
+      "naive_inverse_jacobian": 0.5014124340049247,
+      "naive_inverse_jacobian_p95_ms": 1923.4327419311735,
+      "mpc_lti": 0.46193154625439264,
+      "mpc_lti_p95_ms": 130.14322334999974,
+      "mpc_ltv_offline": 3.7533266846422233,
+      "mpc_ltv_offline_p95_ms": 255.05613649999998,
+      "mpc_ltv_sqp_online": 0.3359552636257874,
+      "mpc_ltv_sqp_online_p95_ms": 109.2803263
+    },
+    {
+      "anatomy": "radius_x0p55",
+      "jacobian_model": "no_contact",
+      "naive_inverse_jacobian": 8.793344608242737,
+      "naive_inverse_jacobian_p95_ms": 409.7194084897634,
+      "mpc_lti": 0.4501225039594404,
+      "mpc_lti_p95_ms": 109.94820074999998,
+      "mpc_ltv_offline": 0.4746293439651252,
+      "mpc_ltv_offline_p95_ms": 130.61045479999981,
+      "mpc_ltv_sqp_online": 0.37939887278939805,
+      "mpc_ltv_sqp_online_p95_ms": 20.452977599999997
+    },
+    {
+      "anatomy": "radius_x0p75",
+      "jacobian_model": "contact",
+      "naive_inverse_jacobian": 0.6716692612847012,
+      "naive_inverse_jacobian_p95_ms": 1262.7200540504411,
+      "mpc_lti": 1.0777535750016045,
+      "mpc_lti_p95_ms": 250.71769440000003,
+      "mpc_ltv_offline": 0.22612761778888818,
+      "mpc_ltv_offline_p95_ms": 71.64802389999996,
+      "mpc_ltv_sqp_online": 0.1481791980873558,
+      "mpc_ltv_sqp_online_p95_ms": 22.079147999999996
+    },
+    {
+      "anatomy": "radius_x0p75",
+      "jacobian_model": "no_contact",
+      "naive_inverse_jacobian": 1.195014233822777,
+      "naive_inverse_jacobian_p95_ms": 395.89692276204005,
+      "mpc_lti": 0.9584058417737411,
+      "mpc_lti_p95_ms": 276.2417798999999,
+      "mpc_ltv_offline": 0.21623847605818175,
+      "mpc_ltv_offline_p95_ms": 48.557860849999905,
+      "mpc_ltv_sqp_online": 0.19664800293920903,
+      "mpc_ltv_sqp_online_p95_ms": 12.287331899999952
+    },
+    {
+      "anatomy": "radius_x1",
+      "jacobian_model": "contact",
+      "naive_inverse_jacobian": 0.7823206133034387,
+      "naive_inverse_jacobian_p95_ms": 832.8324393369253,
+      "mpc_lti": 0.009210671271684312,
+      "mpc_lti_p95_ms": 1.2566092999999998,
+      "mpc_ltv_offline": 0.009339474435812276,
+      "mpc_ltv_offline_p95_ms": 1.3533864999999998,
+      "mpc_ltv_sqp_online": 0.009740284574195165,
+      "mpc_ltv_sqp_online_p95_ms": 1.3536218
+    },
+    {
+      "anatomy": "radius_x1",
+      "jacobian_model": "no_contact",
+      "naive_inverse_jacobian": 0.02918954553217202,
+      "naive_inverse_jacobian_p95_ms": 262.24087037844583,
+      "mpc_lti": 0.009554647286752316,
+      "mpc_lti_p95_ms": 0.9050554499999989,
+      "mpc_ltv_offline": 0.009766344648778414,
+      "mpc_ltv_offline_p95_ms": 0.9209615,
+      "mpc_ltv_sqp_online": 0.009845697064212304,
+      "mpc_ltv_sqp_online_p95_ms": 0.8860137
+    }
+  ],
+  "metric": "rms_beam_position_error_mm",
+  "findings": [
+    {
+      "level": "ok",
+      "title": "V1 \u2014 contact changes the sensitivity, not just the output",
+      "detail": "On radius_x0p4 the row spaces of the two Jacobians differ by up to 88.43 deg, with a median relative gap of 34.30%. A rotated row space means a different set of joint motions reaches the tip under contact. No additive output disturbance can do that."
+    },
+    {
+      "level": "warn",
+      "title": "V2 \u2014 the estimated disturbance (explained but not recovered)",
+      "detail": "12 cells show d_hat strongly explained by tracking error, but the fitted matrix does not match the measured Jacobian gap. Something input-dependent is driving the residual, and contact is not established as the whole of it. Check whether nominal_reference_positions_m was passed \u2014 the planner's own tip error lands in d_hat otherwise."
+    },
+    {
+      "level": "warn",
+      "title": "V3 \u2014 no detectable dose response",
+      "detail": "The contact-free penalty does not measurably grow with engagement. Either the anatomy sweep did not vary contact enough, or the estimator is coping at these levels."
+    },
+    {
+      "level": "info",
+      "title": "V4 \u2014 observer stage not run",
+      "detail": "No observer stage in this study."
+    }
+  ]
+}

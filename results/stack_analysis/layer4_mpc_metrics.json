@@ -1,0 +1,171 @@
+{
+  "layer": 4,
+  "name": "mpc_tracking",
+  "source_dir": "/Users/jackhilton-jones/Proper-Research/full_control_stack/bends_p20_m40_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_20_-40/time_parameterized_beam_output_mpc_simulation",
+  "source_csv": "/Users/jackhilton-jones/Proper-Research/full_control_stack/bends_p20_m40_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_20_-40/time_parameterized_beam_output_mpc_simulation/configuration_mpc_simulation.csv",
+  "sample_count": 764,
+  "sample_period_s": 0.009999999999999898,
+  "position_tolerance_m": 0.0015,
+  "tangent_tolerance_rad": 1.5707963267948966,
+  "summary_from_simulation": {
+    "success": true,
+    "stopped_reason": "completed",
+    "all_qp_solved": true,
+    "terminal_beam_tracking_satisfied": true,
+    "nominal_terminal_configuration_satisfied": true,
+    "analytical_jacobian_source": "controller_pack['plant_diagnostic_joint_adapter'].continuous_output_jacobian"
+  },
+  "position_budget": {
+    "name": "tip position",
+    "tolerance": 0.0015,
+    "unit": "mm",
+    "maximum": 1.0800067709773913e-05,
+    "rms": 1.8870396008272716e-06,
+    "p95": 4.165024540892845e-06,
+    "median": 7.579268657114289e-07,
+    "utilisation_max": 0.007200045139849275,
+    "utilisation_rms": 0.0012580264005515145,
+    "utilisation_p95": 0.0027766830272618966,
+    "over_budget_fraction": 0.0,
+    "near_boundary_fraction": 0.0,
+    "sample_count": 764
+  },
+  "tangent_budget": {
+    "name": "tip tangent",
+    "tolerance": 1.5707963267948966,
+    "unit": "deg",
+    "maximum": 0.4689623418329577,
+    "rms": 0.29457618830434146,
+    "p95": 0.45808622875773547,
+    "median": 0.2782588271654175,
+    "utilisation_max": 0.2985506993066654,
+    "utilisation_rms": 0.18753302594321966,
+    "utilisation_p95": 0.29162675067647337,
+    "over_budget_fraction": 0.0,
+    "near_boundary_fraction": 0.0,
+    "sample_count": 764
+  },
+  "configuration_tracking": {
+    "max_abs_joint_error_deg": 0.03542401492074033,
+    "rms_joint_error_deg": 0.004541357847486203,
+    "max_abs_insertion_error_mm": 0.014884418162296187
+  },
+  "planning_error": {
+    "source_column": "position_error_m",
+    "max_m": 1.2964649731392864e-05,
+    "rms_m": 1.072125026272657e-05,
+    "share_of_total_rms": 5.681518426018411
+  },
+  "one_step_model_quality": {
+    "prediction_error_max_m": 4.243972701469404e-05,
+    "prediction_error_rms_m": 3.805630224918566e-05,
+    "tip_motion_per_step_rms_m": 3.8039808024019635e-05,
+    "relative_prediction_error": 1.0004336043219673
+  },
+  "estimated_residual": {
+    "max_m": 1.7941668716630254e-05,
+    "rms_m": 1.0813679400222321e-05
+  },
+  "qp": {
+    "success_fraction": 1.0,
+    "failures": 0,
+    "solve_ms_mean": 1.0607797565445027,
+    "solve_ms_p95": 2.267500800000001,
+    "solve_ms_max": 37.38720800000001,
+    "iterations_max": 75.0,
+    "sample_period_ms": 9.999999999999897,
+    "overruns": 5
+  },
+  "command_limits": {
+    "peak_velocity_utilisation": [
+      0.1355718274466835,
+      0.05674873378865866,
+      0.10844498684866152,
+      0.027461158063397995,
+      0.01603189314103304,
+      0.024049483692052218,
+      0.0263226843222296
+    ],
+    "velocity_binding": {
+      "available": true,
+      "peak_per_axis": [
+        0.1355718274466835,
+        0.05674873378865866,
+        0.10844498684866152,
+        0.027461158063397995,
+        0.01603189314103304,
+        0.024049483692052218,
+        0.0263226843222296
+      ],
+      "binding_axis": "q1",
+      "binding_axis_index": 0,
+      "binding_peak": 0.1355718274466835,
+      "share_of_samples_where_axis_is_worst": {
+        "q1": 0.42670157068062825,
+        "q2": 0.0,
+        "q3": 0.23821989528795812,
+        "q4": 0.0,
+        "q5": 0.0,
+        "q6": 0.0,
+        "L": 0.33507853403141363
+      }
+    }
+  },
+  "acceleration_limits": {
+    "peak_acceleration_utilisation": [
+      0.7081513610105198,
+      0.38244706899538994,
+      0.527741641454895,
+      0.18792007437529848,
+      0.21313018132937872,
+      0.16129500059529206,
+      0.7737078892695635
+    ],
+    "acceleration_binding": {
+      "available": true,
+      "peak_per_axis": [
+        0.7081513610105198,
+        0.38244706899538994,
+        0.527741641454895,
+        0.18792007437529848,
+        0.21313018132937872,
+        0.16129500059529206,
+        0.7737078892695635
+      ],
+      "binding_axis": "L",
+      "binding_axis_index": 6,
+      "binding_peak": 0.7737078892695635,
+      "share_of_samples_where_axis_is_worst": {
+        "q1": 0.43848167539267013,
+        "q2": 0.010471204188481676,
+        "q3": 0.21596858638743455,
+        "q4": 0.013089005235602094,
+        "q5": 0.009162303664921465,
+        "q6": 0.006544502617801047,
+        "L": 0.306282722513089
+      }
+    }
+  },
+  "findings": [
+    {
+      "level": "ok",
+      "title": "Closed-loop tip tracking is comfortably inside tolerance",
+      "detail": "peak 0.011 mm against 1.50 mm, i.e. 0.01 of budget. Micron-scale roughness upstream is invisible at this scale \u2014 worth remembering before spending effort smoothing a planner path the controller cannot even resolve."
+    },
+    {
+      "level": "info",
+      "title": "Most of the closed-loop error was inherited from the plan",
+      "detail": "568% of the rms. Tuning controller weights cannot fix this; the fix is upstream or in the output feedback."
+    },
+    {
+      "level": "warn",
+      "title": "The offline Jacobian predicts poorly one step ahead",
+      "detail": "prediction error is 1.00x the tip motion it is trying to predict. That is the case for relinearising online (SQP) rather than trusting the reference-point Jacobian."
+    },
+    {
+      "level": "warn",
+      "title": "5 QP solve(s) exceeded the sample period",
+      "detail": "worst 37.4 ms against 10.0 ms. In simulation this is invisible; on hardware it is a missed deadline. Report worst-case, not mean, solve time when comparing controllers."
+    }
+  ]
+}

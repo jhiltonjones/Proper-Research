@@ -1,0 +1,102 @@
+{
+  "results": [
+    {
+      "node_index": 270,
+      "insertion_m": 0.059172600047666904,
+      "gap_min_cold": 6.0037835472391554e-05,
+      "gap_min_warm_sequential": 6.003983301144499e-05,
+      "gap_min_warm_adversarial": 6.0037835472391554e-05,
+      "tip_position_mm": {
+        "cold": [
+          612.7753787545157,
+          -709.7185657605688,
+          -39.617169124454
+        ],
+        "warm_sequential": [
+          612.7753830128412,
+          -709.7185741024376,
+          -39.617695211392636
+        ],
+        "warm_adversarial": [
+          612.7753787545157,
+          -709.7185657605688,
+          -39.617169124454
+        ]
+      },
+      "tip_diff_vs_cold_mm": {
+        "warm_sequential": 0.0005261703023828316,
+        "warm_adversarial": 0.0
+      },
+      "jacobian_relative_diff_vs_cold": {
+        "warm_sequential": 0.007744874635367085,
+        "warm_adversarial": 0.0
+      }
+    },
+    {
+      "node_index": 400,
+      "insertion_m": 0.07660770103903114,
+      "gap_min_cold": 4.9214949663021514e-05,
+      "gap_min_warm_sequential": 4.922595060257839e-05,
+      "gap_min_warm_adversarial": 4.9214949663021514e-05,
+      "tip_position_mm": {
+        "cold": [
+          610.5922445590569,
+          -684.5421575752366,
+          -39.62274031850421
+        ],
+        "warm_sequential": [
+          610.5922606085164,
+          -684.542097704019,
+          -39.62289081888348
+        ],
+        "warm_adversarial": [
+          610.5922445590569,
+          -684.5421575752366,
+          -39.62274031850421
+        ]
+      },
+      "tip_diff_vs_cold_mm": {
+        "warm_sequential": 0.00016276520512532964,
+        "warm_adversarial": 0.0
+      },
+      "jacobian_relative_diff_vs_cold": {
+        "warm_sequential": 0.06494883557801517,
+        "warm_adversarial": 0.0
+      }
+    },
+    {
+      "node_index": 530,
+      "insertion_m": 0.09483147089258626,
+      "gap_min_cold": 7.119696067658162e-05,
+      "gap_min_warm_sequential": 7.123530281325646e-05,
+      "gap_min_warm_adversarial": 7.119696067658162e-05,
+      "tip_position_mm": {
+        "cold": [
+          612.5663234827886,
+          -665.7823962120871,
+          -39.626765379211136
+        ],
+        "warm_sequential": [
+          612.5664683206759,
+          -665.7814381025506,
+          -39.62216344943859
+        ],
+        "warm_adversarial": [
+          612.5663234827886,
+          -665.7823962120871,
+          -39.626765379211136
+        ]
+      },
+      "tip_diff_vs_cold_mm": {
+        "warm_sequential": 0.004702840580836249,
+        "warm_adversarial": 0.0
+      },
+      "jacobian_relative_diff_vs_cold": {
+        "warm_sequential": 0.36595750362203744,
+        "warm_adversarial": 0.0
+      }
+    }
+  ],
+  "max_tip_diff_mm_across_all_tests": 0.004702840580836249,
+  "interpretation": "If max_tip_diff_mm_across_all_tests is at the sub-micron/solver-tolerance level, the contact equilibrium is warm-start-independent at these test points and single labels per state7 are valid. If it is at the millimetre scale, this IS genuine equilibrium branching: a single state7 can have multiple valid contact-equilibrium labels depending on contact history, and dataset generation must record warm-start provenance per sample rather than silently picking/averaging one."
+}

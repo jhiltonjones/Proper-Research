@@ -1,0 +1,9 @@
+{
+  "scratch_best_val_mse_standardized": 0.36828590594690014,
+  "initialized_best_val_mse_standardized": 0.3430451883764597,
+  "selected": "initialized",
+  "selected_checkpoint": "cheap_model.pt",
+  "selection_rule": "lower val_mse_standardized wins; ties broken toward scratch",
+  "no_contact_checkpoint_used": "proper_research/learning/runs/mpc_surrogate_v1/cheap_model.pt",
+  "full_comparator_best_val_mse_standardized": 0.44099118388315245
+}

@@ -1,0 +1,57 @@
+{
+  "constraints_enabled": true,
+  "magnet_exclusion_radius_qp_m": 0.205,
+  "magnet_z_bounds_qp_m": [
+    -0.0766831964462781,
+    -0.002683196446278101
+  ],
+  "tcp_workspace_xyz_min_qp_m": [
+    0.28500000000000003,
+    -0.865,
+    0.185
+  ],
+  "tcp_workspace_xyz_max_qp_m": [
+    0.645,
+    -0.545,
+    0.485
+  ],
+  "ground_truth": {
+    "n_control_steps": 60,
+    "n_infeasible_ticks": 0,
+    "maximum_absolute_joint_error_deg": 1.587068610253968,
+    "mean_absolute_joint_error_deg": 0.6038604047487232,
+    "maximum_absolute_insertion_error_mm": 4.259595876876503,
+    "mean_absolute_insertion_error_mm": 3.142595792514052,
+    "maximum_beam_position_error_mm": 2.6494653323576527,
+    "mean_beam_position_error_mm": 0.733557292619365,
+    "final_beam_position_error_mm": 0.1158948921660223,
+    "maximum_velocity_limit_ratio": 0.6227998102506305,
+    "maximum_acceleration_limit_ratio": 1.0000000000000002
+  },
+  "learned_full": {
+    "n_control_steps": 60,
+    "n_infeasible_ticks": 0,
+    "maximum_absolute_joint_error_deg": 1.5475359843701515,
+    "mean_absolute_joint_error_deg": 0.69377866840667,
+    "maximum_absolute_insertion_error_mm": 4.237871540079829,
+    "mean_absolute_insertion_error_mm": 3.1515821033043534,
+    "maximum_beam_position_error_mm": 2.6494653323576527,
+    "mean_beam_position_error_mm": 0.732379775373607,
+    "final_beam_position_error_mm": 0.14407825553029946,
+    "maximum_velocity_limit_ratio": 0.5586914815704791,
+    "maximum_acceleration_limit_ratio": 1.0000000000000002
+  },
+  "learned_cheap": {
+    "n_control_steps": 60,
+    "n_infeasible_ticks": 0,
+    "maximum_absolute_joint_error_deg": 1.7557155228920398,
+    "mean_absolute_joint_error_deg": 0.8130197004655876,
+    "maximum_absolute_insertion_error_mm": 4.285151863395786,
+    "mean_absolute_insertion_error_mm": 3.1211637623479196,
+    "maximum_beam_position_error_mm": 2.649436650557783,
+    "mean_beam_position_error_mm": 0.8844512534251436,
+    "final_beam_position_error_mm": 0.17865954898993383,
+    "maximum_velocity_limit_ratio": 0.49366370990786657,
+    "maximum_acceleration_limit_ratio": 0.9999999999999999
+  }
+}

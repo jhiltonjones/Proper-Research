@@ -1,0 +1,59 @@
+[geometry] pinned explicitly: +30.0/-70.0 deg, radius 2.500 mm
+[INIT] start_point=[ 0.62613282 -0.70992732 -0.1         3.14159265  0.          0.        ]
+[INIT] pivot_point=[ 0.79813282 -0.70992732 -0.1         3.14159265  0.          0.        ]
+[INIT] L0=0.0120, dt=0.0100
+L_ins=0.012 -> L_model=0.012, wire_len=0.000, tip_len=0.012
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.68831454 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.008259774488184707 A m^2
+[UR-IK DEBUG][18:42:04.585][CUSTOM IK] seed q [rad]: [-0.41239578 -1.58101477 -1.97399163 -1.14026724  1.58276796 -0.2107423 ]
+[UR-IK DEBUG][18:42:04.585][CUSTOM IK] target pose [m, rotvec rad]: [ 0.62613282 -0.70992732 -0.1         3.14159265  0.          0.        ]
+[UR-IK DEBUG][18:42:04.586][CUSTOM IK] iteration=0 position_error=591.068388 mm orientation_error=101.553124 deg scaled_cost=6.170714e-01 m condition=1.269876e+01 damping=1.000000e-04
+[UR-IK DEBUG][18:42:04.592][CUSTOM IK] iteration=10 position_error=273.939922 mm orientation_error=84.226178 deg scaled_cost=3.108903e-01 m condition=1.714121e+01 damping=1.000000e-04
+[UR-IK DEBUG][18:42:04.597][CUSTOM IK] iteration=20 position_error=0.000146 mm orientation_error=38.561545 deg scaled_cost=6.730259e-02 m condition=1.703663e+01 damping=1.000000e-04
+[UR-IK DEBUG][18:42:04.603][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=29 position_error=0.000000 mm orientation_error=0.000002 deg
+[UR-IK DEBUG][18:42:04.603][CUSTOM IK] solution q [rad]: [-0.66300426 -2.51779122 -1.61447988 -0.58011788  1.57079632 -2.23380055]
+[segments] [('pre_bend', 0.0, 13.0), ('bend1', 13.0, 37.0), ('post_bend', 37.0, inf)]
+[INIT] start_point=[ 0.62613282 -0.70992732 -0.1         3.14159265  0.          0.        ]
+[INIT] pivot_point=[ 0.79813282 -0.70992732 -0.1         3.14159265  0.          0.        ]
+[INIT] L0=0.0120, dt=0.0100
+L_ins=0.012 -> L_model=0.012, wire_len=0.000, tip_len=0.012
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.68831454 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.008259774488184707 A m^2
+[UR-IK DEBUG][18:42:05.526][CUSTOM IK] seed q [rad]: [-0.41239578 -1.58101477 -1.97399163 -1.14026724  1.58276796 -0.2107423 ]
+[UR-IK DEBUG][18:42:05.527][CUSTOM IK] target pose [m, rotvec rad]: [ 0.62613282 -0.70992732 -0.1         3.14159265  0.          0.        ]
+[UR-IK DEBUG][18:42:05.527][CUSTOM IK] iteration=0 position_error=591.068388 mm orientation_error=101.553124 deg scaled_cost=6.170714e-01 m condition=1.269876e+01 damping=1.000000e-04
+[UR-IK DEBUG][18:42:05.533][CUSTOM IK] iteration=10 position_error=273.939922 mm orientation_error=84.226178 deg scaled_cost=3.108903e-01 m condition=1.714121e+01 damping=1.000000e-04
+[UR-IK DEBUG][18:42:05.538][CUSTOM IK] iteration=20 position_error=0.000146 mm orientation_error=38.561545 deg scaled_cost=6.730259e-02 m condition=1.703663e+01 damping=1.000000e-04
+[UR-IK DEBUG][18:42:05.544][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=29 position_error=0.000000 mm orientation_error=0.000002 deg
+[UR-IK DEBUG][18:42:05.544][CUSTOM IK] solution q [rad]: [-0.66300426 -2.51779122 -1.61447988 -0.58011788  1.57079632 -2.23380055]
+{"cell": "radius_x1__contact__naive_inverse_jacobian_quick", "anatomy": "radius_x1", "radius_mm": 2.5, "jacobian_model": "contact", "controller": "naive_inverse_jacobian", "steps": 320, "max_steps": 320, "rms_mm": 0.0042500549961619685, "max_mm": 0.01890460302442011, "elapsed_s": 62.94959137495607, "whole": {"n": 320, "clip_activity_rate": 0.209375, "at_vel_rate": 0.0, "at_acc_rate": 0.209375, "at_state_rate": 0.0, "alpha_mag_mean": 0.9354605930772507, "alpha_mag_median": 1.0, "alpha_mag_p05": 0.3217213149319317, "alpha_mag_min": 0.13100297572235559, "cos_joint_mean": 0.8969869958230856, "cos_joint_min": -0.8690078023041687, "cos_joint_p05": 0.030181094985495416, "delta_rel_mean": 0.17434135922574484, "delta_rel_max": 3.240647644898211}}
+{"cell": "radius_x1__no_contact__naive_inverse_jacobian_quick", "anatomy": "radius_x1", "radius_mm": 2.5, "jacobian_model": "no_contact", "controller": "naive_inverse_jacobian", "steps": 320, "max_steps": 320, "rms_mm": 0.0072689636974294, "max_mm": 0.027194133135398778, "elapsed_s": 49.06768708396703, "whole": {"n": 320, "clip_activity_rate": 0.0375, "at_vel_rate": 0.0, "at_acc_rate": 0.0375, "at_state_rate": 0.0, "alpha_mag_mean": 0.9896016052047886, "alpha_mag_median": 1.0, "alpha_mag_p05": 1.0, "alpha_mag_min": 0.1952931176506034, "cos_joint_mean": 0.9865969133939808, "cos_joint_min": -0.5071627623237815, "cos_joint_p05": 0.9999999999999998, "delta_rel_mean": 0.02692836598994842, "delta_rel_max": 1.7577415402371754}}
+[INIT] start_point=[ 0.62613282 -0.70992732 -0.1         3.14159265  0.          0.        ]
+[INIT] pivot_point=[ 0.79813282 -0.70992732 -0.1         3.14159265  0.          0.        ]
+[INIT] L0=0.0120, dt=0.0100
+L_ins=0.012 -> L_model=0.012, wire_len=0.000, tip_len=0.012
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.68831454 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.008259774488184707 A m^2
+[UR-IK DEBUG][18:43:58.479][CUSTOM IK] seed q [rad]: [-0.41239578 -1.58101477 -1.97399163 -1.14026724  1.58276796 -0.2107423 ]
+[UR-IK DEBUG][18:43:58.479][CUSTOM IK] target pose [m, rotvec rad]: [ 0.62613282 -0.70992732 -0.1         3.14159265  0.          0.        ]
+[UR-IK DEBUG][18:43:58.479][CUSTOM IK] iteration=0 position_error=591.068388 mm orientation_error=101.553124 deg scaled_cost=6.170714e-01 m condition=1.269876e+01 damping=1.000000e-04
+[UR-IK DEBUG][18:43:58.485][CUSTOM IK] iteration=10 position_error=273.939922 mm orientation_error=84.226178 deg scaled_cost=3.108903e-01 m condition=1.714121e+01 damping=1.000000e-04
+[UR-IK DEBUG][18:43:58.491][CUSTOM IK] iteration=20 position_error=0.000146 mm orientation_error=38.561545 deg scaled_cost=6.730259e-02 m condition=1.703663e+01 damping=1.000000e-04
+[UR-IK DEBUG][18:43:58.496][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=29 position_error=0.000000 mm orientation_error=0.000002 deg
+[UR-IK DEBUG][18:43:58.496][CUSTOM IK] solution q [rad]: [-0.66300426 -2.51779122 -1.61447988 -0.58011788  1.57079632 -2.23380055]
+{"cell": "radius_x0p5__contact__naive_inverse_jacobian_quick", "anatomy": "radius_x0p5", "radius_mm": 1.25, "jacobian_model": "contact", "controller": "naive_inverse_jacobian", "steps": 320, "max_steps": 320, "rms_mm": 0.15900125913704222, "max_mm": 0.23382651225470494, "elapsed_s": 219.5037184995599, "whole": {"n": 320, "clip_activity_rate": 0.684375, "at_vel_rate": 0.525, "at_acc_rate": 0.684375, "at_state_rate": 0.0, "alpha_mag_mean": 0.44834664497119664, "alpha_mag_median": 0.060585649742028715, "alpha_mag_p05": 0.014165721132868153, "alpha_mag_min": 0.010501837337457373, "cos_joint_mean": 0.4894508835085098, "cos_joint_min": -0.9126990589837397, "cos_joint_p05": -0.7845341686512627, "delta_rel_mean": 0.5968901806404157, "delta_rel_max": 1.392722789606213}}
+{"cell": "radius_x0p5__no_contact__naive_inverse_jacobian_quick", "anatomy": "radius_x0p5", "radius_mm": 1.25, "jacobian_model": "no_contact", "controller": "naive_inverse_jacobian", "steps": 320, "max_steps": 320, "rms_mm": 0.18949986074828631, "max_mm": 0.4094309542792702, "elapsed_s": 93.14387154206634, "whole": {"n": 320, "clip_activity_rate": 0.55625, "at_vel_rate": 0.45625, "at_acc_rate": 0.55625, "at_state_rate": 0.0, "alpha_mag_mean": 0.5430079084475653, "alpha_mag_median": 0.575945032230643, "alpha_mag_p05": 0.015993748688606434, "alpha_mag_min": 0.012646080402589967, "cos_joint_mean": 0.6179162633596194, "cos_joint_min": -0.8771489016158943, "cos_joint_p05": -0.6717398818878224, "delta_rel_mean": 0.4877655939572579, "delta_rel_max": 1.4073099596833245}}
+wrote results/contact_study_radius_p30_m70/test_c_clip_quick.json
+wrote results/contact_study_radius_p30_m70/test_c_clip_quick_steps.csv

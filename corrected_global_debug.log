@@ -1,0 +1,47 @@
+[INIT] start_point=[ 0.56513282 -0.70992732 -0.1         3.14159265  0.          0.        ]
+[INIT] pivot_point=[ 0.79813282 -0.70992732 -0.1         3.14159265  0.          0.        ]
+[INIT] L0=0.0130, dt=0.0100
+L_ins=0.013 -> L_model=0.013, wire_len=0.000, tip_len=0.013
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.68831454 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.008948089028866764 A m^2
+[UR-IK DEBUG][12:49:01.933][CUSTOM IK] seed q [rad]: [-0.41239578 -1.58101477 -1.97399163 -1.14026724  1.58276796 -0.2107423 ]
+[UR-IK DEBUG][12:49:01.933][CUSTOM IK] target pose [m, rotvec rad]: [ 0.56513282 -0.70992732 -0.1         3.14159265  0.          0.        ]
+[UR-IK DEBUG][12:49:01.934][CUSTOM IK] iteration=0 position_error=584.101989 mm orientation_error=101.553124 deg scaled_cost=6.104019e-01 m condition=1.269876e+01 damping=1.000000e-04
+[UR-IK DEBUG][12:49:01.939][CUSTOM IK] iteration=10 position_error=248.640006 mm orientation_error=86.948320 deg scaled_cost=2.912919e-01 m condition=1.625969e+01 damping=1.000000e-04
+[UR-IK DEBUG][12:49:01.945][CUSTOM IK] iteration=20 position_error=0.000208 mm orientation_error=41.769629 deg scaled_cost=7.290176e-02 m condition=1.655542e+01 damping=1.000000e-04
+[UR-IK DEBUG][12:49:01.951][CUSTOM IK] iteration=30 position_error=0.000000 mm orientation_error=0.000001 deg scaled_cost=9.309041e-10 m condition=1.655550e+01 damping=1.000000e-04
+[UR-IK DEBUG][12:49:01.951][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=30 position_error=0.000000 mm orientation_error=0.000001 deg
+[UR-IK DEBUG][12:49:01.951][CUSTOM IK] solution q [rad]: [-0.70535223 -2.48349864 -1.70496497 -0.52392537  1.57079633 -2.27614854]
+[DEBUG DRIVER] mode=full inverse_directory=joint_space_smoke_test_60/bends_p0_m20_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_0_-20/offline_inverse_configuration_same_process_test
+[GLOBAL SEED GRID] inverse_nodes=109 optimization_nodes=109 requested_path_step=5.000000e-04 m
+  Complete refinement uses the saved inverse coordinates exactly.
+[SAVED INVERSE AUDIT] worst_position_node=40 error=0.1228 mm worst_tangent_node=45 error=14.0036 deg
+[GLOBAL BRANCH REPLAY] nodes=109 node_specific_baselines=True
+[GLOBAL SEED AUDIT] nodes=109 feasible=True
+  worst_position_node=40 s=0.023000 m error=0.1228 mm
+  worst_tangent_node=45 s=0.024250 m error=14.0036 deg
+[GLOBAL SEED AUDIT] task_violation=0.000000e+00 adjacent_violation=0.000000e+00
+[GLOBAL PATH] phase=hard_constrained attempt=1 restoration_slack_max=0.000000e+00
+[GLOBAL SEED] minimum_task_constraint=8.729700e-01 node_constraints_feasible=True keep_feasible=True
+| niter |f evals|CG iter|  obj func   |tr radius |   opt    |  c viol  | penalty  |barrier param|CG stop|
+|-------|-------|-------|-------------|----------|----------|----------|----------|-------------|-------|
+|   1   |   1   |   0   | +4.3141e+01 | 1.00e+00 | 2.61e+05 | 0.00e+00 | 1.00e+00 |  1.00e-01   |   0   |
+[TRUST-CONSTR] iteration=1 objective=4.314134e+01 optimality=2.610e+05 violation=0.000e+00 radius=1.000e+00 nfev=1
+
+The maximum number of function evaluations is exceeded.
+Number of iterations: 1, function evaluations: 1, CG iterations: 0, optimality: 2.61e+05, constraint violation: 0.00e+00, execution time: 0.023 s.
+[GLOBAL PATH] refinement=0 solver_success=False nodes_feasible=True dense_feasible=True
+  objective=4.314134e+01 constraint_violation=0.000000e+00
+  max_position_error=0.1228 mm max_tangent_error=14.0036 deg
+Elapsed: 39.413 seconds
+Node feasibility: True
+Optimizer success: False
+Dense validation: True
+Global feasibility: True
+Termination: hard_constraints_and_dense_validation_satisfied
+Maximum position error: 0.1230 mm
+Maximum tangent error: 14.0036 deg

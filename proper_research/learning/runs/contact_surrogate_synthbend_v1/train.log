@@ -1,0 +1,6 @@
+[train_contact_surrogate] n_train=354 n_val=88 held_out_real_trajectories=[]
+[train_contact_surrogate] full (comparator): best epoch 68/800, train=0.289425 val=1.988243
+[train_contact_surrogate] cheap (from scratch): best epoch 50/800, train=0.851144 val=2.171361
+[train_contact_surrogate] cheap (initialized from no-contact checkpoint): best epoch 24/800, train=0.710363 val=2.176139
+[train_contact_surrogate] SELECTED cheap variant: scratch (scratch val=2.171361, initialized val=2.176139) -> cheap_model.pt
+[train_contact_surrogate] saved full_model.pt, cheap_model_scratch.pt, cheap_model_initialized.pt, cheap_model.pt (selected) to proper_research/learning/runs/contact_surrogate_synthbend_v1

@@ -1,0 +1,38 @@
+{
+  "mpc_horizon_n": 15,
+  "note": "Jacobian is computed once per control step and tiled across the horizon (see module docstring); these numbers are per-control-step, NOT per-horizon-node.",
+  "live_nonlinear_solve": {
+    "mean_s": 0.06490777075014194,
+    "median_s": 0.05112529199686833,
+    "p90_s": 0.05219534589923569
+  },
+  "schedule_lookup": {
+    "mean_s": 2.1035084500908853e-07,
+    "median_s": 1.6649937606416643e-07,
+    "p90_s": 3.076951543334874e-07
+  },
+  "frozen_jacobian": {
+    "mean_s": 7.495109457522631e-08,
+    "median_s": 8.299684850499034e-08,
+    "p90_s": 8.400093065574765e-08
+  },
+  "full_model_pipeline": {
+    "mean_s": 0.09457971870069741,
+    "median_s": 0.09594477049904526,
+    "p90_s": 0.09901630419917638
+  },
+  "cheap_model_pipeline": {
+    "mean_s": 0.00044069774958188646,
+    "median_s": 0.0004252284998074174,
+    "p90_s": 0.0005299535012454725
+  },
+  "speedup_vs_live_solve": {
+    "full_model": 0.6862757855682153,
+    "cheap_model": 147.2840984818357
+  },
+  "vs_schedule_lookup": {
+    "note": "The production default is already a near-free precomputed lookup; neither learned model beats it on raw per-step speed. Their value is not needing a precomputed path at all -- see README.",
+    "full_model_slower_by_factor": 449628.42291701253,
+    "cheap_model_slower_by_factor": 2095.0605145553154
+  }
+}

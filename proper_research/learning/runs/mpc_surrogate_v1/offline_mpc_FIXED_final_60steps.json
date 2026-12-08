@@ -1,0 +1,41 @@
+{
+  "ground_truth": {
+    "n_control_steps": 60,
+    "n_infeasible_ticks": 0,
+    "maximum_absolute_joint_error_deg": 1.5890578707518053,
+    "mean_absolute_joint_error_deg": 0.6043126693263989,
+    "maximum_absolute_insertion_error_mm": 4.260184328934751,
+    "mean_absolute_insertion_error_mm": 3.142955582111289,
+    "maximum_beam_position_error_mm": 2.6494715961880697,
+    "mean_beam_position_error_mm": 0.7333647197786707,
+    "final_beam_position_error_mm": 0.11566837671026975,
+    "maximum_velocity_limit_ratio": 0.6232019560594148,
+    "maximum_acceleration_limit_ratio": 1.0000000000000002
+  },
+  "learned_full": {
+    "n_control_steps": 60,
+    "n_infeasible_ticks": 0,
+    "maximum_absolute_joint_error_deg": 1.7113340472133909,
+    "mean_absolute_joint_error_deg": 0.9813916949631066,
+    "maximum_absolute_insertion_error_mm": 4.223061694477965,
+    "mean_absolute_insertion_error_mm": 3.1332267115600345,
+    "maximum_beam_position_error_mm": 2.6494715961880697,
+    "mean_beam_position_error_mm": 0.8436432106584694,
+    "final_beam_position_error_mm": 0.13950105475512026,
+    "maximum_velocity_limit_ratio": 0.48761627057935064,
+    "maximum_acceleration_limit_ratio": 1.0000000000000002
+  },
+  "learned_cheap": {
+    "n_control_steps": 60,
+    "n_infeasible_ticks": 0,
+    "maximum_absolute_joint_error_deg": 1.7612532477219265,
+    "mean_absolute_joint_error_deg": 0.9702677864874674,
+    "maximum_absolute_insertion_error_mm": 4.279891290419151,
+    "mean_absolute_insertion_error_mm": 3.198210860119331,
+    "maximum_beam_position_error_mm": 2.649472275700743,
+    "mean_beam_position_error_mm": 0.7483774140889224,
+    "final_beam_position_error_mm": 0.14019252781774144,
+    "maximum_velocity_limit_ratio": 0.5777085295380724,
+    "maximum_acceleration_limit_ratio": 1.0000000000000002
+  }
+}

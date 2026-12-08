@@ -1,0 +1,41 @@
+{
+  "geometry_encoding_s": {
+    "mean": 0.0002689830987947062,
+    "all": [
+      0.000677040996379219,
+      0.0003004580066772178,
+      0.00024574999406468123,
+      0.0002545409952290356,
+      0.00024241599021479487,
+      0.0002300000051036477,
+      0.0001900000061141327,
+      0.000192749997950159,
+      0.00018687499687075615,
+      0.00016999999934341758
+    ]
+  },
+  "per_query_inference_s_cached_embedding": {
+    "mean": 4.6121659979689864e-05,
+    "n_queries": 50
+  },
+  "per_query_inference_s_geometry_blind": {
+    "mean": 2.881249994970858e-05,
+    "n_queries": 50
+  },
+  "per_query_inference_s_full_UNCACHED_path": {
+    "mean": 0.00021145834980416112,
+    "n_queries": 20,
+    "note": "re-runs the geometry encoder on every query -- NOT the deployable path, shown only for contrast"
+  },
+  "live_nonlinear_solve_s": {
+    "mean": 1.2509617835981772,
+    "all": [
+      0.22637491700879764,
+      0.943624583989731,
+      1.9248413750028703,
+      1.2769794170017121,
+      1.8829886249877745
+    ]
+  },
+  "speedup_cached_vs_live": 27123.086726476253
+}

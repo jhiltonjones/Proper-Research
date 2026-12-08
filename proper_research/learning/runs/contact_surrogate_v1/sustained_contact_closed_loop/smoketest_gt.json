@@ -1,0 +1,57 @@
+{
+  "constraints_enabled": true,
+  "magnet_exclusion_radius_qp_m": 0.205,
+  "magnet_z_bounds_qp_m": [
+    -0.0766831964462781,
+    -0.002683196446278101
+  ],
+  "tcp_workspace_xyz_min_qp_m": [
+    0.28500000000000003,
+    -0.865,
+    0.185
+  ],
+  "tcp_workspace_xyz_max_qp_m": [
+    0.645,
+    -0.545,
+    0.485
+  ],
+  "contact_window_start_index": 205,
+  "max_control_steps": 6,
+  "ground_truth": {
+    "n_control_steps": 6,
+    "n_infeasible_ticks": 0,
+    "maximum_absolute_joint_error_deg": 0.08149990267513872,
+    "mean_absolute_joint_error_deg": 0.04511181131496017,
+    "maximum_absolute_insertion_error_mm": 0.2867164026446531,
+    "mean_absolute_insertion_error_mm": 0.1441879707979171,
+    "maximum_beam_position_error_mm": 1.8126169838870128,
+    "mean_beam_position_error_mm": 1.5289851597212756,
+    "final_beam_position_error_mm": 1.2953455638353648,
+    "maximum_velocity_limit_ratio": 0.1402681149064957,
+    "maximum_acceleration_limit_ratio": 0.3337674852425392,
+    "mean_control_tick_wall_s": 0.027387507002761897,
+    "max_control_tick_wall_s": 0.040296874998603016,
+    "contact_tracking": {
+      "gap_min_m_trace": [
+        0.001195162153832502,
+        0.0010417000215779005,
+        0.0008886844219365168,
+        0.0007363607722580701,
+        0.0005858551336023043,
+        0.00044092529096749575
+      ],
+      "contact_force_max_n_trace": [
+        3.660741962365974e-05,
+        5.528769018317484e-05,
+        8.904279761422652e-05,
+        0.00015651085520959518,
+        0.0003107414943014247,
+        0.0007287492499328365
+      ],
+      "n_ticks_genuinely_contacting": 0,
+      "n_ticks_total": 6,
+      "max_contact_force_n": 0.0007287492499328365,
+      "min_gap_min_m": 0.00044092529096749575
+    }
+  }
+}

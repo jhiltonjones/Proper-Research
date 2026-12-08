@@ -1,0 +1,749 @@
+{
+  "summary": {
+    "n_hard_samples": 8,
+    "n_total_probes": 24,
+    "n_unresolved_probes": 0,
+    "resolved_relative_error_median": 0.04820387396946757,
+    "resolved_relative_error_mean": 0.3573492575767812,
+    "resolved_relative_error_max": 1.5684677841548111,
+    "note": "UNRESOLVED probes (perturbed solve did not report success) are EXCLUDED from these aggregate statistics and listed separately in 'results' -- never silently folded into a 'passing' average."
+  },
+  "results": [
+    {
+      "source_npz": "/Users/jackhilton-jones/Proper-Research/proper_research/learning/runs/contact_envelope_v1/test.npz",
+      "sample_index": 95,
+      "trajectory_id": "expanded_500_0001",
+      "gap_min_m": 4.33313766868542e-05,
+      "lumen_file": "vessel_lumen_robot_frame_NEW_2026-11-24.json",
+      "baseline_solve_success": true,
+      "baseline_solve_nit": 58,
+      "probes": [
+        {
+          "direction_name": "pure_joint1_step",
+          "delta": [
+            0.01,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "predicted_disp_m": [
+            -9.207878315056136e-06,
+            2.7827540504993715e-06,
+            -2.117934765407864e-05
+          ],
+          "actual_disp_m": [
+            -5.372268480297038e-06,
+            2.2832497299507537e-06,
+            -2.8824856981170266e-05
+          ],
+          "relative_error": 0.2913388055121784,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 30,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "pure_insertion_step",
+          "delta": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0002
+          ],
+          "predicted_disp_m": [
+            1.8060307029602873e-05,
+            -1.0040436372619045e-05,
+            -1.1205153616968418e-06
+          ],
+          "actual_disp_m": [
+            8.284950823389536e-06,
+            -1.398235826122196e-06,
+            -1.1493276198981661e-05
+          ],
+          "relative_error": 1.1707921743543734,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 34,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "combined_realistic_step",
+          "delta": [
+            0.0027392337464290863,
+            -0.004604265724722594,
+            -0.009180529521276107,
+            -0.009669447289429419,
+            0.006265404784005449,
+            0.008255111545554434,
+            4.265431030687195e-05
+          ],
+          "predicted_disp_m": [
+            3.496832202220754e-05,
+            -1.1227097526131613e-05,
+            -5.0393818137357205e-06
+          ],
+          "actual_disp_m": [
+            2.4451290798865877e-05,
+            -6.421007265666745e-06,
+            -1.3248887860611847e-05
+          ],
+          "relative_error": 0.4968542464418839,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 33,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        }
+      ]
+    },
+    {
+      "source_npz": "/Users/jackhilton-jones/Proper-Research/proper_research/learning/runs/contact_envelope_v1/test.npz",
+      "sample_index": 125,
+      "trajectory_id": "expanded_500_0035",
+      "gap_min_m": 4.335981927215075e-05,
+      "lumen_file": "vessel_lumen_robot_frame_NEW_2026-11-24.json",
+      "baseline_solve_success": true,
+      "baseline_solve_nit": 64,
+      "probes": [
+        {
+          "direction_name": "pure_joint1_step",
+          "delta": [
+            0.01,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "predicted_disp_m": [
+            -4.8534882095386495e-06,
+            5.820314749985576e-07,
+            -6.230172997049159e-06
+          ],
+          "actual_disp_m": [
+            -5.278592894342182e-06,
+            7.59691776486271e-07,
+            4.1259501953536115e-06
+          ],
+          "relative_error": 1.5374184620093794,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 64,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "pure_insertion_step",
+          "delta": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0002
+          ],
+          "predicted_disp_m": [
+            3.7029275489327355e-05,
+            -1.0809555286631346e-05,
+            1.0015503284981256e-05
+          ],
+          "actual_disp_m": [
+            1.7385518915835618e-05,
+            -2.5475028736510197e-06,
+            1.635495042790619e-05
+          ],
+          "relative_error": 0.9262094048455446,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 71,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "combined_realistic_step",
+          "delta": [
+            0.004589931219679968,
+            0.0008724998293084574,
+            0.008701448475755364,
+            0.0063170710824306435,
+            -0.00994522999659704,
+            0.007148085531751387,
+            -0.00018656576987781428
+          ],
+          "predicted_disp_m": [
+            -3.48547619974576e-05,
+            9.901512556471486e-06,
+            -1.393203315312134e-05
+          ],
+          "actual_disp_m": [
+            -1.6454445304514564e-05,
+            2.5811371429096397e-06,
+            4.525459730786441e-06
+          ],
+          "relative_error": 1.5684677841548111,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 30,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        }
+      ]
+    },
+    {
+      "source_npz": "/Users/jackhilton-jones/Proper-Research/proper_research/learning/runs/contact_envelope_v1/test.npz",
+      "sample_index": 96,
+      "trajectory_id": "expanded_500_0002",
+      "gap_min_m": 4.499049422526137e-05,
+      "lumen_file": "vessel_lumen_robot_frame_NEW_2026-11-24.json",
+      "baseline_solve_success": true,
+      "baseline_solve_nit": 60,
+      "probes": [
+        {
+          "direction_name": "pure_joint1_step",
+          "delta": [
+            0.01,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "predicted_disp_m": [
+            2.4073063100772127e-05,
+            -2.2425138262588898e-06,
+            9.969991675379369e-06
+          ],
+          "actual_disp_m": [
+            2.0178316795127493e-05,
+            5.140467447262154e-07,
+            1.873971032351207e-05
+          ],
+          "relative_error": 0.36248207549631906,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 78,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "pure_insertion_step",
+          "delta": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0002
+          ],
+          "predicted_disp_m": [
+            4.235923114194711e-05,
+            -7.82806432426091e-06,
+            2.168822528269296e-05
+          ],
+          "actual_disp_m": [
+            3.136200122133559e-05,
+            -1.827395449516267e-06,
+            1.5528014070627372e-05
+          ],
+          "relative_error": 0.39837816993262853,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 79,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "combined_realistic_step",
+          "delta": [
+            0.004593108928598881,
+            -0.00648688758794882,
+            0.007263578446997732,
+            0.0008292244049818342,
+            -0.004005762189252304,
+            -0.0015462555760468312,
+            -0.00018867213154181482
+          ],
+          "predicted_disp_m": [
+            -1.9744407889960075e-05,
+            9.028333116419782e-07,
+            -3.631829213994773e-05
+          ],
+          "actual_disp_m": [
+            -2.9657435538510413e-06,
+            -2.717344093738916e-06,
+            -1.8209608448047088e-05
+          ],
+          "relative_error": 1.3379586774521919,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 59,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        }
+      ]
+    },
+    {
+      "source_npz": "/Users/jackhilton-jones/Proper-Research/proper_research/learning/runs/contact_envelope_v1/test.npz",
+      "sample_index": 121,
+      "trajectory_id": "expanded_500_0030",
+      "gap_min_m": 4.868404135500385e-05,
+      "lumen_file": "vessel_lumen_robot_frame_NEW_2026-11-24.json",
+      "baseline_solve_success": true,
+      "baseline_solve_nit": 70,
+      "probes": [
+        {
+          "direction_name": "pure_joint1_step",
+          "delta": [
+            0.01,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "predicted_disp_m": [
+            -6.8350527375830975e-06,
+            -7.801129754504594e-06,
+            -2.2519007389138234e-05
+          ],
+          "actual_disp_m": [
+            -7.4792653830257905e-06,
+            -8.146936790742743e-06,
+            -2.485507472765186e-05
+          ],
+          "relative_error": 0.08997823220310476,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 73,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "pure_insertion_step",
+          "delta": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0002
+          ],
+          "predicted_disp_m": [
+            1.5168284964603697e-05,
+            0.00018479357371359366,
+            -1.4480820370868865e-05
+          ],
+          "actual_disp_m": [
+            1.3730127351951893e-05,
+            0.00018251457765294798,
+            -1.5124339544536625e-05
+          ],
+          "relative_error": 0.015085980342159149,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 75,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "combined_realistic_step",
+          "delta": [
+            -0.007514334470008721,
+            0.0034124882938726064,
+            0.0029437902314850017,
+            0.002307702229625077,
+            -0.0023264489147623315,
+            0.009944198715784221,
+            0.00019233413551049205
+          ],
+          "predicted_disp_m": [
+            4.359004090565161e-05,
+            0.00018661506868688886,
+            8.483277035771191e-05
+          ],
+          "actual_disp_m": [
+            4.177307249209061e-05,
+            0.0001826084100012837,
+            8.141564570662146e-05
+          ],
+          "relative_error": 0.02727295733519375,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 79,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        }
+      ]
+    },
+    {
+      "source_npz": "/Users/jackhilton-jones/Proper-Research/proper_research/learning/runs/contact_envelope_synthbend_v1/test.npz",
+      "sample_index": 159,
+      "trajectory_id": "synthbend75deg__expanded_503_0018",
+      "gap_min_m": 5.6944400117886484e-05,
+      "lumen_file": "vessel_lumen_robot_frame_synthbend75deg.json",
+      "baseline_solve_success": true,
+      "baseline_solve_nit": 43,
+      "probes": [
+        {
+          "direction_name": "pure_joint1_step",
+          "delta": [
+            0.01,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "predicted_disp_m": [
+            1.3187842345972765e-05,
+            2.586829981809432e-06,
+            4.8976378607276606e-05
+          ],
+          "actual_disp_m": [
+            1.3311297631601882e-05,
+            3.5102261225494757e-06,
+            4.783537262121468e-05
+          ],
+          "relative_error": 0.029592525896505243,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 54,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "pure_insertion_step",
+          "delta": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0002
+          ],
+          "predicted_disp_m": [
+            -6.603153899234214e-05,
+            -0.00023648561920213532,
+            -1.5028422129712783e-05
+          ],
+          "actual_disp_m": [
+            -6.673545303337303e-05,
+            -0.00023819351073439687,
+            -1.1364828427166962e-05
+          ],
+          "relative_error": 0.016569154447519354,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 36,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "combined_realistic_step",
+          "delta": [
+            0.0037108396896138943,
+            0.003009185525356326,
+            0.0037689346114188017,
+            -0.0022215715204179243,
+            -0.007298069899551776,
+            0.004429766803881634,
+            1.0141728990290355e-05
+          ],
+          "predicted_disp_m": [
+            -1.4080720705085237e-05,
+            -3.946254125033583e-06,
+            -5.181914329424055e-05
+          ],
+          "actual_disp_m": [
+            -1.3918966460191307e-05,
+            -4.2974474694368325e-06,
+            -5.137931328409728e-05
+          ],
+          "relative_error": 0.010965758369073715,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 57,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        }
+      ]
+    },
+    {
+      "source_npz": "/Users/jackhilton-jones/Proper-Research/proper_research/learning/runs/contact_envelope_synthbend_v1/test.npz",
+      "sample_index": 148,
+      "trajectory_id": "synthbend75deg__expanded_503_0007",
+      "gap_min_m": 5.697560600727205e-05,
+      "lumen_file": "vessel_lumen_robot_frame_synthbend75deg.json",
+      "baseline_solve_success": true,
+      "baseline_solve_nit": 52,
+      "probes": [
+        {
+          "direction_name": "pure_joint1_step",
+          "delta": [
+            0.01,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "predicted_disp_m": [
+            -5.2895755285801e-07,
+            -1.8604454508860802e-06,
+            -9.732480281348172e-06
+          ],
+          "actual_disp_m": [
+            -5.611895568247149e-07,
+            -2.094584068745853e-06,
+            -9.934905975589325e-06
+          ],
+          "relative_error": 0.030601904111355792,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 77,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "pure_insertion_step",
+          "delta": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0002
+          ],
+          "predicted_disp_m": [
+            -5.499415699010864e-05,
+            -0.0002097094334526552,
+            3.2206965044820146e-06
+          ],
+          "actual_disp_m": [
+            -5.653622138790393e-05,
+            -0.0002107557139204852,
+            1.0733333408452506e-06
+          ],
+          "relative_error": 0.01302970752576569,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 56,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "combined_realistic_step",
+          "delta": [
+            -0.003795162488820887,
+            -0.0002832928233642185,
+            0.007789756686980005,
+            0.008680870319124994,
+            -0.0028440960658185953,
+            0.0014305966145952188,
+            -7.125224356962314e-05
+          ],
+          "predicted_disp_m": [
+            6.6289011504531714e-06,
+            5.6394859733826274e-05,
+            0.00010723093101991818
+          ],
+          "actual_disp_m": [
+            7.826837786439889e-06,
+            5.719327159547927e-05,
+            0.00011561176842941889
+          ],
+          "relative_error": 0.06580584382757936,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 60,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        }
+      ]
+    },
+    {
+      "source_npz": "/Users/jackhilton-jones/Proper-Research/proper_research/learning/runs/contact_envelope_synthbend_v1/test.npz",
+      "sample_index": 166,
+      "trajectory_id": "synthbend75deg__expanded_503_0025",
+      "gap_min_m": 5.739250083754838e-05,
+      "lumen_file": "vessel_lumen_robot_frame_synthbend75deg.json",
+      "baseline_solve_success": true,
+      "baseline_solve_nit": 45,
+      "probes": [
+        {
+          "direction_name": "pure_joint1_step",
+          "delta": [
+            0.01,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "predicted_disp_m": [
+            9.383737509204413e-06,
+            -7.706672965357706e-06,
+            -4.9956617393377986e-05
+          ],
+          "actual_disp_m": [
+            9.757728387294051e-06,
+            -7.644560342079387e-06,
+            -5.055827046136774e-05
+          ],
+          "relative_error": 0.013661059503398913,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 58,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "pure_insertion_step",
+          "delta": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0002
+          ],
+          "predicted_disp_m": [
+            -7.078514387948681e-05,
+            -0.0002546383884587067,
+            1.7136804045265687e-05
+          ],
+          "actual_disp_m": [
+            -7.214180936476744e-05,
+            -0.00025673950948545965,
+            1.4150907832681525e-05
+          ],
+          "relative_error": 0.014584762889784999,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 71,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "combined_realistic_step",
+          "delta": [
+            0.001886000603993936,
+            -0.003241775489857335,
+            -0.0021676199894367755,
+            0.007805487040095847,
+            -0.005456848129332405,
+            0.0024637428937208483,
+            -0.0001663938625670461
+          ],
+          "predicted_disp_m": [
+            5.7356782599497784e-05,
+            0.00021931541218562635,
+            1.6191199491461629e-06
+          ],
+          "actual_disp_m": [
+            5.953424788307515e-05,
+            0.0002232912041821855,
+            2.1342122270978647e-06
+          ],
+          "relative_error": 0.019741086483058286,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 38,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        }
+      ]
+    },
+    {
+      "source_npz": "/Users/jackhilton-jones/Proper-Research/proper_research/learning/runs/contact_envelope_synthbend_v1/test.npz",
+      "sample_index": 174,
+      "trajectory_id": "synthbend75deg__expanded_503_0033",
+      "gap_min_m": 5.7507316391044484e-05,
+      "lumen_file": "vessel_lumen_robot_frame_synthbend75deg.json",
+      "baseline_solve_success": true,
+      "baseline_solve_nit": 51,
+      "probes": [
+        {
+          "direction_name": "pure_joint1_step",
+          "delta": [
+            0.01,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "predicted_disp_m": [
+            -5.862402057495624e-06,
+            -7.098601949441776e-06,
+            1.752908873940478e-05
+          ],
+          "actual_disp_m": [
+            -6.429504486704651e-06,
+            -7.6211889169508495e-06,
+            1.9684055765904762e-05
+          ],
+          "relative_error": 0.10372767782197598,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 58,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "pure_insertion_step",
+          "delta": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0002
+          ],
+          "predicted_disp_m": [
+            -5.675390050598428e-05,
+            -0.00020694339010115162,
+            9.106513009110743e-06
+          ],
+          "actual_disp_m": [
+            -5.789942042466745e-05,
+            -0.0002097616126838231,
+            8.098231395914368e-06
+          ],
+          "relative_error": 0.014717707909833212,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 67,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        },
+        {
+          "direction_name": "combined_realistic_step",
+          "delta": [
+            0.006652882953067956,
+            0.005741966149773668,
+            -0.005212611140140957,
+            0.007529684616214076,
+            -0.008828639303896114,
+            -0.0032776587890867926,
+            -0.00013988821324206437
+          ],
+          "predicted_disp_m": [
+            4.167414884851617e-05,
+            0.0001378384839094982,
+            -2.4713433969550676e-05
+          ],
+          "actual_disp_m": [
+            4.211090564298914e-05,
+            0.00013966985370605922,
+            -2.222467433284775e-05
+          ],
+          "relative_error": 0.021148022977130813,
+          "perturbed_solve_success": true,
+          "perturbed_solve_nit": 41,
+          "perturbed_solve_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+          "unresolved": false
+        }
+      ]
+    }
+  ]
+}

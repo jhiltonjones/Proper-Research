@@ -1,0 +1,255 @@
+{
+  "layer": 2,
+  "name": "global_constrained_configuration",
+  "source_dir": "/Users/jackhilton-jones/Proper-Research/full_control_stack/bends_p20_m40_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_20_-40/global_configuration_converged",
+  "node_count": 113,
+  "mode": "refine_complete",
+  "position_tolerance_m": 0.0005,
+  "tangent_tolerance_rad": 1.3962634015954636,
+  "summary_from_planner": {
+    "globally_feasible": true,
+    "source_magnet_lumen_exclusion": {
+      "enabled": true,
+      "radius_m": 0.12,
+      "minimum_distance_m": 0.11999999999784415,
+      "minimum_margin_m": -2.1558449470049368e-12,
+      "all_nodes_satisfied": true,
+      "violating_node_count": 0,
+      "jacobian_source": "magnet_position_jacobian"
+    },
+    "dense_validation_feasible": true,
+    "optimizer_success": false,
+    "termination_reason": "hard_constraints_and_dense_validation_satisfied",
+    "optimizer_message": "feasible inverse seed retained as optimizer fallback",
+    "optimizer_status": -1,
+    "optimizer_iterations": 0,
+    "objective_value": 48.8142996605739,
+    "normalized_constraint_violation": 3.5930813879758716e-11,
+    "selected_candidate_feasible": true,
+    "candidate_selection_rule": "feasible_then_objective_else_violation",
+    "candidate_acceptance_tolerance": 1e-08,
+    "restoration_slack_maximum": 0.0,
+    "number_nodes": 113,
+    "number_dense_samples": 112,
+    "refinement_rounds": 0,
+    "maximum_position_error_m": 1.4566190246472761e-05,
+    "maximum_tangent_error_rad": 0.46837072471274854,
+    "maximum_first_difference": [
+      14.193226750441346,
+      7.32512757214947,
+      14.057248578831635,
+      5.573672837836703,
+      3.8526868093113307,
+      6.234832477872952,
+      100.08528244394013
+    ],
+    "maximum_second_difference": [
+      34002.407490034595,
+      29235.982574834736,
+      56826.31520551071,
+      23414.26410758297,
+      18625.01636275634,
+      22669.475775407624,
+      16295.247450998831
+    ],
+    "contact_model": {
+      "enabled": true,
+      "use_in_jacobian": true
+    },
+    "state_layout": "q1_q2_q3_q4_q5_q6_insertion",
+    "path_parameter": "lumen_arc_length_m",
+    "time_parameterized": false
+  },
+  "convergence": {
+    "optimizer_success": false,
+    "globally_feasible": true,
+    "dense_validation_feasible": true,
+    "termination_reason": "hard_constraints_and_dense_validation_satisfied",
+    "iterations": 0,
+    "maximum_iterations": 100,
+    "hit_iteration_cap": false,
+    "normalized_constraint_violation": 3.5930813879758716e-11,
+    "constraint_tolerance": 1e-08,
+    "refinement_rounds": 0,
+    "maximum_refinement_rounds": 1,
+    "dense_validation_enabled": true,
+    "restoration_slack_maximum": 0.0,
+    "selected_candidate_feasible": true
+  },
+  "position_budget_after": {
+    "name": "L2 optimised",
+    "tolerance": 0.0005,
+    "unit": "um",
+    "maximum": 1.127770789146694e-05,
+    "rms": 1.0855813540946754e-05,
+    "p95": 1.11867459218824e-05,
+    "median": 1.0994356708086129e-05,
+    "utilisation_max": 0.02255541578293388,
+    "utilisation_rms": 0.02171162708189351,
+    "utilisation_p95": 0.0223734918437648,
+    "over_budget_fraction": 0.0,
+    "near_boundary_fraction": 0.0,
+    "sample_count": 113
+  },
+  "position_budget_before": {
+    "name": "L1 seed",
+    "tolerance": 0.0005,
+    "unit": "um",
+    "maximum": 1.127770789146694e-05,
+    "rms": 1.0855813540946754e-05,
+    "p95": 1.11867459218824e-05,
+    "median": 1.0994356708086129e-05,
+    "utilisation_max": 0.02255541578293388,
+    "utilisation_rms": 0.02171162708189351,
+    "utilisation_p95": 0.0223734918437648,
+    "over_budget_fraction": 0.0,
+    "near_boundary_fraction": 0.0,
+    "sample_count": 113
+  },
+  "position_budget_dense": {
+    "name": "L2 between nodes",
+    "tolerance": 0.0005,
+    "unit": "um",
+    "maximum": 1.4566190246472761e-05,
+    "rms": 1.0915744762958114e-05,
+    "p95": 1.1779627768595186e-05,
+    "median": 1.0951882582551941e-05,
+    "utilisation_max": 0.02913238049294552,
+    "utilisation_rms": 0.021831489525916226,
+    "utilisation_p95": 0.02355925553719037,
+    "over_budget_fraction": 0.0,
+    "near_boundary_fraction": 0.0,
+    "sample_count": 112
+  },
+  "position_budget_rms_growth": 1.0,
+  "tip_jaggedness_after": {
+    "sample_count": 113,
+    "arc_length_m": 0.027988236333665113,
+    "end_to_end_m": 0.02684131696963909,
+    "tortuosity": 1.042729623338651,
+    "turning_angle_max_deg": 4.382693629564876,
+    "turning_angle_rms_deg": 1.1339308033807887,
+    "turning_angle_p95_deg": 2.6182962287311105,
+    "total_absolute_turning_deg": 73.372794917675,
+    "max_abs_d2p_ds2": 305.9654118171545,
+    "rms_d2p_ds2": 81.15397463366787,
+    "max_abs_dp_ds": 1.0000971603338895
+  },
+  "tip_jaggedness_before": {
+    "sample_count": 113,
+    "arc_length_m": 0.027988236333665113,
+    "end_to_end_m": 0.02684131696963909,
+    "tortuosity": 1.042729623338651,
+    "turning_angle_max_deg": 4.382693629564876,
+    "turning_angle_rms_deg": 1.1339308033807887,
+    "turning_angle_p95_deg": 2.6182962287311105,
+    "total_absolute_turning_deg": 73.372794917675,
+    "max_abs_d2p_ds2": 305.9654118171545,
+    "rms_d2p_ds2": 81.15397463366787,
+    "max_abs_dp_ds": 1.0000971603338895
+  },
+  "tip_jaggedness_centreline": {
+    "sample_count": 113,
+    "arc_length_m": 0.027997631680587966,
+    "end_to_end_m": 0.026849629825543647,
+    "tortuosity": 1.0427567107071307,
+    "turning_angle_max_deg": 4.384120769039084,
+    "turning_angle_rms_deg": 1.089715494508496,
+    "turning_angle_p95_deg": 2.5188835023018505,
+    "total_absolute_turning_deg": 59.999991243921215,
+    "max_abs_d2p_ds2": 305.94095089853056,
+    "rms_d2p_ds2": 76.0568828458534,
+    "max_abs_dp_ds": 0.9999995947156384
+  },
+  "tip_turning_growth": 1.0,
+  "smoothing_trade": [
+    {
+      "coordinate": "q1",
+      "max_abs_first_before": 14.1932267504412,
+      "max_abs_first_after": 14.1932267504412,
+      "max_abs_second_before": 34002.40749003197,
+      "max_abs_second_after": 34002.40749003197
+    },
+    {
+      "coordinate": "q2",
+      "max_abs_first_before": 7.325127572149975,
+      "max_abs_first_after": 7.325127572149975,
+      "max_abs_second_before": 29235.98257484622,
+      "max_abs_second_after": 29235.98257484622
+    },
+    {
+      "coordinate": "q3",
+      "max_abs_first_before": 14.057248578831492,
+      "max_abs_first_after": 14.057248578831492,
+      "max_abs_second_before": 56826.31520550519,
+      "max_abs_second_after": 56826.31520550519
+    },
+    {
+      "coordinate": "q4",
+      "max_abs_first_before": 5.573672837836602,
+      "max_abs_first_after": 5.573672837836602,
+      "max_abs_second_before": 23414.264107584473,
+      "max_abs_second_after": 23414.264107584473
+    },
+    {
+      "coordinate": "q5",
+      "max_abs_first_before": 3.852686809310942,
+      "max_abs_first_after": 3.852686809310942,
+      "max_abs_second_before": 18625.016362761893,
+      "max_abs_second_after": 18625.016362761893
+    },
+    {
+      "coordinate": "q6",
+      "max_abs_first_before": 6.234832477872482,
+      "max_abs_first_after": 6.234832477872482,
+      "max_abs_second_before": 22669.475775401756,
+      "max_abs_second_after": 22669.475775401756
+    },
+    {
+      "coordinate": "L",
+      "max_abs_first_before": 100.08528244394013,
+      "max_abs_first_after": 100.08528244394013,
+      "max_abs_second_before": 16295.247450998077,
+      "max_abs_second_after": 16295.247450998077
+    }
+  ],
+  "seed_change": {
+    "max_abs_change_per_coordinate": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_scaled_change_norm": 0.0
+  },
+  "head_exclusion_regression": {
+    "radius_m": 0.12,
+    "inverse_minimum_margin_m": -2.1558449470049368e-12,
+    "global_reconstructed_minimum_margin_m": -2.1558449470049368e-12,
+    "global_violating_nodes": 5,
+    "reconstruction_is_approximate": true
+  },
+  "constraints_dropped_at_l2": [
+    "source-magnet / lumen keep-out"
+  ],
+  "findings": [
+    {
+      "level": "info",
+      "title": "Typical tip error grew 1.0x while joints were smoothed",
+      "detail": "rms 10.86 um -> 10.86 um (p95 11.19 -> 11.19 um). This is the formulation working as written, not a bug: tip error inside tolerance is free, joint roughness is not."
+    },
+    {
+      "level": "ok",
+      "title": "Tip-path jaggedness is not materially worse",
+      "detail": "turning-angle rms 1.13 deg -> 1.13 deg."
+    },
+    {
+      "level": "fail",
+      "title": "The keep-out constraint is violated after smoothing",
+      "detail": "reconstructed minimum margin -0.000 mm against an L1 minimum of -2.156e-09 mm. The global layer imposes no exclusion constraint at all, so a constraint that was active and load-bearing at L1 simply disappeared. This matters far more than the tip jaggedness: re-impose it in the global layer, or clamp the smoothing to states that preserve it."
+    }
+  ]
+}

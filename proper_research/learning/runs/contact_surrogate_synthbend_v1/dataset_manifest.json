@@ -1,0 +1,4 @@
+{
+  "train_dataset": "/Users/jackhilton-jones/Proper-Research/proper_research/learning/runs/contact_envelope_synthbend_v1/train.npz",
+  "note": "This checkpoint is bound to the geometry/calibration/plan documented in runs/contact_provenance_v1/PROVENANCE_MANIFEST.md -- see that dataset's own provenance.json for the exact lumen_file/insertion_max_m used."
+}

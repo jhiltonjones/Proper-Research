@@ -1,0 +1,430 @@
+{
+  "random": {
+    "mean_return": -0.37638948642126924,
+    "mean_final_distance_m": 0.01533223102179429,
+    "success_rate": 0.0,
+    "episodes": [
+      {
+        "total_reward": -0.3809217406680228,
+        "final_distance_m": 0.015552840305023317,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.36688459848051325,
+        "final_distance_m": 0.014643626143317117,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.36441902085570593,
+        "final_distance_m": 0.014596110467701633,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3800483292885543,
+        "final_distance_m": 0.015132619134428702,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.35409271979109613,
+        "final_distance_m": 0.014359446305463252,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.36919477694265934,
+        "final_distance_m": 0.014313352721127576,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.38058801728045993,
+        "final_distance_m": 0.015150577745936589,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3655425384474681,
+        "final_distance_m": 0.014829676802695129,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.36113079139970555,
+        "final_distance_m": 0.014070079763172847,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.36792121528351573,
+        "final_distance_m": 0.014765389460807911,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3632995876909981,
+        "final_distance_m": 0.014381980623059825,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.36479913290829535,
+        "final_distance_m": 0.014873978435775837,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3729403318780836,
+        "final_distance_m": 0.014864186042009758,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.37616891618364645,
+        "final_distance_m": 0.015494049011888276,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3686627586096237,
+        "final_distance_m": 0.014395660992646017,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.43536294510647616,
+        "final_distance_m": 0.020134769418324452,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.40339029464045845,
+        "final_distance_m": 0.017343646144654376,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.38694262684642317,
+        "final_distance_m": 0.015926495236207903,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3758834078725166,
+        "final_distance_m": 0.015035789006327644,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.38959597825116155,
+        "final_distance_m": 0.01678034667531765,
+        "termination": "timeout"
+      }
+    ]
+  },
+  "reinforce_smoke": {
+    "mean_return": -0.3621049111760065,
+    "mean_final_distance_m": 0.015411134218906927,
+    "success_rate": 0.0,
+    "episodes": [
+      {
+        "total_reward": -0.3829826908281101,
+        "final_distance_m": 0.015103953104145583,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.31371630257965477,
+        "final_distance_m": 0.013232521546675709,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3165930482051137,
+        "final_distance_m": 0.011934306384111295,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.38431612929647924,
+        "final_distance_m": 0.015486758904307306,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3524801044779052,
+        "final_distance_m": 0.014485125915688275,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.35143292554970096,
+        "final_distance_m": 0.012433868561533877,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.4292693268305812,
+        "final_distance_m": 0.022705692602317674,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.26665578784827415,
+        "final_distance_m": 0.008359843417751077,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.2632416179320216,
+        "final_distance_m": 0.0075745720721751,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3636867543080627,
+        "final_distance_m": 0.014314466754914977,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3077226467741422,
+        "final_distance_m": 0.012743884357328601,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3371852923803153,
+        "final_distance_m": 0.012121177543522052,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.4170893926027686,
+        "final_distance_m": 0.021817247848385447,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.4319467664728297,
+        "final_distance_m": 0.023093214642991074,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3616176804484242,
+        "final_distance_m": 0.01463067151682826,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.37568198954969617,
+        "final_distance_m": 0.01500005269985357,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.37612649617957095,
+        "final_distance_m": 0.015365594294282981,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.38129549118318345,
+        "final_distance_m": 0.015099260046706335,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.407772313470161,
+        "final_distance_m": 0.020494930271852625,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.4212854666031354,
+        "final_distance_m": 0.022225541892766758,
+        "termination": "timeout"
+      }
+    ]
+  },
+  "ground_truth_pinv_jacobian": {
+    "mean_return": -0.3543148694940707,
+    "mean_final_distance_m": 0.015726809876219508,
+    "success_rate": 0.0,
+    "episodes": [
+      {
+        "total_reward": -0.4064360977971734,
+        "final_distance_m": 0.020152440479867556,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3020777118304017,
+        "final_distance_m": 0.011850755072693871,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.31540777685347016,
+        "final_distance_m": 0.013156174137894683,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3855563806813101,
+        "final_distance_m": 0.01775805309103519,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.34436791442084036,
+        "final_distance_m": 0.015297430076705731,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.33414200770095476,
+        "final_distance_m": 0.01440404483355845,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.40736891550707965,
+        "final_distance_m": 0.020353345707952303,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.25209439517877447,
+        "final_distance_m": 0.008081587912462844,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.2386752680708247,
+        "final_distance_m": 0.006854295842531637,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3738666320896154,
+        "final_distance_m": 0.017545933716598145,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.2963502428567941,
+        "final_distance_m": 0.0117843572549054,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3250538636708464,
+        "final_distance_m": 0.01329560029122323,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3919866671653945,
+        "final_distance_m": 0.01850605267169422,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.38969650686255447,
+        "final_distance_m": 0.01790367158322456,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3607167298987151,
+        "final_distance_m": 0.016069307151307572,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.38728897112910515,
+        "final_distance_m": 0.018117323946112415,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.40414644425139645,
+        "final_distance_m": 0.019847230357705695,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.4050576358556812,
+        "final_distance_m": 0.02019482073162335,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.38859315246741416,
+        "final_distance_m": 0.01752666403647431,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3774140755930685,
+        "final_distance_m": 0.015837108628818996,
+        "termination": "timeout"
+      }
+    ]
+  },
+  "learned_jacobian_pinv": {
+    "mean_return": -0.34139443468666025,
+    "mean_final_distance_m": 0.01316286107926816,
+    "success_rate": 0.0,
+    "episodes": [
+      {
+        "total_reward": -0.3749978880957864,
+        "final_distance_m": 0.014999747112782917,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.30066702947147317,
+        "final_distance_m": 0.011020693960431299,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3116773269817096,
+        "final_distance_m": 0.011647209064682279,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3749986250832412,
+        "final_distance_m": 0.014999877457908478,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3354943935256307,
+        "final_distance_m": 0.012971937868677402,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3248524475837892,
+        "final_distance_m": 0.012443198461446174,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3750056655955885,
+        "final_distance_m": 0.015000299198286757,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.2538641465992198,
+        "final_distance_m": 0.00813106141180175,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.2374497027765608,
+        "final_distance_m": 0.006783034413580249,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3584521111167315,
+        "final_distance_m": 0.014165905718491743,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.291213415471612,
+        "final_distance_m": 0.01040196133252886,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.31916854749988605,
+        "final_distance_m": 0.012097454736141763,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3721687817960795,
+        "final_distance_m": 0.014870428271360812,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3737816003407657,
+        "final_distance_m": 0.014938697536290102,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.34910129021080294,
+        "final_distance_m": 0.01378619297363922,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3750053126786798,
+        "final_distance_m": 0.015000389490451196,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.374993058788887,
+        "final_distance_m": 0.014999450731416989,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.37500501317191637,
+        "final_distance_m": 0.015000299663443895,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.37498724222090424,
+        "final_distance_m": 0.014998950943948717,
+        "termination": "timeout"
+      },
+      {
+        "total_reward": -0.3750050947239403,
+        "final_distance_m": 0.01500043123805256,
+        "termination": "timeout"
+      }
+    ]
+  }
+}

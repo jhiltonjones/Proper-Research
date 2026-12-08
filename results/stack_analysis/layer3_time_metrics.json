@@ -1,0 +1,161 @@
+{
+  "layer": 3,
+  "name": "time_parameterization",
+  "source_dir": "/Users/jackhilton-jones/Proper-Research/full_control_stack/bends_p20_m40_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_20_-40/time_parameterized_configuration_path",
+  "source_csv": "/Users/jackhilton-jones/Proper-Research/full_control_stack/bends_p20_m40_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_20_-40/time_parameterized_configuration_path/time_parameterized_configuration_path.csv",
+  "sample_count": 749,
+  "timing": {
+    "time_column": "time_s",
+    "duration_s": 7.48,
+    "median_sample_period_s": 0.009999999999999898,
+    "sample_period_jitter_s": 8.881784197001252e-16,
+    "uniform_sampling": true
+  },
+  "path": {
+    "path_column": "path_s_m",
+    "total_length_m": 0.027998848953884433,
+    "monotone_non_decreasing": true,
+    "mean_speed_m_s": 0.00374316162485086
+  },
+  "velocity": {
+    "source": "qd{i}_rad_s",
+    "limit": [
+      0.05737809196956868,
+      0.024823767716828725,
+      0.047410467521872085,
+      0.015664399481530946,
+      0.011854404486100248,
+      0.01899096295975202,
+      0.004191602135364744
+    ],
+    "peak_utilisation_per_axis": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "saturated_fraction": 0.19359145527369825,
+    "binding": {
+      "available": true,
+      "peak_per_axis": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "binding_axis": "q1",
+      "binding_axis_index": 0,
+      "binding_peak": 1.0,
+      "share_of_samples_where_axis_is_worst": {
+        "q1": 0.014686248331108143,
+        "q2": 0.006675567423230975,
+        "q3": 0.06008010680907877,
+        "q4": 0.02403204272363151,
+        "q5": 0.006675567423230975,
+        "q6": 0.0,
+        "L": 0.8878504672897196
+      }
+    }
+  },
+  "acceleration": {
+    "source": "qdd{i}_rad_s2",
+    "limit": [
+      0.3063817413381721,
+      0.204425602918092,
+      0.39637808450728196,
+      0.28070491677828036,
+      0.25861506466206696,
+      0.3511879392314719,
+      0.011881387431982419
+    ],
+    "peak_utilisation_per_axis": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "saturated_fraction": 0.010680907877169559,
+    "binding": {
+      "available": true,
+      "peak_per_axis": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "binding_axis": "q1",
+      "binding_axis_index": 0,
+      "binding_peak": 1.0,
+      "share_of_samples_where_axis_is_worst": {
+        "q1": 0.30707610146862485,
+        "q2": 0.17089452603471295,
+        "q3": 0.09345794392523364,
+        "q4": 0.06809078771695594,
+        "q5": 0.08945260347129506,
+        "q6": 0.0053404539385847796,
+        "L": 0.2656875834445928
+      }
+    }
+  },
+  "geometric_consistency": {
+    "max_abs_implied_dchi_ds": [
+      14.977239531736739,
+      7.949190389325946,
+      15.258392180126936,
+      6.0749225136996206,
+      4.633453274048549,
+      7.319164847165988,
+      1.0053559141993824
+    ],
+    "note": "chi'(s) implied by chi_dot / s_dot. Compare with the L1/L2 path-quality tables \u2014 large disagreement means the timed trajectory is not tracking the geometric path it claims to."
+  },
+  "planned_position_error": {
+    "column": "position_error_m",
+    "max_m": 1.2964649731392864e-05,
+    "rms_m": 1.076292319826896e-05
+  },
+  "findings": [
+    {
+      "level": "warn",
+      "title": "Actuator limits were inferred from the trajectory itself",
+      "detail": "utilisation is then 1.0 by construction on the peak axis. Pass --limits-json (an MPC summary works) for a meaningful reading."
+    },
+    {
+      "level": "info",
+      "title": "q1 binds the velocity limit",
+      "detail": "peak 1.00 of its limit, and it is the closest-to-limit axis for 1% of samples. Geometric smoothness on this axis is what buys traversal time; smoothing the others does not."
+    },
+    {
+      "level": "warn",
+      "title": "Velocity limits are rarely active (19% of samples)",
+      "detail": "the traversal is not limited by this actuator bound, so a smoother geometric path will not make it faster. Look for a jerk cap, a safety factor, or a fixed duration instead."
+    },
+    {
+      "level": "info",
+      "title": "q1 binds the acceleration limit",
+      "detail": "peak 1.00 of its limit, and it is the closest-to-limit axis for 31% of samples. Geometric smoothness on this axis is what buys traversal time; smoothing the others does not."
+    },
+    {
+      "level": "warn",
+      "title": "Acceleration limits are rarely active (1% of samples)",
+      "detail": "the traversal is not limited by this actuator bound, so a smoother geometric path will not make it faster. Look for a jerk cap, a safety factor, or a fixed duration instead."
+    },
+    {
+      "level": "info",
+      "title": "No baseline trajectory supplied",
+      "detail": "run this script with --baseline-dir pointing at the timed result of the un-smoothed path to turn the smoothness proxies into an actual traversal-time claim."
+    }
+  ]
+}

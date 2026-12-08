@@ -1,0 +1,101 @@
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][13:56:28.069][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][13:56:28.070][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][13:56:28.070][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][13:56:28.072][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][13:56:28.072][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[UR-IK DEBUG][13:56:29.638][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][13:56:29.638][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][13:56:29.638][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][13:56:29.640][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][13:56:29.640][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[vessel-context] insertion_max_m overridden to 200.0 mm (library default 50.0 mm) -- controller_pack rebuilt with the real lumen wired in (jacobian_mode='fast').
+[vessel-context] real lumen wired into bundle.models['contact'] (60 samples, radius 6.44-10.20 mm). plant model = 'contact', jacobian model = 'contact' (both see the real wall iff they are 'contact').
+[offline_mpc_comparison_contact] loaded reference: 540 samples
+[offline_mpc_comparison_contact] sliced reference to original [205:355]: 150 samples remain
+[offline_mpc_comparison_contact] constraints ENABLED: magnet_exclusion(radius=205.0mm), magnet_workspace(z=[-76.7,-2.7]mm), tcp_workspace(x=[285,645]mm y=[-865,-545]mm z=[185,485]mm) -- matching vessel_contact_condition_A's own real-run argv/metadata
+[offline_mpc_comparison_contact] precomputing learned_full Jacobian schedule over 150 samples...
+[offline_mpc_comparison_contact] running learned_full closed-loop simulation (130 steps, via solve_delay_aware)...
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+[offline_mpc_comparison_contact] learned_full: {"n_control_steps": 130, "n_infeasible_ticks": 0, "maximum_absolute_joint_error_deg": 1.5304455932202, "mean_absolute_joint_error_deg": 1.1683203400334103, "maximum_absolute_insertion_error_mm": 1.5541364675988532, "mean_absolute_insertion_error_mm": 0.7573822051013781, "maximum_beam_position_error_mm": 1.8126169838870128, "mean_beam_position_error_mm": 0.4022086193362908, "final_beam_position_error_mm": 0.20375246398011437, "maximum_velocity_limit_ratio": 0.4939640763877026, "maximum_acceleration_limit_ratio": 0.9214010918419968, "mean_control_tick_wall_s": 0.046296882031198874, "max_control_tick_wall_s": 0.23323708299722057, "contact_tracking": {"gap_min_m_trace": [0.001195162153832502, 0.0010416185629311776, 0.0008885254038175673, 0.0007361411407870097, 0.0005855774613546388, 0.00044061740346278307, 0.0003137001849935475, 0.00022735101412392576, 0.00018091113233267148, 0.00015515247015949855, 0.00013902762617842065, 0.00012791352312903955, 0.00011732883265263509, 0.00010858164195883414, 0.00010205387273481796, 9.759704685098625e-05, 9.39713114601953e-05, 9.095687080402145e-05, 8.858191170437856e-05, 8.690703653895307e-05, 8.564130764576218e-05, 8.46817889140249e-05, 8.304410566096609e-05, 8.158059823674003e-05, 8.01603420895287e-05, 7.86250289390722e-05, 7.705002166015062e-05, 7.646968900325117e-05, 7.589037976276931e-05, 7.522507519358221e-05, 7.457535209237122e-05, 7.413627626727537e-05, 7.372347374619108e-05, 7.334867432311903e-05, 7.300832993135074e-05, 7.266411091309127e-05, 7.23165763673872e-05, 7.203573263714e-05, 7.170493163588358e-05, 7.14983831072661e-05, 7.131250782685915e-05, 7.082257037102722e-05, 6.966544224315096e-05, 6.747288438147155e-05, 6.621245511364421e-05, 6.561077726870927e-05, 6.511404994485274e-05, 6.46426396653469e-05, 6.422235291936827e-05, 6.432650403634388e-05, 6.31945785145964e-05, 6.202111466843945e-05, 6.096711267657932e-05, 6.0796814869878285e-05, 6.067344807572563e-05, 6.0564748225661914e-05, 6.043506705939207e-05, 6.032927941539319e-05, 6.027920411293911e-05, 6.018275007752243e-05, 6.001374639312204e-05, 5.98619320584335e-05, 5.9355632055026024e-05, 5.808262522855913e-05, 5.7767297175389566e-05, 5.7712396378441916e-05, 5.764408273405651e-05, 5.761432834672578e-05, 5.7605103656388663e-05, 5.757538379602776e-05, 5.752136711617822e-05, 5.746280026560236e-05, 5.7417708389136124e-05, 5.665253474727589e-05, 5.581052457011033e-05, 5.545972711042558e-05, 5.502984370131178e-05, 5.466816322071983e-05, 5.4355287645872254e-05, 5.4084484635148235e-05, 5.346174250688007e-05, 5.274244258397613e-05, 5.2574786071324896e-05, 5.243166715008726e-05, 5.232802847561068e-05, 5.23493653988398e-05, 5.230601238892518e-05, 5.22033405357409e-05, 5.213207535214974e-05, 5.211916528781533e-05, 5.200300565079766e-05, 5.1266041395997206e-05, 5.100312094936162e-05, 5.1009516086725736e-05, 5.0965950816496755e-05, 5.094562336040078e-05, 5.093855709756897e-05, 5.096031036348498e-05, 5.093026398281502e-05, 5.091537715870131e-05, 5.090215452769036e-05, 5.0894623375754774e-05, 5.0904459123826684e-05, 5.0901672554983825e-05, 5.0690529478732496e-05, 5.040906803984932e-05, 5.01560542373429e-05, 5.016511803596427e-05, 5.017372965755024e-05, 5.018532865964931e-05, 5.019530139578187e-05, 5.020707567616675e-05, 5.0205109869931076e-05, 5.023407328803766e-05, 5.029006463600806e-05, 5.026417405650744e-05, 5.0283026237723724e-05, 5.028630899183307e-05, 5.029475432617638e-05, 5.031310517754871e-05, 5.0269030900391976e-05, 4.950531369754107e-05, 4.9557276535324574e-05, 4.946214377267097e-05, 4.9658673451601076e-05, 4.968073647985353e-05, 4.9704486246400156e-05, 4.97360022226603e-05, 4.9747465288342736e-05, 4.978579345807366e-05], "contact_force_max_n_trace": [3.660741962365974e-05, 5.530066154158772e-05, 8.909060971884303e-05, 0.00015665096721080533, 0.0003111836651485273, 0.0007302774636175688, 0.0020226048144406836, 0.005308432434399324, 0.010523869000638508, 0.016665546031310652, 0.02313935994492428, 0.02968245825291836, 0.03841677711916115, 0.04841063831195066, 0.05824240760428114, 0.0665321588330504, 0.0744732911879855, 0.08206384302851366, 0.08878529529632259, 0.09397198484638783, 0.09816216313327443, 0.10150573446490252, 0.1075711218590346, 0.1134060986192069, 0.1194780647178673, 0.1265381627351764, 0.13437866252008213, 0.13742660314525054, 0.14056153004152297, 0.1442802249976006, 0.14803912704309075, 0.15065335918624093, 0.15316742599940258, 0.15549857447155085, 0.1576564528138735, 0.159879572435874, 0.1621665766425953, 0.16404658000180497, 0.16629834371987864, 0.16772518768577452, 0.1690231622267589, 0.17250899716673843, 0.18111690557116028, 0.1990871054109622, 0.2105309408534884, 0.21628705994006614, 0.22119766918153663, 0.22599588481482985, 0.230390983240873, 0.22925772346012036, 0.24159224489049808, 0.25532739010774647, 0.26859094218086516, 0.27081438299493144, 0.27244036629345253, 0.2738837944299295, 0.27561914382827213, 0.27704558251521505, 0.27772421463561825, 0.27903761303353714, 0.2813588555655375, 0.2834659058844638, 0.29061469527832434, 0.3097646776285794, 0.31476569620612566, 0.31564729900818284, 0.31674886711455763, 0.31723025590558046, 0.3173796969633679, 0.3178617978364834, 0.31874052038052225, 0.3196969087096549, 0.3204358482710603, 0.33332774336555265, 0.34832197182567953, 0.3548329263416803, 0.3630337130837878, 0.3701291850335208, 0.3764162817815061, 0.38197276332331487, 0.3951695328155372, 0.4111761386701452, 0.4150299059900855, 0.4183576152058178, 0.4207894627319586, 0.4202872702339523, 0.4213084742686096, 0.42374011766872377, 0.42543888300627936, 0.42574758849412114, 0.42853859655615356, 0.4468225308206348, 0.45359723486145875, 0.45343088024318173, 0.4545657320672828, 0.4550965391096718, 0.45528125146207116, 0.45471293789122325, 0.4554981604871598, 0.4558878736814954, 0.45623439151308215, 0.45643191204682837, 0.45617397119190317, 0.45624702888361074, 0.4618265052781649, 0.46940781592309244, 0.4763778810372806, 0.47612632211971206, 0.47588747603550263, 0.47556602479465987, 0.4752898733333655, 0.4749641093433978, 0.47501847756136756, 0.4742182708726786, 0.47267638734308515, 0.47338853248179613, 0.47286984466918147, 0.4727796018815605, 0.4725475447799507, 0.472043828241952, 0.4732412622784358, 0.494962156299844, 0.4934475731362353, 0.4962251346142019, 0.4905097442009747, 0.48987357074465954, 0.48918998207749015, 0.48828480831902105, 0.48795612660469423, 0.4868592646790153], "n_ticks_genuinely_contacting": 124, "n_ticks_total": 130, "max_contact_force_n": 0.4962251346142019, "min_gap_min_m": 4.946214377267097e-05}, "mean_jacobian_inference_s_per_sample": 2.339340917780064, "mean_total_inference_plus_control_s_per_tick": 2.385637799811263}
+[offline_mpc_comparison_contact] wrote report to proper_research/learning/runs/contact_surrogate_v1/sustained_contact_closed_loop/sustained_learned_full.json

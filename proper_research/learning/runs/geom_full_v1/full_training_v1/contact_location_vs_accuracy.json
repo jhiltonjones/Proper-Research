@@ -1,0 +1,47 @@
+{
+  "weak_contact": {
+    "n": 73,
+    "geometry_blind": {
+      "joint_median": 0.23778213731492764,
+      "insertion_median": 0.14651776248908135
+    },
+    "geometry_2feat": {
+      "joint_median": 0.3755561958781278,
+      "insertion_median": 0.12425992144713073
+    },
+    "geometry_full": {
+      "joint_median": 0.7048090004814512,
+      "insertion_median": 0.24837346161362503
+    }
+  },
+  "tip_dominated": {
+    "n": 55,
+    "geometry_blind": {
+      "joint_median": 0.6741716249347065,
+      "insertion_median": 0.5438662572108944
+    },
+    "geometry_2feat": {
+      "joint_median": 0.8850537530674512,
+      "insertion_median": 0.4538821202185649
+    },
+    "geometry_full": {
+      "joint_median": 0.873400082297013,
+      "insertion_median": 0.3361452157004705
+    }
+  },
+  "stem_contact": {
+    "n": 12,
+    "geometry_blind": {
+      "joint_median": 0.6929584101345019,
+      "insertion_median": 0.5517484155681301
+    },
+    "geometry_2feat": {
+      "joint_median": 0.8310666257902224,
+      "insertion_median": 0.602296656931402
+    },
+    "geometry_full": {
+      "joint_median": 1.0068333930936517,
+      "insertion_median": 0.5564235058471552
+    }
+  }
+}

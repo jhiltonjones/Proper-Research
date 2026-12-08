@@ -1,0 +1,207 @@
+{
+  "inputs": {
+    "inverse_dir": "/Users/jackhilton-jones/Proper-Research/flow_path_planning/bends_p30_p0_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_30_0/offline_inverse_configuration_60",
+    "global_dir": "/Users/jackhilton-jones/Proper-Research/flow_path_planning/bends_p30_p0_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_30_0/global_configuration_full_debug",
+    "global_mode": "refine_complete",
+    "inverse_nodes": 113,
+    "global_nodes": 57,
+    "dense_samples": 168,
+    "position_tolerance_m": 3.640805090450489e-05,
+    "tangent_tolerance_rad": 1.2653488507765087,
+    "configuration_scale": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.01
+    ]
+  },
+  "global_status": {
+    "globally_feasible": false,
+    "dense_validation_feasible": false,
+    "optimizer_success": false,
+    "termination_reason": "maximum_wall_time_reached_after_validation",
+    "optimizer_iterations": 0,
+    "normalized_constraint_violation": 0.0
+  },
+  "seed_consistency": {
+    "matched_nodes": 57,
+    "global_nodes": 57,
+    "max_abs_scaled_seed_minus_inverse": 0.0,
+    "rms_scaled_seed_minus_inverse": 0.0
+  },
+  "global_change_from_seed": {
+    "maximum_scaled_state_change_norm": 0.0,
+    "rms_scaled_state_change_norm": 0.0,
+    "per_coordinate_max_abs_change": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "nominal_seed_deviation_objective_term": 0.0
+  },
+  "smoothness_before_seed": {
+    "scaled_path_length": 2.751314572412298,
+    "first_norm_max": 102.28512504116159,
+    "first_norm_rms": 98.29862599848354,
+    "second_norm_max": 46091.96483927814,
+    "second_norm_rms": 10810.920393394275,
+    "weighted_first_difference_cost": 2.705533564493128,
+    "weighted_second_difference_cost": 5164.311637526663,
+    "weighted_smoothing_cost": 5167.017171091155,
+    "max_abs_delta": [
+      0.007436799082233492,
+      0.007062765178789121,
+      0.013706194458873888,
+      0.001853897979612329,
+      0.002214531679204379,
+      0.002280082917359927,
+      0.0005106767522856936
+    ],
+    "max_abs_first": [
+      14.873598164466971,
+      14.12553035757823,
+      27.41238891774775,
+      3.7077959592246548,
+      4.429063358408754,
+      4.560165834719849,
+      102.13535045713864
+    ],
+    "rms_first": [
+      5.196110415917626,
+      5.101164801901569,
+      9.922570866361252,
+      1.398458616230497,
+      1.6404409677724068,
+      1.869096972100822,
+      97.4833357976636
+    ],
+    "max_abs_second": [
+      11755.746285531533,
+      20109.571609461662,
+      38784.82632666096,
+      5603.279481019675,
+      2996.4780221280967,
+      5743.196987101119,
+      4980.619402092339
+    ],
+    "rms_second": [
+      3905.667347111751,
+      4474.914518846542,
+      8605.160276574787,
+      1269.5309537179928,
+      895.6014060667992,
+      1416.3916641055634,
+      1768.6556822469313
+    ]
+  },
+  "smoothness_after_global": {
+    "scaled_path_length": 2.751314572412298,
+    "first_norm_max": 102.28512504116159,
+    "first_norm_rms": 98.29862599848354,
+    "second_norm_max": 46091.96483927814,
+    "second_norm_rms": 10810.920393394275,
+    "weighted_first_difference_cost": 2.705533564493128,
+    "weighted_second_difference_cost": 5164.311637526663,
+    "weighted_smoothing_cost": 5167.017171091155,
+    "max_abs_delta": [
+      0.007436799082233492,
+      0.007062765178789121,
+      0.013706194458873888,
+      0.001853897979612329,
+      0.002214531679204379,
+      0.002280082917359927,
+      0.0005106767522856936
+    ],
+    "max_abs_first": [
+      14.873598164466971,
+      14.12553035757823,
+      27.41238891774775,
+      3.7077959592246548,
+      4.429063358408754,
+      4.560165834719849,
+      102.13535045713864
+    ],
+    "rms_first": [
+      5.196110415917626,
+      5.101164801901569,
+      9.922570866361252,
+      1.398458616230497,
+      1.6404409677724068,
+      1.869096972100822,
+      97.4833357976636
+    ],
+    "max_abs_second": [
+      11755.746285531533,
+      20109.571609461662,
+      38784.82632666096,
+      5603.279481019675,
+      2996.4780221280967,
+      5743.196987101119,
+      4980.619402092339
+    ],
+    "rms_second": [
+      3905.667347111751,
+      4474.914518846542,
+      8605.160276574787,
+      1269.5309537179928,
+      895.6014060667992,
+      1416.3916641055634,
+      1768.6556822469313
+    ]
+  },
+  "tracking_inverse": {
+    "position_error_max_m": 1.2136016968168295e-05,
+    "position_error_rms_m": 1.111459203135662e-05,
+    "position_error_p95_m": 1.1723942789210119e-05,
+    "tangent_error_max_rad": 0.4217829502588363,
+    "tangent_error_rms_rad": 0.21329343928056066,
+    "tangent_error_p95_rad": 0.40110717309794225,
+    "normalized_task_score_max": 0.33333333333333337,
+    "normalized_task_score_rms": 0.30747212313916694,
+    "feasible_fraction_by_errors": 1.0
+  },
+  "tracking_global": {
+    "position_error_max_m": 1.52765712218948e-05,
+    "position_error_rms_m": 1.1205933060556112e-05,
+    "position_error_p95_m": 1.1752242580912435e-05,
+    "tangent_error_max_rad": 0.41928455901079353,
+    "tangent_error_rms_rad": 0.21237173338601126,
+    "tangent_error_p95_rad": 0.40044285441609334,
+    "normalized_task_score_max": 0.4195932174991708,
+    "normalized_task_score_rms": 0.3099472660586749,
+    "feasible_fraction_by_errors": 1.0
+  },
+  "dense_validation": {
+    "available": true,
+    "number_samples": 168,
+    "maximum_normalized_task_score": 0.6203025591096417,
+    "rms_normalized_task_score": 0.3294248066325901,
+    "minimum_position_margin_m": -4.3799816960060445e-06,
+    "minimum_tangent_margin_rad": 0.210847202298463,
+    "feasible_fraction": 0.9702380952380952
+  },
+  "head_exclusion": {
+    "inverse_constraint_radius_m": 0.14,
+    "inverse_saved_minimum_distance_m": 0.19831757417120968,
+    "inverse_saved_minimum_margin_m": 0.05831757417120967,
+    "reconstructed_centreline_point_count": 113,
+    "inverse_reconstruction_distance_error_max_abs_m": 0.0,
+    "inverse_reconstruction_distance_error_rms_m": 0.0,
+    "global_output_only_approx_minimum_distance_m": 0.19831757417120968,
+    "global_output_only_approx_minimum_margin_m": 0.05831757417120967,
+    "global_output_only_approx_constraint_satisfied": true,
+    "authoritative_for_global": false
+  },
+  "important_interpretation": {
+    "tracking_error_note": "Global optimisation is allowed to trade tracking error within the hard position/tangent tolerances in exchange for a smoother configuration path.",
+    "time_parameterisation_note": "First/second derivatives with respect to s are TOPP-relevant proxies only. Actual time improvement requires running the same time parameteriser on both paths.",
+    "head_exclusion_note": "The global output does not contain an authoritative source-magnet/lumen clearance constraint diagnostic. The reported post-global clearance is reconstructed from saved magnet XYZ and desired path points and is therefore approximate."
+  }
+}

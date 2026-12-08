@@ -1,0 +1,6 @@
+[train_contact_surrogate] n_train=271 n_val=67 held_out_real_trajectories=[]
+[train_contact_surrogate] full (comparator): best epoch 67/800, train=0.441381 val=1.963350
+[train_contact_surrogate] cheap (from scratch): best epoch 58/800, train=0.918398 val=2.237220
+[train_contact_surrogate] cheap (initialized from no-contact checkpoint): best epoch 21/800, train=0.671469 val=2.224673
+[train_contact_surrogate] SELECTED cheap variant: initialized (scratch val=2.237220, initialized val=2.224673) -> cheap_model.pt
+[train_contact_surrogate] saved full_model.pt, cheap_model_scratch.pt, cheap_model_initialized.pt, cheap_model.pt (selected) to proper_research/learning/runs/contact_surrogate_geomheldout55_v1

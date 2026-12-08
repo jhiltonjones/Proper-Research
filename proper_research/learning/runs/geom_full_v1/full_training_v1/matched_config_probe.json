@@ -1,0 +1,674 @@
+{
+  "suffixes": [
+    "expanded_0_0000",
+    "expanded_0_0001",
+    "expanded_0_0003",
+    "expanded_0_0004"
+  ],
+  "per_suffix": [
+    {
+      "suffix": "expanded_0_0000",
+      "n_geometries": 26,
+      "rows": [
+        {
+          "tag": "mg_a25_L_mid_r6",
+          "J_true_joint_norm": 0.0026604374031667572,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.0066311512675169704
+        },
+        {
+          "tag": "mg_a25_L_mid_r8",
+          "J_true_joint_norm": 0.0038864115880315165,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.008273384277187216
+        },
+        {
+          "tag": "mg_a25_L_mid_r10",
+          "J_true_joint_norm": 0.010482530872196824,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.008949519223722014
+        },
+        {
+          "tag": "mg_a25_R_mid_r6",
+          "J_true_joint_norm": 0.009136238054484044,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.006993169418808948
+        },
+        {
+          "tag": "mg_a25_R_mid_r8",
+          "J_true_joint_norm": 0.010521396390951199,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.008285745089522626
+        },
+        {
+          "tag": "mg_a25_R_mid_r10",
+          "J_true_joint_norm": 0.010524585754738582,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.009020060653541719
+        },
+        {
+          "tag": "mg_a45_L_mid_r6",
+          "J_true_joint_norm": 0.0017203094748095538,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.006466354514688009
+        },
+        {
+          "tag": "mg_a45_L_mid_r8",
+          "J_true_joint_norm": 0.002568028056221178,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.005471522623762404
+        },
+        {
+          "tag": "mg_a45_L_mid_r10",
+          "J_true_joint_norm": 0.0035151701650622,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.005759589555432349
+        },
+        {
+          "tag": "mg_a45_R_mid_r6",
+          "J_true_joint_norm": 0.003616076495124863,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.0069770116471129665
+        },
+        {
+          "tag": "mg_a45_R_mid_r8",
+          "J_true_joint_norm": 0.005510916039085752,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.008006310123279107
+        },
+        {
+          "tag": "mg_a45_R_mid_r10",
+          "J_true_joint_norm": 0.009067307631190175,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.0093984684699095
+        },
+        {
+          "tag": "mg_a65_L_mid_r6",
+          "J_true_joint_norm": 0.0010780568140590107,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.009244511097461666
+        },
+        {
+          "tag": "mg_a65_L_mid_r8",
+          "J_true_joint_norm": 0.00167015649337168,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.010188215612795298
+        },
+        {
+          "tag": "mg_a65_L_mid_r10",
+          "J_true_joint_norm": 0.002390851299062134,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.010089272639061607
+        },
+        {
+          "tag": "mg_a65_R_mid_r6",
+          "J_true_joint_norm": 0.0018742499323589838,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.007902571791943185
+        },
+        {
+          "tag": "mg_a65_R_mid_r8",
+          "J_true_joint_norm": 0.0029910577924074,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.007822756618461194
+        },
+        {
+          "tag": "mg_a65_R_mid_r10",
+          "J_true_joint_norm": 0.004416028550118202,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.00821849710872182
+        },
+        {
+          "tag": "mg_a45_L_early_r8",
+          "J_true_joint_norm": 0.0010721842950095174,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.007430429781128596
+        },
+        {
+          "tag": "mg_a45_L_late_r8",
+          "J_true_joint_norm": 0.01052328441040114,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.008298041629481633
+        },
+        {
+          "tag": "mg_s_45_m45",
+          "J_true_joint_norm": 0.001013642329760214,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.005762769618711306
+        },
+        {
+          "tag": "mg_s_65_m45",
+          "J_true_joint_norm": 0.000656625374592456,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.00854535683752952
+        },
+        {
+          "tag": "mg_c_30_30",
+          "J_true_joint_norm": 0.0014170485269676724,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.008261565115174231
+        },
+        {
+          "tag": "mg_s_50_m60",
+          "J_true_joint_norm": 0.0009884038429403374,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.0063724961310351255
+        },
+        {
+          "tag": "mg_extrap_a85_L",
+          "J_true_joint_norm": 0.0009605891799195907,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.00803507731210224
+        },
+        {
+          "tag": "mg_extrap_triplebend",
+          "J_true_joint_norm": 0.0029762197831610625,
+          "J_pred_blind_joint_norm": 0.003784010440321673,
+          "J_pred_full_joint_norm": 0.007338110047415301
+        }
+      ],
+      "true_norm_std_over_geometries": 0.003453047864948097,
+      "blind_pred_norm_std_over_geometries": 0.0,
+      "full_pred_norm_std_over_geometries": 0.0012514414224761602,
+      "true_vs_full_pred_correlation": 0.25966629290295173
+    },
+    {
+      "suffix": "expanded_0_0001",
+      "n_geometries": 26,
+      "rows": [
+        {
+          "tag": "mg_a25_L_mid_r6",
+          "J_true_joint_norm": 0.00023921595433745773,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.009418834212077851
+        },
+        {
+          "tag": "mg_a25_L_mid_r8",
+          "J_true_joint_norm": 0.0002392177403783858,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.008905725027613946
+        },
+        {
+          "tag": "mg_a25_L_mid_r10",
+          "J_true_joint_norm": 0.00023921625151216347,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.008898161858362374
+        },
+        {
+          "tag": "mg_a25_R_mid_r6",
+          "J_true_joint_norm": 0.00023921595433745773,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.010717214891612932
+        },
+        {
+          "tag": "mg_a25_R_mid_r8",
+          "J_true_joint_norm": 0.0002392177403783858,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.010047013841665653
+        },
+        {
+          "tag": "mg_a25_R_mid_r10",
+          "J_true_joint_norm": 0.00023921625151216347,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.010070342760568531
+        },
+        {
+          "tag": "mg_a45_L_mid_r6",
+          "J_true_joint_norm": 0.00023921256732810668,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.006905172052627118
+        },
+        {
+          "tag": "mg_a45_L_mid_r8",
+          "J_true_joint_norm": 0.0002392177403783858,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.007187417946942655
+        },
+        {
+          "tag": "mg_a45_L_mid_r10",
+          "J_true_joint_norm": 0.0002392133558912458,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.008145886210939035
+        },
+        {
+          "tag": "mg_a45_R_mid_r6",
+          "J_true_joint_norm": 0.00023921256732810668,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.011288384684568255
+        },
+        {
+          "tag": "mg_a45_R_mid_r8",
+          "J_true_joint_norm": 0.0002392177403783858,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.011144982559070264
+        },
+        {
+          "tag": "mg_a45_R_mid_r10",
+          "J_true_joint_norm": 0.0002392133558912458,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.010809449595037173
+        },
+        {
+          "tag": "mg_a65_L_mid_r6",
+          "J_true_joint_norm": 0.00023921595433745773,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.005450294073277409
+        },
+        {
+          "tag": "mg_a65_L_mid_r8",
+          "J_true_joint_norm": 0.0002392177403783858,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.008222445730068632
+        },
+        {
+          "tag": "mg_a65_L_mid_r10",
+          "J_true_joint_norm": 0.00023921625151216347,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.009577363315004236
+        },
+        {
+          "tag": "mg_a65_R_mid_r6",
+          "J_true_joint_norm": 0.00023921595433745773,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.00838453111029446
+        },
+        {
+          "tag": "mg_a65_R_mid_r8",
+          "J_true_joint_norm": 0.0002392177403783858,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.008739259241412093
+        },
+        {
+          "tag": "mg_a65_R_mid_r10",
+          "J_true_joint_norm": 0.00023921625151216347,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.008579059557354933
+        },
+        {
+          "tag": "mg_a45_L_early_r8",
+          "J_true_joint_norm": 0.0002392177403783858,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.007142886868809368
+        },
+        {
+          "tag": "mg_a45_L_late_r8",
+          "J_true_joint_norm": 0.0002392177403783858,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.009081166625522061
+        },
+        {
+          "tag": "mg_s_45_m45",
+          "J_true_joint_norm": 0.0002392177403783858,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.006256641644229773
+        },
+        {
+          "tag": "mg_s_65_m45",
+          "J_true_joint_norm": 0.0002392177403783858,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.009470891886607333
+        },
+        {
+          "tag": "mg_c_30_30",
+          "J_true_joint_norm": 0.0002392177403783858,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.007372568123966092
+        },
+        {
+          "tag": "mg_s_50_m60",
+          "J_true_joint_norm": 0.0002392177403783858,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.006520298597250832
+        },
+        {
+          "tag": "mg_extrap_a85_L",
+          "J_true_joint_norm": 0.0002392177403783858,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.004934752044918135
+        },
+        {
+          "tag": "mg_extrap_triplebend",
+          "J_true_joint_norm": 0.0002392137194453285,
+          "J_pred_blind_joint_norm": 0.0023595454006959298,
+          "J_pred_full_joint_norm": 0.006213226036294994
+        }
+      ],
+      "true_norm_std_over_geometries": 1.7460074681339735e-09,
+      "blind_pred_norm_std_over_geometries": 0.0,
+      "full_pred_norm_std_over_geometries": 0.0017237183371854262,
+      "true_vs_full_pred_correlation": -0.15675279061567393
+    },
+    {
+      "suffix": "expanded_0_0003",
+      "n_geometries": 26,
+      "rows": [
+        {
+          "tag": "mg_a25_L_mid_r6",
+          "J_true_joint_norm": 0.034481937602234544,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.015487179225268164
+        },
+        {
+          "tag": "mg_a25_L_mid_r8",
+          "J_true_joint_norm": 0.049447179921291974,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.017064501259438966
+        },
+        {
+          "tag": "mg_a25_L_mid_r10",
+          "J_true_joint_norm": 0.06483953080876743,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.017775106427038896
+        },
+        {
+          "tag": "mg_a25_R_mid_r6",
+          "J_true_joint_norm": 0.00489671590130164,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.014114881397255152
+        },
+        {
+          "tag": "mg_a25_R_mid_r8",
+          "J_true_joint_norm": 0.007028678709822858,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.01634009985135688
+        },
+        {
+          "tag": "mg_a25_R_mid_r10",
+          "J_true_joint_norm": 0.009140083942682677,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.01718123025601192
+        },
+        {
+          "tag": "mg_a45_L_mid_r6",
+          "J_true_joint_norm": 0.010767251513101305,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.01531682124124868
+        },
+        {
+          "tag": "mg_a45_L_mid_r8",
+          "J_true_joint_norm": 0.014551697233661873,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.016540623555668887
+        },
+        {
+          "tag": "mg_a45_L_mid_r10",
+          "J_true_joint_norm": 0.02052936566557618,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.01732308819775268
+        },
+        {
+          "tag": "mg_a45_R_mid_r6",
+          "J_true_joint_norm": 0.002699419011387803,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.010338463289495016
+        },
+        {
+          "tag": "mg_a45_R_mid_r8",
+          "J_true_joint_norm": 0.0038313140723766244,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.014012256770344214
+        },
+        {
+          "tag": "mg_a45_R_mid_r10",
+          "J_true_joint_norm": 0.006112987957893674,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.016457415641375536
+        },
+        {
+          "tag": "mg_a65_L_mid_r6",
+          "J_true_joint_norm": 0.009709550417385651,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.01390738411861123
+        },
+        {
+          "tag": "mg_a65_L_mid_r8",
+          "J_true_joint_norm": 0.0086814184548605,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.0147229657862628
+        },
+        {
+          "tag": "mg_a65_L_mid_r10",
+          "J_true_joint_norm": 0.008033299226101902,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.015387352376219602
+        },
+        {
+          "tag": "mg_a65_R_mid_r6",
+          "J_true_joint_norm": 0.004702156431478093,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.00813759374497671
+        },
+        {
+          "tag": "mg_a65_R_mid_r8",
+          "J_true_joint_norm": 0.003616264878068956,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.007621643717401931
+        },
+        {
+          "tag": "mg_a65_R_mid_r10",
+          "J_true_joint_norm": 0.002704754671309693,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.008030045402885818
+        },
+        {
+          "tag": "mg_a45_L_early_r8",
+          "J_true_joint_norm": 0.022797659059866734,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.014420279743701057
+        },
+        {
+          "tag": "mg_a45_L_late_r8",
+          "J_true_joint_norm": 0.020018917455223502,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.01687352106097461
+        },
+        {
+          "tag": "mg_s_45_m45",
+          "J_true_joint_norm": 0.006377361963115418,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.014444315588173688
+        },
+        {
+          "tag": "mg_s_65_m45",
+          "J_true_joint_norm": 0.006497787481042462,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.019705994612977736
+        },
+        {
+          "tag": "mg_c_30_30",
+          "J_true_joint_norm": 0.009069125265830565,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.014358371800037281
+        },
+        {
+          "tag": "mg_s_50_m60",
+          "J_true_joint_norm": 0.00381547090252463,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.017151200616832847
+        },
+        {
+          "tag": "mg_extrap_a85_L",
+          "J_true_joint_norm": 0.006925745958287439,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.01671781872800366
+        },
+        {
+          "tag": "mg_extrap_triplebend",
+          "J_true_joint_norm": 0.006525260093921124,
+          "J_pred_blind_joint_norm": 0.012658957123859562,
+          "J_pred_full_joint_norm": 0.01800189825348147
+        }
+      ],
+      "true_norm_std_over_geometries": 0.014700187708106197,
+      "blind_pred_norm_std_over_geometries": 0.0,
+      "full_pred_norm_std_over_geometries": 0.003081090094611627,
+      "true_vs_full_pred_correlation": 0.3581406779777543
+    },
+    {
+      "suffix": "expanded_0_0004",
+      "n_geometries": 26,
+      "rows": [
+        {
+          "tag": "mg_a25_L_mid_r6",
+          "J_true_joint_norm": 0.015854212189858382,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.01556148134627545
+        },
+        {
+          "tag": "mg_a25_L_mid_r8",
+          "J_true_joint_norm": 0.021887226977804323,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.017677565679615617
+        },
+        {
+          "tag": "mg_a25_L_mid_r10",
+          "J_true_joint_norm": 0.027971555786201842,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.019225351923462978
+        },
+        {
+          "tag": "mg_a25_R_mid_r6",
+          "J_true_joint_norm": 0.017047455584200687,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.015311972200607994
+        },
+        {
+          "tag": "mg_a25_R_mid_r8",
+          "J_true_joint_norm": 0.023595603850408722,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.01648757807428882
+        },
+        {
+          "tag": "mg_a25_R_mid_r10",
+          "J_true_joint_norm": 0.0301008219336205,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.017735769827619277
+        },
+        {
+          "tag": "mg_a45_L_mid_r6",
+          "J_true_joint_norm": 0.01652214591118897,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.014392691453163667
+        },
+        {
+          "tag": "mg_a45_L_mid_r8",
+          "J_true_joint_norm": 0.02270023075618254,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.015109907548922528
+        },
+        {
+          "tag": "mg_a45_L_mid_r10",
+          "J_true_joint_norm": 0.028815289882278713,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.015467314936090253
+        },
+        {
+          "tag": "mg_a45_R_mid_r6",
+          "J_true_joint_norm": 0.018219404263830744,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.015350267027853692
+        },
+        {
+          "tag": "mg_a45_R_mid_r8",
+          "J_true_joint_norm": 0.025265020279271626,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.015485790254847882
+        },
+        {
+          "tag": "mg_a45_R_mid_r10",
+          "J_true_joint_norm": 0.030616914570294602,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.016356318573971965
+        },
+        {
+          "tag": "mg_a65_L_mid_r6",
+          "J_true_joint_norm": 0.01775763239529278,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.013529214428654523
+        },
+        {
+          "tag": "mg_a65_L_mid_r8",
+          "J_true_joint_norm": 0.026375399972291384,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.01417885719352216
+        },
+        {
+          "tag": "mg_a65_L_mid_r10",
+          "J_true_joint_norm": 0.03267546073962299,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.01578549078733886
+        },
+        {
+          "tag": "mg_a65_R_mid_r6",
+          "J_true_joint_norm": 0.01962373482628455,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.022125883992271903
+        },
+        {
+          "tag": "mg_a65_R_mid_r8",
+          "J_true_joint_norm": 0.02728997575971858,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.020347733152114585
+        },
+        {
+          "tag": "mg_a65_R_mid_r10",
+          "J_true_joint_norm": 0.03383651333489651,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.019662164248226262
+        },
+        {
+          "tag": "mg_a45_L_early_r8",
+          "J_true_joint_norm": 0.03894972706212188,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.01574457553856689
+        },
+        {
+          "tag": "mg_a45_L_late_r8",
+          "J_true_joint_norm": 0.022231282389990066,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.01733711262010832
+        },
+        {
+          "tag": "mg_s_45_m45",
+          "J_true_joint_norm": 0.0404802230554226,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.016777670060128022
+        },
+        {
+          "tag": "mg_s_65_m45",
+          "J_true_joint_norm": 0.044125890323454604,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.023085382896616866
+        },
+        {
+          "tag": "mg_c_30_30",
+          "J_true_joint_norm": 0.031767135969424536,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.015098315800689113
+        },
+        {
+          "tag": "mg_s_50_m60",
+          "J_true_joint_norm": 0.043566878708677065,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.021926892121841277
+        },
+        {
+          "tag": "mg_extrap_a85_L",
+          "J_true_joint_norm": 0.029368086241917994,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.01970724288114412
+        },
+        {
+          "tag": "mg_extrap_triplebend",
+          "J_true_joint_norm": 0.023056508794776883,
+          "J_pred_blind_joint_norm": 0.022278740675270064,
+          "J_pred_full_joint_norm": 0.02279393322939793
+        }
+      ],
+      "true_norm_std_over_geometries": 0.008019685265079094,
+      "blind_pred_norm_std_over_geometries": 3.469446951953614e-18,
+      "full_pred_norm_std_over_geometries": 0.002765457196358204,
+      "true_vs_full_pred_correlation": 0.3971448388708304
+    }
+  ]
+}

@@ -1,0 +1,449 @@
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][13:09:35.924][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][13:09:35.924][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][13:09:35.925][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][13:09:35.926][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][13:09:35.926][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+[UR-IK DEBUG][13:09:37.584][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][13:09:37.584][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][13:09:37.585][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][13:09:37.587][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][13:09:37.587][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[vessel-context] insertion_max_m overridden to 200.0 mm (library default 50.0 mm) -- controller_pack rebuilt with the real lumen wired in (jacobian_mode='fast').
+[vessel-context] real lumen wired into bundle.models['contact'] (60 samples, radius 6.44-10.20 mm). plant model = 'contact', jacobian model = 'contact' (both see the real wall iff they are 'contact').
+[evaluate_contact_surrogate] wrote report to proper_research/learning/runs/contact_surrogate_v1/evaluation_report.json
+{
+  "n_test_total": 150,
+  "n_excluded_near_singular_ground_truth": 7,
+  "near_singular_note": "7 test samples have a near-zero TRUE Jacobian (full-matrix norm < 0.01) -- a basic robot/beam kinematic-singularity artifact of random 'expanded' sampling, not contact-specific. Relative error is ill-defined there (any model's prediction error, divided by a near-zero true norm, blows up to a meaningless value regardless of model quality); excluded from every relative-error number below, never silently blended in.",
+  "insertion_depth_bin_counts": {
+    "deep_gt70mm": 61,
+    "mid_45_70mm": 48,
+    "shallow_lt45mm": 34
+  },
+  "gap_min_bin_counts": {
+    "free_far": 48,
+    "near_wall": 63,
+    "soft_contact_active": 32
+  },
+  "full_model": {
+    "overall": {
+      "n": 143,
+      "mean": 0.26053922078361635,
+      "median": 0.18679713922812693,
+      "p90": 0.4955511323028284,
+      "max": 1.1141488584530261
+    },
+    "joint_columns": {
+      "n": 143,
+      "mean": 2.8016079364770246,
+      "median": 0.23315500722586907,
+      "p90": 5.469860490029643,
+      "max": 73.89827894732997
+    },
+    "insertion_column": {
+      "n": 143,
+      "mean": 0.2551331790272205,
+      "median": 0.18379760944647755,
+      "p90": 0.47955480672553247,
+      "max": 1.0959986100811931
+    },
+    "wrong_direction_fraction": 0.13486513486513488,
+    "by_region": {
+      "expanded": {
+        "n": 49,
+        "mean": 0.34542478148576117,
+        "median": 0.26410710242516294,
+        "p90": 0.5903024232125014,
+        "max": 1.1141488584530261
+      },
+      "real_trajectory": {
+        "n": 94,
+        "mean": 0.21629036467292387,
+        "median": 0.1556777864860422,
+        "p90": 0.44384949790162065,
+        "max": 0.9976307848731916
+      }
+    },
+    "by_insertion_depth": {
+      "deep_gt70mm": {
+        "n": 61,
+        "mean": 0.30191284490013004,
+        "median": 0.1920643692085012,
+        "p90": 0.5675176771113727,
+        "max": 1.1141488584530261
+      },
+      "mid_45_70mm": {
+        "n": 48,
+        "mean": 0.23986759138758015,
+        "median": 0.22720111298715462,
+        "p90": 0.4568033173381185,
+        "max": 0.5585189169429489
+      },
+      "shallow_lt45mm": {
+        "n": 34,
+        "mean": 0.21549354842780485,
+        "median": 0.14940360348238596,
+        "p90": 0.4666127033372371,
+        "max": 0.7489211848692875
+      }
+    },
+    "by_gap_min_regime": {
+      "free_far": {
+        "n": 48,
+        "mean": 0.20214370516015903,
+        "median": 0.14056209746626985,
+        "p90": 0.4717579969380188,
+        "max": 0.7489211848692875
+      },
+      "near_wall": {
+        "n": 63,
+        "mean": 0.24565831494514284,
+        "median": 0.23664706478356717,
+        "p90": 0.4436944791415073,
+        "max": 0.5675176771113727
+      },
+      "soft_contact_active": {
+        "n": 32,
+        "mean": 0.37742927758829736,
+        "median": 0.19410991875443973,
+        "p90": 0.9954289856335347,
+        "max": 1.1141488584530261
+      }
+    },
+    "fd_trusted_subset": {
+      "n": 6,
+      "mean": 0.22085132436316934,
+      "median": 0.19904630507706725,
+      "p90": 0.3508598574354508,
+      "max": 0.39436416657885676
+    },
+    "mean_predict_wall_s_per_sample": 3.571828206380208e-05
+  },
+  "cheap_contact_model": {
+    "overall": {
+      "n": 143,
+      "mean": 0.4774118773337005,
+      "median": 0.23829400122203398,
+      "p90": 0.8542184725986139,
+      "max": 10.642421434976875
+    },
+    "joint_columns": {
+      "n": 143,
+      "mean": 3.7831304026519503,
+      "median": 0.19569008788165726,
+      "p90": 10.940816063916943,
+      "max": 92.32468738627466
+    },
+    "insertion_column": {
+      "n": 143,
+      "mean": 0.47297943671637954,
+      "median": 0.2257784565759078,
+      "p90": 0.8536147791201286,
+      "max": 10.638360278209069
+    },
+    "wrong_direction_fraction": 0.1068931068931069,
+    "by_region": {
+      "expanded": {
+        "n": 49,
+        "mean": 1.0472213572383822,
+        "median": 0.607579030199107,
+        "p90": 1.2560055988362102,
+        "max": 10.642421434976875
+      },
+      "real_trajectory": {
+        "n": 94,
+        "mean": 0.18038353142594082,
+        "median": 0.12146030607496032,
+        "p90": 0.39483336743556674,
+        "max": 0.7413009532446045
+      }
+    },
+    "by_insertion_depth": {
+      "deep_gt70mm": {
+        "n": 61,
+        "mean": 0.7038639645035075,
+        "median": 0.32988893481009046,
+        "p90": 0.8753102602423283,
+        "max": 10.642421434976875
+      },
+      "mid_45_70mm": {
+        "n": 48,
+        "mean": 0.26554135443018007,
+        "median": 0.14354373538386217,
+        "p90": 0.5984660887119992,
+        "max": 1.354107563419167
+      },
+      "shallow_lt45mm": {
+        "n": 34,
+        "mean": 0.370241517981075,
+        "median": 0.15493288085995457,
+        "p90": 1.0202861366868956,
+        "max": 1.150384444690623
+      }
+    },
+    "by_gap_min_regime": {
+      "free_far": {
+        "n": 48,
+        "mean": 0.35985242786423033,
+        "median": 0.15493288085995457,
+        "p90": 1.051506057569137,
+        "max": 1.354107563419167
+      },
+      "near_wall": {
+        "n": 63,
+        "mean": 0.27711349900190974,
+        "median": 0.21060091797161481,
+        "p90": 0.6089810666239026,
+        "max": 0.9230536580713107
+      },
+      "soft_contact_active": {
+        "n": 32,
+        "mean": 1.0480884838786186,
+        "median": 0.35905523755601826,
+        "p90": 1.244575279063665,
+        "max": 10.642421434976875
+      }
+    },
+    "fd_trusted_subset": {
+      "n": 6,
+      "mean": 0.19160170856182335,
+      "median": 0.14931141399181286,
+      "p90": 0.376049857546365,
+      "max": 0.4862266326833057
+    },
+    "mean_predict_wall_s_per_sample": 1.419385274251302e-06
+  },
+  "no_contact_model_on_contact_data_model": {
+    "overall": {
+      "n": 143,
+      "mean": 0.6567071215925385,
+      "median": 0.33188079097985607,
+      "p90": 1.3735422721984238,
+      "max": 12.031139552943456
+    },
+    "joint_columns": {
+      "n": 143,
+      "mean": 5.976960654207241,
+      "median": 0.5990499722806535,
+      "p90": 18.807616328951006,
+      "max": 134.73979543963813
+    },
+    "insertion_column": {
+      "n": 143,
+      "mean": 0.6380361602926303,
+      "median": 0.30935657157518764,
+      "p90": 1.3708716378999428,
+      "max": 11.927952150423586
+    },
+    "wrong_direction_fraction": 0.0899100899100899,
+    "by_region": {
+      "expanded": {
+        "n": 49,
+        "mean": 1.3743249354061862,
+        "median": 1.1270498904797177,
+        "p90": 1.6019118119017937,
+        "max": 12.031139552943456
+      },
+      "real_trajectory": {
+        "n": 94,
+        "mean": 0.28262975056201994,
+        "median": 0.25412706032428,
+        "p90": 0.5426489676766829,
+        "max": 0.8579021472808432
+      }
+    },
+    "by_insertion_depth": {
+      "deep_gt70mm": {
+        "n": 61,
+        "mean": 1.2013707566689038,
+        "median": 0.7516054311599034,
+        "p90": 1.55535805045396,
+        "max": 12.031139552943456
+      },
+      "mid_45_70mm": {
+        "n": 48,
+        "mean": 0.2868710623628056,
+        "median": 0.2142574997039841,
+        "p90": 0.6944828600269415,
+        "max": 1.0195136773897184
+      },
+      "shallow_lt45mm": {
+        "n": 34,
+        "mean": 0.20163797757397595,
+        "median": 0.19412947263860048,
+        "p90": 0.3105402065900048,
+        "max": 0.6373042764068266
+      }
+    },
+    "by_gap_min_regime": {
+      "free_far": {
+        "n": 48,
+        "mean": 0.19397276335021219,
+        "median": 0.1641523772270625,
+        "p90": 0.30055667819266935,
+        "max": 0.7546191484638842
+      },
+      "near_wall": {
+        "n": 63,
+        "mean": 0.6224708326487524,
+        "median": 0.42842636277284674,
+        "p90": 1.4074657979332703,
+        "max": 1.7926441297714064
+      },
+      "soft_contact_active": {
+        "n": 32,
+        "mean": 1.418211352814106,
+        "median": 0.6905256703689505,
+        "p90": 1.551712034929077,
+        "max": 12.031139552943456
+      }
+    },
+    "fd_trusted_subset": {
+      "n": 6,
+      "mean": 0.5291939724881032,
+      "median": 0.21527420665304814,
+      "p90": 1.2956818128086751,
+      "max": 1.4652763596845202
+    },
+    "mean_predict_wall_s_per_sample": 1.6196568806966145e-06
+  },
+  "frozen_baseline": {
+    "overall": {
+      "n": 143,
+      "mean": 0.9139971048678246,
+      "median": 0.7981007610437384,
+      "p90": 1.4756875966168281,
+      "max": 10.567505934657605
+    },
+    "by_insertion_depth": {
+      "deep_gt70mm": {
+        "n": 61,
+        "mean": 1.5509559815858853,
+        "median": 1.299256033197199,
+        "p90": 1.5547176799516804,
+        "max": 10.567505934657605
+      },
+      "mid_45_70mm": {
+        "n": 48,
+        "mean": 0.5329496513889163,
+        "median": 0.5009904457710853,
+        "p90": 1.0236020396978558,
+        "max": 1.1514439444950093
+      },
+      "shallow_lt45mm": {
+        "n": 34,
+        "mean": 0.30916728978505614,
+        "median": 0.22865270900543289,
+        "p90": 0.573257723433558,
+        "max": 0.656070486078457
+      }
+    }
+  },
+  "scheduled_baseline": {
+    "trajectory_id": "real_2_vessel_contact_condition_A_np3_20261124T223440Z",
+    "n": 94,
+    "mean": 0.13660363552164662,
+    "median": 0.08562700979465243,
+    "p90": 0.34601294555449863,
+    "max": 0.7506838337364787
+  },
+  "displacement_error": {
+    "full": {
+      "one_step": {
+        "scale_name": "1_step",
+        "n_valid_trials": 429,
+        "n_total_trials": 429,
+        "abs_error_mm": {
+          "mean": 0.9975109018301072,
+          "median": 0.7542756484137624,
+          "p90": 2.275651036947852,
+          "max": 4.482140916375544
+        },
+        "relative_error": {
+          "mean": 2.1183323287256055,
+          "median": 1.8587239340193944,
+          "p90": 3.1062365686424824
+        },
+        "true_displacement_mm": {
+          "mean": 0.610116881902104,
+          "median": 0.4652551905101052
+        }
+      },
+      "horizon_15": {
+        "scale_name": "15_steps",
+        "n_valid_trials": 429,
+        "n_total_trials": 429,
+        "abs_error_mm": {
+          "mean": 12.19782837086819,
+          "median": 10.450725619005746,
+          "p90": 24.947976719871683,
+          "max": 44.661522145860786
+        },
+        "relative_error": {
+          "mean": 2.902683332958071,
+          "median": 2.250850632788519,
+          "p90": 4.482015688776746
+        },
+        "true_displacement_mm": {
+          "mean": 5.2301510883271405,
+          "median": 4.643540691110957
+        }
+      }
+    },
+    "cheap_contact": {
+      "one_step": {
+        "scale_name": "1_step",
+        "n_valid_trials": 429,
+        "n_total_trials": 429,
+        "abs_error_mm": {
+          "mean": 1.0113593417257332,
+          "median": 0.759235757553272,
+          "p90": 2.2256019808088614,
+          "max": 4.361339609872462
+        },
+        "relative_error": {
+          "mean": 2.6892669381882532,
+          "median": 1.8509125797555859,
+          "p90": 4.182750045415044
+        },
+        "true_displacement_mm": {
+          "mean": 0.610116881902104,
+          "median": 0.4652551905101052
+        }
+      },
+      "horizon_15": {
+        "scale_name": "15_steps",
+        "n_valid_trials": 429,
+        "n_total_trials": 429,
+        "abs_error_mm": {
+          "mean": 12.276232540672034,
+          "median": 10.622599273485951,
+          "p90": 24.149771745180757,
+          "max": 42.90466249314619
+        },
+        "relative_error": {
+          "mean": 3.2785449733445167,
+          "median": 2.282791935170381,
+          "p90": 5.307687455220543
+        },
+        "true_displacement_mm": {
+          "mean": 5.2301510883271405,
+          "median": 4.643540691110957
+        }
+      }
+    }
+  }
+}

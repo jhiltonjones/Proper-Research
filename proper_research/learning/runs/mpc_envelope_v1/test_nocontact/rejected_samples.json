@@ -1,0 +1,69 @@
+[
+  {
+    "trajectory_id": "real_5_vessel_nocontact_condition_A_20261124T220044Z",
+    "step_index": 39,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_5_vessel_nocontact_condition_A_20261124T220044Z",
+    "step_index": 42,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_5_vessel_nocontact_condition_A_20261124T220044Z",
+    "step_index": 48,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_5_vessel_nocontact_condition_A_20261124T220044Z",
+    "step_index": 49,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_5_vessel_nocontact_condition_A_20261124T220044Z",
+    "step_index": 51,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_5_vessel_nocontact_condition_A_20261124T220044Z",
+    "step_index": 52,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_5_vessel_nocontact_condition_A_20261124T220044Z",
+    "step_index": 58,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_501_0009",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_501_0073",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_501_0081",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_501_0091",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_501_0118",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_501_0155",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_501_0156",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_501_0205",
+    "reason": "magnet_exclusion"
+  }
+]

@@ -1,0 +1,335 @@
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][21:20:03.491][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][21:20:03.492][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][21:20:03.492][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][21:20:03.494][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][21:20:03.494][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[UR-IK DEBUG][21:20:04.797][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][21:20:04.798][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][21:20:04.798][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][21:20:04.800][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][21:20:04.800][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[vessel-context] insertion_max_m overridden to 130.0 mm (library default 50.0 mm) -- controller_pack rebuilt with the real lumen wired in (jacobian_mode='fast').
+[vessel-context] real lumen wired into bundle.models['contact'] (60 samples, radius 6.44-10.20 mm). plant model = 'no_contact', jacobian model = 'no_contact' (both see the real wall iff they are 'contact').
+[offline_mpc_comparison] loaded reference: 450 samples
+[offline_mpc_comparison] precomputing ground_truth Jacobian schedule over 450 samples...
+[offline_mpc_comparison] running ground_truth closed-loop simulation (450 steps)...
+[BEAM OUTPUT MPC] sample=1/450 reference=1/449 status=solved solve=1.642 ms beam=2.4334 mm residual=2.6495 mm joint_error=0.2043 deg
+[BEAM OUTPUT MPC] sample=25/450 reference=25/449 status=solved solve=1.152 ms beam=3.7401 mm residual=4.6896 mm joint_error=0.1193 deg
+[BEAM OUTPUT MPC] sample=50/450 reference=50/449 status=solved solve=1.160 ms beam=3.1067 mm residual=3.9252 mm joint_error=0.0176 deg
+[BEAM OUTPUT MPC] sample=75/450 reference=75/449 status=solved solve=0.890 ms beam=2.4900 mm residual=3.1456 mm joint_error=0.0050 deg
+[BEAM OUTPUT MPC] sample=100/450 reference=100/449 status=solved solve=0.575 ms beam=2.1401 mm residual=2.6915 mm joint_error=0.0021 deg
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+P[BEAM OUTPUT MPC] sample=125/450 reference=125/449 status=solved solve=0.576 ms beam=1.9686 mm residual=2.4701 mm joint_error=0.0022 deg
+[BEAM OUTPUT MPC] sample=150/450 reference=150/449 status=solved solve=1.181 ms beam=1.8342 mm residual=2.3013 mm joint_error=0.0051 deg
+[BEAM OUTPUT MPC] sample=175/450 reference=175/449 status=solved solve=1.162 ms beam=1.6750 mm residual=2.0939 mm joint_error=0.0165 deg
+[BEAM OUTPUT MPC] sample=200/450 reference=200/449 status=solved solve=1.165 ms beam=1.5325 mm residual=1.9122 mm joint_error=0.0178 deg
+[BEAM OUTPUT MPC] sample=225/450 reference=225/449 status=solved solve=1.167 ms beam=1.4148 mm residual=1.7525 mm joint_error=0.0496 deg
+[BEAM OUTPUT MPC] sample=250/450 reference=250/449 status=solved solve=1.185 ms beam=1.4642 mm residual=1.8057 mm joint_error=0.1075 deg
+[BEAM OUTPUT MPC] sample=275/450 reference=275/449 status=solved solve=1.483 ms beam=1.4255 mm residual=1.8245 mm joint_error=0.1782 deg
+[BEAM OUTPUT MPC] sample=300/450 reference=300/449 status=solved solve=1.163 ms beam=1.4011 mm residual=1.8280 mm joint_error=0.2593 deg
+[BEAM OUTPUT MPC] sample=325/450 reference=325/449 status=solved solve=1.147 ms beam=1.5310 mm residual=2.1038 mm joint_error=0.4035 deg
+[BEAM OUTPUT MPC] sample=350/450 reference=350/449 status=solved solve=1.410 ms beam=1.3843 mm residual=2.1627 mm joint_error=0.4944 deg
+[BEAM OUTPUT MPC] sample=375/450 reference=375/449 status=solved solve=1.169 ms beam=1.2489 mm residual=2.1104 mm joint_error=0.5128 deg
+[BEAM OUTPUT MPC] sample=400/450 reference=400/449 status=solved solve=1.491 ms beam=1.1585 mm residual=1.9973 mm joint_error=0.4832 deg
+[BEAM OUTPUT MPC] sample=425/450 reference=425/449 status=solved solve=1.169 ms beam=0.9651 mm residual=1.8956 mm joint_error=0.4994 deg
+[BEAM OUTPUT MPC] sample=450/450 reference=449/449 status=solved solve=1.946 ms beam=1.0740 mm residual=2.1634 mm joint_error=0.5421 deg
+[offline_mpc_comparison] ground_truth: {"success": false, "completed_requested_steps": true, "all_qp_solved": true, "nonlinear_beam_evaluation_performed": true, "all_beam_samples_feasible": false, "terminal_tracking_satisfied": false, "terminal_rate_near_zero": false, "stopped_reason": "completed", "reference_source": "plans/vessel_NEW_2026-11-24_nocontact_checkpointed_trunc_matched103/time_parameterized_configuration_path/time_paramet
+[offline_mpc_comparison] precomputing learned_full Jacobian schedule over 450 samples...
+[offline_mpc_comparison] running learned_full closed-loop simulation (450 steps)...
+[BEAM OUTPUT MPC] sample=1/450 reference=1/449 status=solved solve=1.803 ms beam=2.4449 mm residual=2.6495 mm joint_error=0.1987 deg
+[BEAM OUTPUT MPC] sample=25/450 reference=25/449 status=solved solve=1.127 ms beam=3.8454 mm residual=6.5896 mm joint_error=1.1401 deg
+[BEAM OUTPUT MPC] sample=50/450 reference=50/449 status=solved solve=1.128 ms beam=3.1973 mm residual=4.7005 mm joint_error=0.6662 deg
+[BEAM OUTPUT MPC] sample=75/450 reference=75/449 status=solved solve=1.135 ms beam=2.5101 mm residual=3.4904 mm joint_error=0.3940 deg
+[BEAM OUTPUT MPC] sample=100/450 reference=100/449 status=solved solve=1.132 ms beam=2.1142 mm residual=2.9072 mm joint_error=0.2578 deg
+[BEAM OUTPUT MPC] sample=125/450 reference=125/449 status=solved solve=1.442 ms beam=1.9687 mm residual=2.8124 mm joint_error=0.3555 deg
+olishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Po[BEAM OUTPUT MPC] sample=150/450 reference=150/449 status=solved solve=0.921 ms beam=1.8126 mm residual=2.4236 mm joint_error=0.2036 deg
+[BEAM OUTPUT MPC] sample=175/450 reference=175/449 status=solved solve=0.815 ms beam=1.6555 mm residual=2.1482 mm joint_error=0.0815 deg
+[BEAM OUTPUT MPC] sample=200/450 reference=200/449 status=solved solve=1.138 ms beam=1.5350 mm residual=2.0174 mm joint_error=0.2423 deg
+[BEAM OUTPUT MPC] sample=225/450 reference=225/449 status=solved solve=0.827 ms beam=1.4109 mm residual=1.7662 mm joint_error=0.0417 deg
+[BEAM OUTPUT MPC] sample=250/450 reference=250/449 status=solved solve=0.853 ms beam=1.4383 mm residual=1.8710 mm joint_error=0.1939 deg
+[BEAM OUTPUT MPC] sample=275/450 reference=275/449 status=solved solve=1.493 ms beam=1.3726 mm residual=2.0236 mm joint_error=0.3193 deg
+[BEAM OUTPUT MPC] sample=300/450 reference=300/449 status=solved solve=1.171 ms beam=1.3413 mm residual=1.9803 mm joint_error=0.4256 deg
+[BEAM OUTPUT MPC] sample=325/450 reference=325/449 status=solved solve=1.184 ms beam=1.4356 mm residual=2.3025 mm joint_error=0.5931 deg
+[BEAM OUTPUT MPC] sample=350/450 reference=350/449 status=solved solve=1.477 ms beam=1.3753 mm residual=2.2056 mm joint_error=0.5590 deg
+[BEAM OUTPUT MPC] sample=375/450 reference=375/449 status=solved solve=1.209 ms beam=1.3423 mm residual=1.9560 mm joint_error=0.4638 deg
+[BEAM OUTPUT MPC] sample=400/450 reference=400/449 status=solved solve=1.499 ms beam=1.1984 mm residual=1.9077 mm joint_error=0.5000 deg
+[BEAM OUTPUT MPC] sample=425/450 reference=425/449 status=solved solve=1.171 ms beam=1.0913 mm residual=1.8102 mm joint_error=0.4282 deg
+[BEAM OUTPUT MPC] sample=450/450 reference=449/449 status=solved solve=2.373 ms beam=1.2900 mm residual=1.8968 mm joint_error=0.4789 deg
+[offline_mpc_comparison] learned_full: {"success": false, "completed_requested_steps": true, "all_qp_solved": true, "nonlinear_beam_evaluation_performed": true, "all_beam_samples_feasible": false, "terminal_tracking_satisfied": false, "terminal_rate_near_zero": false, "stopped_reason": "completed", "reference_source": "plans/vessel_NEW_2026-11-24_nocontact_checkpointed_trunc_matched103/time_parameterized_configuration_path/time_paramet
+[offline_mpc_comparison] precomputing learned_cheap Jacobian schedule over 450 samples...
+[offline_mpc_comparison] running learned_cheap closed-loop simulation (450 steps)...
+[BEAM OUTPUT MPC] sample=1/450 reference=1/449 status=solved solve=1.803 ms beam=2.4054 mm residual=2.6495 mm joint_error=0.2247 deg
+[BEAM OUTPUT MPC] sample=25/450 reference=25/449 status=solved solve=1.554 ms beam=3.8609 mm residual=4.7702 mm joint_error=0.5305 deg
+[BEAM OUTPUT MPC] sample=50/450 reference=50/449 status=solved solve=0.822 ms beam=3.1760 mm residual=4.0379 mm joint_error=0.5144 deg
+[BEAM OUTPUT MPC] sample=75/450 reference=75/449 status=solved solve=0.570 ms beam=2.5334 mm residual=3.2176 mm joint_error=0.2841 deg
+lishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Pol[BEAM OUTPUT MPC] sample=100/450 reference=100/449 status=solved solve=0.572 ms beam=2.1732 mm residual=2.7420 mm joint_error=0.2338 deg
+[BEAM OUTPUT MPC] sample=125/450 reference=125/449 status=solved solve=0.618 ms beam=1.9955 mm residual=2.5109 mm joint_error=0.1962 deg
+[BEAM OUTPUT MPC] sample=150/450 reference=150/449 status=solved solve=0.795 ms beam=1.8525 mm residual=2.3286 mm joint_error=0.1533 deg
+[BEAM OUTPUT MPC] sample=175/450 reference=175/449 status=solved solve=0.830 ms beam=1.6864 mm residual=2.0939 mm joint_error=0.0605 deg
+[BEAM OUTPUT MPC] sample=200/450 reference=200/449 status=solved solve=1.066 ms beam=1.5359 mm residual=1.9128 mm joint_error=0.0483 deg
+[BEAM OUTPUT MPC] sample=225/450 reference=225/449 status=solved solve=0.834 ms beam=1.4154 mm residual=1.7544 mm joint_error=0.0604 deg
+[BEAM OUTPUT MPC] sample=250/450 reference=250/449 status=solved solve=0.858 ms beam=1.4625 mm residual=1.8132 mm joint_error=0.1029 deg
+[BEAM OUTPUT MPC] sample=275/450 reference=275/449 status=solved solve=1.457 ms beam=1.4308 mm residual=1.8261 mm joint_error=0.1963 deg
+[BEAM OUTPUT MPC] sample=300/450 reference=300/449 status=solved solve=1.180 ms beam=1.3904 mm residual=1.8637 mm joint_error=0.2946 deg
+[BEAM OUTPUT MPC] sample=325/450 reference=325/449 status=solved solve=1.270 ms beam=1.5008 mm residual=2.1705 mm joint_error=0.4167 deg
+[BEAM OUTPUT MPC] sample=350/450 reference=350/449 status=solved solve=1.482 ms beam=1.3821 mm residual=2.1696 mm joint_error=0.4614 deg
+[BEAM OUTPUT MPC] sample=375/450 reference=375/449 status=solved solve=1.182 ms beam=1.2623 mm residual=2.0886 mm joint_error=0.4988 deg
+[BEAM OUTPUT MPC] sample=400/450 reference=400/449 status=solved solve=1.487 ms beam=1.1593 mm residual=2.0105 mm joint_error=0.5220 deg
+[BEAM OUTPUT MPC] sample=425/450 reference=425/449 status=solved solve=1.136 ms beam=0.9663 mm residual=1.8999 mm joint_error=0.5462 deg
+[BEAM OUTPUT MPC] sample=450/450 reference=449/449 status=solved solve=1.944 ms beam=1.0903 mm residual=2.1427 mm joint_error=0.5527 deg
+[offline_mpc_comparison] learned_cheap: {"success": false, "completed_requested_steps": true, "all_qp_solved": true, "nonlinear_beam_evaluation_performed": true, "all_beam_samples_feasible": false, "terminal_tracking_satisfied": false, "terminal_rate_near_zero": false, "stopped_reason": "completed", "reference_source": "plans/vessel_NEW_2026-11-24_nocontact_checkpointed_trunc_matched103/time_parameterized_configuration_path/time_paramet
+[offline_mpc_comparison] wrote report to proper_research/learning/runs/mpc_surrogate_v1/offline_mpc_comparison_full.json
+ishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point
+Polishing not needed - no active set detected at optimal point

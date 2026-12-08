@@ -1,0 +1,13 @@
+{
+  "train": [
+    "mg_a45_R_mid_r8",
+    "mg_a65_L_mid_r8"
+  ],
+  "val": [
+    "mg_a45_L_mid_r6"
+  ],
+  "test": [
+    "mg_a25_L_mid_r8"
+  ],
+  "extrapolation": []
+}

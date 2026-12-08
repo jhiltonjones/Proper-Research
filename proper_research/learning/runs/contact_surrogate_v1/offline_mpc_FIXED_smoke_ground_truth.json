@@ -1,0 +1,31 @@
+{
+  "constraints_enabled": true,
+  "magnet_exclusion_radius_qp_m": 0.205,
+  "magnet_z_bounds_qp_m": [
+    -0.0766831964462781,
+    -0.002683196446278101
+  ],
+  "tcp_workspace_xyz_min_qp_m": [
+    0.28500000000000003,
+    -0.865,
+    0.185
+  ],
+  "tcp_workspace_xyz_max_qp_m": [
+    0.645,
+    -0.545,
+    0.485
+  ],
+  "ground_truth": {
+    "n_control_steps": 10,
+    "n_infeasible_ticks": 0,
+    "maximum_absolute_joint_error_deg": 1.5857991661266886,
+    "mean_absolute_joint_error_deg": 0.9944573328308021,
+    "maximum_absolute_insertion_error_mm": 1.3936965173387135,
+    "mean_absolute_insertion_error_mm": 0.687188046605861,
+    "maximum_beam_position_error_mm": 2.6494653323576527,
+    "mean_beam_position_error_mm": 1.4575737980248111,
+    "final_beam_position_error_mm": 0.7941182493613729,
+    "maximum_velocity_limit_ratio": 0.6227998102506305,
+    "maximum_acceleration_limit_ratio": 1.0000000000000002
+  }
+}

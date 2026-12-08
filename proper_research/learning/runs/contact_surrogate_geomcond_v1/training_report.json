@@ -1,0 +1,31 @@
+{
+  "pooled_n_train": 354,
+  "pooled_n_val": 88,
+  "pooled_geometry_blind_best_val_mse_standardized": 2.1713608216582734,
+  "pooled_geometry_conditioned_best_val_mse_standardized": 2.0860786080145095,
+  "per_geometry": {
+    "synthbend15deg": {
+      "n_train": 90,
+      "n_val": 22,
+      "best_val_mse_standardized": 1.317605457643679
+    },
+    "synthbend35deg": {
+      "n_train": 89,
+      "n_val": 22,
+      "best_val_mse_standardized": 6.261162108020943
+    },
+    "synthbend55deg": {
+      "n_train": 84,
+      "n_val": 20,
+      "best_val_mse_standardized": 4.186142288478305
+    },
+    "synthbend75deg": {
+      "n_train": 92,
+      "n_val": 23,
+      "best_val_mse_standardized": 1.2103299183085883
+    }
+  },
+  "hidden_dim": 64,
+  "n_epochs": 800,
+  "seed": 0
+}

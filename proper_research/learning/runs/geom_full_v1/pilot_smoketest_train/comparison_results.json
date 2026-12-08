@@ -1,0 +1,207 @@
+{
+  "split": {
+    "train": [
+      "mg_a45_R_mid_r8",
+      "mg_a65_L_mid_r8"
+    ],
+    "val": [
+      "mg_a45_L_mid_r6"
+    ],
+    "test": [
+      "mg_a25_L_mid_r8"
+    ]
+  },
+  "extrapolation_tags": [],
+  "variants": {
+    "geometry_blind": [
+      {
+        "seed": 0,
+        "best_val_loss_standardized": 0.3940791065233659,
+        "metrics": {
+          "val": {
+            "joint_rel_frobenius_median": 1.1314326891915742,
+            "insertion_rel_frobenius_median": 0.39940855254686486,
+            "wrong_direction_fraction": 0.24193548387096775,
+            "n": 9
+          },
+          "test": {
+            "joint_rel_frobenius_median": 0.9333106077404809,
+            "insertion_rel_frobenius_median": 0.34709937072658315,
+            "wrong_direction_fraction": 0.25806451612903225,
+            "n": 9
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "best_val_loss_standardized": 0.35839293147935225,
+        "metrics": {
+          "val": {
+            "joint_rel_frobenius_median": 1.0324050601648862,
+            "insertion_rel_frobenius_median": 0.36789739883293476,
+            "wrong_direction_fraction": 0.22580645161290322,
+            "n": 9
+          },
+          "test": {
+            "joint_rel_frobenius_median": 0.9375174802207817,
+            "insertion_rel_frobenius_median": 0.3236648031201071,
+            "wrong_direction_fraction": 0.20967741935483872,
+            "n": 9
+          }
+        }
+      }
+    ],
+    "geometry_2feat": [
+      {
+        "seed": 0,
+        "best_val_loss_standardized": 0.5548861442711102,
+        "metrics": {
+          "val": {
+            "joint_rel_frobenius_median": 1.0266467618853945,
+            "insertion_rel_frobenius_median": 0.377272146735575,
+            "wrong_direction_fraction": 0.3548387096774194,
+            "n": 9
+          },
+          "test": {
+            "joint_rel_frobenius_median": 0.9453490805729279,
+            "insertion_rel_frobenius_median": 0.3520681684747629,
+            "wrong_direction_fraction": 0.24193548387096775,
+            "n": 9
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "best_val_loss_standardized": 0.5113915310140347,
+        "metrics": {
+          "val": {
+            "joint_rel_frobenius_median": 1.0574939504832128,
+            "insertion_rel_frobenius_median": 0.4028847904209631,
+            "wrong_direction_fraction": 0.3387096774193548,
+            "n": 9
+          },
+          "test": {
+            "joint_rel_frobenius_median": 0.9465396798666665,
+            "insertion_rel_frobenius_median": 0.35870517571676974,
+            "wrong_direction_fraction": 0.22580645161290322,
+            "n": 9
+          }
+        }
+      }
+    ],
+    "geometry_full": [
+      {
+        "seed": 0,
+        "best_val_loss_standardized": 0.3673491328893732,
+        "metrics": {
+          "val": {
+            "joint_rel_frobenius_median": 1.0896261884635683,
+            "insertion_rel_frobenius_median": 0.401052596661186,
+            "wrong_direction_fraction": 0.2903225806451613,
+            "n": 9
+          },
+          "test": {
+            "joint_rel_frobenius_median": 0.9427315763951795,
+            "insertion_rel_frobenius_median": 0.3163859914764055,
+            "wrong_direction_fraction": 0.27419354838709675,
+            "n": 9
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "best_val_loss_standardized": 0.3571792028793807,
+        "metrics": {
+          "val": {
+            "joint_rel_frobenius_median": 0.9981035651061886,
+            "insertion_rel_frobenius_median": 0.3241294801507364,
+            "wrong_direction_fraction": 0.20967741935483872,
+            "n": 9
+          },
+          "test": {
+            "joint_rel_frobenius_median": 0.9249560929202534,
+            "insertion_rel_frobenius_median": 0.32575651554152796,
+            "wrong_direction_fraction": 0.20967741935483872,
+            "n": 9
+          }
+        }
+      }
+    ],
+    "frozen_jacobian": [
+      {
+        "seed": null,
+        "metrics": {
+          "val": {
+            "joint_rel_frobenius_median": 1.0012336814984883,
+            "insertion_rel_frobenius_median": 1.2449051900016557,
+            "wrong_direction_fraction": 0.27419354838709675,
+            "n": 9
+          },
+          "test": {
+            "joint_rel_frobenius_median": 1.0019398900024596,
+            "insertion_rel_frobenius_median": 1.2760359162724744,
+            "wrong_direction_fraction": 0.3064516129032258,
+            "n": 9
+          }
+        }
+      }
+    ],
+    "zero_jacobian": [
+      {
+        "seed": null,
+        "metrics": {
+          "val": {
+            "joint_rel_frobenius_median": 1.0,
+            "insertion_rel_frobenius_median": 1.0,
+            "wrong_direction_fraction": NaN,
+            "n": 9
+          },
+          "test": {
+            "joint_rel_frobenius_median": 1.0,
+            "insertion_rel_frobenius_median": 1.0,
+            "wrong_direction_fraction": NaN,
+            "n": 9
+          }
+        }
+      }
+    ]
+  },
+  "per_geometry": {
+    "mg_a25_L_mid_r8": {
+      "n_train_disclosed": 6,
+      "n_test_disclosed": 3,
+      "metrics": {
+        "joint_rel_frobenius_median": 66.03202088826491,
+        "insertion_rel_frobenius_median": 0.3947450271322296,
+        "wrong_direction_fraction": 0.35,
+        "n": 3
+      }
+    }
+  },
+  "displacement_probe_mm": {
+    "geometry_blind": {
+      "test": {
+        "n": 5,
+        "abs_error_mm_median": 0.04035579726965265,
+        "abs_error_mm_p90": 0.1189823600077286,
+        "relative_error_median": 0.7189108526898783
+      }
+    },
+    "geometry_2feat": {
+      "test": {
+        "n": 5,
+        "abs_error_mm_median": 0.08359757672649529,
+        "abs_error_mm_p90": 0.2786057735436428,
+        "relative_error_median": 1.122469336644468
+      }
+    },
+    "geometry_full": {
+      "test": {
+        "n": 5,
+        "abs_error_mm_median": 0.05029048729301754,
+        "abs_error_mm_p90": 0.3045789873278751,
+        "relative_error_median": 1.2350748044914108
+      }
+    }
+  }
+}

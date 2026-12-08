@@ -1,0 +1,33 @@
+{
+  "seed_preflight": {
+    "inverse_dir": "uprgrade_configuration/bends_p30_m30_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_30_-30/offline_inverse_configuration_60",
+    "nodes": 57,
+    "feasible_nodes": 57,
+    "all_nodes_flagged_feasible": true,
+    "inverse_path_complete": true,
+    "last_feasible_progress_m": 0.039999218507481615,
+    "path_total_length_m": 0.039999218507481615,
+    "maximum_position_error_m": 8.924252832910991e-05,
+    "maximum_tangent_error_rad": 0.4214927050777241,
+    "effective_position_tolerance_m": 0.001,
+    "effective_tangent_tolerance_rad": 1.3962634015954636,
+    "nodes_over_position_tolerance": [],
+    "nodes_over_tangent_tolerance": [],
+    "seed_is_feasible": true,
+    "feasible_seed_fallback_available": true,
+    "suggested_position_tolerance_m": 8.924252832910991e-05,
+    "nominal_position_tolerance_m": 0.001,
+    "nominal_tangent_tolerance_rad": 1.3962634015954636,
+    "tolerance_spend_fraction": 1.0
+  },
+  "smoothing_weights": {
+    "balanced": false
+  },
+  "elapsed_s": 106.04865837469697,
+  "hit_iteration_cap": false,
+  "globally_feasible": true,
+  "fallback_to_inverse_path": false,
+  "selected_seed_fallback": true,
+  "any_feasible_global_round": true,
+  "termination_reason": "hard_constraints_and_dense_validation_satisfied"
+}

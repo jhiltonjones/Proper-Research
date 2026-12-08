@@ -1,0 +1,446 @@
+{
+  "reference_dir": "uprgrade_configuration/bends_p30_m70_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_30_-70/time_parameterized_configuration_path",
+  "anatomies": [
+    {
+      "anatomy": "radius_x1p15",
+      "radius_scale": 1.15,
+      "tortuosity_scale": 1.0,
+      "confounded": 0,
+      "reference_dir": null
+    },
+    {
+      "anatomy": "radius_x1",
+      "radius_scale": 1.0,
+      "tortuosity_scale": 1.0,
+      "confounded": 0,
+      "reference_dir": null
+    },
+    {
+      "anatomy": "radius_x0p7",
+      "radius_scale": 0.7,
+      "tortuosity_scale": 1.0,
+      "confounded": 0,
+      "reference_dir": null
+    },
+    {
+      "anatomy": "radius_x0p5",
+      "radius_scale": 0.5,
+      "tortuosity_scale": 1.0,
+      "confounded": 0,
+      "reference_dir": null
+    }
+  ],
+  "controllers": [
+    "naive_inverse_jacobian",
+    "mpc_lti",
+    "mpc_ltv_offline",
+    "mpc_ltv_sqp_online"
+  ],
+  "jacobian_models": [
+    "no_contact",
+    "contact"
+  ],
+  "initial_conditions": 1,
+  "plant": "contact enabled in every cell; only the controller Jacobian varies",
+  "stage": "offline",
+  "settings": {
+    "horizon": 15,
+    "terminal_hold_steps": 15,
+    "position_tolerance_mm": 1.5,
+    "tangent_tolerance_deg": 90.0,
+    "beam_position_scale_mm": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "beam_position_weight": 1.0,
+    "beam_terminal_multiplier": 20.0,
+    "state_tracking_weight": 0.01,
+    "input_tracking_weight": 0.001,
+    "input_increment_weight": 0.001,
+    "joint_acceleration_limit": 0.5,
+    "insertion_acceleration_limit": 0.02,
+    "velocity_safety_factor": 0.8,
+    "acceleration_safety_factor": 0.8,
+    "lti_freeze_index": 0,
+    "sqp_inner_iterations": 1,
+    "sqp_relinearise_horizon": false,
+    "resolved_rate_gain": 1.0,
+    "resolved_rate_damping": 0.001,
+    "nullspace_gain": 1.0,
+    "solver": "auto",
+    "max_control_steps": null,
+    "stop_on_qp_failure": false,
+    "verbose": false
+  },
+  "offline": {
+    "radius_x1p15": {
+      "samples": 178,
+      "frobenius_relative": {
+        "max": 1.0680168367288778,
+        "rms": 0.28106909906594074,
+        "median": 0.004264813825073743
+      },
+      "spectral_relative": {
+        "max": 1.0648281439386504,
+        "rms": 0.27049981552773583,
+        "median": 0.004265799697042966
+      },
+      "largest_principal_angle_deg": {
+        "max": 13.808427938308107,
+        "rms": 6.115689206322933,
+        "median": 0.029554360928480575
+      },
+      "smallest_principal_angle_deg": {
+        "max": 0.002225445312117919,
+        "rms": 0.0007020568630198354,
+        "median": 1.2074182697257333e-06
+      },
+      "gain_ratio_smallest_singular_value": {
+        "max": 1.0001943956581876,
+        "rms": 0.7791666071346534,
+        "median": 0.980557037101131
+      },
+      "condition_contact": {
+        "max": 160.26051297582302,
+        "rms": 34.03667482459061,
+        "median": 20.6803974594487
+      },
+      "condition_contact_free": {
+        "max": 41.36231878388215,
+        "rms": 17.317999029469956,
+        "median": 14.135770943923259
+      },
+      "per_actuator_relative_max": [
+        9.748716988862038,
+        2.092694077613139,
+        2.144410631678732,
+        2.0784357874915886,
+        6.638364656409013,
+        11.402071681969709,
+        1.0608050056017155
+      ],
+      "engagement": {
+        "gap_min_m": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contact_energy_J": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contact_force_norm_N": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contacting_node_fraction": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contact_active": {
+          "max": 0.0,
+          "rms": 0.0,
+          "median": 0.0
+        }
+      },
+      "anatomy": "radius_x1p15",
+      "elapsed_s": 104.65502808289602,
+      "contact_provider": {
+        "name": "contact",
+        "source": "bundle.models['contact'] via a dedicated diagnostic adapter",
+        "contact_enabled": true,
+        "contact_used_in_jacobian": true,
+        "lumen_query_present": true,
+        "model_id": "0x2969655b0"
+      },
+      "contact_free_provider": {
+        "name": "no_contact",
+        "source": "bundle.models['no_contact'] via a dedicated diagnostic adapter",
+        "contact_enabled": false,
+        "contact_used_in_jacobian": false,
+        "lumen_query_present": false,
+        "model_id": "0x296966ed0"
+      }
+    },
+    "radius_x1": {
+      "samples": 178,
+      "frobenius_relative": {
+        "max": 0.9678947507978837,
+        "rms": 0.2586941604915032,
+        "median": 0.07169114937591298
+      },
+      "spectral_relative": {
+        "max": 0.9590472295155774,
+        "rms": 0.24465220227239262,
+        "median": 0.06967450991410203
+      },
+      "largest_principal_angle_deg": {
+        "max": 14.994827234472192,
+        "rms": 6.777438431714517,
+        "median": 0.4388198329435221
+      },
+      "smallest_principal_angle_deg": {
+        "max": 0.002342893961823224,
+        "rms": 0.0007848432683929961,
+        "median": 2.988207761880579e-06
+      },
+      "gain_ratio_smallest_singular_value": {
+        "max": 0.9997974445694436,
+        "rms": 0.6947987009165417,
+        "median": 0.4119285635979322
+      },
+      "condition_contact": {
+        "max": 94.55230090284087,
+        "rms": 39.382353264761186,
+        "median": 22.726572934341554
+      },
+      "condition_contact_free": {
+        "max": 41.36231878388215,
+        "rms": 17.317999029469956,
+        "median": 14.135770943923259
+      },
+      "per_actuator_relative_max": [
+        9.152758553618256,
+        2.2916967391002796,
+        2.3559016793303362,
+        2.2575305322951063,
+        6.798170268459794,
+        10.809460731979577,
+        0.9479014055026255
+      ],
+      "engagement": {
+        "gap_min_m": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contact_energy_J": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contact_force_norm_N": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contacting_node_fraction": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contact_active": {
+          "max": 0.0,
+          "rms": 0.0,
+          "median": 0.0
+        }
+      },
+      "anatomy": "radius_x1",
+      "elapsed_s": 110.52104808297008,
+      "contact_provider": {
+        "name": "contact",
+        "source": "bundle.models['contact'] via a dedicated diagnostic adapter",
+        "contact_enabled": true,
+        "contact_used_in_jacobian": true,
+        "lumen_query_present": true,
+        "model_id": "0x296b2cef0"
+      },
+      "contact_free_provider": {
+        "name": "no_contact",
+        "source": "bundle.models['no_contact'] via a dedicated diagnostic adapter",
+        "contact_enabled": false,
+        "contact_used_in_jacobian": false,
+        "lumen_query_present": false,
+        "model_id": "0x296b2cec0"
+      }
+    },
+    "radius_x0p7": {
+      "samples": 178,
+      "frobenius_relative": {
+        "max": 0.6550021242618285,
+        "rms": 0.2806426530409665,
+        "median": 0.18500806654387247
+      },
+      "spectral_relative": {
+        "max": 0.6325159621279955,
+        "rms": 0.25328205210476284,
+        "median": 0.1595046595711479
+      },
+      "largest_principal_angle_deg": {
+        "max": 18.569503347016713,
+        "rms": 9.174455670324846,
+        "median": 4.325420468920846
+      },
+      "smallest_principal_angle_deg": {
+        "max": 0.002854393227490176,
+        "rms": 0.0008759026862541607,
+        "median": 1.1533749428758515e-05
+      },
+      "gain_ratio_smallest_singular_value": {
+        "max": 0.9979372705358847,
+        "rms": 0.5314951943270048,
+        "median": 0.06189766051381741
+      },
+      "condition_contact": {
+        "max": 2304.9301604931425,
+        "rms": 712.7116186437676,
+        "median": 148.08183121616395
+      },
+      "condition_contact_free": {
+        "max": 41.36231878388215,
+        "rms": 17.317999029469956,
+        "median": 14.135770943923259
+      },
+      "per_actuator_relative_max": [
+        120.53239417764583,
+        11.599812527541873,
+        9.450906467705567,
+        9.985137961336568,
+        36.22646181853969,
+        160.21806450137447,
+        0.6224047377388708
+      ],
+      "engagement": {
+        "gap_min_m": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contact_energy_J": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contact_force_norm_N": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contacting_node_fraction": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contact_active": {
+          "max": 0.0,
+          "rms": 0.0,
+          "median": 0.0
+        }
+      },
+      "anatomy": "radius_x0p7",
+      "elapsed_s": 142.11675370810553,
+      "contact_provider": {
+        "name": "contact",
+        "source": "bundle.models['contact'] via a dedicated diagnostic adapter",
+        "contact_enabled": true,
+        "contact_used_in_jacobian": true,
+        "lumen_query_present": true,
+        "model_id": "0x29694ccb0"
+      },
+      "contact_free_provider": {
+        "name": "no_contact",
+        "source": "bundle.models['no_contact'] via a dedicated diagnostic adapter",
+        "contact_enabled": false,
+        "contact_used_in_jacobian": false,
+        "lumen_query_present": false,
+        "model_id": "0x296a2e360"
+      }
+    },
+    "radius_x0p5": {
+      "samples": 178,
+      "frobenius_relative": {
+        "max": 0.7251772662960165,
+        "rms": 0.3745742215672627,
+        "median": 0.39158000186178715
+      },
+      "spectral_relative": {
+        "max": 0.7223865549954414,
+        "rms": 0.3386554455018409,
+        "median": 0.3199028909002034
+      },
+      "largest_principal_angle_deg": {
+        "max": 28.83227101055012,
+        "rms": 13.400507186704521,
+        "median": 9.67289943191606
+      },
+      "smallest_principal_angle_deg": {
+        "max": 0.0062905019674263625,
+        "rms": 0.0013498035111361496,
+        "median": 6.037091348628668e-06
+      },
+      "gain_ratio_smallest_singular_value": {
+        "max": 0.7510115266275615,
+        "rms": 0.3202462369849292,
+        "median": 0.0015051828822569935
+      },
+      "condition_contact": {
+        "max": 33731.851399469015,
+        "rms": 13181.087590779898,
+        "median": 5201.537545932793
+      },
+      "condition_contact_free": {
+        "max": 41.36231878388215,
+        "rms": 17.317999029469956,
+        "median": 14.135770943923259
+      },
+      "per_actuator_relative_max": [
+        1342.0237505694665,
+        101.49149077481115,
+        137.5104364219782,
+        122.10018548194691,
+        404.16376985683263,
+        2249.0906631125486,
+        0.7207759679175424
+      ],
+      "engagement": {
+        "gap_min_m": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contact_energy_J": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contact_force_norm_N": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contacting_node_fraction": {
+          "max": null,
+          "rms": null,
+          "median": null
+        },
+        "contact_active": {
+          "max": 0.0,
+          "rms": 0.0,
+          "median": 0.0
+        }
+      },
+      "anatomy": "radius_x0p5",
+      "elapsed_s": 189.78449179185554,
+      "contact_provider": {
+        "name": "contact",
+        "source": "bundle.models['contact'] via a dedicated diagnostic adapter",
+        "contact_enabled": true,
+        "contact_used_in_jacobian": true,
+        "lumen_query_present": true,
+        "model_id": "0x296965cd0"
+      },
+      "contact_free_provider": {
+        "name": "no_contact",
+        "source": "bundle.models['no_contact'] via a dedicated diagnostic adapter",
+        "contact_enabled": false,
+        "contact_used_in_jacobian": false,
+        "lumen_query_present": false,
+        "model_id": "0x296b2dac0"
+      }
+    }
+  }
+}

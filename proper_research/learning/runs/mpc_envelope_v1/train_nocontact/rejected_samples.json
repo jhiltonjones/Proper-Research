@@ -1,0 +1,292 @@
+[
+  {
+    "trajectory_id": "real_3_vessel_nocontact_condition_A_20261124T170937Z",
+    "step_index": 53,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_3_vessel_nocontact_condition_A_20261124T170937Z",
+    "step_index": 56,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_3_vessel_nocontact_condition_A_20261124T170937Z",
+    "step_index": 59,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_3_vessel_nocontact_condition_A_20261124T170937Z",
+    "step_index": 60,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_3_vessel_nocontact_condition_A_20261124T170937Z",
+    "step_index": 61,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_4_vessel_nocontact_condition_A_20261124T163133Z",
+    "step_index": 34,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_4_vessel_nocontact_condition_A_20261124T163133Z",
+    "step_index": 35,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_4_vessel_nocontact_condition_A_20261124T163133Z",
+    "step_index": 38,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_4_vessel_nocontact_condition_A_20261124T163133Z",
+    "step_index": 39,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_4_vessel_nocontact_condition_A_20261124T163133Z",
+    "step_index": 43,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_4_vessel_nocontact_condition_A_20261124T163133Z",
+    "step_index": 44,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_4_vessel_nocontact_condition_A_20261124T163133Z",
+    "step_index": 47,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_4_vessel_nocontact_condition_A_20261124T163133Z",
+    "step_index": 49,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_4_vessel_nocontact_condition_A_20261124T163133Z",
+    "step_index": 55,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_4_vessel_nocontact_condition_A_20261124T163133Z",
+    "step_index": 56,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_4_vessel_nocontact_condition_A_20261124T163133Z",
+    "step_index": 57,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_4_vessel_nocontact_condition_A_20261124T163133Z",
+    "step_index": 59,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "real_4_vessel_nocontact_condition_A_20261124T163133Z",
+    "step_index": 62,
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0006",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0048",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0079",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0084",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0094",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0099",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0111",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0112",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0121",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0166",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0209",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0218",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0237",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0266",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0275",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0283",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0290",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0310",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0323",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0326",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0327",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0332",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0345",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0384",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0388",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0390",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0392",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0401",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0436",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0440",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0478",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0480",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0504",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0519",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0544",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0563",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0581",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0589",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0627",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0642",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0647",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0656",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0679",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0684",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0697",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0715",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0754",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0766",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0767",
+    "reason": "magnet_exclusion"
+  },
+  {
+    "trajectory_id": "expanded_1_0777",
+    "reason": "magnet_exclusion"
+  }
+]

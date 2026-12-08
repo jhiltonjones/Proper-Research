@@ -1,0 +1,49 @@
+{
+  "pooled_dataset": {
+    "proper_research/learning/runs/geom_full_v1/full_campaign/pooled.npz": "bee075eadf4505ecf541f7634c3a331a4b16344a8b8928827347d229515d13ba"
+  },
+  "lumen_files": {
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a25_L_mid_r10.json": "2bfe96b37ab1d3d8b60012f735431bb19e8c4c52844f8973d5f6e03b0e2af5bf",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a25_L_mid_r6.json": "08c884e6e0b9c4865f67e1bbc01fc1739f99a052d9f12d781dc64f196327a3d6",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a25_L_mid_r8.json": "7fecb9013de2252e53a70596cc90d44a17fc29795c86d453b87b7d0fd832d0b8",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a25_R_mid_r10.json": "942d8f8db00dccc5a46efabbec3096e3e7734f50351039e5ce9db024ba789e2c",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a25_R_mid_r6.json": "bc4a0a33522070200725e7756d69114797ba0cade9a1c5f71ef9b0f073278c28",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a25_R_mid_r8.json": "c0f8b4e0ac6389aabc48257ce7cdf4a493ef5cbe4fa7b7cc0ba777e1394b3558",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a45_L_early_r8.json": "c087f8559df54915fbb2a7aea50392289cbb189698b24d1e6078b933702266ec",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a45_L_late_r8.json": "e5e16def7b44ef2dd95a78b926215aa959adb22051297c192f56dbe4123ccfc2",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a45_L_mid_r10.json": "77b3c6da91b1416edbcde5b4f71018b34a991772622683ead0d5bbe51ce94d97",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a45_L_mid_r6.json": "adc911e02afac13bb81cea88092c3fce22ec966ae4875a97f7b220b181d2ade0",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a45_L_mid_r8.json": "62570c322b7c8d765c1a529a428233a68605a4338862fddc388d287312ec7ed9",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a45_R_mid_r10.json": "971352a162abb9b72e7eaa992116b17765e3997018c6bc0087519e933657ad06",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a45_R_mid_r6.json": "5a0a394818ebe85f0b145187a70ab7ecdacd0fcc6bc11c8d6f5042e6ad7a6a5e",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a45_R_mid_r8.json": "1d7511fed7a7213622e40cd913fc85db00132c882bc6146c8012c6e5f9c9d32a",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a65_L_mid_r10.json": "003527a6c1048861e4def11a908a6b6bfc14c29ec55dce14b3333c0caadf256f",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a65_L_mid_r6.json": "e1efb24c4ca0816fbfbea968afd31976d5f773060606a40c82de2d28dd51abc6",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a65_L_mid_r8.json": "f943bfcb165b58febf45c0dd9a1a54b33d945bfb29a57a020b4d2ac3ab668bb6",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a65_R_mid_r10.json": "4d8e65bd2f3683979db781afb59aef4f6278dc9ec738b2db76c194e91faf3af2",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a65_R_mid_r6.json": "7dc48d331606da536990233f4a88862fc2e640db0d7bd67fcc54630884b66277",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_a65_R_mid_r8.json": "d54cab025020ffb144cc61662af3b5e5b08cbb559413701637946648ca9bdaf3",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_c_30_30.json": "76380ecb415dbd41fbf9ca4b80f6bf548031427285cd04d49d83c4c3c2e23912",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_extrap_a85_L.json": "a262e0c693ed48b8f623955bce27bed61d49ff03bd933ecc4142248e17ab7e22",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_extrap_triplebend.json": "c91903691382d6b8dd1229f02943cc3f5457c809cd1ff69d53248f467ef2aec5",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_s_45_m45.json": "9cb72346d121f6de1482b22014612a59b95a0d9f9ed12b81c3eafc5f4419da58",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_s_50_m60.json": "98aab915addc678e16a4c537cd0775586c906ef81c9466851280aaa0f2479a85",
+    "proper_research/learning/runs/geom_full_v1/full_campaign/lumen_files/vessel_lumen_robot_frame_mg_s_65_m45.json": "b96c788a436a1a06a7117d3af5c541ef5ad217aa1badaca1afc123eb5eedd06f"
+  },
+  "checkpoints": {
+    "proper_research/learning/runs/geom_full_v1/full_training_v1/geometry_2feat_seed0.pt": "433a3c4f0826e5e10b5062e3894e92b4b915a06ffb444e27151cf09162ef11ae",
+    "proper_research/learning/runs/geom_full_v1/full_training_v1/geometry_2feat_seed1.pt": "cc3652f3205c06d604a03946e1e17ebf22c0e66758e52d61c66e2d493035ce90",
+    "proper_research/learning/runs/geom_full_v1/full_training_v1/geometry_2feat_seed2.pt": "2a3984c679242ca83932170c8b41fa9caace959d1e2b139d03e717ed9de9425a",
+    "proper_research/learning/runs/geom_full_v1/full_training_v1/geometry_blind_seed0.pt": "0e08f77d532e6903332a93c80aa0f1c439bab1354537c8fbda0fad32b1312c5f",
+    "proper_research/learning/runs/geom_full_v1/full_training_v1/geometry_blind_seed1.pt": "adcbcee962471fcd5f93905d01aecbafa18bc69fc60d81667627eb0a048754f0",
+    "proper_research/learning/runs/geom_full_v1/full_training_v1/geometry_blind_seed2.pt": "e62e2bf6816494a82c0eef54ba53404f45c632dc5c2d83a3d26692c7793c8ed4",
+    "proper_research/learning/runs/geom_full_v1/full_training_v1/geometry_full_seed0.pt": "4b5393d7d2c734456934acd8326b03d3ca597613358f6a160d4f3c7d0fcb5eb6",
+    "proper_research/learning/runs/geom_full_v1/full_training_v1/geometry_full_seed1.pt": "76c9b389c76149e5d2f979deacda0c81a3a0f5dd5bd9e2e3326a5160e75d3d0b",
+    "proper_research/learning/runs/geom_full_v1/full_training_v1/geometry_full_seed2.pt": "014588d88aa5606af17785ee15f1e293053471742657c33163f41db86486feb8"
+  },
+  "other": {
+    "proper_research/learning/runs/geom_full_v1/full_campaign/campaign_manifest.json": "6d37d559d210b705c38286bcfda2a366a4ac8f6dbc55f64baa6f59338e9c8e92",
+    "proper_research/learning/runs/geom_full_v1/full_training_v1/split_assignment.json": "4f1b1c191515031c92fdc03408ef504d877c5ab1467f11143b7b79c4e0cc6e77",
+    "proper_research/learning/runs/geom_full_v1/full_training_v1/comparison_results.json": "f041d60f02b9e19c91ac24494e734cb345d3c1c091894970c8e28b9bbaefc24e"
+  }
+}

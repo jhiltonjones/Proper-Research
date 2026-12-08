@@ -1,0 +1,10 @@
+{
+  "pooled_n_train": 271,
+  "pooled_n_val": 67,
+  "pooled_geometry_blind_best_val_mse_standardized": 2.2372198150732503,
+  "pooled_geometry_conditioned_best_val_mse_standardized": 2.113330088974307,
+  "per_geometry": {},
+  "hidden_dim": 64,
+  "n_epochs": 800,
+  "seed": 0
+}

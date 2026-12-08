@@ -1,0 +1,59 @@
+{
+  "anatomy": "radius_x0p4",
+  "jacobian_model": "contact",
+  "controller": "mpc_lti",
+  "initial_condition": 0,
+  "disturbance_alpha": 0.0,
+  "tag": "",
+  "radius_scale": 0.4,
+  "tortuosity_scale": 1.0,
+  "confounded": 0,
+  "reference_dir": null,
+  "jacobian_provenance": {
+    "name": "contact",
+    "source": "bundle.models['contact'] via a dedicated diagnostic adapter",
+    "contact_enabled": true,
+    "contact_used_in_jacobian": true,
+    "lumen_query_present": true,
+    "model_id": "0x2992a9160"
+  },
+  "initial_state": [
+    -0.6764443382514781,
+    -2.5060095999353456,
+    -1.645157722377582,
+    -0.5612216575812162,
+    1.5707963188964775,
+    -2.247240619717304,
+    0.012
+  ],
+  "settings": {
+    "horizon": 15,
+    "terminal_hold_steps": 15,
+    "position_tolerance_mm": 1.5,
+    "tangent_tolerance_deg": 90.0,
+    "beam_position_scale_mm": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "beam_position_weight": 1.0,
+    "beam_terminal_multiplier": 20.0,
+    "state_tracking_weight": 0.01,
+    "input_tracking_weight": 0.001,
+    "input_increment_weight": 0.001,
+    "joint_acceleration_limit": 0.5,
+    "insertion_acceleration_limit": 0.02,
+    "velocity_safety_factor": 0.8,
+    "acceleration_safety_factor": 0.8,
+    "lti_freeze_index": 0,
+    "sqp_inner_iterations": 1,
+    "sqp_relinearise_horizon": false,
+    "resolved_rate_gain": 1.0,
+    "resolved_rate_damping": 0.001,
+    "nullspace_gain": 1.0,
+    "solver": "auto",
+    "max_control_steps": null,
+    "stop_on_qp_failure": false,
+    "verbose": false
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "context": {
+    "reference_source": "full_control_stack/bends_p20_m40_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_20_-40/time_parameterized_configuration_path",
+    "reference_samples": 749,
+    "reference_duration_s": 7.48,
+    "sample_period_s": 0.009999999999999898,
+    "prediction_horizon": 15,
+    "position_tolerance_m": 0.0015,
+    "jacobian_model": "contact",
+    "jacobian_note": "a dedicated diagnostic adapter around bundle.models['contact'] - structurally contact-aware",
+    "jacobian_provenance": {
+      "name": "contact",
+      "source": "bundle.models['contact'] via a dedicated diagnostic adapter",
+      "contact_enabled": true,
+      "contact_used_in_jacobian": true,
+      "lumen_query_present": true,
+      "model_id": "0x2b05a3f50"
+    },
+    "contact_free_jacobian_agreement": {
+      "first": {
+        "name": "contact",
+        "source": "bundle.models['contact'] via a dedicated diagnostic adapter",
+        "contact_enabled": true,
+        "contact_used_in_jacobian": true,
+        "lumen_query_present": true,
+        "model_id": "0x2b05a3f50"
+      },
+      "second": {
+        "name": "contact",
+        "source": "bundle.models['contact'] via a dedicated diagnostic adapter",
+        "contact_enabled": true,
+        "contact_used_in_jacobian": true,
+        "lumen_query_present": true,
+        "model_id": "0x2b05a3f50"
+      },
+      "samples": 42,
+      "frobenius_difference_max": 0.0,
+      "frobenius_difference_rms": 0.0,
+      "relative_difference_max": 0.0,
+      "relative_difference_rms": 0.0,
+      "note": "A relative difference well below ~1% means the two Jacobians are nearly the same model, and a contact-free-versus-contact comparison has little to reject."
+    },
+    "plant_model": "contact enabled (the plant is never modified)",
+    "lti_freeze_index": 0,
+    "sqp_inner_iterations": 1
+  },
+  "controllers": {
+    "naive_inverse_jacobian": {
+      "controller": "naive_inverse_jacobian",
+      "description": "Damped resolved-rate inverse Jacobian, nullspace-regulated",
+      "completed_requested_steps": true,
+      "stopped_reason": "completed",
+      "all_solves_succeeded": true,
+      "solve_failures": 0,
+      "samples": 764,
+      "duration_s": 7.629999999999922,
+      "maximum_beam_position_error_mm": 0.040946095278305866,
+      "rms_beam_position_error_mm": 0.003651289542040415,
+      "p95_beam_position_error_mm": 0.003924112871477353,
+      "final_beam_position_error_mm": 0.00042041082879943665,
+      "maximum_beam_tangent_error_deg": 26.863961114143056,
+      "maximum_absolute_joint_error_deg": 0.03349687028146794,
+      "rms_joint_error_deg": 0.005802891416576998,
+      "mean_solve_time_ms": 233.5429527964028,
+      "p95_solve_time_ms": 556.6621751058847,
+      "maximum_solve_time_ms": 935.4302920401096,
+      "sample_period_ms": 9.999999999999897,
+      "deadline_overruns": 763,
+      "position_tolerance_mm": 1.5,
+      "beam_feasible_fraction": 1.0
+    },
+    "mpc_lti": {
+      "controller": "mpc_lti",
+      "description": "condensed QP, one Jacobian frozen at reference sample 0",
+      "completed_requested_steps": true,
+      "stopped_reason": "completed",
+      "all_solves_succeeded": true,
+      "solve_failures": 0,
+      "samples": 764,
+      "duration_s": 7.629999999999922,
+      "maximum_beam_position_error_mm": 0.010800067709773913,
+      "rms_beam_position_error_mm": 0.0020174771937208256,
+      "p95_beam_position_error_mm": 0.004474897186138784,
+      "final_beam_position_error_mm": 0.0016703215184350267,
+      "maximum_beam_tangent_error_deg": 26.873987227948223,
+      "maximum_absolute_joint_error_deg": 0.03541532694441633,
+      "rms_joint_error_deg": 0.004492385385558353,
+      "mean_solve_time_ms": 0.6152264941022281,
+      "p95_solve_time_ms": 0.6806451,
+      "maximum_solve_time_ms": 2.468541,
+      "sample_period_ms": 9.999999999999897,
+      "deadline_overruns": 0,
+      "position_tolerance_mm": 1.5,
+      "beam_feasible_fraction": 1.0
+    },
+    "mpc_ltv_offline": {
+      "controller": "mpc_ltv_offline",
+      "description": "condensed QP, one analytical Jacobian per reference sample, precomputed offline and never revisited",
+      "completed_requested_steps": true,
+      "stopped_reason": "completed",
+      "all_solves_succeeded": true,
+      "solve_failures": 0,
+      "samples": 764,
+      "duration_s": 7.629999999999922,
+      "maximum_beam_position_error_mm": 0.010800067709773913,
+      "rms_beam_position_error_mm": 0.0018870396008272717,
+      "p95_beam_position_error_mm": 0.004165024540892845,
+      "final_beam_position_error_mm": 0.00073666372632363,
+      "maximum_beam_tangent_error_deg": 26.869562937599888,
+      "maximum_absolute_joint_error_deg": 0.03542401492074033,
+      "rms_joint_error_deg": 0.004541357847486203,
+      "mean_solve_time_ms": 0.6613293853211009,
+      "p95_solve_time_ms": 0.9157743,
+      "maximum_solve_time_ms": 14.938249,
+      "sample_period_ms": 9.999999999999897,
+      "deadline_overruns": 1,
+      "position_tolerance_mm": 1.5,
+      "beam_feasible_fraction": 1.0
+    },
+    "mpc_ltv_sqp_online": {
+      "controller": "mpc_ltv_sqp_online",
+      "description": "condensed QP relinearised at the measured state, 1 SQP iteration(s) per step, single model over the horizon",
+      "completed_requested_steps": true,
+      "stopped_reason": "completed",
+      "all_solves_succeeded": true,
+      "solve_failures": 0,
+      "samples": 764,
+      "duration_s": 7.629999999999922,
+      "maximum_beam_position_error_mm": 0.010800067709773913,
+      "rms_beam_position_error_mm": 0.001871033996019737,
+      "p95_beam_position_error_mm": 0.004139332266931338,
+      "final_beam_position_error_mm": 0.00041802403047545904,
+      "maximum_beam_tangent_error_deg": 26.86953191499192,
+      "maximum_absolute_joint_error_deg": 0.035379969392618144,
+      "rms_joint_error_deg": 0.00454308272827679,
+      "mean_solve_time_ms": 0.7085251507208388,
+      "p95_solve_time_ms": 1.259699,
+      "maximum_solve_time_ms": 8.554915999999999,
+      "sample_period_ms": 9.999999999999897,
+      "deadline_overruns": 0,
+      "position_tolerance_mm": 1.5,
+      "beam_feasible_fraction": 1.0
+    }
+  },
+  "findings": [
+    {
+      "level": "info",
+      "title": "Most accurate: mpc_ltv_sqp_online",
+      "detail": "tip rms 0.0019 mm, worst-case solve 8.55 ms."
+    },
+    {
+      "level": "info",
+      "title": "Cheapest worst case: mpc_lti",
+      "detail": "worst-case solve 2.47 ms, tip rms 0.0020 mm."
+    },
+    {
+      "level": "warn",
+      "title": "Online relinearisation changes tip rms by +0.8% for 0.6x the worst-case solve time",
+      "detail": "If the gain is small, the offline schedule is already a good local model over one sample period and the extra machinery is not earning its deadline risk. The layer-4 one-step prediction check is the cheap way to predict this result before running it."
+    },
+    {
+      "level": "warn",
+      "title": "naive_inverse_jacobian misses its deadline",
+      "detail": "763 solve(s) exceeded the 10.0 ms sample period (worst 935.4 ms). An accuracy win that cannot be computed in time is not a win."
+    },
+    {
+      "level": "warn",
+      "title": "mpc_ltv_offline misses its deadline",
+      "detail": "1 solve(s) exceeded the 10.0 ms sample period (worst 14.9 ms). An accuracy win that cannot be computed in time is not a win."
+    }
+  ]
+}

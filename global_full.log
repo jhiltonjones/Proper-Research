@@ -1,0 +1,512 @@
+[INIT] start_point=[ 0.66180882 -0.77938786 -0.1         2.9703861   0.71312661  0.        ]
+[INIT] pivot_point=[ 0.79813282 -0.70992732 -0.1         3.14159265  0.          0.        ]
+[INIT] L0=0.0130, dt=0.0100
+L_ins=0.013 -> L_model=0.013, wire_len=0.000, tip_len=0.013
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.68831454 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.008948089028866764 A m^2
+[UR-IK DEBUG][18:07:14.214][CUSTOM IK] seed q [rad]: [-0.41239578 -1.58101477 -1.97399163 -1.14026724  1.58276796 -0.2107423 ]
+[UR-IK DEBUG][18:07:14.214][CUSTOM IK] target pose [m, rotvec rad]: [ 0.66180882 -0.77938786 -0.1         2.9703861   0.71312661  0.        ]
+[UR-IK DEBUG][18:07:14.215][CUSTOM IK] iteration=0 position_error=634.673416 mm orientation_error=128.653945 deg scaled_cost=6.732237e-01 m condition=1.269876e+01 damping=1.000000e-04
+[UR-IK DEBUG][18:07:14.221][CUSTOM IK] iteration=10 position_error=372.148329 mm orientation_error=115.952827 deg scaled_cost=4.236158e-01 m condition=1.790729e+01 damping=1.000000e-04
+[UR-IK DEBUG][18:07:14.227][CUSTOM IK] iteration=20 position_error=0.097886 mm orientation_error=74.793684 deg scaled_cost=1.305396e-01 m condition=1.793563e+01 damping=1.000000e-04
+[UR-IK DEBUG][18:07:14.233][CUSTOM IK] iteration=30 position_error=0.000006 mm orientation_error=28.763742 deg scaled_cost=5.020220e-02 m condition=1.798662e+01 damping=1.000000e-04
+[UR-IK DEBUG][18:07:14.238][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=37 position_error=0.000000 mm orientation_error=0.000001 deg
+[UR-IK DEBUG][18:07:14.238][CUSTOM IK] solution q [rad]: [-0.687301   -2.59135677 -1.4550745  -0.59668094  1.51845342 -2.73115042]
+[DEBUG DRIVER] mode=full inverse_directory=full_simulation/bends_p20_m40_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_20_-40/offline_inverse_configuration_60
+[GLOBAL SEED GRID] inverse_nodes=109 optimization_nodes=109 requested_path_step=5.000000e-04 m
+  Complete refinement uses the saved inverse coordinates exactly.
+[SAVED INVERSE AUDIT] worst_position_node=0 error=0.0506 mm worst_tangent_node=45 error=31.9482 deg
+[GLOBAL BRANCH REPLAY] nodes=109 node_specific_baselines=True
+[GLOBAL SEED AUDIT] nodes=109 feasible=False
+  worst_position_node=0 s=0.013029 m error=0.0506 mm
+  worst_tangent_node=45 s=0.024279 m error=31.9482 deg
+[GLOBAL SEED AUDIT] task_violation=2.456080e+01 adjacent_violation=0.000000e+00 bound_violation=0.000000e+00
+[GLOBAL PATH] phase=restoration attempt=1 nodes=109
+| niter |f evals|CG iter|  obj func   |tr radius |   opt    |  c viol  | penalty  |barrier param|CG stop|
+|-------|-------|-------|-------------|----------|----------|----------|----------|-------------|-------|
+|   1   |   1   |   0   | +6.0330e+06 | 1.00e+00 | 4.91e+05 | 0.00e+00 | 1.00e+00 |  1.00e-01   |   0   |
+[TRUST-CONSTR] iteration=1 objective=6.032960e+06 optimality=4.909e+05 violation=0.000e+00 radius=1.000e+00 nfev=1
+|   2   |   2   |  33   | +6.0330e+06 | 5.00e-01 | 4.91e+05 | 0.00e+00 | 1.00e+00 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=2 objective=6.032960e+06 optimality=4.909e+05 violation=0.000e+00 radius=5.000e-01 nfev=2
+Timeout (0:02:00)!
+Thread 0x00000001d7b49c40 (most recent call first):
+  File "/Users/jackhilton-jones/Proper-Research/beam_direction_magnetisation/ana_jaccobian.py", line 2396 in quat_mul
+  File "/Users/jackhilton-jones/Proper-Research/beam_direction_magnetisation/ana_energy.py", line 212 in dtheta_world_from_dq
+  File "/Users/jackhilton-jones/Proper-Research/beam_direction_magnetisation/ana_energy.py", line 426 in pq_midpoint_sensitivities
+  File "/Users/jackhilton-jones/Proper-Research/beam_direction_magnetisation/ana_energy.py", line 480 in magnetic_energy_gradient_u_virtual_work_analytic
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/simulation/magnetic_beam/gradients.py", line 122 in energy_gradient_u
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/simulation/magnetic_beam/solver_optimized.py", line 260 in grad_obj
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_differentiable_functions.py", line 39 in __call__
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_differentiable_functions.py", line 375 in _update_grad
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_differentiable_functions.py", line 292 in __init__
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_optimize.py", line 310 in _prepare_scalar_function
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_lbfgsb_py.py", line 362 in _minimize_lbfgsb
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_minimize.py", line 784 in minimize
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/simulation/magnetic_beam/solver_optimized.py", line 289 in solve_energy_min_3d_optimized
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/simulation/magnetic_beam/solver_optimized.py", line 498 in solve_quasistatic_insertion_optimized
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/simulation/magnetic_beam/forward_model_optimized.py", line 264 in solve
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/simulation/magnetic_beam/controller_adapters.py", line 455 in __call__
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/simulation/simulations/controller_factory_joint_space.py", line 196 in beam_output
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/simulation/simulations/joint_space_beam_mpc_adapter.py", line 130 in _beam_output
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/simulation/simulations/joint_space_beam_mpc_adapter.py", line 146 in forward_output
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/planning/global_constrained_configuration_path.py", line 565 in <lambda>
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/planning/global_constrained_configuration_path.py", line 551 in _at_node_baseline
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/planning/global_constrained_configuration_path.py", line 563 in output
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/planning/global_constrained_configuration_path.py", line 646 in jacobian
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/planning/global_constrained_configuration_path.py", line 898 in constraint_jacobian
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_differentiable_functions.py", line 451 in __call__
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_differentiable_functions.py", line 719 in _update_jac
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_differentiable_functions.py", line 731 in _update_hess
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_differentiable_functions.py", line 697 in _update_x
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_differentiable_functions.py", line 742 in fun
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_trustregion_constr/canonical_constraint.py", line 238 in fun
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_trustregion_constr/canonical_constraint.py", line 104 in fun
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_trustregion_constr/tr_interior_point.py", line 95 in function_and_constraints
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_trustregion_constr/equality_constrained_sqp.py", line 161 in equality_constrained_sqp
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_trustregion_constr/tr_interior_point.py", line 344 in tr_interior_point
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_trustregion_constr/minimize_trustregion_constr.py", line 546 in _minimize_trustregion_constr
+  File "/Users/jackhilton-jones/miniconda3/envs/iridis_env/lib/python3.12/site-packages/scipy/optimize/_minimize.py", line 799 in minimize
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/planning/global_constrained_configuration_path.py", line 922 in _run_restoration
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/planning/global_constrained_configuration_path.py", line 1239 in _solve_global_problem
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/planning/global_constrained_configuration_path.py", line 2062 in optimize_from_inverse_result
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/planning/global_constrained_configuration_path.py", line 2340 in optimize_from_saved_inverse_result
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/planning/debug_global_from_saved_inverse.py", line 198 in main
+  File "/Users/jackhilton-jones/Proper-Research/proper_research/planning/debug_global_from_saved_inverse.py", line 266 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+|   3   |   3   |  56   | +6.0330e+06 | 5.00e-02 | 4.91e+05 | 0.00e+00 | 1.00e+00 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=3 objective=6.032960e+06 optimality=4.909e+05 violation=0.000e+00 radius=5.000e-02 nfev=3
+|   4   |   4   |  79   | +6.0337e+06 | 3.50e-01 | 4.91e+05 | 1.18e+02 | 3.55e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=4 objective=6.033669e+06 optimality=4.909e+05 violation=1.180e+02 radius=3.500e-01 nfev=4
+|   5   |   5   |  107  | +6.0335e+06 | 2.04e+00 | 4.91e+05 | 2.78e+01 | 3.55e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=5 objective=6.033470e+06 optimality=4.909e+05 violation=2.777e+01 radius=2.041e+00 nfev=5
+Timeout (0:02:00)!
+Thread 0x00000001d7b49c40 (most recent call first):
+  File "/Users/jackhilton-jones/Proper-Research/beam_direction_magnetisation/quarternions/quarternions_functions.py"|   6   |   6   |  137  | +6.0333e+06 | 1.19e+01 | 4.91e+05 | 7.54e+00 | 3.55e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=6 objective=6.033251e+06 optimality=4.908e+05 violation=7.537e+00 radius=1.190e+01 nfev=6
+|   7   |   7   |  170  | +6.0331e+06 | 6.96e+01 | 4.91e+05 | 6.38e+00 | 3.55e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=7 objective=6.033074e+06 optimality=4.908e+05 violation=6.382e+00 radius=6.957e+01 nfev=7
+|   8   |   8   |  207  | +6.0331e+06 | 1.26e+02 | 4.91e+05 | 3.67e+00 | 3.55e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=8 objective=6.033055e+06 optimality=4.906e+05 violation=3.670e+00 radius=1.263e+02 nfev=8
+|   9   |   9   |  294  | +6.0331e+06 | 1.26e+02 | 4.91e+05 | 4.13e+00 | 3.55e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=9 objective=6.033081e+06 optimality=4.905e+05 violation=4.127e+00 radius=1.263e+02 nfev=9
+|  10   |  10   |  403  | +6.0331e+06 | 1.26e+02 | 4.90e+05 | 1.16e+00 | 3.55e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=10 objective=6.033121e+06 optimality=4.905e+05 violation=1.163e+00 radius=1.263e+02 nfev=10
+|  11   |  11   |  635  | +6.0331e+06 | 1.26e+02 | 4.90e+05 | 2.15e+00 | 3.55e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=11 objective=6.033060e+06 optimality=4.904e+05 violation=2.150e+00 radius=1.263e+02 nfev=11
+|  12   |  12   |  871  | +6.0331e+06 | 1.26e+02 | 4.90e+05 | 5.98e-01 | 3.55e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=12 objective=6.033085e+06 optimality=4.904e+05 violation=5.979e-01 radius=1.263e+02 nfev=12
+|  13   |  13   | 1357  | +6.0330e+06 | 1.26e+02 | 4.90e+05 | 2.25e-01 | 3.55e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=13 objective=6.033031e+06 optimality=4.904e+05 violation=2.245e-01 radius=1.263e+02 nfev=13
+|  14   |  14   | 1782  | +6.0331e+06 | 1.26e+02 | 4.90e+05 | 1.31e+00 | 3.55e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=14 objective=6.033099e+06 optimality=4.904e+05 violation=1.306e+00 radius=1.263e+02 nfev=14
+|  15   |  15   | 2752  | +6.0331e+06 | 1.26e+02 | 4.90e+05 | 4.77e-01 | 3.55e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=15 objective=6.033064e+06 optimality=4.904e+05 violation=4.768e-01 radius=1.263e+02 nfev=15
+|  16   |  16   | 3733  | +6.0332e+06 | 1.26e+02 | 4.90e+05 | 2.72e+00 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=16 objective=6.033193e+06 optimality=4.904e+05 violation=2.717e+00 radius=1.263e+02 nfev=16
+|  17   |  17   | 4714  | +6.0333e+06 | 1.26e+02 | 4.90e+05 | 4.68e+00 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=17 objective=6.033303e+06 optimality=4.904e+05 violation=4.682e+00 radius=1.263e+02 nfev=17
+|  18   |  18   | 5695  | +6.0333e+06 | 1.26e+02 | 4.90e+05 | 6.43e+00 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=18 objective=6.033287e+06 optimality=4.904e+05 violation=6.429e+00 radius=1.263e+02 nfev=18
+|  19   |  19   | 6676  | +6.0332e+06 | 1.26e+02 | 4.90e+05 | 5.74e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=19 objective=6.033159e+06 optimality=4.904e+05 violation=5.744e-01 radius=1.263e+02 nfev=19
+|  20   |  20   | 7657  | +6.0332e+06 | 1.26e+01 | 4.90e+05 | 5.74e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=20 objective=6.033159e+06 optimality=4.904e+05 violation=5.744e-01 radius=1.263e+01 nfev=20
+|  21   |  21   | 8638  | +6.0332e+06 | 1.26e+00 | 4.90e+05 | 5.74e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=21 objective=6.033159e+06 optimality=4.904e+05 violation=5.744e-01 radius=1.263e+00 nfev=21
+|  22   |  22   | 9131  | +6.0332e+06 | 1.26e-01 | 4.90e+05 | 5.74e-01 | 3.55e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=22 objective=6.033159e+06 optimality=4.904e+05 violation=5.744e-01 radius=1.263e-01 nfev=22
+|  23   |  23   | 9623  | +6.0332e+06 | 1.26e-02 | 4.90e+05 | 5.74e-01 | 3.55e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=23 objective=6.033159e+06 optimality=4.904e+05 violation=5.744e-01 radius=1.263e-02 nfev=23
+|  24   |  24   | 10604 | +6.0331e+06 | 8.24e-02 | 4.90e+05 | 3.38e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=24 objective=6.033106e+06 optimality=4.904e+05 violation=3.383e-01 radius=8.238e-02 nfev=24
+|  25   |  25   | 11537 | +6.0331e+06 | 5.77e-01 | 4.90e+05 | 3.18e-01 | 3.55e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=25 objective=6.033094e+06 optimality=4.904e+05 violation=3.183e-01 radius=5.766e-01 nfev=25
+|  26   |  26   | 12518 | +6.0331e+06 | 5.77e-02 | 4.90e+05 | 3.18e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=26 objective=6.033094e+06 optimality=4.904e+05 violation=3.183e-01 radius=5.766e-02 nfev=26
+|  27   |  27   | 13499 | +6.0331e+06 | 3.74e-01 | 4.90e+05 | 2.68e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=27 objective=6.033075e+06 optimality=4.904e+05 violation=2.675e-01 radius=3.735e-01 nfev=27
+|  28   |  28   | 14480 | +6.0331e+06 | 3.74e-02 | 4.90e+05 | 2.68e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=28 objective=6.033075e+06 optimality=4.904e+05 violation=2.675e-01 radius=3.735e-02 nfev=28
+|  29   |  29   | 15461 | +6.0331e+06 | 2.12e-01 | 4.90e+05 | 2.52e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=29 objective=6.033065e+06 optimality=4.904e+05 violation=2.522e-01 radius=2.117e-01 nfev=29
+|  30   |  30   | 16442 | +6.0331e+06 | 7.84e-02 | 4.90e+05 | 2.52e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=30 objective=6.033065e+06 optimality=4.904e+05 violation=2.522e-01 radius=7.843e-02 nfev=30
+|  31   |  31   | 17423 | +6.0331e+06 | 1.27e-01 | 4.90e+05 | 2.34e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=31 objective=6.033051e+06 optimality=4.904e+05 violation=2.337e-01 radius=1.266e-01 nfev=31
+|  32   |  32   | 18404 | +6.0330e+06 | 2.04e-01 | 4.90e+05 | 2.54e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=32 objective=6.033047e+06 optimality=4.904e+05 violation=2.538e-01 radius=2.041e-01 nfev=32
+|  33   |  33   | 19385 | +6.0331e+06 | 3.28e-01 | 4.90e+05 | 2.85e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=33 objective=6.033061e+06 optimality=4.904e+05 violation=2.854e-01 radius=3.285e-01 nfev=33
+|  34   |  34   | 20366 | +6.0330e+06 | 3.28e-01 | 4.90e+05 | 3.36e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=34 objective=6.033028e+06 optimality=4.904e+05 violation=3.358e-01 radius=3.285e-01 nfev=34
+|  35   |  35   | 21347 | +6.0330e+06 | 3.28e-02 | 4.90e+05 | 3.36e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=35 objective=6.033028e+06 optimality=4.904e+05 violation=3.358e-01 radius=3.285e-02 nfev=35
+|  36   |  36   | 22328 | +6.0330e+06 | 5.31e-02 | 4.90e+05 | 2.90e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=36 objective=6.033018e+06 optimality=4.904e+05 violation=2.899e-01 radius=5.312e-02 nfev=36
+|  37   |  37   | 23309 | +6.0330e+06 | 5.31e-02 | 4.90e+05 | 2.18e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=37 objective=6.033009e+06 optimality=4.904e+05 violation=2.181e-01 radius=5.312e-02 nfev=37
+|  38   |  38   | 24290 | +6.0330e+06 | 3.02e-01 | 4.90e+05 | 2.04e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=38 objective=6.033002e+06 optimality=4.904e+05 violation=2.042e-01 radius=3.016e-01 nfev=38
+|  39   |  39   | 25271 | +6.0330e+06 | 3.02e-02 | 4.90e+05 | 2.04e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=39 objective=6.033002e+06 optimality=4.904e+05 violation=2.042e-01 radius=3.016e-02 nfev=39
+|  40   |  40   | 26252 | +6.0330e+06 | 4.86e-02 | 4.90e+05 | 1.44e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=40 objective=6.032996e+06 optimality=4.904e+05 violation=1.441e-01 radius=4.858e-02 nfev=40
+|  41   |  41   | 27233 | +6.0330e+06 | 2.75e-01 | 4.90e+05 | 1.40e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=41 objective=6.032990e+06 optimality=4.904e+05 violation=1.398e-01 radius=2.753e-01 nfev=41
+|  42   |  42   | 28214 | +6.0330e+06 | 7.88e-02 | 4.90e+05 | 1.40e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=42 objective=6.032990e+06 optimality=4.904e+05 violation=1.398e-01 radius=7.875e-02 nfev=42
+|  43   |  43   | 29195 | +6.0330e+06 | 3.94e-02 | 4.90e+05 | 1.40e-01 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=43 objective=6.032990e+06 optimality=4.904e+05 violation=1.398e-01 radius=3.938e-02 nfev=43
+|  44   |  44   | 30176 | +6.0330e+06 | 3.94e-02 | 4.90e+05 | 9.41e-02 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=44 objective=6.032984e+06 optimality=4.904e+05 violation=9.414e-02 radius=3.938e-02 nfev=44
+|  45   |  45   | 31157 | +6.0330e+06 | 6.39e-02 | 4.90e+05 | 9.73e-02 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=45 objective=6.032983e+06 optimality=4.904e+05 violation=9.729e-02 radius=6.386e-02 nfev=45
+|  46   |  46   | 32138 | +6.0330e+06 | 1.04e-01 | 4.90e+05 | 6.55e-02 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=46 objective=6.032977e+06 optimality=4.904e+05 violation=6.555e-02 radius=1.036e-01 nfev=46
+|  47   |  47   | 33119 | +6.0330e+06 | 1.69e-01 | 4.90e+05 | 7.42e-02 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=47 objective=6.032975e+06 optimality=4.904e+05 violation=7.417e-02 radius=1.691e-01 nfev=47
+|  48   |  48   | 34100 | +6.0330e+06 | 4.41e-02 | 4.90e+05 | 7.42e-02 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=48 objective=6.032975e+06 optimality=4.904e+05 violation=7.417e-02 radius=4.414e-02 nfev=48
+|  49   |  49   | 35081 | +6.0330e+06 | 4.41e-02 | 4.90e+05 | 8.98e-02 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=49 objective=6.032970e+06 optimality=4.904e+05 violation=8.978e-02 radius=4.414e-02 nfev=49
+|  50   |  50   | 36062 | +6.0330e+06 | 2.21e-02 | 4.90e+05 | 8.98e-02 | 3.55e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=50 objective=6.032970e+06 optimality=4.904e+05 violation=8.978e-02 radius=2.207e-02 nfev=50
+
+The maximum number of function evaluations is exceeded.
+Number of iterations: 50, function evaluations: 50, CG iterations: 36062, optimality: 4.90e+05, constraint violation: 8.98e-02, execution time: 2.3e+03 s.
+[GLOBAL PATH] phase=hard_constrained attempt=1 restoration_slack_max=2.456079e+01
+[GLOBAL SEED] minimum_task_constraint=-2.465057e+01 node_constraints_feasible=False keep_feasible=False
+| niter |f evals|CG iter|  obj func   |tr radius |   opt    |  c viol  | penalty  |barrier param|CG stop|
+|-------|-------|-------|-------------|----------|----------|----------|----------|-------------|-------|
+|   1   |   1   |   0   | +6.4698e+02 | 1.00e+00 | 4.86e+04 | 2.47e+01 | 1.00e+00 |  1.00e-01   |   0   |
+[TRUST-CONSTR] iteration=1 objective=6.469799e+02 optimality=4.862e+04 violation=2.465e+01 radius=1.000e+00 nfev=1
+|   2   |   2   |  616  | +1.0558e+01 | 5.62e+00 | 2.18e+03 | 5.17e+01 | 1.00e+00 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=2 objective=1.055813e+01 optimality=2.180e+03 violation=5.166e+01 radius=5.620e+00 nfev=2
+|   3   |   3   |  672  | +1.0558e+01 | 1.77e+00 | 2.18e+03 | 5.17e+01 | 1.00e+00 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=3 objective=1.055813e+01 optimality=2.180e+03 violation=5.166e+01 radius=1.768e+00 nfev=3
+|   4   |   4   |  726  | +1.0558e+01 | 2.67e-01 | 2.18e+03 | 5.17e+01 | 1.00e+00 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=4 objective=1.055813e+01 optimality=2.180e+03 violation=5.166e+01 radius=2.672e-01 nfev=4
+|   5   |   5   |  778  | +1.0558e+01 | 2.67e-02 | 2.18e+03 | 5.17e+01 | 1.00e+00 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=5 objective=1.055813e+01 optimality=2.180e+03 violation=5.166e+01 radius=2.672e-02 nfev=5
+|   6   |   6   |  856  | +1.0558e+01 | 3.09e-03 | 2.18e+03 | 5.17e+01 | 1.00e+00 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=6 objective=1.055813e+01 optimality=2.180e+03 violation=5.166e+01 radius=3.094e-03 nfev=6
+|   7   |   7   |  888  | +1.0558e+01 | 4.26e-04 | 2.18e+03 | 5.17e+01 | 1.00e+00 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=7 objective=1.055813e+01 optimality=2.180e+03 violation=5.166e+01 radius=4.264e-04 nfev=7
+|   8   |   8   |  918  | +1.0558e+01 | 7.23e-05 | 2.18e+03 | 5.17e+01 | 1.00e+00 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=8 objective=1.055813e+01 optimality=2.180e+03 violation=5.166e+01 radius=7.228e-05 nfev=8
+|   9   |   9   |  921  | +1.0558e+01 | 2.59e-05 | 2.18e+03 | 5.17e+01 | 1.00e+00 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=9 objective=1.055813e+01 optimality=2.180e+03 violation=5.166e+01 radius=2.585e-05 nfev=9
+|  10   |  10   |  924  | +1.3466e+01 | 2.59e-05 | 4.58e+04 | 4.55e+01 | 1.07e+00 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=10 objective=1.346632e+01 optimality=4.585e+04 violation=4.546e+01 radius=2.585e-05 nfev=10
+|  11   |  11   |  927  | +1.7691e+01 | 5.17e-05 | 5.32e+04 | 4.52e+01 | 9.47e+00 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=11 objective=1.769079e+01 optimality=5.325e+04 violation=4.518e+01 radius=5.170e-05 nfev=11
+|  12   |  12   |  950  | +2.3068e+01 | 3.62e-04 | 2.05e+05 | 4.27e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=12 objective=2.306811e+01 optimality=2.051e+05 violation=4.266e+01 radius=3.619e-04 nfev=12
+|  13   |  13   |  984  | +2.3068e+01 | 3.62e-05 | 2.05e+05 | 4.27e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=13 objective=2.306811e+01 optimality=2.051e+05 violation=4.266e+01 radius=3.619e-05 nfev=13
+|  14   |  14   | 1013  | +2.0456e+01 | 7.24e-05 | 4.78e+04 | 3.97e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=14 objective=2.045625e+01 optimality=4.785e+04 violation=3.971e+01 radius=7.238e-05 nfev=14
+|  15   |  15   | 1015  | +2.0456e+01 | 1.35e-05 | 4.78e+04 | 3.97e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=15 objective=2.045625e+01 optimality=4.785e+04 violation=3.971e+01 radius=1.353e-05 nfev=15
+|  16   |  16   | 1016  | +1.8190e+01 | 2.71e-05 | 7.51e+04 | 3.85e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=16 objective=1.819035e+01 optimality=7.508e+04 violation=3.855e+01 radius=2.707e-05 nfev=16
+|  17   |  17   | 1018  | +1.5395e+01 | 1.89e-04 | 3.47e+04 | 3.59e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=17 objective=1.539538e+01 optimality=3.471e+04 violation=3.585e+01 radius=1.895e-04 nfev=17
+|  18   |  18   | 1023  | +3.8480e+01 | 1.89e-04 | 2.01e+05 | 3.42e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=18 objective=3.848000e+01 optimality=2.008e+05 violation=3.425e+01 radius=1.895e-04 nfev=18
+|  19   |  19   | 1058  | +1.9823e+01 | 1.89e-04 | 7.23e+04 | 3.14e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=19 objective=1.982322e+01 optimality=7.226e+04 violation=3.138e+01 radius=1.895e-04 nfev=19
+|  20   |  20   | 1094  | +3.1172e+01 | 1.89e-04 | 1.77e+05 | 2.85e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=20 objective=3.117173e+01 optimality=1.765e+05 violation=2.850e+01 radius=1.895e-04 nfev=20
+|  21   |  21   | 1129  | +3.1172e+01 | 4.06e-05 | 1.77e+05 | 2.85e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=21 objective=3.117173e+01 optimality=1.765e+05 violation=2.850e+01 radius=4.060e-05 nfev=21
+|  22   |  22   | 1132  | +1.3607e+01 | 8.12e-05 | 5.49e+04 | 2.29e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=22 objective=1.360715e+01 optimality=5.491e+04 violation=2.287e+01 radius=8.120e-05 nfev=22
+|  23   |  23   | 1135  | +1.3607e+01 | 1.02e-05 | 5.49e+04 | 2.29e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=23 objective=1.360715e+01 optimality=5.491e+04 violation=2.287e+01 radius=1.023e-05 nfev=23
+|  24   |  24   | 1137  | +1.2215e+01 | 2.05e-05 | 3.30e+04 | 2.14e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=24 objective=1.221487e+01 optimality=3.305e+04 violation=2.145e+01 radius=2.046e-05 nfev=24
+|  25   |  25   | 1140  | +1.2215e+01 | 7.52e-06 | 3.30e+04 | 2.14e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=25 objective=1.221487e+01 optimality=3.305e+04 violation=2.145e+01 radius=7.522e-06 nfev=25
+|  26   |  26   | 1142  | +1.2215e+01 | 3.14e-06 | 3.30e+04 | 2.14e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=26 objective=1.221487e+01 optimality=3.305e+04 violation=2.145e+01 radius=3.137e-06 nfev=26
+|  27   |  27   | 1143  | +1.2100e+01 | 6.27e-06 | 2.52e+04 | 2.12e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=27 objective=1.210022e+01 optimality=2.520e+04 violation=2.122e+01 radius=6.274e-06 nfev=27
+|  28   |  28   | 1144  | +1.2100e+01 | 1.76e-06 | 2.52e+04 | 2.12e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=28 objective=1.210022e+01 optimality=2.520e+04 violation=2.122e+01 radius=1.755e-06 nfev=28
+|  29   |  29   | 1145  | +1.2100e+01 | 1.94e-07 | 2.52e+04 | 2.12e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=29 objective=1.210022e+01 optimality=2.520e+04 violation=2.122e+01 radius=1.942e-07 nfev=29
+|  30   |  30   | 1146  | +1.2091e+01 | 1.36e-06 | 2.47e+04 | 2.11e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=30 objective=1.209097e+01 optimality=2.473e+04 violation=2.111e+01 radius=1.359e-06 nfev=30
+|  31   |  31   | 1147  | +1.2091e+01 | 1.36e-07 | 2.47e+04 | 2.11e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=31 objective=1.209097e+01 optimality=2.473e+04 violation=2.111e+01 radius=1.359e-07 nfev=31
+|  32   |  32   | 1148  | +1.2085e+01 | 9.52e-07 | 2.44e+04 | 2.11e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=32 objective=1.208458e+01 optimality=2.441e+04 violation=2.110e+01 radius=9.516e-07 nfev=32
+|  33   |  33   | 1149  | +1.2085e+01 | 1.29e-07 | 2.44e+04 | 2.11e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=33 objective=1.208458e+01 optimality=2.441e+04 violation=2.110e+01 radius=1.286e-07 nfev=33
+|  34   |  34   | 1150  | +1.2085e+01 | 1.29e-08 | 2.44e+04 | 2.11e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=34 objective=1.208458e+01 optimality=2.441e+04 violation=2.110e+01 radius=1.286e-08 nfev=34
+|  35   |  35   | 1151  | +1.2084e+01 | 9.00e-08 | 2.44e+04 | 2.11e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=35 objective=1.208396e+01 optimality=2.438e+04 violation=2.108e+01 radius=9.002e-08 nfev=35
+|  36   |  36   | 1152  | +1.2084e+01 | 9.00e-09 | 2.44e+04 | 2.11e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=36 objective=1.208396e+01 optimality=2.438e+04 violation=2.108e+01 radius=9.002e-09 nfev=36
+|  37   |  37   | 1153  | +1.2084e+01 | 6.30e-08 | 2.44e+04 | 2.11e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=37 objective=1.208353e+01 optimality=2.435e+04 violation=2.107e+01 radius=6.302e-08 nfev=37
+|  38   |  38   | 1154  | +1.2081e+01 | 4.41e-07 | 2.42e+04 | 2.10e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=38 objective=1.208054e+01 optimality=2.420e+04 violation=2.100e+01 radius=4.411e-07 nfev=38
+|  39   |  39   | 1155  | +1.2081e+01 | 4.41e-08 | 2.42e+04 | 2.10e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=39 objective=1.208054e+01 optimality=2.420e+04 violation=2.100e+01 radius=4.411e-08 nfev=39
+|  40   |  40   | 1156  | +1.2081e+01 | 4.41e-09 | 2.42e+04 | 2.10e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=40 objective=1.208054e+01 optimality=2.420e+04 violation=2.100e+01 radius=4.411e-09 nfev=40
+|  41   |  41   | 1157  | +1.2080e+01 | 8.82e-09 | 2.42e+04 | 2.10e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=41 objective=1.208033e+01 optimality=2.420e+04 violation=2.099e+01 radius=8.822e-09 nfev=41
+|  42   |  42   | 1158  | +1.2080e+01 | 6.18e-08 | 2.42e+04 | 2.10e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=42 objective=1.207991e+01 optimality=2.418e+04 violation=2.098e+01 radius=6.176e-08 nfev=42
+|  43   |  43   | 1159  | +1.2080e+01 | 6.18e-09 | 2.42e+04 | 2.10e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=43 objective=1.207991e+01 optimality=2.418e+04 violation=2.098e+01 radius=6.176e-09 nfev=43
+|  44   |  44   | 1160  | +1.2080e+01 | 6.18e-10 | 2.42e+04 | 2.10e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=44 objective=1.207991e+01 optimality=2.418e+04 violation=2.098e+01 radius=6.176e-10 nfev=44
+|  45   |  45   | 1161  | +1.2080e+01 | 4.32e-09 | 2.42e+04 | 2.10e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=45 objective=1.207988e+01 optimality=2.418e+04 violation=2.098e+01 radius=4.323e-09 nfev=45
+|  46   |  46   | 1162  | +1.2080e+01 | 4.32e-10 | 2.42e+04 | 2.10e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=46 objective=1.207988e+01 optimality=2.418e+04 violation=2.098e+01 radius=4.323e-10 nfev=46
+|  47   |  47   | 1163  | +1.2080e+01 | 4.32e-11 | 2.42e+04 | 2.10e+01 | 4.25e+01 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=47 objective=1.207988e+01 optimality=2.418e+04 violation=2.098e+01 radius=4.323e-11 nfev=47
+|  48   |  48   | 1163  | +1.2080e+01 | 1.00e+00 | 2.42e+04 | 2.10e+01 | 1.00e+00 |  2.00e-02   |   0   |
+[TRUST-CONSTR] iteration=48 objective=1.207988e+01 optimality=2.418e+04 violation=2.098e+01 radius=1.000e+00 nfev=48
+|  49   |  49   | 1206  | +1.2080e+01 | 1.00e-01 | 2.42e+04 | 2.10e+01 | 1.00e+00 |  2.00e-02   |   4   |
+[TRUST-CONSTR] iteration=49 objective=1.207988e+01 optimality=2.418e+04 violation=2.098e+01 radius=1.000e-01 nfev=49
+|  50   |  50   | 1244  | +1.2080e+01 | 1.00e-02 | 2.42e+04 | 2.10e+01 | 1.00e+00 |  2.00e-02   |   4   |
+[TRUST-CONSTR] iteration=50 objective=1.207988e+01 optimality=2.418e+04 violation=2.098e+01 radius=1.000e-02 nfev=50
+|  51   |  51   | 1276  | +1.2080e+01 | 1.00e-03 | 2.42e+04 | 2.10e+01 | 1.00e+00 |  2.00e-02   |   4   |
+[TRUST-CONSTR] iteration=51 objective=1.207988e+01 optimality=2.418e+04 violation=2.098e+01 radius=1.000e-03 nfev=51
+|  52   |  52   | 1308  | +1.2080e+01 | 1.03e-04 | 2.42e+04 | 2.10e+01 | 1.00e+00 |  2.00e-02   |   4   |
+[TRUST-CONSTR] iteration=52 objective=1.207988e+01 optimality=2.418e+04 violation=2.098e+01 radius=1.027e-04 nfev=52
+|  53   |  53   | 1317  | +1.2080e+01 | 5.14e-05 | 2.42e+04 | 2.10e+01 | 1.00e+00 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=53 objective=1.207988e+01 optimality=2.418e+04 violation=2.098e+01 radius=5.135e-05 nfev=53
+|  54   |  54   | 1325  | +1.1881e+01 | 3.59e-04 | 1.57e+04 | 1.98e+01 | 1.00e+00 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=54 objective=1.188102e+01 optimality=1.572e+04 violation=1.979e+01 radius=3.595e-04 nfev=54
+|  55   |  55   | 1330  | +1.1881e+01 | 3.59e-05 | 1.57e+04 | 1.98e+01 | 1.00e+00 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=55 objective=1.188102e+01 optimality=1.572e+04 violation=1.979e+01 radius=3.595e-05 nfev=55
+|  56   |  56   | 1331  | +1.8971e+01 | 7.19e-05 | 1.70e+05 | 1.97e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=56 objective=1.897105e+01 optimality=1.696e+05 violation=1.967e+01 radius=7.189e-05 nfev=56
+|  57   |  57   | 1332  | +1.8971e+01 | 1.09e-05 | 1.70e+05 | 1.97e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=57 objective=1.897105e+01 optimality=1.696e+05 violation=1.967e+01 radius=1.086e-05 nfev=57
+|  58   |  58   | 1333  | +1.4897e+01 | 2.17e-05 | 9.69e+04 | 1.77e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=58 objective=1.489682e+01 optimality=9.690e+04 violation=1.774e+01 radius=2.171e-05 nfev=58
+|  59   |  59   | 1334  | +1.2853e+01 | 4.34e-05 | 1.98e+04 | 1.72e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=59 objective=1.285293e+01 optimality=1.980e+04 violation=1.724e+01 radius=4.343e-05 nfev=59
+|  60   |  60   | 1335  | +1.2853e+01 | 2.17e-05 | 1.98e+04 | 1.72e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=60 objective=1.285293e+01 optimality=1.980e+04 violation=1.724e+01 radius=2.171e-05 nfev=60
+|  61   |  61   | 1336  | +1.4322e+01 | 1.52e-04 | 9.07e+04 | 1.63e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=61 objective=1.432194e+01 optimality=9.070e+04 violation=1.629e+01 radius=1.520e-04 nfev=61
+|  62   |  62   | 1337  | +1.4322e+01 | 1.52e-05 | 9.07e+04 | 1.63e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=62 objective=1.432194e+01 optimality=9.070e+04 violation=1.629e+01 radius=1.520e-05 nfev=62
+|  63   |  63   | 1338  | +1.4322e+01 | 7.60e-06 | 9.07e+04 | 1.63e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=63 objective=1.432194e+01 optimality=9.070e+04 violation=1.629e+01 radius=7.599e-06 nfev=63
+|  64   |  64   | 1339  | +1.3139e+01 | 1.52e-05 | 5.02e+04 | 1.59e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=64 objective=1.313857e+01 optimality=5.018e+04 violation=1.588e+01 radius=1.520e-05 nfev=64
+|  65   |  65   | 1343  | +1.3139e+01 | 7.60e-06 | 5.02e+04 | 1.59e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=65 objective=1.313857e+01 optimality=5.018e+04 violation=1.588e+01 radius=7.599e-06 nfev=65
+|  66   |  66   | 1346  | +1.3139e+01 | 1.74e-06 | 5.02e+04 | 1.59e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=66 objective=1.313857e+01 optimality=5.018e+04 violation=1.588e+01 radius=1.738e-06 nfev=66
+|  67   |  67   | 1348  | +1.2855e+01 | 1.22e-05 | 4.18e+04 | 1.56e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=67 objective=1.285513e+01 optimality=4.184e+04 violation=1.560e+01 radius=1.217e-05 nfev=67
+|  68   |  68   | 1352  | +1.2855e+01 | 4.09e-06 | 4.18e+04 | 1.56e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=68 objective=1.285513e+01 optimality=4.184e+04 violation=1.560e+01 radius=4.095e-06 nfev=68
+|  69   |  69   | 1354  | +1.2855e+01 | 4.71e-07 | 4.18e+04 | 1.56e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=69 objective=1.285513e+01 optimality=4.184e+04 violation=1.560e+01 radius=4.707e-07 nfev=69
+|  70   |  70   | 1356  | +1.2787e+01 | 3.29e-06 | 3.97e+04 | 1.55e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=70 objective=1.278656e+01 optimality=3.972e+04 violation=1.552e+01 radius=3.295e-06 nfev=70
+|  71   |  71   | 1358  | +1.2787e+01 | 3.29e-07 | 3.97e+04 | 1.55e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=71 objective=1.278656e+01 optimality=3.972e+04 violation=1.552e+01 radius=3.295e-07 nfev=71
+|  72   |  72   | 1360  | +1.2787e+01 | 3.29e-08 | 3.97e+04 | 1.55e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=72 objective=1.278656e+01 optimality=3.972e+04 violation=1.552e+01 radius=3.295e-08 nfev=72
+|  73   |  73   | 1361  | +1.2787e+01 | 1.27e-08 | 3.97e+04 | 1.55e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=73 objective=1.278656e+01 optimality=3.972e+04 violation=1.552e+01 radius=1.275e-08 nfev=73
+|  74   |  74   | 1362  | +1.2785e+01 | 8.92e-08 | 3.97e+04 | 1.55e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=74 objective=1.278474e+01 optimality=3.968e+04 violation=1.552e+01 radius=8.924e-08 nfev=74
+|  75   |  75   | 1364  | +1.2774e+01 | 1.78e-07 | 3.93e+04 | 1.55e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=75 objective=1.277353e+01 optimality=3.933e+04 violation=1.551e+01 radius=1.785e-07 nfev=75
+|  76   |  76   | 1365  | +1.2774e+01 | 1.78e-08 | 3.93e+04 | 1.55e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=76 objective=1.277353e+01 optimality=3.933e+04 violation=1.551e+01 radius=1.785e-08 nfev=76
+|  77   |  77   | 1366  | +1.2774e+01 | 3.50e-09 | 3.93e+04 | 1.55e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=77 objective=1.277353e+01 optimality=3.933e+04 violation=1.551e+01 radius=3.495e-09 nfev=77
+|  78   |  78   | 1367  | +1.2774e+01 | 3.64e-10 | 3.93e+04 | 1.55e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=78 objective=1.277353e+01 optimality=3.933e+04 violation=1.551e+01 radius=3.644e-10 nfev=78
+|  79   |  79   | 1368  | +1.2774e+01 | 3.64e-11 | 3.93e+04 | 1.55e+01 | 1.38e+03 |  2.00e-02   |   2   |
+[TRUST-CONSTR] iteration=79 objective=1.277353e+01 optimality=3.933e+04 violation=1.551e+01 radius=3.644e-11 nfev=79
+|  80   |  80   | 1368  | +1.2774e+01 | 1.00e+00 | 3.93e+04 | 1.55e+01 | 1.00e+00 |  4.00e-03   |   0   |
+[TRUST-CONSTR] iteration=80 objective=1.277353e+01 optimality=3.933e+04 violation=1.551e+01 radius=1.000e+00 nfev=80
+|  81   |  81   | 1420  | +1.2774e+01 | 1.12e-01 | 3.93e+04 | 1.55e+01 | 1.00e+00 |  4.00e-03   |   4   |
+[TRUST-CONSTR] iteration=81 objective=1.277353e+01 optimality=3.933e+04 violation=1.551e+01 radius=1.124e-01 nfev=81
+|  82   |  82   | 1468  | +1.2774e+01 | 1.12e-02 | 3.93e+04 | 1.55e+01 | 1.00e+00 |  4.00e-03   |   4   |
+[TRUST-CONSTR] iteration=82 objective=1.277353e+01 optimality=3.933e+04 violation=1.551e+01 radius=1.124e-02 nfev=82
+|  83   |  83   | 1516  | +1.2774e+01 | 1.12e-03 | 3.93e+04 | 1.55e+01 | 1.00e+00 |  4.00e-03   |   4   |
+[TRUST-CONSTR] iteration=83 objective=1.277353e+01 optimality=3.933e+04 violation=1.551e+01 radius=1.124e-03 nfev=83
+|  84   |  84   | 1578  | +1.2774e+01 | 1.12e-04 | 3.93e+04 | 1.55e+01 | 1.00e+00 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=84 objective=1.277353e+01 optimality=3.933e+04 violation=1.551e+01 radius=1.124e-04 nfev=84
+|  85   |  85   | 1611  | +1.2292e+01 | 7.63e-04 | 1.52e+04 | 1.38e+01 | 3.34e+00 |  4.00e-03   |   4   |
+[TRUST-CONSTR] iteration=85 objective=1.229184e+01 optimality=1.515e+04 violation=1.380e+01 radius=7.629e-04 nfev=85
+|  86   |  86   | 1669  | +1.2292e+01 | 1.94e-04 | 1.52e+04 | 1.38e+01 | 3.34e+00 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=86 objective=1.229184e+01 optimality=1.515e+04 violation=1.380e+01 radius=1.944e-04 nfev=86
+|  87   |  87   | 1723  | +1.2292e+01 | 4.89e-05 | 1.52e+04 | 1.38e+01 | 3.34e+00 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=87 objective=1.229184e+01 optimality=1.515e+04 violation=1.380e+01 radius=4.894e-05 nfev=87
+|  88   |  88   | 1727  | +1.2292e+01 | 2.45e-05 | 1.52e+04 | 1.38e+01 | 3.34e+00 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=88 objective=1.229184e+01 optimality=1.515e+04 violation=1.380e+01 radius=2.447e-05 nfev=88
+|  89   |  89   | 1731  | +1.3036e+01 | 1.71e-04 | 4.00e+04 | 1.08e+01 | 1.00e+01 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=89 objective=1.303562e+01 optimality=4.004e+04 violation=1.076e+01 radius=1.713e-04 nfev=89
+|  90   |  90   | 1734  | +1.3036e+01 | 1.71e-05 | 4.00e+04 | 1.08e+01 | 1.00e+01 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=90 objective=1.303562e+01 optimality=4.004e+04 violation=1.076e+01 radius=1.713e-05 nfev=90
+|  91   |  91   | 1738  | +1.1509e+01 | 1.20e-04 | 2.34e+04 | 1.04e+01 | 1.00e+01 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=91 objective=1.150856e+01 optimality=2.343e+04 violation=1.041e+01 radius=1.199e-04 nfev=91
+|  92   |  92   | 1742  | +1.1509e+01 | 1.56e-05 | 2.34e+04 | 1.04e+01 | 1.00e+01 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=92 objective=1.150856e+01 optimality=2.343e+04 violation=1.041e+01 radius=1.558e-05 nfev=92
+|  93   |  93   | 1746  | +1.1308e+01 | 1.09e-04 | 2.11e+04 | 9.91e+00 | 1.20e+01 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=93 objective=1.130752e+01 optimality=2.110e+04 violation=9.909e+00 radius=1.090e-04 nfev=93
+|  94   |  94   | 1751  | +1.1308e+01 | 1.38e-05 | 2.11e+04 | 9.91e+00 | 1.20e+01 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=94 objective=1.130752e+01 optimality=2.110e+04 violation=9.909e+00 radius=1.376e-05 nfev=94
+|  95   |  95   | 1757  | +1.1069e+01 | 9.63e-05 | 8.07e+03 | 9.52e+00 | 1.20e+01 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=95 objective=1.106880e+01 optimality=8.071e+03 violation=9.520e+00 radius=9.629e-05 nfev=95
+|  96   |  96   | 1761  | +1.1069e+01 | 3.05e-05 | 8.07e+03 | 9.52e+00 | 1.20e+01 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=96 objective=1.106880e+01 optimality=8.071e+03 violation=9.520e+00 radius=3.048e-05 nfev=96
+|  97   |  97   | 1765  | +1.1890e+01 | 2.13e-04 | 3.08e+04 | 8.80e+00 | 3.57e+01 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=97 objective=1.189028e+01 optimality=3.084e+04 violation=8.799e+00 radius=2.134e-04 nfev=97
+|  98   |  98   | 1775  | +1.1890e+01 | 2.13e-05 | 3.08e+04 | 8.80e+00 | 3.57e+01 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=98 objective=1.189028e+01 optimality=3.084e+04 violation=8.799e+00 radius=2.134e-05 nfev=98
+|  99   |  99   | 1780  | +1.1890e+01 | 1.07e-05 | 3.08e+04 | 8.80e+00 | 3.57e+01 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=99 objective=1.189028e+01 optimality=3.084e+04 violation=8.799e+00 radius=1.067e-05 nfev=99
+|  100  |  100  | 1786  | +1.1081e+01 | 2.13e-05 | 1.28e+04 | 8.57e+00 | 3.57e+01 |  4.00e-03   |   2   |
+[TRUST-CONSTR] iteration=100 objective=1.108113e+01 optimality=1.281e+04 violation=8.569e+00 radius=2.134e-05 nfev=100
+
+The maximum number of function evaluations is exceeded.
+Number of iterations: 100, function evaluations: 100, CG iterations: 1786, optimality: 1.28e+04, constraint violation: 8.57e+00, execution time: 1.3e+04 s.
+[GLOBAL CANDIDATE] index=0 feasible=False objective=1.189295e+01 violation=2.456080e+01 solver_success=False
+[GLOBAL SELECTION] rule=feasible_then_objective_else_violation acceptance_tolerance=1.000000e-08 selected_objective=1.189295e+01 selected_violation=2.456080e+01
+[GLOBAL PATH] refinement=0 solver_success=False nodes_feasible=False dense_feasible=False
+  objective=1.189295e+01 constraint_violation=2.456080e+01
+  max_position_error=0.0506 mm max_tangent_error=31.9207 deg
+[GLOBAL BRANCH REPLAY] nodes=110 node_specific_baselines=True
+[GLOBAL SEED AUDIT] nodes=110 feasible=False
+  worst_position_node=0 s=0.013029 m error=0.0506 mm
+  worst_tangent_node=45 s=0.024279 m error=31.9207 deg
+[GLOBAL SEED AUDIT] task_violation=2.456080e+01 adjacent_violation=0.000000e+00 bound_violation=0.000000e+00
+[GLOBAL PATH] phase=restoration attempt=1 nodes=110
+| niter |f evals|CG iter|  obj func   |tr radius |   opt    |  c viol  | penalty  |barrier param|CG stop|
+|-------|-------|-------|-------------|----------|----------|----------|----------|-------------|-------|
+|   1   |   1   |   0   | +1.0839e+07 | 1.00e+00 | 4.91e+05 | 0.00e+00 | 1.00e+00 |  1.00e-01   |   0   |
+[TRUST-CONSTR] iteration=1 objective=1.083934e+07 optimality=4.909e+05 violation=0.000e+00 radius=1.000e+00 nfev=1
+|   2   |   2   |  65   | +1.0839e+07 | 3.10e-01 | 4.91e+05 | 0.00e+00 | 1.00e+00 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=2 objective=1.083934e+07 optimality=4.909e+05 violation=0.000e+00 radius=3.103e-01 nfev=2
+|   3   |   3   |  94   | +1.0839e+07 | 3.10e-02 | 4.91e+05 | 0.00e+00 | 1.00e+00 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=3 objective=1.083934e+07 optimality=4.909e+05 violation=0.000e+00 radius=3.103e-02 nfev=3
+|   4   |   4   |  123  | +1.0840e+07 | 2.17e-01 | 4.91e+05 | 6.17e+01 | 1.25e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=4 objective=1.083996e+07 optimality=4.909e+05 violation=6.167e+01 radius=2.172e-01 nfev=4
+|   5   |   5   |  149  | +1.0840e+07 | 1.26e+00 | 4.91e+05 | 1.66e+01 | 1.25e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=5 objective=1.083978e+07 optimality=4.909e+05 violation=1.655e+01 radius=1.261e+00 nfev=5
+|   6   |   6   |  177  | +1.0840e+07 | 7.32e+00 | 4.91e+05 | 3.69e+00 | 1.25e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=6 objective=1.083957e+07 optimality=4.908e+05 violation=3.691e+00 radius=7.317e+00 nfev=6
+|   7   |   7   |  207  | +1.0840e+07 | 4.25e+01 | 1.50e+06 | 3.75e+01 | 1.25e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=7 objective=1.083971e+07 optimality=1.503e+06 violation=3.746e+01 radius=4.252e+01 nfev=7
+|   8   |   8   |  241  | +1.0840e+07 | 1.28e+02 | 4.91e+05 | 4.95e+01 | 1.25e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=8 objective=1.083989e+07 optimality=4.907e+05 violation=4.955e+01 radius=1.280e+02 nfev=8
+|   9   |   9   |  284  | +1.0840e+07 | 1.28e+02 | 4.91e+05 | 1.13e+01 | 1.25e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=9 objective=1.083958e+07 optimality=4.906e+05 violation=1.133e+01 radius=1.280e+02 nfev=9
+|  10   |  10   |  339  | +1.0840e+07 | 1.28e+02 | 4.90e+05 | 1.73e+00 | 1.25e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=10 objective=1.083955e+07 optimality=4.905e+05 violation=1.725e+00 radius=1.280e+02 nfev=10
+|  11   |  11   |  491  | +1.0840e+07 | 1.28e+02 | 4.90e+05 | 7.76e+00 | 1.25e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=11 objective=1.083958e+07 optimality=4.904e+05 violation=7.764e+00 radius=1.280e+02 nfev=11
+|  12   |  12   |  641  | +1.0839e+07 | 1.28e+02 | 4.90e+05 | 2.05e+00 | 1.25e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=12 objective=1.083949e+07 optimality=4.904e+05 violation=2.054e+00 radius=1.280e+02 nfev=12
+|  13   |  13   | 1045  | +1.0839e+07 | 1.28e+02 | 4.90e+05 | 7.48e-01 | 1.25e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=13 objective=1.083944e+07 optimality=4.904e+05 violation=7.482e-01 radius=1.280e+02 nfev=13
+|  14   |  14   | 1709  | +1.0839e+07 | 1.28e+02 | 4.90e+05 | 1.09e+00 | 1.25e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=14 objective=1.083946e+07 optimality=4.904e+05 violation=1.092e+00 radius=1.280e+02 nfev=14
+|  15   |  15   | 2675  | +1.0839e+07 | 1.28e+02 | 4.90e+05 | 1.16e+00 | 1.25e+03 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=15 objective=1.083944e+07 optimality=4.904e+05 violation=1.157e+00 radius=1.280e+02 nfev=15
+|  16   |  16   | 3665  | +1.0839e+07 | 1.28e+02 | 4.90e+05 | 7.94e-01 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=16 objective=1.083942e+07 optimality=4.904e+05 violation=7.937e-01 radius=1.280e+02 nfev=16
+|  17   |  17   | 4655  | +1.0840e+07 | 1.28e+02 | 4.90e+05 | 2.41e+00 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=17 objective=1.083950e+07 optimality=4.904e+05 violation=2.408e+00 radius=1.280e+02 nfev=17
+|  18   |  18   | 5645  | +1.0839e+07 | 1.28e+02 | 4.90e+05 | 2.52e+00 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=18 objective=1.083943e+07 optimality=4.904e+05 violation=2.524e+00 radius=1.280e+02 nfev=18
+|  19   |  19   | 6635  | +1.0839e+07 | 1.28e+02 | 4.90e+05 | 3.70e+00 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=19 objective=1.083946e+07 optimality=4.904e+05 violation=3.698e+00 radius=1.280e+02 nfev=19
+|  20   |  20   | 7625  | +1.0839e+07 | 1.28e+01 | 4.90e+05 | 3.70e+00 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=20 objective=1.083946e+07 optimality=4.904e+05 violation=3.698e+00 radius=1.280e+01 nfev=20
+|  21   |  21   | 8615  | +1.0839e+07 | 1.28e+00 | 4.90e+05 | 3.70e+00 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=21 objective=1.083946e+07 optimality=4.904e+05 violation=3.698e+00 radius=1.280e+00 nfev=21
+|  22   |  22   | 9020  | +1.0839e+07 | 1.28e-01 | 4.90e+05 | 3.70e+00 | 1.25e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=22 objective=1.083946e+07 optimality=4.904e+05 violation=3.698e+00 radius=1.280e-01 nfev=22
+|  23   |  23   | 10010 | +1.0839e+07 | 2.08e-01 | 4.90e+05 | 9.48e-01 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=23 objective=1.083940e+07 optimality=4.904e+05 violation=9.475e-01 radius=2.080e-01 nfev=23
+|  24   |  24   | 11000 | +1.0839e+07 | 2.08e-01 | 4.90e+05 | 8.73e-01 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=24 objective=1.083937e+07 optimality=4.903e+05 violation=8.727e-01 radius=2.080e-01 nfev=24
+|  25   |  25   | 11990 | +1.0839e+07 | 1.04e-01 | 4.90e+05 | 8.73e-01 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=25 objective=1.083937e+07 optimality=4.903e+05 violation=8.727e-01 radius=1.040e-01 nfev=25
+|  26   |  26   | 12980 | +1.0839e+07 | 5.91e-01 | 4.90e+05 | 2.82e-01 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=26 objective=1.083934e+07 optimality=4.903e+05 violation=2.815e-01 radius=5.907e-01 nfev=26
+|  27   |  27   | 13970 | +1.0839e+07 | 5.91e-02 | 4.90e+05 | 2.82e-01 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=27 objective=1.083934e+07 optimality=4.903e+05 violation=2.815e-01 radius=5.907e-02 nfev=27
+|  28   |  28   | 14960 | +1.0839e+07 | 9.48e-02 | 4.90e+05 | 5.92e-01 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=28 objective=1.083932e+07 optimality=4.903e+05 violation=5.917e-01 radius=9.479e-02 nfev=28
+|  29   |  29   | 15950 | +1.0839e+07 | 4.74e-02 | 4.90e+05 | 5.92e-01 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=29 objective=1.083932e+07 optimality=4.903e+05 violation=5.917e-01 radius=4.740e-02 nfev=29
+|  30   |  30   | 16940 | +1.0839e+07 | 7.70e-02 | 4.90e+05 | 2.87e-02 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=30 objective=1.083929e+07 optimality=4.903e+05 violation=2.866e-02 radius=7.701e-02 nfev=30
+|  31   |  31   | 17930 | +1.0839e+07 | 3.85e-02 | 4.90e+05 | 2.87e-02 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=31 objective=1.083929e+07 optimality=4.903e+05 violation=2.866e-02 radius=3.850e-02 nfev=31
+|  32   |  32   | 18920 | +1.0839e+07 | 1.93e-02 | 4.90e+05 | 2.87e-02 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=32 objective=1.083929e+07 optimality=4.903e+05 violation=2.866e-02 radius=1.925e-02 nfev=32
+|  33   |  33   | 19910 | +1.0839e+07 | 9.60e-03 | 4.90e+05 | 2.87e-02 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=33 objective=1.083929e+07 optimality=4.903e+05 violation=2.866e-02 radius=9.601e-03 nfev=33
+|  34   |  34   | 20900 | +1.0839e+07 | 9.60e-03 | 4.90e+05 | 3.56e-01 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=34 objective=1.083926e+07 optimality=4.903e+05 violation=3.563e-01 radius=9.601e-03 nfev=34
+|  35   |  35   | 21890 | +1.0839e+07 | 9.60e-03 | 4.90e+05 | 4.85e-01 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=35 objective=1.083924e+07 optimality=4.903e+05 violation=4.850e-01 radius=9.601e-03 nfev=35
+|  36   |  36   | 22880 | +1.0839e+07 | 5.61e-02 | 4.90e+05 | 2.56e-01 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=36 objective=1.083922e+07 optimality=4.903e+05 violation=2.556e-01 radius=5.610e-02 nfev=36
+|  37   |  37   | 23870 | +1.0839e+07 | 3.15e-01 | 4.90e+05 | 2.12e-02 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=37 objective=1.083921e+07 optimality=4.903e+05 violation=2.124e-02 radius=3.150e-01 nfev=37
+|  38   |  38   | 24860 | +1.0839e+07 | 1.37e-01 | 4.90e+05 | 2.12e-02 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=38 objective=1.083921e+07 optimality=4.903e+05 violation=2.124e-02 radius=1.375e-01 nfev=38
+|  39   |  39   | 25850 | +1.0839e+07 | 6.87e-02 | 4.90e+05 | 2.12e-02 | 1.25e+03 |  1.00e-01   |   1   |
+[TRUST-CONSTR] iteration=39 objective=1.083921e+07 optimality=4.903e+05 violation=2.124e-02 radius=6.874e-02 nfev=39
+|  40   |  40   | 26839 | +1.0839e+07 | 6.87e-03 | 4.90e+05 | 2.12e-02 | 1.25e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=40 objective=1.083921e+07 optimality=4.903e+05 violation=2.124e-02 radius=6.874e-03 nfev=40
+|  41   |  41   | 26994 | +1.0839e+07 | 1.37e-02 | 4.90e+05 | 4.93e-05 | 1.25e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=41 objective=1.083914e+07 optimality=4.903e+05 violation=4.930e-05 radius=1.375e-02 nfev=41
+|  42   |  42   | 27700 | +1.0839e+07 | 6.87e-03 | 4.90e+05 | 4.93e-05 | 1.25e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=42 objective=1.083914e+07 optimality=4.903e+05 violation=4.930e-05 radius=6.874e-03 nfev=42
+|  43   |  43   | 27934 | +1.0839e+07 | 3.44e-03 | 4.90e+05 | 4.93e-05 | 1.25e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=43 objective=1.083914e+07 optimality=4.903e+05 violation=4.930e-05 radius=3.437e-03 nfev=43
+|  44   |  44   | 28074 | +1.0839e+07 | 3.44e-03 | 4.90e+05 | 8.35e-02 | 1.25e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=44 objective=1.083910e+07 optimality=4.903e+05 violation=8.355e-02 radius=3.437e-03 nfev=44
+|  45   |  45   | 28272 | +1.0839e+07 | 1.38e-03 | 4.90e+05 | 8.35e-02 | 1.25e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=45 objective=1.083910e+07 optimality=4.903e+05 violation=8.355e-02 radius=1.378e-03 nfev=45
+|  46   |  46   | 28380 | +1.0839e+07 | 3.90e-04 | 4.90e+05 | 8.35e-02 | 1.25e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=46 objective=1.083910e+07 optimality=4.903e+05 violation=8.355e-02 radius=3.900e-04 nfev=46
+|  47   |  47   | 28428 | +1.0839e+07 | 3.90e-04 | 4.90e+05 | 5.67e-02 | 1.25e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=47 objective=1.083908e+07 optimality=4.903e+05 violation=5.672e-02 radius=3.900e-04 nfev=47
+|  48   |  48   | 28475 | +1.0839e+07 | 2.73e-03 | 4.90e+05 | 3.33e-02 | 1.25e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=48 objective=1.083906e+07 optimality=4.903e+05 violation=3.327e-02 radius=2.730e-03 nfev=48
+|  49   |  49   | 28572 | +1.0839e+07 | 9.80e-04 | 4.90e+05 | 3.33e-02 | 1.25e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=49 objective=1.083906e+07 optimality=4.903e+05 violation=3.327e-02 radius=9.800e-04 nfev=49
+|  50   |  50   | 28644 | +1.0839e+07 | 3.42e-04 | 4.90e+05 | 3.33e-02 | 1.25e+03 |  1.00e-01   |   2   |
+[TRUST-CONSTR] iteration=50 objective=1.083906e+07 optimality=4.903e+05 violation=3.327e-02 radius=3.424e-04 nfev=50
+
+The maximum number of function evaluations is exceeded.
+Number of iterations: 50, function evaluations: 50, CG iterations: 28644, optimality: 4.90e+05, constraint violation: 3.33e-02, execution time: 3.7e+04 s.
+[GLOBAL PATH] phase=hard_constrained attempt=1 restoration_slack_max=2.456047e+01
+[GLOBAL SEED] minimum_task_constraint=-2.355965e+01 node_constraints_feasible=False keep_feasible=False
+| niter |f evals|CG iter|  obj func   |tr radius |   opt    |  c viol  | penalty  |barrier param|CG stop|
+|-------|-------|-------|-------------|----------|----------|----------|----------|-------------|-------|
+|   1   |   1   |   0   | +2.9209e+01 | 1.00e+00 | 9.42e+04 | 2.36e+01 | 1.00e+00 |  1.00e-01   |   0   |
+[TRUST-CONSTR] iteration=1 objective=2.920858e+01 optimality=9.417e+04 violation=2.356e+01 radius=1.000e+00 nfev=1
+|   2   |   2   |  369  | +2.9209e+01 | 1.00e-01 | 9.42e+04 | 2.36e+01 | 1.00e+00 |  1.00e-01   |   4   |
+[TRUST-CONSTR] iteration=2 objective=2.920858e+01 optimality=9.417e+04 violation=2.356e+01 radius=1.000e-01 nfev=2

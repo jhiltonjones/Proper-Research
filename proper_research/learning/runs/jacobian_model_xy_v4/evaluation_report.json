@@ -1,0 +1,112 @@
+{
+  "learned_model": {
+    "overall": {
+      "n": 428,
+      "mean": 0.4582328294807762,
+      "median": 0.3752216321062595,
+      "p90": 0.8693150241994706,
+      "max": 1.536113145888505
+    },
+    "by_region": {
+      "expanded": {
+        "n": 328,
+        "mean": 0.49272025162678945,
+        "median": 0.41679548929941024,
+        "p90": 0.8973854212547219,
+        "max": 1.536113145888505
+      },
+      "near": {
+        "n": 100,
+        "mean": 0.34511408484185296,
+        "median": 0.24451721214390898,
+        "p90": 0.6280628013574877,
+        "max": 1.122154567345082
+      }
+    },
+    "by_contact_mode": {
+      "disabled": {
+        "n": 428,
+        "mean": 0.4582328294807762,
+        "median": 0.3752216321062595,
+        "p90": 0.8693150241994706,
+        "max": 1.536113145888505
+      }
+    },
+    "fd_trusted_subset": {
+      "n": 3,
+      "mean": 0.17918236611158442,
+      "median": 0.18350692169429872,
+      "p90": 0.19095207669782854,
+      "max": 0.192813365448711
+    },
+    "fd_untrusted_subset": {
+      "n": 2,
+      "mean": 0.5071349357524334,
+      "median": 0.5071349357524334,
+      "p90": 0.5519599942843365,
+      "max": 0.5631662589173123
+    },
+    "mean_predict_wall_s_per_sample": 2.0588669821480726e-06
+  },
+  "inference_speed_comparison": {
+    "learned_model_predict_s": 2.0588669821480726e-06,
+    "nonlinear_solver_jacobian_solve_s": 0.23,
+    "speedup_factor": 111711.92796536797
+  },
+  "frozen_jacobian_baseline": {
+    "overall": {
+      "n": 428,
+      "mean": 0.6659373584703906,
+      "median": 0.6069207250566274,
+      "p90": 1.2566785718362965,
+      "max": 1.999354447091923
+    },
+    "by_region": {
+      "expanded": {
+        "n": 328,
+        "mean": 0.703707518968305,
+        "median": 0.6436155860840203,
+        "p90": 1.2606482236667624,
+        "max": 1.999354447091923
+      },
+      "near": {
+        "n": 100,
+        "mean": 0.5420512320372315,
+        "median": 0.4177045395991682,
+        "p90": 1.2482541315384128,
+        "max": 1.5863556213212557
+      }
+    }
+  },
+  "scheduled_jacobian_baseline": {
+    "trajectory_id": "near_08",
+    "scheduled": {
+      "n": 50,
+      "mean": 0.062060258702643895,
+      "median": 0.04010825877024618,
+      "p90": 0.14591658220911263,
+      "max": 0.19624732856136487
+    },
+    "learned_model_on_same_trajectory": {
+      "n": 50,
+      "mean": 0.18210692287092542,
+      "median": 0.18405431216373486,
+      "p90": 0.23303760767525195,
+      "max": 0.25532695953744705
+    }
+  },
+  "coordinate_independence_test": {
+    "all_passed": true,
+    "max_feature_diff_across_trials": 7.105427357601002e-15,
+    "max_jacobian_diff_across_trials": 3.3306690738754696e-16
+  },
+  "distinct_beam_base_placement_test": {
+    "passed": false,
+    "details": {
+      "in_distribution_rmse": 0.1913109204966735,
+      "far_placement_rmse": 1.3664624790082716,
+      "rmse_ratio": 7.142626649125508,
+      "interpretation": "PASSED means the ratio stayed within threshold -- this is NOT evidence the model generalizes to arbitrary new placements, only that it did not degrade badly on this one held-out placement. A high ratio is the expected, honest outcome for most placements and should be treated as a deployment gap, not a bug."
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "reference_dir": "full_control_stack/bends_p30_m50_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_30_-50/time_parameterized_configuration_path",
+  "anatomies": [
+    {
+      "anatomy": "radius_x1",
+      "radius_scale": 1.0,
+      "tortuosity_scale": 1.0,
+      "confounded": 0,
+      "reference_dir": null
+    },
+    {
+      "anatomy": "radius_x0p75",
+      "radius_scale": 0.75,
+      "tortuosity_scale": 1.0,
+      "confounded": 0,
+      "reference_dir": null
+    },
+    {
+      "anatomy": "radius_x0p55",
+      "radius_scale": 0.55,
+      "tortuosity_scale": 1.0,
+      "confounded": 0,
+      "reference_dir": null
+    },
+    {
+      "anatomy": "radius_x0p4",
+      "radius_scale": 0.4,
+      "tortuosity_scale": 1.0,
+      "confounded": 0,
+      "reference_dir": null
+    }
+  ],
+  "controllers": [
+    "naive_inverse_jacobian",
+    "mpc_lti",
+    "mpc_ltv_offline",
+    "mpc_ltv_sqp_online"
+  ],
+  "jacobian_models": [
+    "no_contact",
+    "contact"
+  ],
+  "initial_conditions": 1,
+  "plant": "contact enabled in every cell; only the controller Jacobian varies",
+  "stage": "closed",
+  "settings": {
+    "horizon": 15,
+    "terminal_hold_steps": 15,
+    "position_tolerance_mm": 1.5,
+    "tangent_tolerance_deg": 90.0,
+    "beam_position_scale_mm": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "beam_position_weight": 1.0,
+    "beam_terminal_multiplier": 20.0,
+    "state_tracking_weight": 0.01,
+    "input_tracking_weight": 0.001,
+    "input_increment_weight": 0.001,
+    "joint_acceleration_limit": 0.5,
+    "insertion_acceleration_limit": 0.02,
+    "velocity_safety_factor": 0.8,
+    "acceleration_safety_factor": 0.8,
+    "lti_freeze_index": 0,
+    "sqp_inner_iterations": 1,
+    "sqp_relinearise_horizon": false,
+    "resolved_rate_gain": 1.0,
+    "resolved_rate_damping": 0.001,
+    "nullspace_gain": 1.0,
+    "solver": "auto",
+    "max_control_steps": null,
+    "stop_on_qp_failure": false,
+    "verbose": false
+  }
+}

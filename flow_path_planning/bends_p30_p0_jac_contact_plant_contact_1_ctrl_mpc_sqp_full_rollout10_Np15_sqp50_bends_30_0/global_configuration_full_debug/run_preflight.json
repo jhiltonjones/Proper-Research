@@ -1,0 +1,33 @@
+{
+  "seed_preflight": {
+    "inverse_dir": "flow_path_planning/bends_p30_p0_jac_contact_plant_contact_1_ctrl_mpc_sqp_full_rollout10_Np15_sqp50_bends_30_0/offline_inverse_configuration_60",
+    "nodes": 113,
+    "all_nodes_flagged_feasible": true,
+    "maximum_position_error_m": 1.2136016968168295e-05,
+    "maximum_tangent_error_rad": 0.4217829502588363,
+    "effective_position_tolerance_m": 1.8204025452252445e-05,
+    "effective_tangent_tolerance_rad": 0.6326744253882544,
+    "nodes_over_position_tolerance": [],
+    "nodes_over_tangent_tolerance": [],
+    "seed_is_feasible": true,
+    "feasible_seed_fallback_available": true,
+    "suggested_position_tolerance_m": 1.2136016968168295e-05,
+    "nominal_position_tolerance_m": 3.640805090450489e-05,
+    "nominal_tangent_tolerance_rad": 1.2653488507765087,
+    "tolerance_spend_fraction": 0.5
+  },
+  "smoothing_weights": {
+    "balanced": true,
+    "second_difference_weight": [
+      1.8046225178541344e-06,
+      1.477559765276627e-06,
+      4.220430825600539e-07,
+      1.600746252944583e-05,
+      2.9218352917406582e-05,
+      1.4010977378027088e-05,
+      7.058981809429689e-06
+    ]
+  },
+  "elapsed_s": 657.935677959118,
+  "hit_iteration_cap": false
+}

@@ -1,0 +1,9 @@
+{
+  "new_config_seed": 100,
+  "n_new_accepted": 74,
+  "n_new_rejected": 6,
+  "n_heldout": 24,
+  "n_stage1": 24,
+  "n_stage2": 24,
+  "n_original_regenerated": 28
+}

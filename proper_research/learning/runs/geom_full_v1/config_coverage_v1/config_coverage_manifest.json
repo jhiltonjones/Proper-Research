@@ -1,0 +1,279 @@
+{
+  "existing_geometry_batches": [
+    {
+      "tag": "mg_a25_L_mid_r6",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 223.68743777275085,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a25_L_mid_r6__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a25_L_mid_r8",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 206.6455159187317,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a25_L_mid_r8__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a25_L_mid_r10",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 191.87156414985657,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a25_L_mid_r10__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a25_R_mid_r6",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 226.74471402168274,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a25_R_mid_r6__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a25_R_mid_r8",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 216.0084249973297,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a25_R_mid_r8__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a25_R_mid_r10",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 205.3004810810089,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a25_R_mid_r10__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a45_L_mid_r6",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 245.3053138256073,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a45_L_mid_r6__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a45_L_mid_r8",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 226.38072204589844,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a45_L_mid_r8__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a45_L_mid_r10",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 209.37515330314636,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a45_L_mid_r10__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a45_R_mid_r6",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 251.78366994857788,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a45_R_mid_r6__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a45_R_mid_r8",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 227.1456458568573,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a45_R_mid_r8__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a45_R_mid_r10",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 222.51121282577515,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a45_R_mid_r10__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a65_L_mid_r6",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 288.5070831775665,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a65_L_mid_r6__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a65_L_mid_r8",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 262.2872850894928,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a65_L_mid_r8__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a65_L_mid_r10",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 252.62223100662231,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a65_L_mid_r10__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a65_R_mid_r6",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 3457.806440114975,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a65_R_mid_r6__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a65_R_mid_r8",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 1060.7094490528107,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a65_R_mid_r8__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a65_R_mid_r10",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 241.86989283561707,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a65_R_mid_r10__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a45_L_early_r8",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 275.250235080719,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a45_L_early_r8__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_a45_L_late_r8",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 199.09535121917725,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_a45_L_late_r8__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_s_45_m45",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 3947.5656311511993,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_s_45_m45__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_s_65_m45",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 306.9886679649353,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_s_65_m45__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_c_30_30",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 1271.193440914154,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_c_30_30__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_s_50_m60",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 330.1694989204407,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_s_50_m60__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_extrap_a85_L",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 1576.12264585495,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_extrap_a85_L__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_extrap_triplebend",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 294.5147750377655,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_extrap_triplebend__newconfigs/dataset.npz"
+    }
+  ],
+  "fresh_geometry_batches": [
+    {
+      "tag": "mg_fresh_a35_L_mid_r9",
+      "batch": "origconfigs",
+      "n_ok": 28,
+      "n_requested": 28,
+      "n_penetrating_kept": 0,
+      "wall_s": 87.60787105560303,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_fresh_a35_L_mid_r9__origconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_fresh_a35_L_mid_r9",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 201.68129110336304,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_fresh_a35_L_mid_r9__newconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_fresh_a55_R_mid_r7",
+      "batch": "origconfigs",
+      "n_ok": 28,
+      "n_requested": 28,
+      "n_penetrating_kept": 0,
+      "wall_s": 92.21834325790405,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_fresh_a55_R_mid_r7__origconfigs/dataset.npz"
+    },
+    {
+      "tag": "mg_fresh_a55_R_mid_r7",
+      "batch": "newconfigs",
+      "n_ok": 72,
+      "n_requested": 72,
+      "n_penetrating_kept": 0,
+      "wall_s": 258.7693130970001,
+      "npz_path": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/geom_mg_fresh_a55_R_mid_r7__newconfigs/dataset.npz"
+    }
+  ],
+  "total_wall_s": 17157.7793469429,
+  "pooled_existing_geoms_new_configs": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/pooled_existing_geoms_new_configs.npz",
+  "pooled_fresh_geoms": "proper_research/learning/runs/geom_full_v1/config_coverage_v1/pooled_fresh_geoms.npz"
+}

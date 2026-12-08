@@ -1,0 +1,170 @@
+{
+  "constraints_enabled": true,
+  "magnet_exclusion_radius_qp_m": 0.205,
+  "magnet_z_bounds_qp_m": [
+    -0.0766831964462781,
+    -0.002683196446278101
+  ],
+  "tcp_workspace_xyz_min_qp_m": [
+    0.28500000000000003,
+    -0.865,
+    0.185
+  ],
+  "tcp_workspace_xyz_max_qp_m": [
+    0.645,
+    -0.545,
+    0.485
+  ],
+  "ground_truth": {
+    "success": false,
+    "completed_requested_steps": true,
+    "all_qp_solved": false,
+    "nonlinear_beam_evaluation_performed": true,
+    "all_beam_samples_feasible": false,
+    "terminal_tracking_satisfied": false,
+    "terminal_rate_near_zero": true,
+    "stopped_reason": "qp_failure:primal infeasible",
+    "reference_source": "plans/vessel_NEW_2026-11-24_contact_checkpointed_trunc540/time_parameterized_configuration_path/time_parameterized_configuration_path.csv",
+    "reference_samples": 540,
+    "reference_duration_s": 53.900000000000006,
+    "simulation_samples": 61,
+    "simulation_duration_s": 6.000000000000085,
+    "maximum_absolute_joint_error_rad": 0.017492205246280257,
+    "maximum_absolute_joint_error_deg": 1.0022295349884556,
+    "maximum_absolute_insertion_error_m": 0.00558688604642308,
+    "maximum_absolute_insertion_error_mm": 5.58688604642308,
+    "final_scaled_state_error": 22.347544185692318,
+    "maximum_beam_position_error_m": 0.009152451248021047,
+    "maximum_beam_position_error_mm": 9.152451248021046,
+    "maximum_beam_tangent_error_rad": 0.43166035420547055,
+    "maximum_beam_tangent_error_deg": 24.73231647909566,
+    "maximum_velocity_limit_ratio": 0.0,
+    "maximum_acceleration_limit_ratio": 0.0,
+    "final_velocity_limit_ratio": 0.0,
+    "mean_qp_solve_time_ms": 2.33736455,
+    "maximum_qp_solve_time_ms": 14.437666,
+    "position_tolerance_m": 0.0015,
+    "tangent_tolerance_rad": 1.5707963267948966,
+    "mpc_configuration": {
+      "sample_period_s": 0.1,
+      "prediction_horizon": 15,
+      "state_min": [
+        -6.283185307179586,
+        -6.283185307179586,
+        -6.283185307179586,
+        -6.283185307179586,
+        -6.283185307179586,
+        -6.283185307179586,
+        0.0
+      ],
+      "state_max": [
+        6.283185307179586,
+        6.283185307179586,
+        6.283185307179586,
+        6.283185307179586,
+        6.283185307179586,
+        6.283185307179586,
+        0.2
+      ],
+      "velocity_limit": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.002
+      ],
+      "acceleration_limit": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.02
+      ],
+      "state_error_scale": [
+        0.008726646259971648,
+        0.008726646259971648,
+        0.008726646259971648,
+        0.008726646259971648,
+        0.008726646259971648,
+        0.008726646259971648,
+        0.00025
+      ],
+      "input_error_scale": [
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.005
+      ],
+      "input_increment_scale": [
+        0.04000000000000001,
+        0.04000000000000001,
+        0.04000000000000001,
+        0.04000000000000001,
+        0.04000000000000001,
+        0.04000000000000001,
+        0.002
+      ],
+      "state_tracking_weight": 1.0,
+      "input_tracking_weight": 7.0,
+      "input_increment_weight": 0.001,
+      "terminal_weight_multiplier": 20.0,
+      "hessian_regularization": 1e-09,
+      "diagnostic_zero_input_reference_in_R": false,
+      "solver_backend": "auto",
+      "solver_absolute_tolerance": 1e-07,
+      "solver_relative_tolerance": 1e-07,
+      "solver_maximum_iterations": 20000,
+      "solver_polish": true,
+      "solver_time_limit_s": 0.0,
+      "solver_verbose": false,
+      "accept_time_limit_solution": false
+    },
+    "simulation_configuration": {
+      "position_tolerance_m": 0.0015,
+      "tangent_tolerance_rad": 1.5707963267948966,
+      "terminal_hold_steps": 15,
+      "stop_on_qp_failure": false,
+      "stop_on_beam_violation": false,
+      "require_planned_beam_feasible": false,
+      "evaluate_nonlinear_beam": true,
+      "maximum_control_steps": 60,
+      "progress_stride": 25,
+      "state_constraint_tolerance": 1e-08,
+      "input_constraint_tolerance": 1e-08
+    },
+    "terminal_beam_tracking_satisfied": false,
+    "nominal_terminal_configuration_satisfied": false,
+    "beam_output_mpc_configuration": {
+      "position_error_scale_m": [
+        0.0005,
+        0.0005,
+        0.0005
+      ],
+      "position_tracking_weight": 1.0,
+      "terminal_weight_multiplier": 20.0,
+      "use_dare_terminal_cost": false,
+      "terminal_equilibrium_tolerance": 1e-06,
+      "disturbance_filter_alpha": 0.0,
+      "joint_trust_region_rad": null,
+      "insertion_trust_region_m": null,
+      "directional_damping": 0.0,
+      "directional_damping_floor": 0.01,
+      "wall_avoidance_gain": 0.0,
+      "wall_avoidance_lumen_C": null,
+      "wall_avoidance_lumen_R": null,
+      "wall_avoidance_beam_radius_m": 0.001,
+      "wall_avoidance_margin_m": 0.0005
+    },
+    "analytical_jacobian_source": "ground_truth",
+    "maximum_estimated_beam_residual_m": 0.0047109042407531354,
+    "maximum_predicted_next_beam_error_m": 0.009186448576672642,
+    "success_definition": "completed, all QPs solved, terminal beam position/tangent within tolerance, and terminal command near zero"
+  }
+}

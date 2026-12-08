@@ -1,0 +1,4 @@
+{
+  "train_contact": "proper_research/learning/runs/contact_envelope_v1/train_contact/dataset.npz",
+  "test_contact": "proper_research/learning/runs/contact_envelope_v1/test_contact/dataset.npz"
+}

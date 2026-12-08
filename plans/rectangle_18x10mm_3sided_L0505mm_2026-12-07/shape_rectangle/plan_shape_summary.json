@@ -1,0 +1,16 @@
+{
+  "shape": "rectangle_3sided",
+  "size_mm": 25.0,
+  "rect_depth_mm": 10.0,
+  "L0_m": 0.0505,
+  "insertion_max_override_m": 0.085,
+  "beam_base_xyz_m": [
+    0.670575,
+    -0.719727,
+    -0.039627
+  ],
+  "all_nodes_feasible": true,
+  "magnet_y0_m": -0.7197269947101491,
+  "time_param_dir": "/home/jack/Proper-Research/.claude/worktrees/contact-mechanism-analysis/plans/rectangle_18x10mm_3sided_L0505mm_2026-12-07/time_parameterized_configuration_path",
+  "time_param_samples": 162
+}

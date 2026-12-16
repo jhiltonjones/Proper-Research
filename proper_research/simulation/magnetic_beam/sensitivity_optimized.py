@@ -77,6 +77,27 @@ class SensitivityOptions:
     hessian_rank_gap_min_ratio: float = 100.0
     hessian_rank_floor: float = 1e-9
 
+    # 2026-12-16: the negative-eigenvalue gate above (2026-10-06) leaves an
+    # all-positive FD-noise tail completely untouched -- confirmed live on a
+    # single-active-contact vessel state: a 457x ratio gap (dominant
+    # eigenvalue 1.6e-4, next 3.5e-7) with an all-positive ~24-eigenvalue
+    # tail (4e-9 to 3.5e-7) was pure FD noise, not real signal, but slipped
+    # past the gate untouched because every eigenvalue in the tail happened
+    # to be positive at the default eps_hess. Ground truth: recomputing H at
+    # eps_hess*10 and eps_hess*0.1 flipped the tail-boundary eigenvalue's
+    # sign and swung du_dtheta's norm 10x (312 -> 3105) -- a converged
+    # quantity should not do that. A ratio gap with an all-positive tail is
+    # now treated as AMBIGUOUS, not automatically "real signal" (the
+    # 2026-10-06 comment's own 180x-ratio/legitimate-signal counterexample
+    # is still respected): H is recomputed at these extra step sizes ONLY
+    # when such an ambiguous gap is found (an already-well-conditioned H, or
+    # a gap whose tail already has a negative eigenvalue, never pays this
+    # extra cost), and the gap is accepted as noise only if the
+    # tail-boundary eigenvalue's sign or magnitude is not stable across
+    # them. See `_make_tail_instability_check` / `_rank_aware_hessian_solve`.
+    hessian_stability_eps_multipliers: tuple[float, ...] = (100.0, 10.0, 0.1, 0.01)
+    hessian_stability_magnitude_tolerance: float = 3.0
+
     def validate(self) -> None:
         if self.eps_theta <= 0.0:
             raise ValueError("eps_theta must be positive.")
@@ -99,6 +120,10 @@ class SensitivityOptions:
             raise ValueError("hessian_rank_gap_min_ratio must be > 1.")
         if self.hessian_rank_floor <= 0.0:
             raise ValueError("hessian_rank_floor must be positive.")
+        if any(m <= 0.0 for m in self.hessian_stability_eps_multipliers):
+            raise ValueError("hessian_stability_eps_multipliers entries must be positive.")
+        if self.hessian_stability_magnitude_tolerance <= 1.0:
+            raise ValueError("hessian_stability_magnitude_tolerance must be > 1.")
 
 
 @dataclass(frozen=True)
@@ -502,12 +527,88 @@ def _tip_output_direct_theta_derivative(
     return Jp, Jt, 2
 
 
+def _sorted_signed_eigvals(H: np.ndarray) -> np.ndarray:
+    """H's eigenvalues, sorted descending by |eigenvalue| (same ordering
+    ``_rank_aware_hessian_solve`` uses), signs preserved."""
+    eigvals = np.linalg.eigvalsh(H)
+    order = np.argsort(np.abs(eigvals))[::-1]
+    return eigvals[order]
+
+
+def _make_tail_instability_check(
+    H: np.ndarray,
+    hessian_recompute_fn: Callable[[float], np.ndarray],
+    *,
+    eps_multipliers: tuple[float, ...],
+    magnitude_tolerance: float,
+) -> Callable[[int], bool]:
+    """Build a check for whether a candidate gap's TAIL (every position from
+    ``i + 1`` to the end, when ``H``'s own eigenvalues are sorted descending
+    by magnitude) is FD noise rather than real signal: recomputes H at
+    ``eps_multipliers`` x the original ``eps_hess`` (via
+    ``hessian_recompute_fn``) and checks whether EVERY eigenvalue in the tail
+    keeps its sign and stays within ``magnitude_tolerance`` of the original
+    across every recomputation. Checking only the tail's boundary eigenvalue
+    (position ``i + 1``, the least suspicious member of the tail -- closest
+    to the gap) is not enough: confirmed live, that one can be stable while
+    a DEEPER member of the same tail (the live failure's case: the smallest
+    eigenvalue, near the very end of a ~24-eigenvalue cluster) is the one
+    that is actually pure FD noise (sign-flipping, swinging 10x in
+    magnitude). So this checks the WHOLE tail and reports instability if ANY
+    position within it fails, matched by sorted position across step sizes
+    (not by eigenvector identity -- within a near-degenerate cluster like
+    this, position-based comparison is a reasonable, cheap proxy; a true
+    eigenvector-tracked comparison would cost much more for no established
+    benefit here). The extra Hessians (and H's own spectrum) are computed
+    lazily and cached on first use, since the scan in
+    ``_rank_aware_hessian_solve`` may probe more than one candidate gap
+    before settling on the last qualifying one -- and ``_rank_aware_hessian_
+    solve`` already has H's spectrum computed too, so this recomputes it a
+    second time rather than threading it through; at this problem's small
+    size (one `eigh`/`eigvalsh` call on a ~27x27 matrix) that duplication is
+    negligible next to the cost of the extra Hessian evaluations themselves.
+
+    See ``SensitivityOptions.hessian_stability_eps_multipliers``'s 2026-12-16
+    comment for the diagnosed failure this responds to.
+    """
+    cache: dict[str, list[np.ndarray]] = {}
+
+    def ensure_computed() -> list[np.ndarray]:
+        if "sorted_signed_list" not in cache:
+            sorted_signed_list = [_sorted_signed_eigvals(H)]
+            for mult in eps_multipliers:
+                H_other = hessian_recompute_fn(float(mult))
+                sorted_signed_list.append(_sorted_signed_eigvals(H_other))
+            cache["sorted_signed_list"] = sorted_signed_list
+        return cache["sorted_signed_list"]
+
+    def check(i: int) -> bool:
+        sorted_signed_list = ensure_computed()
+        baseline_tail = sorted_signed_list[0][i + 1:]
+        for other_sorted_signed in sorted_signed_list[1:]:
+            other_tail = other_sorted_signed[i + 1:]
+            if other_tail.size != baseline_tail.size:
+                # Different effective size at this step size -- can't
+                # compare like-for-like; be conservative and treat the
+                # candidate as unconfirmed/unstable (i.e. noise).
+                return True
+            if np.any((baseline_tail >= 0.0) != (other_tail >= 0.0)):
+                return True  # a sign flip anywhere in the tail -> FD noise
+            ratio = np.maximum(np.abs(baseline_tail), 1e-300) / np.maximum(np.abs(other_tail), 1e-300)
+            if np.any(ratio > magnitude_tolerance) or np.any(ratio < 1.0 / magnitude_tolerance):
+                return True  # magnitude not stable across step size -> noise
+        return False  # stable across every step size -> trust as real signal
+
+    return check
+
+
 def _rank_aware_hessian_solve(
     H: np.ndarray,
     Gtheta: np.ndarray,
     *,
     min_ratio: float,
     floor: float,
+    tail_instability_check: Callable[[int], bool] | None = None,
 ) -> tuple[np.ndarray, dict]:
     """Truncated eigen-pseudo-inverse solve of ``-H du = Gtheta``.
 
@@ -534,24 +635,37 @@ def _rank_aware_hessian_solve(
     # a NEGATIVE eigenvalue can only be finite-difference artifact, never
     # real curvature) -- node150's known-bad state had 10 negative
     # eigenvalues in its discarded tail, this state had zero. So a candidate
-    # gap is only accepted as a genuine noise-floor boundary if at least one
-    # eigenvalue below it is negative; otherwise the tail is treated as real
-    # (if weak) signal and left alone. Scans the whole spectrum and keeps
-    # the LAST (bottom-most) qualifying gap, so a real but much weaker
-    # signal band several orders of magnitude below the top eigenvalue is
-    # not mistaken for noise either.
+    # gap is accepted as a genuine noise-floor boundary if at least one
+    # eigenvalue below it is negative. 2026-12-16: an all-positive tail is
+    # no longer automatically "real signal" either -- it is accepted as
+    # noise too if `tail_instability_check` (when provided) confirms the
+    # tail-boundary eigenvalue is not stable across other FD step sizes
+    # (see `_make_tail_instability_check` and SensitivityOptions' own
+    # comment for the live failure this responds to). Scans the whole
+    # spectrum and keeps the LAST (bottom-most) qualifying gap, so a real
+    # but much weaker signal band several orders of magnitude below the top
+    # eigenvalue is not mistaken for noise either.
     tau = floor
     gap_index = None
     gap_ratio = None
+    gap_accept_reason = None
     n = sorted_abs.size
     for i in range(n - 1):
         hi, lo = sorted_abs[i], sorted_abs[i + 1]
         ratio = np.inf if lo <= 1e-300 else hi / lo
         tail_has_negative = bool(np.any(sorted_signed[i + 1:] < 0.0))
-        if ratio >= min_ratio and hi > floor and tail_has_negative:
-            tau = float(np.sqrt(max(hi * max(lo, floor), floor * floor)))
-            gap_index = i
-            gap_ratio = float(ratio)
+        if ratio >= min_ratio and hi > floor:
+            if tail_has_negative:
+                accept, reason = True, "negative_tail"
+            elif tail_instability_check is not None and tail_instability_check(i):
+                accept, reason = True, "unstable_across_eps"
+            else:
+                accept, reason = False, None
+            if accept:
+                tau = float(np.sqrt(max(hi * max(lo, floor), floor * floor)))
+                gap_index = i
+                gap_ratio = float(ratio)
+                gap_accept_reason = reason
 
     keep = abs_eigvals > tau
     inv_eigvals = np.zeros_like(eigvals)
@@ -560,6 +674,7 @@ def _rank_aware_hessian_solve(
 
     diagnostics = {
         "tau": float(tau),
+        "gap_accept_reason": gap_accept_reason,
         "effective_rank": int(np.sum(keep)),
         "n_total": int(n),
         "gap_index": gap_index,
@@ -577,6 +692,7 @@ def _solve_implicit_system(
     Gtheta: np.ndarray,
     *,
     options: SensitivityOptions,
+    hessian_recompute_fn: Callable[[float], np.ndarray] | None = None,
 ) -> tuple[np.ndarray, str, float, dict]:
     H = np.asarray(H, dtype=float)
     Gtheta = np.asarray(Gtheta, dtype=float)
@@ -585,10 +701,26 @@ def _solve_implicit_system(
     scale = max(float(np.linalg.norm(H, ord=np.inf)), 1.0)
 
     if options.hessian_inversion == "truncated_svd":
+        # 2026-12-16: only build the cross-eps stability check when a
+        # caller actually wired up `hessian_recompute_fn` (implicit_tip_
+        # jacobian does; a bare unit test of this function need not). The
+        # extra Hessian evaluations it can trigger are themselves gated
+        # further inside `_rank_aware_hessian_solve`/`_make_tail_
+        # instability_check` -- they only run if an ambiguous (large-ratio,
+        # all-positive-tail) gap is actually found, so an already-
+        # well-conditioned H never pays for this.
+        tail_instability_check = None
+        if hessian_recompute_fn is not None and options.hessian_stability_eps_multipliers:
+            tail_instability_check = _make_tail_instability_check(
+                H, hessian_recompute_fn,
+                eps_multipliers=options.hessian_stability_eps_multipliers,
+                magnitude_tolerance=options.hessian_stability_magnitude_tolerance,
+            )
         du, rank_info = _rank_aware_hessian_solve(
             H, Gtheta,
             min_ratio=options.hessian_rank_gap_min_ratio,
             floor=options.hessian_rank_floor,
+            tail_instability_check=tail_instability_check,
         )
         if not np.all(np.isfinite(du)):
             raise LinAlgError("Rank-aware implicit sensitivity solve failed.")
@@ -684,6 +816,25 @@ def implicit_tip_jacobian(
         hessian_reused = True
     hessian_time_s = time.perf_counter() - hessian_started
 
+    # 2026-12-16: cheap to build regardless of hessian_inversion mode/whether
+    # it ends up used -- the actual extra Hessian evaluations only happen
+    # lazily inside _make_tail_instability_check, and only when an ambiguous
+    # gap is found during the truncated_svd scan. See that function and
+    # SensitivityOptions.hessian_stability_eps_multipliers for the failure
+    # this responds to.
+    def _hessian_recompute_fn(multiplier: float, _u0=u0, _prepared0=prepared0, _g0=g0) -> np.ndarray:
+        H_other, _ = _finite_difference_hessian(
+            u0=_u0,
+            prepared=_prepared0,
+            g0=_g0,
+            eps=float(options.eps_hess) * multiplier,
+            scheme=options.difference_scheme,
+            workers=workers,
+        )
+        if options.symmetrise_hessian:
+            H_other = 0.5 * (H_other + H_other.T)
+        return H_other
+
     gtheta_started = time.perf_counter()
     Gtheta, gt_evals = _finite_difference_Gtheta(
         u0=u0,
@@ -722,6 +873,7 @@ def implicit_tip_jacobian(
         H,
         Gtheta,
         options=options,
+        hessian_recompute_fn=_hessian_recompute_fn,
     )
     linear_solve_time_s = time.perf_counter() - linear_started
 

@@ -181,6 +181,11 @@ def main() -> None:
                          "--skip-chain-rule-validation-at-start's help above for the "
                          "full story. 'accurate' is slower per-evaluation; pass 'fast' "
                          "to restore the old (buggy-for-this-case) behaviour if needed.")
+    p.add_argument("--track-xy-only", action="store_true",
+                    help="Ignore the Z component of the beam-tip-to-desired-position "
+                         "residual/error entirely (optimizer residual+Jacobian AND the "
+                         "reported/gated position_error_m), for a controller that only "
+                         "tracks in the X-Y plane. Default off preserves full-3D tracking.")
     p.add_argument("--no-contact-plant", action="store_true",
                     help="solve against the structurally contact-blind model instead of "
                          "the contact-aware one -- plant AND Jacobian model both "
@@ -363,6 +368,10 @@ def main() -> None:
     shared["finite_difference_insertion_step_m"] = args.finite_difference_insertion_step_m
     shared["maximum_chain_rule_relative_error"] = args.maximum_chain_rule_relative_error
     shared["node_timeout_s"] = args.node_timeout_s
+    if args.track_xy_only and "track_xy_only" in shared:
+        shared["track_xy_only"] = True
+        print("[layer1] track_xy_only ENABLED: Z component of position error is ignored "
+              "entirely (optimizer residual+Jacobian AND the reported/gated position_error_m)")
     if args.no_contact_plant and "require_contact_model" in shared:
         # The default planner config refuses to solve against a model that
         # doesn't report contact_cfg.enabled=True -- a sensible guard against

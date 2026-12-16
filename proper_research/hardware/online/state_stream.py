@@ -196,7 +196,17 @@ class StateStreamConfig:
     # "known_distance_mm" by hand, same caveat as every entry above --
     # NewFrameTipMapper still only reads "points_px" from that file, never
     # "known_distance_mm".
-    known_calibration_distance_mm: float = 30.0
+    # RECALIBRATED 2026-12-16: re-measured the same two markers directly
+    # (distance_px=39.0128173828125, true separation=20.0mm, not 30.0mm).
+    # ~0.83% scale correction vs the prior value, not a gross error. Keep
+    # in sync with detect_blue.py's _DEFAULT_KNOWN_CALIBRATION_DISTANCE_MM
+    # and robotics_frame_measurement_validation.py's own copy.
+    # SECOND RECALIBRATION 2026-12-16 (same day): the 20.0mm value still
+    # left live vessel-rig insertion measurement ~24% too small (measured
+    # 38.04mm vs true ~50.0mm) -- the short ~20mm/39px baseline carried too
+    # much click-precision error. Corrected from that insertion ground
+    # truth instead: ratio = 50.0/38.0408867801091 = 1.314375.
+    known_calibration_distance_mm: float = 26.287504962236635
     # 2026-11-25 fix: direct evidence (digitized vessel + source magnet +
     # initial beam tip plotted together, tip computed via the real solver's
     # own vision-independent forward kinematics) showed the vessel landing

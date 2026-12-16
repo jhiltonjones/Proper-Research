@@ -32,7 +32,22 @@ VESSEL_LUMEN_FILE = "/home/jack/Proper-Research/vessel_lumen_robot_frame.json"
 # stay in sync with state_stream.py's StateStreamConfig.
 # known_calibration_distance_mm and robotics_frame_measurement_
 # validation.py's own copy -- see those files' own history comments.
-_DEFAULT_KNOWN_CALIBRATION_DISTANCE_MM = 30.0
+# RECALIBRATED 2026-12-16: re-measured the two calibration markers directly
+# (distance_px=39.0128173828125, true separation=20.0mm, not the previously
+# assumed 30.0mm) while digitizing a new vessel phantom. Implied scale
+# ratio vs the old 30.0mm-based value: 0.9917 (a ~0.83% correction, not a
+# gross error). Must stay in sync with state_stream.py's StateStreamConfig.
+# known_calibration_distance_mm and robotics_frame_measurement_
+# validation.py's own copy -- see those files' own history comments.
+# SECOND RECALIBRATION 2026-12-16 (same day): the 20.0mm value above still
+# left the live vessel-rig insertion measurement
+# (checkpoint_beam_shape_campaign.measure_current_insertion_mm) ~24% too
+# small (measured 38.04mm vs a true ~50.0mm insertion) -- evidence the
+# short ~20mm/39px calibration baseline carried too much click-precision
+# error to trust. Corrected value derived instead from the much larger,
+# more forgiving insertion ground truth: ratio = 50.0/38.0408867801091 =
+# 1.314375; new value = 20.0 * 1.314375.
+_DEFAULT_KNOWN_CALIBRATION_DISTANCE_MM = 26.287504962236635
 _DEFAULT_SAVED_AXIS_CONVENTION = "image_cartesian"
 # 2026-11-25 fix: camera was physically moved (raised) this session. Direct
 # evidence (plot of the digitized vessel + source magnet + initial beam tip,

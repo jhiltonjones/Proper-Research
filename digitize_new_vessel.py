@@ -11,8 +11,8 @@ import sys
 sys.path.insert(0, "/home/jack/Proper-Research")
 from proper_research.vision.detect_blue import draw_vessel_lumen_for_planner
 
-IMAGE_FILENAME = "focused_image.jpg"  # <-- change to your photo's filename
-SAVE_PATH = "/home/jack/Proper-Research/vessel_lumen_robot_frame_simple_2026-11-25.json"  # <-- rename as you like
+IMAGE_FILENAME = "focused_image.jpg"  # <-- fresh capture taken 2026-12-16, shows the new branching phantom
+SAVE_PATH = "/home/jack/Proper-Research/vessel_lumen_robot_frame_extended2_2026-12-16.json"  # <-- rename as you like
 
 result = draw_vessel_lumen_for_planner(
     image_filename=IMAGE_FILENAME,

@@ -237,6 +237,18 @@ class InverseConfigurationPlannerConfig:
     position_tolerance_m: float
     tangent_tolerance_rad: float
 
+    # 2026-12-16: opt-in XY-only position tracking (the Z component of the
+    # beam-tip-to-desired-position residual/error is ignored entirely, in
+    # both the optimizer's own residual/Jacobian and the reported/gated
+    # position_error_m). Added for the "extended2" vessel build, whose
+    # controller only tracks in the X-Y plane (user: "we are only tracking
+    # in 2d and therefore the z plane motion is not a concern" / "the
+    # tracking error should only be in the xy plane here"). Default False
+    # preserves every existing caller's behaviour exactly (full 3D
+    # position error), so this is additive, not a semantics change for any
+    # already-completed plan.
+    track_xy_only: bool = False
+
     initial_path_step_m: float = 2e-3
     minimum_path_step_m: float = 2.5e-4
     maximum_path_step_m: float = 2.0e-3
@@ -782,12 +794,18 @@ def _physical_task_errors(
     output6: Any,
     desired_position: Any,
     desired_tangent: Any,
+    *,
+    xy_only: bool = False,
 ) -> tuple[float, float, Array, Array]:
     output = _finite_vector(output6, 6, "beam output")
     desired_p = _finite_vector(desired_position, 3, "desired position")
     desired_t = _unit_vector(desired_tangent, "desired tangent")
     tangent = _unit_vector(output[3:6], "beam tip tangent")
-    position_error = float(np.linalg.norm(output[:3] - desired_p))
+    position_diff = output[:3] - desired_p
+    if xy_only:
+        position_diff = position_diff.copy()
+        position_diff[2] = 0.0
+    position_error = float(np.linalg.norm(position_diff))
     dot = float(np.clip(tangent @ desired_t, -1.0, 1.0))
     tangent_error = float(np.arccos(dot))
     return position_error, tangent_error, output[:3].copy(), tangent
@@ -1668,6 +1686,9 @@ class _NodeObjective:
         position_residual = (
             output[:3] - self.desired_position
         ) / float(self.config.position_tolerance_m)
+        if getattr(self.config, "track_xy_only", False):
+            position_residual = position_residual.copy()
+            position_residual[2] = 0.0
         tangent_residual = self.tangent_residual_weight_sqrt * (
             tangent - self.desired_tangent
         ) / self.tangent_scale
@@ -1700,6 +1721,9 @@ class _NodeObjective:
         output = self.output(state)
         J_output = self.output_jacobian(state)
         J_position = J_output[:3, :] / float(self.config.position_tolerance_m)
+        if getattr(self.config, "track_xy_only", False):
+            J_position = J_position.copy()
+            J_position[2, :] = 0.0
         J_tangent = _normalized_tangent_jacobian(
             output[3:6], J_output[3:6, :]
         ) / self.tangent_scale
@@ -2046,7 +2070,10 @@ def _build_node_result(
     state = _finite_vector(state, 7, "node state")
     output = objective.output(state)
     position_error, tangent_error, tip_position, tip_tangent = (
-        _physical_task_errors(output, desired_position, desired_tangent)
+        _physical_task_errors(
+            output, desired_position, desired_tangent,
+            xy_only=bool(getattr(config, "track_xy_only", False)),
+        )
     )
     within_bounds = bool(
         np.all(state >= state_min - 1.0e-12)

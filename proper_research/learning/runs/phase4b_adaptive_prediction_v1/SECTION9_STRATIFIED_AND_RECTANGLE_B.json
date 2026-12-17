@@ -1,0 +1,515 @@
+{
+ "stratified_h15_mm": {
+  "nominal_dynA": {
+   "model_B": {
+    "n": 22,
+    "mean_mm": 0.9993348504331979,
+    "median_mm": 0.24146601557731628
+   },
+   "model_C": {
+    "n": 22,
+    "mean_mm": 0.7769177745689045,
+    "median_mm": 0.2508045881986618
+   },
+   "model_D": {
+    "n": 22,
+    "mean_mm": 4.979048371315002,
+    "median_mm": 4.570531368255615
+   }
+  },
+  "randomized_dynB_or_C": {
+   "model_B": {
+    "n": 11,
+    "mean_mm": 2.2992129813541067,
+    "median_mm": 1.6383414268493652
+   },
+   "model_C": {
+    "n": 11,
+    "mean_mm": 1.5425459959290244,
+    "median_mm": 1.1670615673065186
+   },
+   "model_D": {
+    "n": 11,
+    "mean_mm": 4.454029733484441,
+    "median_mm": 4.86138391494751
+   }
+  },
+  "small_future_displacement_below_median": {
+   "model_B": {
+    "n": 16,
+    "mean_mm": 0.9166178819723427,
+    "median_mm": 0.9346467554569244
+   },
+   "model_C": {
+    "n": 16,
+    "mean_mm": 0.8977147256955504,
+    "median_mm": 0.5607694685459137
+   },
+   "model_D": {
+    "n": 16,
+    "mean_mm": 4.95903991907835,
+    "median_mm": 5.502863645553589
+   }
+  },
+  "large_future_displacement_above_median": {
+   "model_B": {
+    "n": 17,
+    "mean_mm": 1.9182837289922379,
+    "median_mm": 1.1885162591934204
+   },
+   "model_C": {
+    "n": 17,
+    "mean_mm": 1.1586330226239037,
+    "median_mm": 0.5332136750221252
+   },
+   "model_D": {
+    "n": 17,
+    "mean_mm": 4.658161913647371,
+    "median_mm": 4.332137584686279
+   }
+  },
+  "trajectory_family_mpc_rect_A": {
+   "model_B": {
+    "n": 11,
+    "mean_mm": 0.35754207183014264,
+    "median_mm": 0.15345679223537445
+   },
+   "model_C": {
+    "n": 11,
+    "mean_mm": 0.4239123463630676,
+    "median_mm": 0.12419189512729645
+   },
+   "model_D": {
+    "n": 11,
+    "mean_mm": 1.75381216135892,
+    "median_mm": 1.5003095865249634
+   }
+  },
+  "trajectory_family_smooth_curve": {
+   "model_B": {
+    "n": 8,
+    "mean_mm": 3.3160118758678436,
+    "median_mm": 2.962912678718567
+   },
+   "model_C": {
+    "n": 8,
+    "mean_mm": 1.4065319001674652,
+    "median_mm": 1.0172567963600159
+   },
+   "model_D": {
+    "n": 8,
+    "mean_mm": 4.79724195599556,
+    "median_mm": 4.821214914321899
+   }
+  },
+  "trajectory_family_random_init_explore": {
+   "model_B": {
+    "n": 1,
+    "mean_mm": 2.9609572887420654,
+    "median_mm": 2.9609572887420654
+   },
+   "model_C": {
+    "n": 1,
+    "mean_mm": 3.6311604976654053,
+    "median_mm": 3.6311604976654053
+   },
+   "model_D": {
+    "n": 1,
+    "mean_mm": 22.26542854309082,
+    "median_mm": 22.26542854309082
+   }
+  },
+  "trajectory_family_insertion_ramp": {
+   "model_B": {
+    "n": 3,
+    "mean_mm": 0.106195367872715,
+    "median_mm": 0.106195367872715
+   },
+   "model_C": {
+    "n": 3,
+    "mean_mm": 0.1310286819934845,
+    "median_mm": 0.1310286819934845
+   },
+   "model_D": {
+    "n": 3,
+    "mean_mm": 5.698706150054932,
+    "median_mm": 5.698706150054932
+   }
+  },
+  "trajectory_family_within_episode_change": {
+   "model_B": {
+    "n": 3,
+    "mean_mm": 1.388210157553355,
+    "median_mm": 1.6383414268493652
+   },
+   "model_C": {
+    "n": 3,
+    "mean_mm": 2.466353456179301,
+    "median_mm": 2.153933048248291
+   },
+   "model_D": {
+    "n": 3,
+    "mean_mm": 5.477510134379069,
+    "median_mm": 5.4461517333984375
+   }
+  },
+  "trajectory_family_orientation_sweep": {
+   "model_B": {
+    "n": 7,
+    "mean_mm": 1.338782548904419,
+    "median_mm": 1.3673772811889648
+   },
+   "model_C": {
+    "n": 7,
+    "mean_mm": 0.9602284388882774,
+    "median_mm": 0.6398422718048096
+   },
+   "model_D": {
+    "n": 7,
+    "mean_mm": 6.438492059707642,
+    "median_mm": 5.784487247467041
+   }
+  },
+  "_median_future_displacement_15_mm_used_for_split": 2.3583626684205163,
+  "_n_eligible_test_episodes": 33,
+  "_note_insertion_orientation_envelope": "insertion_obs_m at t0 across eligible test episodes: min=0.0209, max=0.0326 -- reported for envelope comparison against rectangle-B below."
+ },
+ "rectangle_b_frozen_generalization_test": {
+  "ran": false,
+  "error": "ValueError('reference_position_jacobians must contain finite analytical Jacobians with shape (280, 3, 7); received (213, 3, 7).')",
+  "root_cause": "FreeSpaceMPCEnv.__init__ (proper_research/learning/phase3a_sim/env.py) calls build_jacobian_schedule(self.plan_dir, DEFAULT_SCHEDULE_CACHE) with DEFAULT_SCHEDULE_CACHE HARDCODED regardless of plan_dir -- so pointing plan_dir at rectangle B reuses rectangle A's cached (280, 3, 7)-shaped schedule against rectangle B's (213-point) reference, raising a shape mismatch. This is a pre-existing property of production code (env.py), not something touched here per Section 12's 'no production-controller modifications' constraint, and not worked around by clearing/overwriting the shared cache file (that would itself mutate shared production state other processes may depend on). This is the same obstacle Phase 4A's own manifest alluded to when it reserved rectangle B 'untouched... not run even for a final held-out-trajectory-family figure' -- confirmed here as a genuine technical-compatibility limitation, not an oversight, consistent with the directive's own 'if technically compatible' hedge.",
+  "_phase4c_section3_correction": "CORRECTED (Phase 4C Section 3, 2026-12-14): the root_cause text above has the sample counts BACKWARDS. Established directly from each plan artifact's own .npz: reference A (rectangle_10x15mm_skipglobal_basecorrected_2026-11-03, this repo's DEFAULT_PLAN_DIR) has 213 samples; reference B (rectangle_13x19p5mm_3sided_from_L0_35mm_insmax70mm_2026-11-24) has 280 samples. The original text said the opposite. The underlying bug finding itself (FreeSpaceMPCEnv hardcoding DEFAULT_SCHEDULE_CACHE regardless of plan_dir) was correct and has now been FIXED: see proper_research/learning/phase3a_sim/analytical_predictor.py's new build_jacobian_schedule_verified() and env.py's updated __init__, verified working end to end for this exact plan_dir (fresh build 132.7s, cached reuse 1.9s). Full detail in runs/phase4c_extended_dynamics_v1/SECTION3_CACHE_FIX.md. Rectangle B's own insertion range is 35.0-56.4mm, extending beyond Phase 4B's training envelope (13-40mm) -- its held-out generalization evaluation is deferred to Phase 4C's own Section 9/14 protocol with the new extended-range models, per that phase's explicit \"do not inspect held-out performance until model selection is frozen\" instruction, rather than run hastily here against stale models."
+ },
+ "per_episode_rows": [
+  {
+   "idx": 7,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "mpc_rect_A",
+   "future_displacement_15_mm": 2.358362668421271,
+   "insertion_m": 0.02652728544965805,
+   "model_B_h15_mm": 0.15345680713653564,
+   "model_C_h15_mm": 0.12419189512729645,
+   "model_D_h15_mm": 1.5003095865249634
+  },
+  {
+   "idx": 29,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "mpc_rect_A",
+   "future_displacement_15_mm": 2.358362668420655,
+   "insertion_m": 0.02652728544965771,
+   "model_B_h15_mm": 0.15345679223537445,
+   "model_C_h15_mm": 0.12419189512729645,
+   "model_D_h15_mm": 1.5003095865249634
+  },
+  {
+   "idx": 33,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "mpc_rect_A",
+   "future_displacement_15_mm": 2.3583626684200616,
+   "insertion_m": 0.026527285449657635,
+   "model_B_h15_mm": 0.15345679223537445,
+   "model_C_h15_mm": 0.12419189512729645,
+   "model_D_h15_mm": 1.5003095865249634
+  },
+  {
+   "idx": 41,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "mpc_rect_A",
+   "future_displacement_15_mm": 2.358362668421835,
+   "insertion_m": 0.026527285449657885,
+   "model_B_h15_mm": 0.15345679223537445,
+   "model_C_h15_mm": 0.12419189512729645,
+   "model_D_h15_mm": 1.5003095865249634
+  },
+  {
+   "idx": 54,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "mpc_rect_A",
+   "future_displacement_15_mm": 2.3583626684205163,
+   "insertion_m": 0.026527285449657736,
+   "model_B_h15_mm": 0.15345679223537445,
+   "model_C_h15_mm": 0.12419189512729645,
+   "model_D_h15_mm": 1.5003095865249634
+  },
+  {
+   "idx": 56,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "mpc_rect_A",
+   "future_displacement_15_mm": 2.358362668420571,
+   "insertion_m": 0.02652728544965831,
+   "model_B_h15_mm": 0.15345679223537445,
+   "model_C_h15_mm": 0.12419189512729645,
+   "model_D_h15_mm": 1.5003095865249634
+  },
+  {
+   "idx": 59,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "mpc_rect_A",
+   "future_displacement_15_mm": 2.358362668418322,
+   "insertion_m": 0.026527285449658232,
+   "model_B_h15_mm": 0.15345679223537445,
+   "model_C_h15_mm": 0.12419189512729645,
+   "model_D_h15_mm": 1.5003095865249634
+  },
+  {
+   "idx": 63,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "mpc_rect_A",
+   "future_displacement_15_mm": 2.3583626684201704,
+   "insertion_m": 0.026527285449657885,
+   "model_B_h15_mm": 0.15345679223537445,
+   "model_C_h15_mm": 0.12419189512729645,
+   "model_D_h15_mm": 1.5003095865249634
+  },
+  {
+   "idx": 99,
+   "dynamics_family": "B_episode_level",
+   "trajectory_family": "mpc_rect_A",
+   "future_displacement_15_mm": 2.035178805000978,
+   "insertion_m": 0.026207559534865914,
+   "model_B_h15_mm": 0.9410393834114075,
+   "model_C_h15_mm": 1.1670615673065186,
+   "model_D_h15_mm": 3.190399646759033
+  },
+  {
+   "idx": 101,
+   "dynamics_family": "B_episode_level",
+   "trajectory_family": "mpc_rect_A",
+   "future_displacement_15_mm": 2.933397106775569,
+   "insertion_m": 0.026130934991506708,
+   "model_B_h15_mm": 0.3628219962120056,
+   "model_C_h15_mm": 0.4178212285041809,
+   "model_D_h15_mm": 2.9060115814208984
+  },
+  {
+   "idx": 106,
+   "dynamics_family": "B_episode_level",
+   "trajectory_family": "mpc_rect_A",
+   "future_displacement_15_mm": 2.04233857142493,
+   "insertion_m": 0.024293999934265422,
+   "model_B_h15_mm": 1.401447057723999,
+   "model_C_h15_mm": 2.084617853164673,
+   "model_D_h15_mm": 1.1930458545684814
+  },
+  {
+   "idx": 111,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "smooth_curve",
+   "future_displacement_15_mm": 3.4144060199289696,
+   "insertion_m": 0.024773040095728494,
+   "model_B_h15_mm": 4.601907253265381,
+   "model_C_h15_mm": 0.5137249231338501,
+   "model_D_h15_mm": 4.962746620178223
+  },
+  {
+   "idx": 124,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "smooth_curve",
+   "future_displacement_15_mm": 3.2424253569945445,
+   "insertion_m": 0.026438987269858372,
+   "model_B_h15_mm": 1.1885162591934204,
+   "model_C_h15_mm": 0.5332136750221252,
+   "model_D_h15_mm": 1.798593521118164
+  },
+  {
+   "idx": 129,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "smooth_curve",
+   "future_displacement_15_mm": 1.8812069834776908,
+   "insertion_m": 0.024257023504208497,
+   "model_B_h15_mm": 1.4218498468399048,
+   "model_C_h15_mm": 3.0660271644592285,
+   "model_D_h15_mm": 8.619144439697266
+  },
+  {
+   "idx": 157,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "smooth_curve",
+   "future_displacement_15_mm": 1.2013649923369527,
+   "insertion_m": 0.02470277905714014,
+   "model_B_h15_mm": 2.274470806121826,
+   "model_C_h15_mm": 0.6129593253135681,
+   "model_D_h15_mm": 6.99326229095459
+  },
+  {
+   "idx": 160,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "smooth_curve",
+   "future_displacement_15_mm": 2.425883452860064,
+   "insertion_m": 0.024565005574506412,
+   "model_B_h15_mm": 2.9140238761901855,
+   "model_C_h15_mm": 2.1673734188079834,
+   "model_D_h15_mm": 4.781045913696289
+  },
+  {
+   "idx": 177,
+   "dynamics_family": "B_episode_level",
+   "trajectory_family": "smooth_curve",
+   "future_displacement_15_mm": 4.5915608108101145,
+   "insertion_m": 0.032568542488294494,
+   "model_B_h15_mm": 8.057897567749023,
+   "model_C_h15_mm": 1.128231167793274,
+   "model_D_h15_mm": 2.0296213626861572
+  },
+  {
+   "idx": 180,
+   "dynamics_family": "B_episode_level",
+   "trajectory_family": "smooth_curve",
+   "future_displacement_15_mm": 3.6341547388127187,
+   "insertion_m": 0.022674173925875573,
+   "model_B_h15_mm": 3.0118014812469482,
+   "model_C_h15_mm": 2.3244431018829346,
+   "model_D_h15_mm": 4.332137584686279
+  },
+  {
+   "idx": 194,
+   "dynamics_family": "B_episode_level",
+   "trajectory_family": "smooth_curve",
+   "future_displacement_15_mm": 3.645895315484412,
+   "insertion_m": 0.022424285551526143,
+   "model_B_h15_mm": 3.0576279163360596,
+   "model_C_h15_mm": 0.9062824249267578,
+   "model_D_h15_mm": 4.86138391494751
+  },
+  {
+   "idx": 208,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "insertion_ramp",
+   "future_displacement_15_mm": 0.800020242192946,
+   "insertion_m": 0.026600000000000006,
+   "model_B_h15_mm": 0.106195367872715,
+   "model_C_h15_mm": 0.1310286819934845,
+   "model_D_h15_mm": 5.698706150054932
+  },
+  {
+   "idx": 225,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "insertion_ramp",
+   "future_displacement_15_mm": 0.8000202421927539,
+   "insertion_m": 0.026600000000000006,
+   "model_B_h15_mm": 0.106195367872715,
+   "model_C_h15_mm": 0.1310286819934845,
+   "model_D_h15_mm": 5.698706150054932
+  },
+  {
+   "idx": 234,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "insertion_ramp",
+   "future_displacement_15_mm": 0.8000202421928825,
+   "insertion_m": 0.026600000000000006,
+   "model_B_h15_mm": 0.106195367872715,
+   "model_C_h15_mm": 0.1310286819934845,
+   "model_D_h15_mm": 5.698706150054932
+  },
+  {
+   "idx": 245,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "orientation_sweep",
+   "future_displacement_15_mm": 2.4074661663428434,
+   "insertion_m": 0.025133164325684243,
+   "model_B_h15_mm": 0.3294752240180969,
+   "model_C_h15_mm": 0.3705804944038391,
+   "model_D_h15_mm": 4.360016822814941
+  },
+  {
+   "idx": 249,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "orientation_sweep",
+   "future_displacement_15_mm": 2.050881689658177,
+   "insertion_m": 0.025133164325684243,
+   "model_B_h15_mm": 1.3673772811889648,
+   "model_C_h15_mm": 2.9084904193878174,
+   "model_D_h15_mm": 8.346298217773438
+  },
+  {
+   "idx": 266,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "orientation_sweep",
+   "future_displacement_15_mm": 2.018195151761719,
+   "insertion_m": 0.025133164325684243,
+   "model_B_h15_mm": 0.9282541275024414,
+   "model_C_h15_mm": 0.42258498072624207,
+   "model_D_h15_mm": 3.0824644565582275
+  },
+  {
+   "idx": 269,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "orientation_sweep",
+   "future_displacement_15_mm": 2.2102863562965274,
+   "insertion_m": 0.025133164325684243,
+   "model_B_h15_mm": 1.6562879085540771,
+   "model_C_h15_mm": 0.8396126627922058,
+   "model_D_h15_mm": 4.93338680267334
+  },
+  {
+   "idx": 289,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "orientation_sweep",
+   "future_displacement_15_mm": 2.040274530197593,
+   "insertion_m": 0.025133164325684243,
+   "model_B_h15_mm": 0.7960063815116882,
+   "model_C_h15_mm": 0.6398422718048096,
+   "model_D_h15_mm": 10.298081398010254
+  },
+  {
+   "idx": 308,
+   "dynamics_family": "B_episode_level",
+   "trajectory_family": "orientation_sweep",
+   "future_displacement_15_mm": 1.9595997814481954,
+   "insertion_m": 0.025902682543703117,
+   "model_B_h15_mm": 1.461855411529541,
+   "model_C_h15_mm": 0.5085796117782593,
+   "model_D_h15_mm": 5.784487247467041
+  },
+  {
+   "idx": 311,
+   "dynamics_family": "B_episode_level",
+   "trajectory_family": "orientation_sweep",
+   "future_displacement_15_mm": 2.6947471884753114,
+   "insertion_m": 0.02091080460965151,
+   "model_B_h15_mm": 2.832221508026123,
+   "model_C_h15_mm": 1.031908631324768,
+   "model_D_h15_mm": 8.26470947265625
+  },
+  {
+   "idx": 327,
+   "dynamics_family": "A_nominal",
+   "trajectory_family": "random_init_explore",
+   "future_displacement_15_mm": 2.589052753661272,
+   "insertion_m": 0.024733000395304936,
+   "model_B_h15_mm": 2.9609572887420654,
+   "model_C_h15_mm": 3.6311604976654053,
+   "model_D_h15_mm": 22.26542854309082
+  },
+  {
+   "idx": 337,
+   "dynamics_family": "C_within_episode",
+   "trajectory_family": "within_episode_change",
+   "future_displacement_15_mm": 2.9154622113671276,
+   "insertion_m": 0.026094961058897203,
+   "model_B_h15_mm": 0.7989481091499329,
+   "model_C_h15_mm": 2.153933048248291,
+   "model_D_h15_mm": 5.679357528686523
+  },
+  {
+   "idx": 343,
+   "dynamics_family": "C_within_episode",
+   "trajectory_family": "within_episode_change",
+   "future_displacement_15_mm": 3.11029783589084,
+   "insertion_m": 0.024330575034275177,
+   "model_B_h15_mm": 1.7273409366607666,
+   "model_C_h15_mm": 3.8971292972564697,
+   "model_D_h15_mm": 5.4461517333984375
+  },
+  {
+   "idx": 348,
+   "dynamics_family": "C_within_episode",
+   "trajectory_family": "within_episode_change",
+   "future_displacement_15_mm": 1.6350472606145812,
+   "insertion_m": 0.02613449242870935,
+   "model_B_h15_mm": 1.6383414268493652,
+   "model_C_h15_mm": 1.347998023033142,
+   "model_D_h15_mm": 5.307021141052246
+  }
+ ]
+}

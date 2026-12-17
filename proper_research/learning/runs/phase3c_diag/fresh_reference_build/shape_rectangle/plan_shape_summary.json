@@ -1,0 +1,68 @@
+{
+  "shape": "rectangle",
+  "size_mm": 2.0,
+  "closed": false,
+  "lumen_radius_mm": 50.0,
+  "skipped_global": true,
+  "planner_tip0_world": [
+    0.645576447213603,
+    -0.7195138483740356,
+    -0.039723248177690476
+  ],
+  "u_axis_world": [
+    -1.0,
+    0.0,
+    0.0
+  ],
+  "v_axis_world": [
+    0.0,
+    1.0,
+    0.0
+  ],
+  "centreline_points": 17,
+  "perimeter_mm": 6.684351221201677,
+  "time_param_samples": 39,
+  "time_param_duration_s": 3.8000000000000003,
+  "time_param_dir": "proper_research/learning/runs/phase3c_diag/fresh_reference_build/time_parameterized_configuration_path",
+  "beam_base_xyz_m": [
+    0.670575,
+    -0.719727,
+    -0.039627
+  ],
+  "rig_config": {
+    "beam_base_xyz_m": [
+      0.670575,
+      -0.719727,
+      -0.039627
+    ],
+    "tcp_to_magnet_pose6": [
+      0.0,
+      0.0,
+      0.43,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "tcp_box_activation_margin_m": 0.025,
+  "tcp_box_gate_margin_m": 0.025,
+  "argv": [
+    "/Users/jackhilton-jones/Proper-Research/proper_research/planning/plan_shape_path.py",
+    "--shape",
+    "rectangle",
+    "--size-mm",
+    "2",
+    "--rect-depth-mm",
+    "3",
+    "--position-tolerance-mm",
+    "1.5",
+    "--use-calibrated-beam-base",
+    "--skip-global",
+    "--fast",
+    "--output-root",
+    "proper_research/learning/runs/phase3c_diag/fresh_reference_build"
+  ],
+  "source_centreline_file": "proper_research/learning/runs/phase3c_diag/fresh_reference_build/shape_rectangle/shape_centreline.npz",
+  "source_centreline_sha256": "bea356584e6db466d29bb427ef492cf88f39a33f5a3c041cb495c43120ba3da3",
+  "git_commit": "c3f85e9b02bfe550f5751df8604f15a396041e82"
+}

@@ -1,0 +1,535 @@
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:42:46.828][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:42:46.828][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:42:46.829][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:42:46.831][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:42:46.831][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+Sampling Stage A/B target pool from Phase 4C dataset...
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:42:48.859][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:42:48.859][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:42:48.859][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:42:48.862][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:42:48.862][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:42:54.013][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:42:54.013][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:42:54.014][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:42:54.016][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:42:54.016][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:42:58.339][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:42:58.339][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:42:58.339][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:42:58.341][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:42:58.341][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:43:06.318][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:43:06.318][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:43:06.319][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:43:06.321][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:43:06.321][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:43:10.712][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:43:10.713][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:43:10.713][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:43:10.715][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:43:10.715][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[300/2000] ep=5 stage=A_point_reaching highest_mastered=-1 mean_r(20)=-115.25 completion(20)=1.00 screened_frac(20)=0.000 elapsed=27s
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:43:15.957][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:43:15.958][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:43:15.958][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:43:15.960][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:43:15.960][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:43:25.575][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:43:25.575][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:43:25.576][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:43:25.577][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:43:25.577][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:43:30.913][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:43:30.913][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:43:30.914][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:43:30.916][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:43:30.916][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:43:40.781][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:43:40.781][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:43:40.781][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:43:40.783][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:43:40.783][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:43:49.994][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:43:49.995][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:43:49.995][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:43:49.997][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:43:49.997][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[600/2000] ep=10 stage=A_point_reaching highest_mastered=-1 mean_r(20)=-115.20 completion(20)=1.00 screened_frac(20)=0.000 elapsed=69s
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:43:57.746][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:43:57.746][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:43:57.747][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:43:57.749][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:43:57.749][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:44:05.056][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:44:05.056][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:44:05.056][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:44:05.058][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:44:05.058][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:44:11.673][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:44:11.673][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:44:11.674][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:44:11.676][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:44:11.676][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:44:22.939][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:44:22.940][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:44:22.940][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:44:22.942][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:44:22.942][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:44:33.500][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:44:33.501][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:44:33.501][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:44:33.503][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:44:33.503][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[900/2000] ep=15 stage=A_point_reaching highest_mastered=-1 mean_r(20)=-115.17 completion(20)=1.00 screened_frac(20)=0.000 elapsed=115s
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:44:43.907][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:44:43.907][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:44:43.907][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:44:43.909][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:44:43.909][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:44:50.439][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:44:50.439][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:44:50.440][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:44:50.442][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:44:50.442][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:44:58.184][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:44:58.184][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:44:58.185][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:44:58.186][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:44:58.186][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:45:11.034][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:45:11.034][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:45:11.034][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:45:11.036][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:45:11.036][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:45:25.270][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:45:25.270][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:45:25.270][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:45:25.272][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:45:25.272][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[1200/2000] ep=20 stage=A_point_reaching highest_mastered=-1 mean_r(20)=-115.16 completion(20)=1.00 screened_frac(20)=0.000 elapsed=163s
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:45:32.344][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:45:32.345][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:45:32.345][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:45:32.347][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:45:32.347][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:45:40.360][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:45:40.361][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:45:40.361][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:45:40.363][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:45:40.363][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:45:51.242][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:45:51.242][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:45:51.242][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:45:51.244][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:45:51.244][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:46:00.365][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:46:00.365][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:46:00.366][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:46:00.368][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:46:00.368][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:46:12.121][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:46:12.121][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:46:12.121][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:46:12.123][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:46:12.123][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[1500/2000] ep=25 stage=A_point_reaching highest_mastered=-1 mean_r(20)=-115.13 completion(20)=1.00 screened_frac(20)=0.000 elapsed=214s
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:46:23.096][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:46:23.096][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:46:23.096][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:46:23.098][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:46:23.098][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:46:32.298][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:46:32.298][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:46:32.298][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:46:32.300][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:46:32.300][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:46:45.431][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:46:45.431][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:46:45.431][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:46:45.433][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:46:45.433][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:46:57.043][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:46:57.043][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:46:57.044][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:46:57.046][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:46:57.046][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:47:04.979][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:47:04.980][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:47:04.980][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:47:04.982][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:47:04.982][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[1800/2000] ep=30 stage=A_point_reaching highest_mastered=-1 mean_r(20)=-115.12 completion(20)=1.00 screened_frac(20)=0.000 elapsed=263s
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:47:11.532][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:47:11.532][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:47:11.533][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:47:11.535][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:47:11.535][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:47:20.079][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:47:20.080][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:47:20.080][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:47:20.082][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:47:20.082][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:47:30.446][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:47:30.446][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:47:30.446][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:47:30.448][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:47:30.448][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][02:47:37.469][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][02:47:37.469][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][02:47:37.470][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][02:47:37.472][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][02:47:37.472][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+Done. 34 episodes, 2040 steps, final stage A_point_reaching, highest mastered -1.
+Checkpoint: proper_research/learning/runs/phase5b_constrained_tdmpc2_v1/world_model_bounded_seed0_scratch.pt
+Log: proper_research/learning/runs/phase5b_constrained_tdmpc2_v1/section9_training_log_bounded_seed0_scratch.json

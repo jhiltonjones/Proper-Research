@@ -1,0 +1,290 @@
+{
+ "stiffen_orig": {
+  "fixed_analytical": {
+   "pre_change_mean_one_step_mm": 1.9891208994757108,
+   "steady_state_last10_mm": 2.5851262331008913,
+   "post_change_immediate_mean_one_step_mm": 2.8481454849243164,
+   "horizon_1_mean_mm": 1.8551040887832642,
+   "horizon_5_mean_mm": 1.9322248697280884,
+   "horizon_15_mean_mm": 2.1086556911468506
+  },
+  "measurement_anchored_analytical": {
+   "pre_change_mean_one_step_mm": 0.13559098324375896,
+   "steady_state_last10_mm": 0.040953416097909215,
+   "post_change_immediate_mean_one_step_mm": 0.3274026612440745,
+   "horizon_1_mean_mm": 0.11740806698799133,
+   "horizon_5_mean_mm": 0.5484195351600647,
+   "horizon_15_mean_mm": 1.5585432052612305
+  },
+  "recursive_gain_bias": {
+   "pre_change_mean_one_step_mm": 0.08629444882081068,
+   "steady_state_last10_mm": 0.02879240916825443,
+   "post_change_immediate_mean_one_step_mm": 0.3126218210947293,
+   "horizon_1_mean_mm": 0.0661308670811391,
+   "horizon_5_mean_mm": 0.3249668236261127,
+   "horizon_15_mean_mm": 1.1383866442351143
+  },
+  "model_B_multistep": {
+   "pre_change_mean_one_step_mm": 0.13541848212480545,
+   "steady_state_last10_mm": 0.16416399031877518,
+   "post_change_immediate_mean_one_step_mm": 0.2978813002506892,
+   "horizon_1_mean_mm": 0.13052406907081604,
+   "horizon_5_mean_mm": 0.5471883416175842,
+   "horizon_15_mean_mm": 1.1416120529174805
+  },
+  "model_C_multistep": {
+   "pre_change_mean_one_step_mm": 0.1651327395811677,
+   "steady_state_last10_mm": 0.05752707421779633,
+   "post_change_immediate_mean_one_step_mm": 0.33761872599522275,
+   "horizon_1_mean_mm": 0.2004614621400833,
+   "horizon_5_mean_mm": 0.6839225888252258,
+   "horizon_15_mean_mm": 1.477954387664795
+  },
+  "model_D_multistep": {
+   "pre_change_mean_one_step_mm": 2.276195837557316,
+   "steady_state_last10_mm": 1.5487319588661195,
+   "post_change_immediate_mean_one_step_mm": 2.837677796681722,
+   "horizon_1_mean_mm": 2.0262506008148193,
+   "horizon_5_mean_mm": 4.018152713775635,
+   "horizon_15_mean_mm": 5.971960544586182
+  }
+ },
+ "soften_orig": {
+  "fixed_analytical": {
+   "pre_change_mean_one_step_mm": 2.315750478970449,
+   "steady_state_last10_mm": 2.107577860355377,
+   "post_change_immediate_mean_one_step_mm": 0.9869089325269064,
+   "horizon_1_mean_mm": 1.4451466798782349,
+   "horizon_5_mean_mm": 1.5052977800369263,
+   "horizon_15_mean_mm": 1.6530383825302124
+  },
+  "measurement_anchored_analytical": {
+   "pre_change_mean_one_step_mm": 0.18179175231264252,
+   "steady_state_last10_mm": 0.3677558645606041,
+   "post_change_immediate_mean_one_step_mm": 0.7389137695233027,
+   "horizon_1_mean_mm": 0.1823599636554718,
+   "horizon_5_mean_mm": 0.8961237072944641,
+   "horizon_15_mean_mm": 2.126948595046997
+  },
+  "recursive_gain_bias": {
+   "pre_change_mean_one_step_mm": 0.11971074914686475,
+   "steady_state_last10_mm": 0.23022730354707552,
+   "post_change_immediate_mean_one_step_mm": 0.6113007506164053,
+   "horizon_1_mean_mm": 0.1570328926571964,
+   "horizon_5_mean_mm": 0.8958145191311292,
+   "horizon_15_mean_mm": 2.692315110423844
+  },
+  "model_B_multistep": {
+   "pre_change_mean_one_step_mm": 0.10255081132054329,
+   "steady_state_last10_mm": 0.09930917248129845,
+   "post_change_immediate_mean_one_step_mm": 0.5975789576768875,
+   "horizon_1_mean_mm": 0.18943895399570465,
+   "horizon_5_mean_mm": 0.8581764698028564,
+   "horizon_15_mean_mm": 2.042111396789551
+  },
+  "model_C_multistep": {
+   "pre_change_mean_one_step_mm": 0.1692737014964223,
+   "steady_state_last10_mm": 0.1814838632941246,
+   "post_change_immediate_mean_one_step_mm": 0.6435586512088776,
+   "horizon_1_mean_mm": 0.1604202687740326,
+   "horizon_5_mean_mm": 0.6280984878540039,
+   "horizon_15_mean_mm": 1.3334202766418457
+  },
+  "model_D_multistep": {
+   "pre_change_mean_one_step_mm": 1.542814852297306,
+   "steady_state_last10_mm": 0.797843162715435,
+   "post_change_immediate_mean_one_step_mm": 2.5154524644215903,
+   "horizon_1_mean_mm": 1.9035134315490723,
+   "horizon_5_mean_mm": 3.6119329929351807,
+   "horizon_15_mean_mm": 5.964967250823975
+  }
+ },
+ "no_change_orig": {
+  "fixed_analytical": {
+   "pre_change_mean_one_step_mm": 3.455029972118882,
+   "steady_state_last10_mm": 0.19322470631450414,
+   "horizon_1_mean_mm": 3.4550302028656006,
+   "horizon_5_mean_mm": 3.598832368850708,
+   "horizon_15_mean_mm": 3.9981653690338135
+  },
+  "measurement_anchored_analytical": {
+   "pre_change_mean_one_step_mm": 0.25204557420171114,
+   "steady_state_last10_mm": 0.1115989850834012,
+   "horizon_1_mean_mm": 0.25204557180404663,
+   "horizon_5_mean_mm": 1.276924967765808,
+   "horizon_15_mean_mm": 3.421733856201172
+  },
+  "recursive_gain_bias": {
+   "pre_change_mean_one_step_mm": 0.17909280237070999,
+   "steady_state_last10_mm": 0.24064283851952836,
+   "horizon_1_mean_mm": 0.17909280237070999,
+   "horizon_5_mean_mm": 0.9990363860044978,
+   "horizon_15_mean_mm": 2.8845009236095183
+  },
+  "model_B_multistep": {
+   "pre_change_mean_one_step_mm": 0.33613358743488786,
+   "steady_state_last10_mm": 0.15940153934061527,
+   "horizon_1_mean_mm": 0.33613356947898865,
+   "horizon_5_mean_mm": 1.5486865043640137,
+   "horizon_15_mean_mm": 3.6857359409332275
+  },
+  "model_C_multistep": {
+   "pre_change_mean_one_step_mm": 0.523462091255933,
+   "steady_state_last10_mm": 0.09985446576029063,
+   "horizon_1_mean_mm": 0.5234621167182922,
+   "horizon_5_mean_mm": 1.572934627532959,
+   "horizon_15_mean_mm": 3.695692300796509
+  },
+  "model_D_multistep": {
+   "pre_change_mean_one_step_mm": 3.5193493658304216,
+   "steady_state_last10_mm": 1.2168725967407226,
+   "horizon_1_mean_mm": 3.5193490982055664,
+   "horizon_5_mean_mm": 5.656543731689453,
+   "horizon_15_mean_mm": 8.114147186279297
+  }
+ },
+ "stiffen_new_early_small": {
+  "fixed_analytical": {
+   "pre_change_mean_one_step_mm": 0.40456984830088916,
+   "steady_state_last10_mm": 0.6107415422797203,
+   "post_change_immediate_mean_one_step_mm": 0.5601266423861185,
+   "horizon_1_mean_mm": 0.6826637387275696,
+   "horizon_5_mean_mm": 0.7173110842704773,
+   "horizon_15_mean_mm": 0.7690309286117554
+  },
+  "measurement_anchored_analytical": {
+   "pre_change_mean_one_step_mm": 0.07216739469504319,
+   "steady_state_last10_mm": 0.08998150564730167,
+   "post_change_immediate_mean_one_step_mm": 0.24870833257834116,
+   "horizon_1_mean_mm": 0.11517073959112167,
+   "horizon_5_mean_mm": 0.5162326097488403,
+   "horizon_15_mean_mm": 1.146425724029541
+  },
+  "recursive_gain_bias": {
+   "pre_change_mean_one_step_mm": 0.06155176260000959,
+   "steady_state_last10_mm": 0.02233332876938455,
+   "post_change_immediate_mean_one_step_mm": 0.24360791146683014,
+   "horizon_1_mean_mm": 0.07797251976789035,
+   "horizon_5_mean_mm": 0.3868792042586307,
+   "horizon_15_mean_mm": 1.007998078977891
+  },
+  "model_B_multistep": {
+   "pre_change_mean_one_step_mm": 0.16712095737457275,
+   "steady_state_last10_mm": 0.14102593883872033,
+   "post_change_immediate_mean_one_step_mm": 0.33336342374483746,
+   "horizon_1_mean_mm": 0.244544118642807,
+   "horizon_5_mean_mm": 1.0787452459335327,
+   "horizon_15_mean_mm": 2.463134288787842
+  },
+  "model_C_multistep": {
+   "pre_change_mean_one_step_mm": 0.1023402591701597,
+   "steady_state_last10_mm": 0.05586076006293297,
+   "post_change_immediate_mean_one_step_mm": 0.24551518758138022,
+   "horizon_1_mean_mm": 0.12950457632541656,
+   "horizon_5_mean_mm": 0.549854040145874,
+   "horizon_15_mean_mm": 1.2302782535552979
+  },
+  "model_D_multistep": {
+   "pre_change_mean_one_step_mm": 1.6400641977787018,
+   "steady_state_last10_mm": 7.850079655647278,
+   "post_change_immediate_mean_one_step_mm": 1.5876588821411133,
+   "horizon_1_mean_mm": 2.426367998123169,
+   "horizon_5_mean_mm": 4.425052642822266,
+   "horizon_15_mean_mm": 6.248550891876221
+  }
+ },
+ "soften_new_late_large": {
+  "fixed_analytical": {
+   "pre_change_mean_one_step_mm": 1.4292085395737861,
+   "steady_state_last10_mm": 4.021398711204529,
+   "post_change_immediate_mean_one_step_mm": 4.3109456698099775,
+   "horizon_1_mean_mm": 1.836725115776062,
+   "horizon_5_mean_mm": 1.9056806564331055,
+   "horizon_15_mean_mm": 2.0947353839874268
+  },
+  "measurement_anchored_analytical": {
+   "pre_change_mean_one_step_mm": 0.1294736264598517,
+   "steady_state_last10_mm": 0.13555592373013498,
+   "post_change_immediate_mean_one_step_mm": 0.505466471115748,
+   "horizon_1_mean_mm": 0.17498822510242462,
+   "horizon_5_mean_mm": 0.8714225888252258,
+   "horizon_15_mean_mm": 2.1940391063690186
+  },
+  "recursive_gain_bias": {
+   "pre_change_mean_one_step_mm": 0.1028834369052483,
+   "steady_state_last10_mm": 0.08904189683037851,
+   "post_change_immediate_mean_one_step_mm": 0.48729925029513216,
+   "horizon_1_mean_mm": 0.14903479939885425,
+   "horizon_5_mean_mm": 0.8196676002673118,
+   "horizon_15_mean_mm": 2.561888357458725
+  },
+  "model_B_multistep": {
+   "pre_change_mean_one_step_mm": 0.18362016156315802,
+   "steady_state_last10_mm": 0.07423506937921047,
+   "post_change_immediate_mean_one_step_mm": 0.6738335291544596,
+   "horizon_1_mean_mm": 0.19265009462833405,
+   "horizon_5_mean_mm": 0.852289617061615,
+   "horizon_15_mean_mm": 1.850367546081543
+  },
+  "model_C_multistep": {
+   "pre_change_mean_one_step_mm": 0.24784495333830517,
+   "steady_state_last10_mm": 0.14835373908281327,
+   "post_change_immediate_mean_one_step_mm": 0.6558115681012472,
+   "horizon_1_mean_mm": 0.2556129992008209,
+   "horizon_5_mean_mm": 1.113629698753357,
+   "horizon_15_mean_mm": 2.472813367843628
+  },
+  "model_D_multistep": {
+   "pre_change_mean_one_step_mm": 2.4453166405359905,
+   "steady_state_last10_mm": 1.1566069841384887,
+   "post_change_immediate_mean_one_step_mm": 3.8244603077570596,
+   "horizon_1_mean_mm": 2.5806734561920166,
+   "horizon_5_mean_mm": 4.465966701507568,
+   "horizon_15_mean_mm": 6.180896759033203
+  }
+ },
+ "no_change_new": {
+  "fixed_analytical": {
+   "pre_change_mean_one_step_mm": 2.100989897419802,
+   "steady_state_last10_mm": 0.1576838582754135,
+   "horizon_1_mean_mm": 2.100990056991577,
+   "horizon_5_mean_mm": 2.1973636150360107,
+   "horizon_15_mean_mm": 2.4136202335357666
+  },
+  "measurement_anchored_analytical": {
+   "pre_change_mean_one_step_mm": 0.1714552958051273,
+   "steady_state_last10_mm": 0.060414138808846475,
+   "horizon_1_mean_mm": 0.1714552938938141,
+   "horizon_5_mean_mm": 0.8584598898887634,
+   "horizon_15_mean_mm": 2.2544610500335693
+  },
+  "recursive_gain_bias": {
+   "pre_change_mean_one_step_mm": 0.14534649753398124,
+   "steady_state_last10_mm": 0.10017953791358795,
+   "horizon_1_mean_mm": 0.14534649753398124,
+   "horizon_5_mean_mm": 0.8445022663009145,
+   "horizon_15_mean_mm": 2.816498355002576
+  },
+  "model_B_multistep": {
+   "pre_change_mean_one_step_mm": 0.4337638592968384,
+   "steady_state_last10_mm": 0.29394751489162446,
+   "horizon_1_mean_mm": 0.4337638318538666,
+   "horizon_5_mean_mm": 1.6149400472640991,
+   "horizon_15_mean_mm": 3.2736854553222656
+  },
+  "model_C_multistep": {
+   "pre_change_mean_one_step_mm": 0.18793328656918473,
+   "steady_state_last10_mm": 0.08250701818615198,
+   "horizon_1_mean_mm": 0.1879332810640335,
+   "horizon_5_mean_mm": 0.8305769562721252,
+   "horizon_15_mean_mm": 1.927773356437683
+  },
+  "model_D_multistep": {
+   "pre_change_mean_one_step_mm": 2.326665769020716,
+   "steady_state_last10_mm": 4.24549024105072,
+   "horizon_1_mean_mm": 2.3266656398773193,
+   "horizon_5_mean_mm": 4.173668384552002,
+   "horizon_15_mean_mm": 6.69849157333374
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "historical_max_joint_dev_deg": 43.90887310670842,
+ "fresh_max_joint_dev_deg": 1.8574925347696913,
+ "historical_min_tcp_margin_m": -0.3332931131245121,
+ "fresh_min_tcp_margin_m": 0.19056733202433634,
+ "fresh_tracking_rmse_mm": 0.01779813515086144,
+ "fresh_completed_all_ticks": true
+}

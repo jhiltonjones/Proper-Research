@@ -1,0 +1,72 @@
+{
+ "G_step_change_tick": 61,
+ "D30_ablations": {
+  "causal": {
+   "pre_change_mean_one_step_mm": 1.2243439633338178,
+   "post_change_immediate_mean_one_step_mm": 0.7337207595507304,
+   "steady_state_last10_mm": 1.4571132063865662,
+   "horizon_mm_post_change_only": {
+    "1": 2.468397378921509,
+    "5": 8.949295997619629,
+    "15": 23.723054885864258
+   }
+  },
+  "zeroed": {
+   "pre_change_mean_one_step_mm": 0.7476911486172285,
+   "post_change_immediate_mean_one_step_mm": 0.6428188482920328,
+   "steady_state_last10_mm": 1.0953296899795533,
+   "horizon_mm_post_change_only": {
+    "1": 1.2662887573242188,
+    "5": 6.97168493270874,
+    "15": 21.60895347595215
+   }
+  },
+  "reset": {
+   "pre_change_mean_one_step_mm": 0.7476911486172285,
+   "post_change_immediate_mean_one_step_mm": 0.6428188482920328,
+   "steady_state_last10_mm": 1.0953296899795533,
+   "horizon_mm_post_change_only": {
+    "1": 1.2662887573242188,
+    "5": 6.97168493270874,
+    "15": 21.60895347595215
+   }
+  },
+  "frozen_at_change": {
+   "pre_change_mean_one_step_mm": 1.2243439633338178,
+   "post_change_immediate_mean_one_step_mm": 0.7337207595507304,
+   "steady_state_last10_mm": 1.0240319520235062,
+   "horizon_mm_post_change_only": {
+    "1": 1.3909833431243896,
+    "5": 5.716091156005859,
+    "15": 19.922500610351562
+   }
+  },
+  "shuffled_from_gradual_donor": {
+   "pre_change_mean_one_step_mm": 1.2243439633338178,
+   "post_change_immediate_mean_one_step_mm": 0.7337207595507304,
+   "steady_state_last10_mm": 1.5205796480178833,
+   "horizon_mm_post_change_only": {
+    "1": 3.0054500102996826,
+    "5": 8.842106819152832,
+    "15": 23.028589248657227
+   }
+  }
+ },
+ "DP_ablations": {
+  "causal": {
+   "pre_change_mean_one_step_mm": 3.8220273710665156,
+   "post_change_immediate_mean_one_step_mm": 3.564678351084391,
+   "steady_state_last10_mm": 5.256486797332764
+  },
+  "zeroed": {
+   "pre_change_mean_one_step_mm": 5.3700582668429515,
+   "post_change_immediate_mean_one_step_mm": 4.848678747812907,
+   "steady_state_last10_mm": 15.474243545532227
+  },
+  "frozen_at_change": {
+   "pre_change_mean_one_step_mm": 3.8220273710665156,
+   "post_change_immediate_mean_one_step_mm": 3.55377467473348,
+   "steady_state_last10_mm": 5.161871147155762
+  }
+ }
+}

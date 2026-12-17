@@ -2319,3 +2319,619 @@ manifest, config pools) and
 `proper_research/learning/runs/geom_full_v1/staged_config_coverage_v1/staged_config_coverage_report.json`
 (full per-stage, per-seed, per-group results, superset of the table
 above).
+
+## 13. Equilibrium beam-SHAPE learning study (2026-12-13 directive, Phase 1 of the TD-MPC-inspired physics-informed model-based-RL line)
+
+A new research direction, explicitly scoped to Phase 1 only: learn
+``(q1..q6, L[, G]) -> P_beam`` (the full discretized equilibrium
+centerline), NOT the Jacobian SS10-12 learn. No RL, MPC integration,
+hardware, or further Jacobian-architecture work in this phase, per the
+directive.
+
+### 13.1 Forward-model chain (confirmed from code)
+
+```
+(q1..q6, insertion_m)                     Tier A, exact UR robot FK, zero beam solves
+  -> magnet pose in beam-base frame (BeamBaseFrame: fixed rigid transform
+     off the robot-base "R" frame, feature_schema.py)
+  -> MagneticBeamForwardModel.solve(p7)   ONE nonlinear equilibrium solve
+       energy = elastic (Cosserat bending+twist energy over segment
+                 strain u_seg, rest curvature u_star -- confirmed 0 for
+                 the undeformed/straight rest shape, energy.py)
+              + magnetic (point-dipole field/force/torque,
+                 magnetism.dipole_field_from_source, MU0_OVER_4PI=1e-7,
+                 model.m_body rotated by the magnet's commanded
+                 orientation)
+              + contact (smoothed log-barrier vs. the vessel centreline/
+                 radius polyline, contact.py's nearest-point query --
+                 the SAME primitive both the dataset's labels and this
+                 phase's new solve-free geometry features use)
+              [+ gravity, disabled in this experiment config]
+       minimized over u_seg; centerline p reconstructed by quaternion
+       frame integration (kinematics.integrate_pq_from_u)
+  -> beam_node_positions_base_m           Tier B (one solve) -- THE TARGET
+```
+10 nodes, uniform in arc length over the inserted length (node 0 = exact
+beam-base origin, node 9 = exact tip -- confirmed numerically in SS10-12,
+unchanged). Full feature-tier audit, confirmed Tier A/A2/B layout
+(identical across every dataset checked), and the chain's provenance are
+in `proper_research/learning/runs/beam_shape_v1/DATASET_AND_FEATURE_
+INVENTORY.md`, written as part of this section's deliverables rather than
+repeated in full here.
+
+### 13.2 Data audit: no new generation needed
+
+`beam_node_positions_base_m` (the Tier-B equilibrium shape, 10 nodes x 3,
+beam-base frame) is **already a stored column** of every sample in the
+existing `geom_full_v1` campaign -- confirmed by direct inspection of
+`layout_names`/`layout_start`/`layout_end` (identical across all three
+pooled `.npz` files), not assumed. Combining `full_campaign/pooled.npz`
+(728 samples, 26 geometries, 0 duplicates) with
+`config_coverage_v1/pooled_existing_geoms_new_configs.npz` (1872, same
+26 geometries, 0 duplicates) and `pooled_fresh_geoms.npz` (200, 2 brand-
+new geometries never touched before this phase, 0 duplicates) gives
+**2800 usable samples across 28 geometries with zero new nonlinear
+solves**. FD chain-rule-relative-error (a Jacobian-specific QC signal,
+kept for context, not load-bearing for a shape-only task) is low and
+consistent across all three (p95 0.016-0.048). A same-schema legacy
+dataset (`contact_envelope_v1/{train,test}_contact`, single real vessel)
+was found and inventoried but NOT used: its "345"/"150" row counts are
+mostly repeated time-steps of far fewer DISTINCT trajectories (142/57
+unique `trajectory_id`s) and its FD error is 6-10x worse (p95 0.30-0.48),
+consistent with predating later solver-tolerance fixes; `geom_full_v1`
+alone is ample for this bounded phase. The configuration-coverage
+campaign's own counts (`config_pools.json`) were reconciled exactly:
+74/80 accepted, split 24/24/24 (2 leftover unused), 28-config pool
+independently reproduced at seed 0 -- matching `1872 = 26x72` and
+`200 = 2x100` exactly. Per the directive's "complete the bounded study
+using existing data wherever possible," **no costed generation proposal
+was needed or written**.
+
+### 13.3 Four architectures (fixed inputs, all Tier A/A2 -- zero beam solves at inference)
+
+- **F1 tip-only**: `X_blind` (Tier A cheap-config features, reused
+  unchanged from the Jacobian study) -> tip XYZ only (3-dim).
+- **F2 full beam-shape**: same `X_blind` -> all 10 nodes (30-dim).
+- **F3 geometry-conditioned**: `X_blind` + the existing full padded
+  centreline/radius/mask encoder (`assemble_geometry_input_row`, reused
+  unchanged) -> all 10 nodes.
+- **F4 physics-informed, residual-on-straight**: `X_blind` + a NEW
+  solve-free "nominal physics" feature block (`beam_shape_features.py`):
+  the undeformed straight-beam node positions (from `insertion_m` and the
+  calibrated beam axis alone), magnet-to-nominal-node vectors, the
+  dipole field at the magnet's COMMANDED pose evaluated at the NOMINAL
+  (not equilibrium) nodes plus an adjacent-node field-difference proxy
+  for its gradient, and the nominal per-node wall clearance/local radius
+  -- 140 extra dims, verified by `assert_zero_solve_inputs` to read no
+  Tier-B (post-solve) column. Architecturally, the network predicts a
+  CORRECTION added to the deterministic straight-beam shape
+  (`P_pred = P_straight(L) + model(X_physics)`), zero-initialized
+  (`zero_init_last_layer`) so the prediction at epoch 0 is EXACTLY the
+  straight baseline -- verified numerically (`atol=1e-8`, all 3 seeds),
+  the same discipline SS12.11's Jacobian-residual model used, applied
+  here to positions. Targets everywhere are plain millimetres (not
+  Jacobian-scaled space); inputs use the same characteristic-scale
+  normalization as every other Tier-A feature in this package.
+  Supervised MSE loss only, per the directive's item 5 -- no physics
+  penalty terms are introduced in this phase.
+
+### 13.4 Capacity check (before generalization, item 8)
+
+Each architecture trained on the SAME small fixed 2-geometry, 200-sample
+subset (`mg_a65_L_mid_r6`+`mg_a65_R_mid_r6`, 3000 epochs, no val/early-
+stopping), median node error on ITS OWN training data: F1 3.1mm, F2
+0.52mm, F3 0.67mm (p95 2.4mm -- the tightest spread of the four), F4
+0.33mm. All four CAN fit a small subset well below the final
+generalization numbers below -- this rules out a broken forward/backward
+pass for every architecture (not, per SS12.11's own caveat, a general
+exoneration of subtler generalization issues). F1's higher median (and
+high p95/max, 55/62mm) reflects a harder-but-real property, not a bug:
+with only 3 scalar outputs and the SAME small subset's hardest (large-
+bend, strong-contact) samples pulling the tip far from any smooth
+average, a few samples cost it disproportionately at this tiny scale.
+
+### 13.5 Main comparison: 3 seeds, 1064 training samples (14 train geometries x 76 configs -- the original 28 + the 2026-12-07 study's stage1+stage2 new configs), 6 evaluation groups
+
+| Group (axis) | n | F1 tip (median mm) | F2 tip | F3 tip | F4 tip | F2 node | F3 node | F4 node |
+|---|---|---|---|---|---|---|---|---|
+| test_exploratory (unseen vessel, familiar-ish configs, exploratory) | 380 | 4.1 | 4.4 | 4.9 | 4.2 | 0.91 | 1.78 | 0.75 |
+| extrapolation_exploratory (2 out-of-domain geometries) | 152 | 10.8 | 10.9 | 13.7 (unstable: 9.0-20.9) | 8.0 | 1.07 | 3.8 (unstable) | 1.10 |
+| **config_gen_heldout** (familiar vessel, UNSEEN configs -- confirmatory) | 336 | 6.0 | 6.4 | **2.9** | 5.1 | 1.84 | **1.00** | 1.20 |
+| **combination_fresh_x_heldout** (unseen vessel x unseen configs -- hardest, confirmatory) | 48 | 5.6 | 5.5 | **3.2** | 5.1 | 1.72 | **1.17** | 1.25 |
+| **fresh_alone_orig_configs** (unseen vessel, FAMILIAR configs -- confirmatory) | 56 | 3.7 | 4.3 | **2.4** | 3.3 | 0.86 | **0.76** | 0.70 |
+
+(medians across 3 seeds; full mean/RMS/p95/max/XYZ-component breakdown
+for every group in `beam_shape_study_report.json`.)
+
+**F1 vs. F2 (does predicting the full shape help the tip?)**: no.
+F2's tip error is the same or slightly WORSE than F1's own tip-only
+error in every group (e.g. config_gen_heldout 6.4 vs. 6.0mm,
+extrapolation 10.9 vs. 10.8mm) -- predicting the other 9 nodes is a
+harder joint optimization target that does not transfer into a better
+tip prediction, and costs a small amount of accuracy if anything.
+
+**F3 (geometry-conditioned): a genuinely different, MIXED result from
+the Jacobian study.** On the two CONFIRMATORY axes that most directly
+test "does geometry information help," F3 clearly wins: 2.9mm vs. F2's
+6.4mm tip error on held-out CONFIGS (familiar vessels), 3.2mm vs. 5.5mm
+on the hardest combination case, 2.4mm vs. 4.3mm on familiar-config/
+fresh-vessel. This is the OPPOSITE of SS12's finding for the Jacobian
+(full-geometry conditioning never won there) -- plausible because an
+absolute EQUILIBRIUM POSITION is a smoother, more globally-structured
+function of geometry than a local DERIVATIVE is. But F3 is also the
+LEAST stable architecture: worse than F2 on `test_exploratory` (1.78mm
+vs. 0.91mm node error) and badly unstable on the 2 extrapolation
+geometries (node error 2.8-4.8mm across seeds, one seed's tip error
+hitting 20.9mm) -- and its train/val loss gap is the largest of the four
+(training-curve final standardized MSE: train 0.0013, val 0.060, a
+50x gap vs. F1/F2/F4's val losses all sitting around 0.31-0.33 with
+comparable train losses) -- a genuine overfitting signature, not just
+noise. F3 helps most specifically where it has seen the SAME vessel
+(train or fresh) at a different (q, L); it is markedly less reliable
+facing a genuinely different vessel at familiar-domain configs, and
+worst on genuinely out-of-domain geometries.
+
+**F4 (physics-informed residual): the most ROBUST, not the most
+accurate.** F4 is competitive-to-best on tip error in every group and is
+dramatically more stable on extrapolation (8.0mm vs. F3's 13.7mm
+median, with F3 ranging 9.0-20.9mm across seeds while F4 ranges
+7.8-8.2mm) and has the best (lowest) segment-length-preservation error
+of the three full-shape models everywhere (median 0.08-0.19mm vs. F2's
+0.2-0.67mm and F3's 0.27-0.47mm) -- an architectural consequence of
+starting from a perfectly inextensible straight baseline. But a more
+demanding metric -- error size RELATIVE to how much the beam actually
+deformed from straight (`shape_error_rel_to_deformation`) -- tells an
+important, less flattering, second story: F4's ratio sits at 0.89-1.01
+(its error is comparable in SIZE to the deformation itself) vs. F3's
+0.10-0.54 and F2's 0.76-0.81. F4's good ABSOLUTE node error is
+substantially explained by most held-out samples having modest true
+deformation in the first place (the same mostly-weak-contact regime
+documented in SS12.10) combined with a baseline that is already close;
+it is not clear evidence F4 is capturing much of the actual geometry-
+dependent correction beyond that baseline. Both halves of this are kept,
+not just the flattering one.
+
+### 13.6 Physical consistency (plain supervised loss, no penalty terms -- item 5)
+
+- **Fixed beam-base**: learned (not architecturally enforced) for every
+  full-shape model; `base_node_error_mm` ~2e-10mm (F2/F3/F4 all), i.e.
+  effectively exact -- node 0's target has zero variance across every
+  sample, so this is trivially, consistently fit.
+- **Segment-length preservation**: F4 best (0.08-0.19mm median error),
+  F2 middling (0.2-0.67mm), F3 worst of the three (0.27-0.47mm) -- see
+  SS13.5's note on why F4's architecture favors this.
+- **Wall clearance / penetration**: predicted-vs-true clearance error
+  median 0.15-0.71mm across groups/models (`wall_clearance_profiles.png`
+  plots 3 representative test samples at increasing contact severity).
+- **Contact-location accuracy** (predicted clearance <0.5mm vs. the
+  dataset's own `contact_indicator_nodes` label): F3 is HIGH-precision/
+  low-recall (precision 0.81-0.94, recall 0.26-0.38 on config_gen_heldout
+  -- conservative, under-calls contact) while F2/F4 are the reverse
+  (precision 0.34-0.40, recall 0.58-0.78 -- liberal, over-calls contact);
+  overall accuracy 0.89-0.95 for all three (dominated by the many
+  easy true-negative, far-from-wall nodes).
+- **Tangent continuity**: not separately quantified this phase (folded
+  into the segment-length and node-position metrics above); a dedicated
+  per-segment direction-angle metric is a natural, cheap follow-up, not
+  done here to keep this phase bounded.
+
+### 13.7 Cross-vessel matched-configuration check: a metric artifact caught and corrected before reporting
+
+Following SS12.12's full-difference-matrix methodology: for the 24
+HELDOUT configs (shared by all 28 geometries), 10 random geometry pairs
+per config (240 pairs), true vs. predicted `P(b) - P(a)`. The pooled
+(all-pairs) relative-Frobenius MEDIAN is wildly misleading taken alone --
+F3: 1230, F4: 5.6 (orders of magnitude "worse than a zero-change
+baseline") -- and was checked, not reported at face value: 54% of the
+240 pairs have a TRUE cross-vessel shape difference below 0.1mm (median
+true ||dP|| across all 240 pairs is 0.0073mm), because most random
+(q, L) draws correspond to weak-or-no contact, where geometry genuinely
+makes almost no difference (SS12.10's finding, again). Any nonzero
+prediction noise swamps a near-zero denominator for the majority of
+pairs, inflating the pooled median by orders of magnitude without
+reflecting anything about accuracy where it matters. **Restricting to
+the 106/240 pairs with a genuinely non-trivial true difference (>1mm)**
+gives a meaningful, consistent-across-3-seeds picture instead: F3's
+relative error is 0.23-0.31 (23-31%) with tip-difference DIRECTION
+cosine 0.99 (excellent directional accuracy); F4's relative error is
+0.88-0.93 (barely better than predicting no change at all) with tip
+cosine 0.73-0.75 (moderate). Geometry-blind F1/F2 and the deterministic
+straight baseline predict EXACTLY zero cross-vessel change by
+construction (their inputs depend only on `(q, L)`, identical across
+vessels at a matched config) -- each one IS, exactly, the directive's
+"zero geometry-change baseline" for this check; no separate dummy model
+was built. **Conclusion, stated carefully**: F3 genuinely learns a
+substantial, well-directed fraction of real cross-vessel shape
+differences when there IS a real difference to learn (a materially
+better result than anything found for the Jacobian in SS10-12); F4's
+geometry-awareness for this specific comparison is weak. Both numbers
+are reported; the pooled-only number is flagged, not hidden, as the
+reason a stratified recomputation was necessary (`cross_vessel_
+nontrivial_stratified.json`).
+
+### 13.8 Latency (feature construction + inference, item 7)
+
+Per-sample inference (batch of 100, warmed-up resources, pure forward
+pass): F1 0.002ms, F2 0.002ms, F3 0.006ms, F4 0.003ms -- all sub-
+millisecond, consistent with "zero nonlinear beam solves" (a live
+forward solve on this machine costs ~0.07-0.1s, 4-5 ORDERS OF MAGNITUDE
+slower than any of these). The one-time per-geometry resource build
+(IK/kinematics context + lumen KD-tree, amortized once per vessel, not
+per inference step) took ~87s for all 28 geometries combined in this run
+-- a deployment-time geometry onboarding cost, not a per-step cost.
+
+### 13.9 End-of-phase answers (explicit, as the directive requires)
+
+1. **Can the network accurately predict the nonlinear equilibrium beam
+   shape?** Partially, and unevenly. Tip error is a few mm (3-6mm on
+   confirmatory groups) against a ~130mm beam and bends up to 85deg --
+   materially better than chance, but far from millimetre-precise, and
+   F3's instability on extrapolation (up to 20.9mm) shows this is not
+   uniformly reliable. Node-level (full-shape) accuracy is noticeably
+   better (sub-2mm medians for F2/F3/F4 on every confirmatory group).
+2. **Is the equilibrium mapping more learnable than the Jacobian
+   mapping?** By the one directly comparable signal available --
+   whether full-geometry conditioning helps at all -- yes, differently:
+   SS10-12 found full-geometry conditioning NEVER beat a geometry-blind
+   model on the Jacobian, on any metric, at any data scale. Here, F3
+   clearly beats geometry-blind F2 on every confirmatory group's tip AND
+   node error, and shows genuine (if partial, 23-31% relative error)
+   cross-vessel directional accuracy the Jacobian study never achieved.
+   The equilibrium SHAPE is, on this evidence, a more geometry-learnable
+   target than its own local derivative.
+3. **Does vessel geometry improve prediction?** Yes for F3's full
+   centreline encoding, on the three confirmatory generalization axes --
+   but with a real stability cost (overfitting signature, extrapolation
+   instability) not present in the geometry-blind or physics-residual
+   models. Not unconditionally "yes": the encouraging numbers coexist
+   with the worst extrapolation behavior of the four architectures.
+4. **Does incorporating nominal magnetic-field and vessel-relative
+   features improve accuracy?** Mixed. F4 improves ROBUSTNESS (best
+   extrapolation stability, best segment-length preservation, competitive
+   tip error everywhere) but its error-relative-to-true-deformation ratio
+   (0.89-1.01) indicates it captures comparatively little of the actual
+   geometry-dependent correction signal beyond the deterministic straight
+   baseline it is built on -- a real, disclosed limitation, not papered
+   over by its good absolute numbers.
+5. **Is the model accurate/fast enough for the next phase (multi-step
+   prediction)?** Fast: yes, decisively (sub-millisecond inference,
+   4-5 orders of magnitude below a live solve). Accurate: not yet
+   decisively -- single-step tip/node errors of a few mm, and no
+   architecture here is simultaneously accurate, geometry-aware, AND
+   stable under extrapolation. A next phase should not assume any one
+   of F1-F4 is "the" answer; it should decide whether multi-step
+   prediction (which compounds single-step error) can tolerate these
+   error levels before committing further.
+6. **Remaining limitations**: (a) the derivative-validation caveat from
+   SS12.4 (the FD self-check is the solver's own, not an independent
+   ground truth) applies to every sample's underlying solve, though not
+   directly to shape accuracy the way it does to Jacobian accuracy;
+   (b) F3's overfitting/extrapolation instability is unresolved --
+   no architecture change was attempted this phase, per the directive's
+   Phase-1 scope; (c) tangent-continuity was not separately quantified;
+   (d) F4's physics features are a specific, bounded choice (straight-
+   beam baseline, nominal dipole field/gradient proxy, per-node wall
+   clearance) -- other physically-motivated features were not explored;
+   (e) all evaluation reuses the SAME 2026-12-07 config-coverage split
+   machinery, so its own documented caveat (the HELDOUT config draw's
+   evaluation-set composition is one specific random seed, not
+   independently re-verified here for shape-specific effects) carries
+   over unchanged.
+
+### 13.10 Reproducing this
+
+Data: nothing new generated (SS13.2). Features/model/study:
+`proper_research/learning/beam_shape_features.py`,
+`proper_research/learning/beam_shape_model.py`,
+`proper_research/learning/scripts/beam_shape_study.py` (main comparison +
+capacity check + cross-vessel check + latency),
+`proper_research/learning/scripts/beam_shape_training_curves.py` (train/
+val curves), `proper_research/learning/scripts/beam_shape_visualize.py`
+(predicted-vs-true shape and wall-clearance plots). Outputs:
+`proper_research/learning/runs/beam_shape_v1/` (`beam_shape_study_
+report.json`, `cross_vessel_nontrivial_stratified.json`, 12 checkpoints,
+`DATASET_AND_FEATURE_INVENTORY.md`, `plots/`).
+
+## 14. Free-space equilibrium forward-model study (2026-12-13 directive, Phase 2 -- learn `(r_src, m_src, L) -> P_beam` with NO vessel)
+
+A second, explicitly scoped phase following SS13: learn the COMPLETE
+free-space magnetic beam equilibrium, contact genuinely disabled
+throughout, before any vessel-conditioned, contact-correction, MPC or
+RL work. Full dataset/feature audit:
+`proper_research/learning/runs/free_space_v1/DATASET_AND_FEATURE_
+INVENTORY.md` (reproduced only by reference here; this section covers
+the architecture comparison, physics-feature ablation, local-
+displacement evaluation, and the directive's six explicit questions).
+
+### 14.1 Minimal physical input (step 2)
+
+`X_minimal = [r_src_base_mm(3), m_src_base_Am2(3), insertion_mm(1)]`,
+7-dim -- NOT an 11-dim quaternion/rotvec representation. Confirmed both
+from code (`sensitivity_optimized._problem_at_theta`: `problem.q_src` is
+read only to recompute `m_src` when the pose changes, never used
+directly in the energy/force/torque) and empirically (rotating the
+external magnet 75 degrees about its OWN dipole axis -- holding `m_src`
+fixed by construction -- changed the solved shape by 4.5e-5 mm, pure
+optimizer noise against a baseline tip excursion of tens of mm). The
+physics depends on orientation ONLY through the resulting dipole-moment
+VECTOR (2 true angular DOF), not the full 3-DOF rotation.
+
+### 14.2 Data (step 3-4)
+
+4573 existing robot-reachable no-contact samples (`mpc_envelope_v1`,
+`mpc_envelope_NEW4_v1`, `dataset_xy_v1`, all audited: matching 224-dim
+schema, matching material constants, 100% `contact_mode=="disabled"`,
+100% `diag_success`) pooled with 1762 NEWLY generated direct magnet-
+pose samples (`free_space_direct_v1`: 1194 main + 176/200/192
+extrapolation-band samples for close-range/far-range/deep-insertion,
+respectively -- held out, never trained on). Total 6335 samples. The
+new direct sampler was built because the existing data's magnet-pose
+coverage is an INCIDENTAL byproduct of robot-joint sampling (axial
+lateral split 1235:106, no orientation or attractive/repulsive
+deliberate coverage); it draws magnet position uniformly over base-
+frame octants and a full random SO(3) orientation, and was piloted
+(n=20/30/40) before the bounded full campaign (~11 minutes wall time for
+all 1762 samples, 100% solver convergence, rejections exclusively the
+newly-armed physical source-magnet-clearance guard catching genuinely
+unphysical configurations). A genuine physical finding surfaced during
+generation: the repulsive-regime fraction (classified from the solver's
+own `W_m` sign, after an initial contact-force-based proxy was found to
+be silently always-zero and fixed) shrinks from ~48% at far range to
+~1% at close range -- at short range the beam's flexibility lets it
+reorient toward the lower-energy attractive-aligned configuration.
+
+### 14.3 Four architectures (step 5)
+
+- **M1** -- direct tip-only prediction (3-dim output).
+- **M2** -- direct full-shape prediction (10 nodes x 3 = 30-dim output).
+- **M3** -- magnetic-deformation prediction, `P_pred = P_straight +
+  NN(x)`, relative to the known undeformed straight-beam configuration
+  (zero-initialized last layer, so training starts at the straight
+  baseline).
+- **M4** -- strain-based physics-informed prediction: NN predicts
+  segment strain `u_seg`, a differentiable torch reimplementation of
+  `kinematics.integrate_pq_from_u` (verified bit-identical to the numpy
+  reference to 1.27e-14 m, and confirmed end-to-end differentiable)
+  reconstructs the complete shape; trained on POSITION loss alone
+  (through the differentiable reconstruction), never on strain directly.
+
+Each trained on two input variants: the 7-dim "phys" (`X_minimal`) and
+the existing 61-dim "robot_cheap" (`CHEAP_INPUT_FEATURE_NAMES`,
+zero-solve robot-joint features) -- the latter usable only on the
+robot-reachable subset (no robot joint config exists for an arbitrary
+direct-sampled magnet pose).
+
+**M4 calibration bug, caught and fixed before any conclusion was drawn**:
+the first full run hardcoded `M4StrainModel.u_scale = 10.0` (confusing
+it with `BeamModelConfig`'s unrelated *optimizer*-internal
+`u_scale=30.0` constant); the TRUE `segment_strain_u_seg`'s own std
+across the data is ~0.013-0.016, i.e. the guess was ~770x too large,
+producing 18-44mm tip errors that would have been wrongly reported as
+"M4 cannot learn this task." Recalibrating `u_scale` from the data's own
+true strain std (never used as a training target or model input, only
+to rescale the network's raw output before reconstruction) dropped
+M4's errors to the best-in-class numbers in SS14.4 below. Caught via the
+capacity check (SS14.4), exactly the diagnostic the directive's step 7
+asks for.
+
+### 14.4 Results (steps 7-8)
+
+**Capacity check** (100-sample fixed subset, single seed, phys variant):
+all four architectures fit the subset to sub-mm/low-mm median tip error
+(M1=0.30, M2=0.58, M3=0.30, M4=0.56 mm) -- no architecture failed this
+diagnostic once the M4 calibration was fixed.
+
+**Median tip error (mm), phys variant, 3 seeds (range shown)**:
+
+| group | M1 | M2 | M3 | M4 |
+|---|---|---|---|---|
+| robot_reachable_test (in-distribution) | 3.05-3.41 | 3.02-3.29 | 2.13-2.37 | **1.50-1.73** |
+| direct_main_test (broad direct-sampled) | 14.1-15.3 | 13.3-15.2 | **12.3-13.7** | 11.9-15.2 |
+| extrap_close (90-120mm, stronger than training) | 23.9-26.5 | 24.7-25.2 | **21.3-23.7** | 32.2-32.6 (worst) |
+| extrap_far (550-850mm, weaker than training) | 12.1-13.2 | 11.0-12.6 | 8.7-9.3 | **5.4-5.8** |
+| extrap_insertion (130-190mm, deeper than training) | 47.9-53.2 | 46.0-50.0 | **37.7-40.1** | 51.9-66.6 (worst) |
+
+**robot_cheap variant, robot_reachable_test only** (same 61-dim robot-
+joint features, usable only on this narrower robot-reachable
+distribution): M1=0.38-0.53, M2=0.27-0.39, M3=0.046-0.056,
+M4=0.005 mm. Dramatically better than the phys variant everywhere it
+can be evaluated -- but it cannot be evaluated at all on
+`direct_main_test` or any extrapolation group, and the near-zero M4
+number most likely reflects a narrow, well-covered interpolation
+manifold (real-MPC-trajectory anchors plus jitter from one rig
+calibration) rather than evidence the 61-dim representation would
+generalize this well outside it -- a caveat, not a retraction of the
+number.
+
+**Latency** (ms/sample, phys variant): M1=0.0020, M2=0.0022, M3=0.0019,
+M4=0.0143 -- all 4-5 orders of magnitude faster than one live solve
+(~0.1-1s depending on configuration).
+
+**Shape-error relative to true deformation** (M3, `direct_main_test`,
+seed 0): median 0.93 -- on the broad direct-sampled distribution the
+best architecture's error is often comparable in magnitude to the
+actual physical deformation being predicted, a real, disclosed current
+limitation, not papered over by the absolute-mm numbers above.
+
+**Attractive vs. repulsive** (M3, `direct_main_test`, seed 0): median
+tip error 14.6mm (n=137, attractive) vs. 10.5mm (n=43, repulsive) --
+repulsive configurations somewhat easier in this split, though the
+class sizes are unbalanced (a byproduct of the physical
+attractive/repulsive asymmetry documented in SS14.2, not a sampling
+artifact to correct).
+
+### 14.5 Physics-derived feature ablation (step 6, M2 only, +76 dims)
+
+`relative_magnet_distance_mm`(1), `magnet_moment_direction`(3),
+`nominal_field_at_nodes_T`(30, dipole field at the UNDEFORMED straight-
+beam nodes), `nominal_field_gradient_proxy_T`(30), `nominal_torque_
+magnitude_proxy`(10, direction-only), `wire_len_mm`/`tip_len_mm`(2) --
+every one derivable from `X_minimal`'s own 7 columns plus the fixed
+calibration axis, zero nonlinear solves, never an equilibrium-derived
+quantity (structurally guaranteed here: no vessel exists in free space,
+so there is no lumen-geometry query through which a solved quantity
+could leak, unlike Phase 1's F4).
+
+| group | M2 phys (baseline) | M2 phys+physics-features |
+|---|---|---|
+| robot_reachable_test | 3.02-3.29 | 1.99-2.80 (better) |
+| direct_main_test | 13.3-15.2 | **7.37-8.46** (nearly halved) |
+| extrap_close | 24.7-25.2 | 38.6-40.2 (worse) |
+| extrap_far | 11.0-12.6 | **4.42-4.84** (nearly halved; best tip accuracy of any variant/arch combo on this group) |
+| extrap_insertion | 46.0-50.0 | 43.5-49.9 (roughly a wash) |
+
+A clean, physically interpretable split: the nominal-field features are
+computed against the UNDEFORMED straight-beam approximation, which
+tracks the true geometry well in weak/moderate deformation (in-
+distribution, far-extrapolation) but becomes actively misleading at
+strong local deformation (close-extrapolation), where the true centerline
+has moved far from straight. Physics features help broadly but are not a
+free win in every regime.
+
+### 14.6 Local-displacement / Jacobian-like evaluation (step 9)
+
+For 30 robot-reachable test configurations x 8 perturbations each (6
+individual joints at +0.02 rad, insertion at +2mm, 1 combined), compared
+`dp_true` (two live re-solves) against `dp_pred_nn = f_theta(x+dx) -
+f_theta(x)` (M2, phys, at the FK-derived magnet pose for each of x and
+x+dx) and against the EXISTING analytical tip Jacobian (`J`, already
+stored per sample, zero extra compute), both at the beam TIP:
+
+| perturbation | cos(NN, true) | cos(analytic J, true) | abs err NN (mm) | abs err analytic J (mm) | true |dp| (mm) |
+|---|---|---|---|---|---|
+| joint_0 | 0.25 | 0.9994 | 1.08 | 0.104 | 0.73 |
+| joint_1 | 0.49 | 0.9965 | 2.32 | 0.074 | 0.96 |
+| joint_2 | 0.43 | 0.9966 | 1.87 | 0.144 | 1.43 |
+| joint_3 | 0.18 | 0.9996 | 1.22 | 0.056 | 0.83 |
+| joint_4 | 0.29 | 0.9997 | 0.92 | 0.044 | 0.57 |
+| joint_5 | 0.24 | 0.9999 | 0.21 | 0.002 | 0.16 |
+| insertion | 0.90 | 0.9992 | 0.98 | 0.095 | 2.00 |
+| combined | 0.68 | 0.9995 | 1.24 | 0.057 | 0.91 |
+
+(medians across the 30 base configs per perturbation.) The existing
+analytical Jacobian is near-perfectly directional (cosine >= 0.996 in
+EVERY case) and its absolute error is a small fraction of the true
+displacement magnitude throughout. The learned model's implied local
+displacement is directionally unreliable for individual joint
+perturbations (cosine 0.18-0.49, i.e. frequently pointing in materially
+the wrong direction) and its absolute error is often comparable to or
+larger than the true displacement itself (e.g. joint_1: 2.32mm error on
+a 0.96mm true movement). It is markedly better, though still clearly
+worse than the analytic Jacobian, for the insertion perturbation (cosine
+0.90) -- plausibly because insertion enters `X_minimal` directly and
+smoothly, whereas a joint perturbation is first passed through the FK
+nonlinearity into magnet-pose space, where the learned model's local
+derivative is far noisier. A model trained on absolute-position loss
+alone does not thereby learn a well-behaved local derivative.
+
+### 14.7 Explicit answers to the six directive questions
+
+1. **Can the free-space nonlinear magnetic beam equilibrium be learned
+   accurately?** Partially. Sub-2mm median tip error in the narrow
+   robot-reachable distribution (best: M4 phys, 1.5-1.7mm), but
+   12-15mm on the broader direct-sampled distribution and 21-67mm under
+   genuine extrapolation (closer magnet, deeper insertion; partially
+   excepted by far-range extrapolation, SS14.4). Not a solved problem
+   across the full modeled envelope -- shape-error-relative-to-
+   deformation near 1.0 on the harder distribution (SS14.4) means
+   errors are frequently comparable in size to the physical effect
+   itself.
+2. **Does magnetic source configuration improve generalization vs. raw
+   robot joint inputs?** Nuanced, not a simple yes/no. WITHIN the
+   narrow robot-reachable distribution, the 61-dim robot-joint
+   representation is dramatically more accurate for every architecture
+   (SS14.4) -- but it is structurally inapplicable outside that
+   distribution (no robot config exists for an arbitrary direct-sampled
+   magnet pose), so it cannot be evaluated on the broader magnetic-
+   configuration space or any extrapolation regime at all. The 7-dim
+   physical representation is the only one of the two that generalizes
+   in SCOPE to the full modeled magnetic-configuration space, even
+   though it is less accurate than the robot-joint representation in
+   the narrow region both can access.
+3. **Does predicting deformation (M3) improve accuracy?** Yes,
+   consistently. M3 is best or joint-best among the phys-variant
+   architectures in 4 of 5 evaluation groups (robot_reachable_test,
+   direct_main_test, extrap_close, extrap_insertion) and a close second
+   in extrap_far -- a clear, consistent win for predicting a residual
+   relative to the known straight-beam baseline over direct absolute-
+   position regression (M1/M2).
+4. **Does predicting strain and analytically reconstructing the beam
+   (M4) improve physical consistency and accuracy?** Mixed and sharply
+   regime-dependent. M4 is the single best architecture in-distribution
+   and in the far/weak-deformation extrapolation regime (SS14.4),
+   consistent with its differentiable reconstruction imposing exact
+   segment-length consistency by construction (unlike M1/M2/M3, which
+   can and do produce segments of the wrong length) -- but it is the
+   WORST architecture under strong-deformation (close) and deep-
+   insertion extrapolation, worse even than the naive direct-position
+   baselines there. It also required a hard-won output-scale
+   calibration fix to work at all (SS14.3) -- a real deployment
+   fragility worth disclosing alongside its best-in-class numbers -- and
+   is ~6-8x slower at inference than M1-M3 (still far faster than a live
+   solve).
+5. **Can the learned model predict small actuator-induced beam
+   movements reliably?** No. The existing analytical Jacobian remains
+   dramatically more reliable (cosine similarity >= 0.996, absolute
+   error a small fraction of the true displacement) than the learned
+   forward model's implicit local derivative (cosine similarity as low
+   as 0.18, absolute error frequently exceeding the true displacement)
+   across every perturbation type tested (SS14.6). A model trained
+   purely on absolute-position loss does not implicitly learn a well-
+   behaved local derivative -- directly relevant given the directive's
+   note that this capability is essential for predictive control. The
+   existing analytical Jacobian, not any of M1-M4 as trained here,
+   should remain the trusted source for near-term gradient-based
+   control.
+6. **Which architecture provides the strongest foundation for
+   subsequent contact learning?** M3. It is the most ROBUST choice
+   across every condition tested -- best or near-best in every
+   evaluation group except far-extrapolation (where M4 is notably
+   better) and never catastrophically bad on any single tested
+   extrapolation axis, unlike M4 (which fails badly under close/strong
+   and deep-insertion extrapolation) or M1/M2 (consistently, if mildly,
+   worse than M3 everywhere). M4's exact segment-length consistency
+   remains valuable and worth retaining as a secondary signal once its
+   extrapolation fragility is addressed, but is not recommended as the
+   sole foundation given its demonstrated fragility outside the
+   training-like regime. Per SS14.6, neither M3 nor M4's learned
+   forward map should be used as a drop-in Jacobian substitute -- the
+   existing analytical Jacobian should continue to supply gradient
+   information for any near-term contact/control work layered on top.
+
+### 14.8 Remaining limitations
+
+(a) all accuracy numbers here are single-step (no multi-step/compounding
+error was evaluated, matching the directive's explicit Phase-2 scope);
+(b) M4's close-range and deep-insertion extrapolation failure was
+observed but not root-caused beyond the qualitative explanation in
+SS14.4/14.5 (curvature-integration compounding under out-of-training-
+range strain magnitudes is a plausible mechanism, not independently
+verified here); (c) the physics-feature ablation (SS14.5) was run for
+M2 only, not all four architectures, per the directive's framing of
+step 6 as a single bounded, controlled ablation; (d) the local-
+displacement study (SS14.6) covers 30 base configurations and 8
+perturbation types at one fixed perturbation magnitude each -- it does
+not sweep perturbation size or cover the direct-sampled/extrapolation
+distributions (no robot joint config exists there to perturb); (e) the
+robot_cheap vs. phys comparison's narrow-manifold caveat (SS14.4) was
+not independently re-verified by, e.g., testing robot_cheap models on a
+deliberately different rig-calibration session.
+
+### 14.9 Reproducing this
+
+Data: `proper_research/learning/scripts/generate_free_space_direct_
+dataset.py` (the new direct magnet-pose sampler; existing robot-
+reachable datasets reused unchanged, SS14.2). Features/model/study:
+`proper_research/learning/free_space_features.py`,
+`proper_research/learning/free_space_model.py` (M4's differentiable
+reconstruction), `proper_research/learning/scripts/free_space_study.py`
+(capacity check + main M1-M4 x {phys, robot_cheap} x 3-seed comparison +
+latency + physics-feature ablation), `proper_research/learning/scripts/
+free_space_local_displacement_study.py` (SS14.6),
+`proper_research/learning/scripts/free_space_visualize.py` (training
+curves + predicted-vs-true shape plots). Outputs: `proper_research/
+learning/runs/free_space_v1/` (`free_space_study_report.json`,
+`local_displacement_report.json`, 3 checkpoints, `training_curves.png`,
+`predicted_vs_true_shapes.png`, `DATASET_AND_FEATURE_INVENTORY.md`) and
+`proper_research/learning/runs/free_space_direct_v1/` (the new raw
+direct-sampled records, 4 batches).

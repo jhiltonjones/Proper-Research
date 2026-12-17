@@ -1,0 +1,194 @@
+{
+ "rect13x19p5_tick141140Z_used_in_phase3d": {
+  "n_ticks": 301,
+  "wall_time_s": 33.46604895591736,
+  "abs_position_error_mm": {
+   "mean": 3.859210775735955,
+   "rms": 3.92910278996462,
+   "max": 7.259251895876215
+  },
+  "relative_deformation_error_mm": {
+   "mean": 2.099354343548282,
+   "rms": 2.4886497737177518,
+   "max": 5.529824773666888
+  },
+  "mean_sim_lateral_deformation_mm": 10.018445524276073,
+  "mean_measured_lateral_deformation_mm": 11.052312418887974,
+  "constant_offset_anchored_error_mm": {
+   "mean": 2.1800327623257885,
+   "rms": 2.456985935055375,
+   "max": 6.400451674761516
+  },
+  "constant_offset_applied_mm": [
+   -2.8073524096855498,
+   1.1813029450346444,
+   0.3526537238326575
+  ],
+  "age_stats": {
+   "camera_vision_age_s": {
+    "mean_s": 0.02933986710963456,
+    "max_s": 0.0687,
+    "min_s": 0.0003
+   },
+   "joint_sample_age_at_use_s": {
+    "mean_s": 0.040528903654485054,
+    "max_s": 0.086,
+    "min_s": 0.006
+   },
+   "joint_sample_age_at_log_s": {
+    "mean_s": 0.040639867109634555,
+    "max_s": 0.0861,
+    "min_s": 0.0061
+   },
+   "mean_differential_staleness_s": 0.011189036544850494
+  },
+  "run_dir": "close_loop_logs/condition_A_mpc_N15_rect13x19p5_L035mm_2026-11-24_20261123T141140Z",
+  "held_out": false
+ },
+ "rect13x19p5_142853Z_crossrun": {
+  "n_ticks": 301,
+  "wall_time_s": 33.346872091293335,
+  "abs_position_error_mm": {
+   "mean": 3.827965968398476,
+   "rms": 3.8786538341978307,
+   "max": 5.605687409373697
+  },
+  "relative_deformation_error_mm": {
+   "mean": 2.0350484736650873,
+   "rms": 2.3199904801354325,
+   "max": 4.395978501362261
+  },
+  "mean_sim_lateral_deformation_mm": 9.932196138448848,
+  "mean_measured_lateral_deformation_mm": 11.198327528365468,
+  "constant_offset_anchored_error_mm": {
+   "mean": 2.047978777427747,
+   "rms": 2.2322918622789154,
+   "max": 4.490722413760644
+  },
+  "constant_offset_applied_mm": [
+   -2.8093344097631685,
+   1.4137397357778194,
+   0.41207856137434984
+  ],
+  "age_stats": {
+   "camera_vision_age_s": {
+    "mean_s": 0.028916943521594688,
+    "max_s": 0.0696,
+    "min_s": 0.0
+   },
+   "joint_sample_age_at_use_s": {
+    "mean_s": 0.045882059800664454,
+    "max_s": 0.0897,
+    "min_s": 0.0119
+   },
+   "joint_sample_age_at_log_s": {
+    "mean_s": 0.04599568106312292,
+    "max_s": 0.0898,
+    "min_s": 0.012
+   },
+   "mean_differential_staleness_s": 0.016965116279069766
+  },
+  "run_dir": "close_loop_logs/condition_A_mpc_N15_rect13x19p5_L035mm_2026-11-24_20261123T142853Z",
+  "held_out": false
+ },
+ "rect13x19p5_143027Z_crossrun": {
+  "n_ticks": 300,
+  "wall_time_s": 33.1867880821228,
+  "abs_position_error_mm": {
+   "mean": 3.9727803134610244,
+   "rms": 4.032006325343836,
+   "max": 7.047245286957074
+  },
+  "relative_deformation_error_mm": {
+   "mean": 2.1926902035555287,
+   "rms": 2.4970905853658856,
+   "max": 4.851508688001404
+  },
+  "mean_sim_lateral_deformation_mm": 9.551055359688737,
+  "mean_measured_lateral_deformation_mm": 10.898729823964135,
+  "constant_offset_anchored_error_mm": {
+   "mean": 2.053112782083869,
+   "rms": 2.3031374902718658,
+   "max": 6.096272974005355
+  },
+  "constant_offset_applied_mm": [
+   -2.969247028147069,
+   1.40161279313108,
+   0.4143505430043609
+  ],
+  "age_stats": {
+   "camera_vision_age_s": {
+    "mean_s": 0.028611333333333336,
+    "max_s": 0.0681,
+    "min_s": 0.0001
+   },
+   "joint_sample_age_at_use_s": {
+    "mean_s": 0.04629233333333333,
+    "max_s": 0.0923,
+    "min_s": 0.0076
+   },
+   "joint_sample_age_at_log_s": {
+    "mean_s": 0.04640233333333333,
+    "max_s": 0.0924,
+    "min_s": 0.0077
+   },
+   "mean_differential_staleness_s": 0.017680999999999995
+  },
+  "run_dir": "close_loop_logs/condition_A_mpc_N15_rect13x19p5_L035mm_2026-11-24_20261123T143027Z",
+  "held_out": false
+ },
+ "rect13x19p5_135021Z_HELD_OUT": {
+  "n_ticks": 300,
+  "wall_time_s": 34.14408993721008,
+  "abs_position_error_mm": {
+   "mean": 4.046963803520884,
+   "rms": 4.121194780111638,
+   "max": 6.866006860953484
+  },
+  "relative_deformation_error_mm": {
+   "mean": 2.2962008388606963,
+   "rms": 2.5815174148708366,
+   "max": 4.951316905240546
+  },
+  "mean_sim_lateral_deformation_mm": 10.27258145089408,
+  "mean_measured_lateral_deformation_mm": 11.499017495504958,
+  "constant_offset_anchored_error_mm": {
+   "mean": 2.212640506537387,
+   "rms": 2.477693328109825,
+   "max": 5.981413222292002
+  },
+  "constant_offset_applied_mm": [
+   -2.9480744864721213,
+   1.378637166226175,
+   0.5034864184578068
+  ],
+  "age_stats": {
+   "camera_vision_age_s": {
+    "mean_s": 0.02888533333333334,
+    "max_s": 0.0697,
+    "min_s": 0.0
+   },
+   "joint_sample_age_at_use_s": {
+    "mean_s": 0.04502466666666667,
+    "max_s": 0.0927,
+    "min_s": 0.0089
+   },
+   "joint_sample_age_at_log_s": {
+    "mean_s": 0.045136,
+    "max_s": 0.0928,
+    "min_s": 0.009
+   },
+   "mean_differential_staleness_s": 0.016139333333333332
+  },
+  "run_dir": "close_loop_logs/condition_A_mpc_N15_rect13x19p5_L035mm_2026-11-24_20261123T135021Z",
+  "held_out": true
+ },
+ "_summary": {
+  "n_runs_non_held_out": 3,
+  "mean_abs_error_mm_across_runs": 3.8866523525318186,
+  "mean_deform_error_mm_across_runs": 2.109031006922966,
+  "mean_anchored_error_mm_across_runs": 2.093708107279135,
+  "held_out_abs_error_mm": 4.046963803520884,
+  "held_out_deform_error_mm": 2.2962008388606963
+ }
+}

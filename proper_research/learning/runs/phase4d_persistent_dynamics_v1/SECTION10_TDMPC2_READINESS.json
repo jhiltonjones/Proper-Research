@@ -1,0 +1,910 @@
+{
+ "summary": {
+  "model_A": {
+   "n_episodes": 36,
+   "top1_agree_frac": 1.0,
+   "top3_overlap_mean": 0.972222222222222,
+   "kendall_tau_mean": 0.9254850088183422,
+   "nonlinear_cost_regret_mm_mean": 0.0,
+   "nonlinear_cost_regret_mm_p95": 0.0
+  },
+  "model_B": {
+   "n_episodes": 36,
+   "top1_agree_frac": 0.6111111111111112,
+   "top3_overlap_mean": 0.7407407407407409,
+   "kendall_tau_mean": 0.6438859494415051,
+   "nonlinear_cost_regret_mm_mean": 0.09330302951459461,
+   "nonlinear_cost_regret_mm_p95": 0.47671717646772915
+  },
+  "BP": {
+   "n_episodes": 36,
+   "top1_agree_frac": 0.1388888888888889,
+   "top3_overlap_mean": 0.712962962962963,
+   "kendall_tau_mean": 0.47111992945326275,
+   "nonlinear_cost_regret_mm_mean": 0.15355611488928644,
+   "nonlinear_cost_regret_mm_p95": 0.13814123446180518
+  },
+  "DP": {
+   "n_episodes": 36,
+   "top1_agree_frac": 0.4166666666666667,
+   "top3_overlap_mean": 0.8981481481481483,
+   "kendall_tau_mean": 0.6587301587301586,
+   "nonlinear_cost_regret_mm_mean": 0.056989427714674204,
+   "nonlinear_cost_regret_mm_p95": 0.04170866143619025
+  }
+ },
+ "per_episode": {
+  "model_A": [
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.9259259259259258,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.9259259259259258,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.9259259259259258,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.9259259259259258,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.9259259259259258,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.9285714285714285,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.5714285714285714,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.9999999999999998,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7142857142857142,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.7857142857142856,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.42857142857142855,
+    "nonlinear_cost_regret_mm": 0.0
+   }
+  ],
+  "model_B": [
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.3333333333333333,
+    "kendall_tau": 0.4814814814814815,
+    "nonlinear_cost_regret_mm": 0.137904892792167
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.7777777777777778,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7037037037037037,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.3333333333333333,
+    "kendall_tau": 0.18518518518518517,
+    "nonlinear_cost_regret_mm": 0.317197282282431
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.5555555555555555,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.7037037037037037,
+    "nonlinear_cost_regret_mm": 0.47671717646772915
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.6296296296296297,
+    "nonlinear_cost_regret_mm": 0.025025224471588687
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7037037037037037,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.7777777777777778,
+    "nonlinear_cost_regret_mm": 0.47671717646772915
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.3333333333333333,
+    "kendall_tau": 0.18518518518518517,
+    "nonlinear_cost_regret_mm": 0.137904892792167
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.5555555555555555,
+    "nonlinear_cost_regret_mm": 0.020143378004359613
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.6296296296296297,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.3333333333333333,
+    "kendall_tau": 0.25925925925925924,
+    "nonlinear_cost_regret_mm": 0.3171849152305503
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.025025224471588687
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.5555555555555555,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.7777777777777778,
+    "nonlinear_cost_regret_mm": 0.4767171971001715
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.5555555555555555,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.6296296296296297,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.6296296296296297,
+    "nonlinear_cost_regret_mm": 0.47671717646772915
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.3333333333333333,
+    "kendall_tau": 0.4074074074074074,
+    "nonlinear_cost_regret_mm": 0.137904892792167
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.7037037037037037,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7037037037037037,
+    "nonlinear_cost_regret_mm": 0.016552350902596807
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.3333333333333333,
+    "kendall_tau": 0.1111111111111111,
+    "nonlinear_cost_regret_mm": 0.317197282282431
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.7037037037037037,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7142857142857142,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.7857142857142856,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.5714285714285714,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.7142857142857142,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.7142857142857142,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.6428571428571428,
+    "nonlinear_cost_regret_mm": 0.0
+   }
+  ],
+  "BP": [
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.3333333333333333,
+    "nonlinear_cost_regret_mm": 0.137904892792167
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.25925925925925924,
+    "nonlinear_cost_regret_mm": 0.01978750866975422
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7037037037037037,
+    "nonlinear_cost_regret_mm": 0.012131086897330251
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.3333333333333333,
+    "nonlinear_cost_regret_mm": 0.13885025947071972
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.4074074074074074,
+    "nonlinear_cost_regret_mm": 0.03818368366986159
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.4814814814814815,
+    "nonlinear_cost_regret_mm": 0.001982118967529185
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.3333333333333333,
+    "nonlinear_cost_regret_mm": 0.025025224471588687
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.3333333333333333,
+    "nonlinear_cost_regret_mm": 0.01978750866975422
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.25925925925925924,
+    "nonlinear_cost_regret_mm": 0.03818368366986159
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.6296296296296297,
+    "nonlinear_cost_regret_mm": 0.001982118967529185
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.4074074074074074,
+    "nonlinear_cost_regret_mm": 0.137904892792167
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.4074074074074074,
+    "nonlinear_cost_regret_mm": 0.020143378004359613
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.6296296296296297,
+    "nonlinear_cost_regret_mm": 0.04170822632203018
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.4074074074074074,
+    "nonlinear_cost_regret_mm": 0.03757982175839184
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.5555555555555555,
+    "nonlinear_cost_regret_mm": 0.025025224471588687
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.3333333333333333,
+    "nonlinear_cost_regret_mm": 0.04170996677867047
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.4074074074074074,
+    "nonlinear_cost_regret_mm": 0.0019821251159190464
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.18518518518518517,
+    "nonlinear_cost_regret_mm": 0.02688144534740912
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.6296296296296297,
+    "nonlinear_cost_regret_mm": 0.01978750866975422
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.6296296296296297,
+    "nonlinear_cost_regret_mm": 0.001982118967529185
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.4074074074074074,
+    "nonlinear_cost_regret_mm": 0.02688144534740912
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7037037037037037,
+    "nonlinear_cost_regret_mm": 0.012131045697429762
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.25925925925925924,
+    "nonlinear_cost_regret_mm": 0.026339100231526896
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.25925925925925924,
+    "nonlinear_cost_regret_mm": 0.137904892792167
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.4074074074074074,
+    "nonlinear_cost_regret_mm": 0.02688144534740912
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.5555555555555555,
+    "nonlinear_cost_regret_mm": 0.016552350902596807
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.5555555555555555,
+    "nonlinear_cost_regret_mm": 0.012131086897330251
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.3333333333333333,
+    "nonlinear_cost_regret_mm": 0.026352519096529456
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.4074074074074074,
+    "nonlinear_cost_regret_mm": 0.03759607485995527
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.3333333333333333,
+    "nonlinear_cost_regret_mm": 0.01978750866975422
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.7142857142857142,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.2857142857142857,
+    "nonlinear_cost_regret_mm": 4.396939871698289
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.9999999999999998,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.7857142857142856,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.6428571428571428,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.6428571428571428,
+    "nonlinear_cost_regret_mm": 0.0
+   }
+  ],
+  "DP": [
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.25925925925925924,
+    "nonlinear_cost_regret_mm": 0.0294456823591356
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7777777777777778,
+    "nonlinear_cost_regret_mm": 0.01978750866975422
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7777777777777778,
+    "nonlinear_cost_regret_mm": 0.012131086897330251
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.25925925925925924,
+    "nonlinear_cost_regret_mm": 0.03818368366986159
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.9259259259259258,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.6296296296296297,
+    "nonlinear_cost_regret_mm": 0.025025224471588687
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7777777777777778,
+    "nonlinear_cost_regret_mm": 0.01978750866975422
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.25925925925925924,
+    "nonlinear_cost_regret_mm": 0.03818368366986159
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.9259259259259258,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.4814814814814815,
+    "nonlinear_cost_regret_mm": 0.0294456823591356
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.5555555555555555,
+    "nonlinear_cost_regret_mm": 0.020143378004359613
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.1111111111111111,
+    "nonlinear_cost_regret_mm": 0.04170822632203018
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 1.0,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7037037037037037,
+    "nonlinear_cost_regret_mm": 0.025025224471588687
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.3333333333333333,
+    "nonlinear_cost_regret_mm": 0.04170996677867047
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7777777777777778,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.6296296296296297,
+    "nonlinear_cost_regret_mm": 0.01978750866975422
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.9259259259259258,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.9259259259259258,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.4814814814814815,
+    "nonlinear_cost_regret_mm": 0.012131045697429762
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7037037037037037,
+    "nonlinear_cost_regret_mm": 0.026339100231526896
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.3333333333333333,
+    "nonlinear_cost_regret_mm": 0.0294456823591356
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7037037037037037,
+    "nonlinear_cost_regret_mm": 0.016552350902596807
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7777777777777778,
+    "nonlinear_cost_regret_mm": 0.012131086897330251
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.026352519096529456
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.8518518518518519,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.7037037037037037,
+    "nonlinear_cost_regret_mm": 0.01978750866975422
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.9999999999999998,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.6428571428571428,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.5714285714285714,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 0,
+    "top3_overlap": 1.0,
+    "kendall_tau": 0.6428571428571428,
+    "nonlinear_cost_regret_mm": 1.5485157388611435
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.6428571428571428,
+    "nonlinear_cost_regret_mm": 0.0
+   },
+   {
+    "top1_agree": 1,
+    "top3_overlap": 0.6666666666666666,
+    "kendall_tau": 0.21428571428571427,
+    "nonlinear_cost_regret_mm": 0.0
+   }
+  ]
+ }
+}

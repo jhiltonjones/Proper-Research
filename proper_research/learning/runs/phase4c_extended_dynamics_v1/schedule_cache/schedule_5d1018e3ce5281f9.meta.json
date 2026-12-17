@@ -1,0 +1,15 @@
+{
+ "plan_dir": "plans/rectangle_13x19p5mm_3sided_from_L0_35mm_insmax70mm_2026-11-24/time_parameterized_configuration_path",
+ "reference_hash": "5d1018e3ce5281f911774819dbaeba148df129660f170a7cdb475e0377f6e901",
+ "n_samples": 280,
+ "insertion_range_m": [
+  0.035,
+  0.05644760646981248
+ ],
+ "calibration_tag": "c3f85e9b02bfe550f5751df8604f15a396041e82:531203db419b77be",
+ "jacobian_shape": [
+  280,
+  3,
+  7
+ ]
+}

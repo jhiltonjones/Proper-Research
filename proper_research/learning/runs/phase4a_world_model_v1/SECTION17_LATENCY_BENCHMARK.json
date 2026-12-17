@@ -1,0 +1,81 @@
+{
+ "model_B": {
+  "1": {
+   "median_ms": 0.015833007637411356,
+   "p95_ms": 0.016585085541009903,
+   "p99_ms": 0.01880976458778603,
+   "max_ms": 0.032082985853776336,
+   "batch_size": 1,
+   "est_max_candidates_in_100ms_budget_at_this_batch_latency": 6315
+  },
+  "32": {
+   "median_ms": 0.027312504244036973,
+   "p95_ms": 0.028502113127615303,
+   "p99_ms": 0.028802001615986218,
+   "max_ms": 0.030542025342583656,
+   "batch_size": 32,
+   "est_max_candidates_in_100ms_budget_at_this_batch_latency": 117152
+  },
+  "128": {
+   "median_ms": 0.03199998172931373,
+   "p95_ms": 0.03291698667453602,
+   "p99_ms": 0.03971510450355708,
+   "max_ms": 0.04395801806822419,
+   "batch_size": 128,
+   "est_max_candidates_in_100ms_budget_at_this_batch_latency": 400000
+  }
+ },
+ "model_C": {
+  "1": {
+   "median_ms": 0.016083504306152463,
+   "p95_ms": 0.017041982209775597,
+   "p99_ms": 0.017293083074036982,
+   "max_ms": 0.01750001683831215,
+   "batch_size": 1,
+   "est_max_candidates_in_100ms_budget_at_this_batch_latency": 6217
+  },
+  "32": {
+   "median_ms": 0.028083508368581533,
+   "p95_ms": 0.029335093859117478,
+   "p99_ms": 0.02975082374177873,
+   "max_ms": 0.03170801210217178,
+   "batch_size": 32,
+   "est_max_candidates_in_100ms_budget_at_this_batch_latency": 113920
+  },
+  "128": {
+   "median_ms": 0.03295802162028849,
+   "p95_ms": 0.03425209870329127,
+   "p99_ms": 0.06227233097888524,
+   "max_ms": 0.13387500075623393,
+   "batch_size": 128,
+   "est_max_candidates_in_100ms_budget_at_this_batch_latency": 388352
+  }
+ },
+ "model_D": {
+  "1": {
+   "median_ms": 0.07164551061578095,
+   "p95_ms": 0.07559134683106095,
+   "p99_ms": 0.09015417279442724,
+   "max_ms": 0.18554102280177176,
+   "batch_size": 1,
+   "est_max_candidates_in_100ms_budget_at_this_batch_latency": 1395
+  },
+  "32": {
+   "median_ms": 0.10874999861698598,
+   "p95_ms": 0.11252083495492114,
+   "p99_ms": 0.12372677185339828,
+   "max_ms": 0.18037500558421016,
+   "batch_size": 32,
+   "est_max_candidates_in_100ms_budget_at_this_batch_latency": 29408
+  },
+  "128": {
+   "median_ms": 0.1486670080339536,
+   "p95_ms": 0.15224999660858884,
+   "p99_ms": 0.15929382178001075,
+   "max_ms": 0.21712499437853694,
+   "batch_size": 128,
+   "est_max_candidates_in_100ms_budget_at_this_batch_latency": 86016
+  }
+ },
+ "_note": "CPU only (no CUDA available in this environment -- confirmed via torch.cuda.is_available()==False). These are single-inference-call timings; a real planner would also pay feature-construction and multi-step-rollout costs NOT measured here (Section 17's own caution against overclaiming from one timing)."
+}

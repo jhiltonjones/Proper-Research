@@ -1,0 +1,505 @@
+{
+  "n_scenarios": 15,
+  "horizon": 10,
+  "win_counts": {
+    "alt_orientation_wrist3_neg": 4,
+    "perturb_2": 3,
+    "perturb_0": 2,
+    "alt_orientation_wrist3_pos": 4,
+    "mpc": 1
+  },
+  "total_violations": 0,
+  "total_rollouts": 112,
+  "scenarios": [
+    {
+      "scenario": 0,
+      "winner": "alt_orientation_wrist3_neg",
+      "ranking": [
+        "alt_orientation_wrist3_neg",
+        "mpc",
+        "perturb_1",
+        "alt_orientation_wrist3_pos",
+        "perturb_0",
+        "perturb_2",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 13.723612166106943,
+      "costs_sse": {
+        "mpc": 0.0008425598238735366,
+        "hold": 0.0018833804411402093,
+        "zero": 0.0018833804411402093,
+        "perturb_0": 0.0008806054242682392,
+        "perturb_1": 0.0008607036603277587,
+        "perturb_2": 0.0008999346022475469,
+        "alt_orientation_wrist3_pos": 0.0008625625783800594,
+        "alt_orientation_wrist3_neg": 0.000832245796947748
+      },
+      "final_err_mm": {
+        "mpc": 2.723103526220373,
+        "hold": 13.723630864826585,
+        "zero": 13.723630864826585,
+        "perturb_0": 2.6273745275000695,
+        "perturb_1": 2.6868798301278254,
+        "perturb_2": 2.8652075303081155,
+        "alt_orientation_wrist3_pos": 2.62531939554799,
+        "alt_orientation_wrist3_neg": 2.8346957987359183
+      }
+    },
+    {
+      "scenario": 1,
+      "winner": "perturb_2",
+      "ranking": [
+        "perturb_2",
+        "alt_orientation_wrist3_pos",
+        "mpc",
+        "perturb_0",
+        "alt_orientation_wrist3_neg",
+        "perturb_1",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 30.678423066406665,
+      "costs_sse": {
+        "mpc": 0.004894581996289859,
+        "hold": 0.00941217371894069,
+        "zero": 0.00941217371894069,
+        "perturb_0": 0.004960794320595513,
+        "perturb_1": 0.005065814948373833,
+        "perturb_2": 0.00450979099545916,
+        "alt_orientation_wrist3_pos": 0.004824314727400269,
+        "alt_orientation_wrist3_neg": 0.0049952443679725156
+      },
+      "final_err_mm": {
+        "mpc": 10.944118787233908,
+        "hold": 30.679266156381072,
+        "zero": 30.679266156381072,
+        "perturb_0": 12.323363957113672,
+        "perturb_1": 10.413674433688884,
+        "perturb_2": 8.461601952739018,
+        "alt_orientation_wrist3_pos": 10.478386792323986,
+        "alt_orientation_wrist3_neg": 11.599679882344308
+      }
+    },
+    {
+      "scenario": 2,
+      "winner": "perturb_0",
+      "ranking": [
+        "perturb_0",
+        "alt_orientation_wrist3_neg",
+        "mpc",
+        "alt_orientation_wrist3_pos",
+        "perturb_1",
+        "perturb_2",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 17.43530613675134,
+      "costs_sse": {
+        "mpc": 0.0013507480566984462,
+        "hold": 0.0030398666354743615,
+        "zero": 0.0030398666354743615,
+        "perturb_0": 0.0013219725822151696,
+        "perturb_1": 0.001386846472569955,
+        "perturb_2": 0.0015091474436838023,
+        "alt_orientation_wrist3_pos": 0.0013800707784544007,
+        "alt_orientation_wrist3_neg": 0.0013363150473960895
+      },
+      "final_err_mm": {
+        "mpc": 3.024344931685686,
+        "hold": 17.435213320961576,
+        "zero": 17.435213320961576,
+        "perturb_0": 2.9324770202037813,
+        "perturb_1": 2.830711661864746,
+        "perturb_2": 3.518604116096699,
+        "alt_orientation_wrist3_pos": 2.9834061970029095,
+        "alt_orientation_wrist3_neg": 3.1048786590240005
+      }
+    },
+    {
+      "scenario": 3,
+      "winner": "perturb_2",
+      "ranking": [
+        "perturb_2",
+        "alt_orientation_wrist3_pos",
+        "mpc",
+        "alt_orientation_wrist3_neg",
+        "perturb_1",
+        "perturb_0",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 17.354485309866142,
+      "costs_sse": {
+        "mpc": 0.0015533770289717639,
+        "hold": 0.003011843133913119,
+        "zero": 0.003011843133913119,
+        "perturb_0": 0.0016811305267764325,
+        "perturb_1": 0.0016671013889905722,
+        "perturb_2": 0.0014143361645050424,
+        "alt_orientation_wrist3_pos": 0.001530083383641891,
+        "alt_orientation_wrist3_neg": 0.0015892316544941568
+      },
+      "final_err_mm": {
+        "mpc": 6.329852521442191,
+        "hold": 17.35466258362034,
+        "zero": 17.35466258362034,
+        "perturb_0": 6.797258352590677,
+        "perturb_1": 6.435611900289052,
+        "perturb_2": 5.289387559720589,
+        "alt_orientation_wrist3_pos": 6.085830723440301,
+        "alt_orientation_wrist3_neg": 6.706260455814313
+      }
+    },
+    {
+      "scenario": 4,
+      "winner": "alt_orientation_wrist3_pos",
+      "ranking": [
+        "alt_orientation_wrist3_pos",
+        "mpc",
+        "perturb_2",
+        "alt_orientation_wrist3_neg",
+        "perturb_0",
+        "perturb_1",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 20.033522353571495,
+      "costs_sse": {
+        "mpc": 0.002068983571076536,
+        "hold": 0.004013397924680344,
+        "zero": 0.004013397924680344,
+        "perturb_0": 0.002152986814338158,
+        "perturb_1": 0.0023028920125611075,
+        "perturb_2": 0.002069296767407243,
+        "alt_orientation_wrist3_pos": 0.00203721372292668,
+        "alt_orientation_wrist3_neg": 0.002116779113598087
+      },
+      "final_err_mm": {
+        "mpc": 7.211750767047316,
+        "hold": 20.033466811014872,
+        "zero": 20.033466811014872,
+        "perturb_0": 9.685521088546292,
+        "perturb_1": 7.781635989403031,
+        "perturb_2": 8.572328029052686,
+        "alt_orientation_wrist3_pos": 6.917147905112345,
+        "alt_orientation_wrist3_neg": 7.6545542791505765
+      }
+    },
+    {
+      "scenario": 5,
+      "winner": "perturb_2",
+      "ranking": [
+        "perturb_2",
+        "alt_orientation_wrist3_pos",
+        "mpc",
+        "alt_orientation_wrist3_neg",
+        "perturb_0",
+        "perturb_1",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 24.48180862137675,
+      "costs_sse": {
+        "mpc": 0.0028377339064167392,
+        "hold": 0.005993718945552047,
+        "zero": 0.005993718945552047,
+        "perturb_0": 0.002994706371213092,
+        "perturb_1": 0.0030745293557620287,
+        "perturb_2": 0.002510218714603725,
+        "alt_orientation_wrist3_pos": 0.002806408808791765,
+        "alt_orientation_wrist3_neg": 0.0028745183984872414
+      },
+      "final_err_mm": {
+        "mpc": 5.5467019248717735,
+        "hold": 24.482072921940343,
+        "zero": 24.482072921940343,
+        "perturb_0": 7.83601349667693,
+        "perturb_1": 7.597114012516275,
+        "perturb_2": 4.755948514356618,
+        "alt_orientation_wrist3_pos": 5.321954997361992,
+        "alt_orientation_wrist3_neg": 5.859200282417225
+      }
+    },
+    {
+      "scenario": 6,
+      "winner": "alt_orientation_wrist3_pos",
+      "ranking": [
+        "alt_orientation_wrist3_pos",
+        "mpc",
+        "perturb_2",
+        "perturb_1",
+        "alt_orientation_wrist3_neg",
+        "perturb_0",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 14.28453325568717,
+      "costs_sse": {
+        "mpc": 0.00105251434132584,
+        "hold": 0.0020405241057433634,
+        "zero": 0.0020405241057433634,
+        "perturb_0": 0.001109697621226257,
+        "perturb_1": 0.0010786074038731193,
+        "perturb_2": 0.0010544077024320384,
+        "alt_orientation_wrist3_pos": 0.0010346203078439688,
+        "alt_orientation_wrist3_neg": 0.001079841183587632
+      },
+      "final_err_mm": {
+        "mpc": 4.992539749310146,
+        "hold": 14.284691476344051,
+        "zero": 14.284691476344051,
+        "perturb_0": 4.752539313940105,
+        "perturb_1": 5.911786533006753,
+        "perturb_2": 4.5668571355047645,
+        "alt_orientation_wrist3_pos": 4.755549767823238,
+        "alt_orientation_wrist3_neg": 5.3544206450774725
+      }
+    },
+    {
+      "scenario": 7,
+      "winner": "alt_orientation_wrist3_pos",
+      "ranking": [
+        "alt_orientation_wrist3_pos",
+        "mpc",
+        "alt_orientation_wrist3_neg",
+        "perturb_1",
+        "perturb_2",
+        "perturb_0",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 13.115112224404873,
+      "costs_sse": {
+        "mpc": 0.0009746435434156663,
+        "hold": 0.0017200656133284503,
+        "zero": 0.0017200656133284503,
+        "perturb_0": 0.0010795332088764794,
+        "perturb_1": 0.0010256266027514796,
+        "perturb_2": 0.0010264627100858958,
+        "alt_orientation_wrist3_pos": 0.0009656944439971139,
+        "alt_orientation_wrist3_neg": 0.0009915528351810824
+      },
+      "final_err_mm": {
+        "mpc": 6.748337778301248,
+        "hold": 13.115127194688013,
+        "zero": 13.115127194688013,
+        "perturb_0": 8.024719045652128,
+        "perturb_1": 6.996920072456127,
+        "perturb_2": 6.994187673221417,
+        "alt_orientation_wrist3_pos": 6.652286897401442,
+        "alt_orientation_wrist3_neg": 6.930656583933173
+      }
+    },
+    {
+      "scenario": 8,
+      "winner": "alt_orientation_wrist3_pos",
+      "ranking": [
+        "alt_orientation_wrist3_pos",
+        "mpc",
+        "perturb_0",
+        "alt_orientation_wrist3_neg",
+        "perturb_2",
+        "perturb_1",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 33.323571000303225,
+      "costs_sse": {
+        "mpc": 0.005971800349035498,
+        "hold": 0.011105288203692124,
+        "zero": 0.011105288203692124,
+        "perturb_0": 0.006025649216679288,
+        "perturb_1": 0.006295971546805176,
+        "perturb_2": 0.00611541281949987,
+        "alt_orientation_wrist3_pos": 0.005897754144063388,
+        "alt_orientation_wrist3_neg": 0.0060889765050738875
+      },
+      "final_err_mm": {
+        "mpc": 13.62091083099231,
+        "hold": 33.32459782756894,
+        "zero": 33.32459782756894,
+        "perturb_0": 15.662013112042125,
+        "perturb_1": 14.445400609737217,
+        "perturb_2": 14.512145743875932,
+        "alt_orientation_wrist3_pos": 13.192766265386405,
+        "alt_orientation_wrist3_neg": 14.288219902700433
+      }
+    },
+    {
+      "scenario": 9,
+      "winner": "alt_orientation_wrist3_neg",
+      "ranking": [
+        "alt_orientation_wrist3_neg",
+        "perturb_1",
+        "mpc",
+        "alt_orientation_wrist3_pos",
+        "perturb_0",
+        "perturb_2",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 24.36503503911471,
+      "costs_sse": {
+        "mpc": 0.002672929542748922,
+        "hold": 0.005936657851079173,
+        "zero": 0.005936657851079173,
+        "perturb_0": 0.0028101006983321684,
+        "perturb_1": 0.002670471853160734,
+        "perturb_2": 0.0028769471344753015,
+        "alt_orientation_wrist3_pos": 0.002727182750582577,
+        "alt_orientation_wrist3_neg": 0.002643266896602606
+      },
+      "final_err_mm": {
+        "mpc": 3.2907816067679105,
+        "hold": 24.3652577476192,
+        "zero": 24.3652577476192,
+        "perturb_0": 4.620251787602841,
+        "perturb_1": 3.5556544665694263,
+        "perturb_2": 4.682562745142835,
+        "alt_orientation_wrist3_pos": 3.461334762058325,
+        "alt_orientation_wrist3_neg": 3.278425672202861
+      }
+    },
+    {
+      "scenario": 10,
+      "winner": "alt_orientation_wrist3_neg",
+      "ranking": [
+        "alt_orientation_wrist3_neg",
+        "mpc",
+        "perturb_1",
+        "alt_orientation_wrist3_pos",
+        "perturb_0",
+        "perturb_2",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 21.622560131606765,
+      "costs_sse": {
+        "mpc": 0.0020901777325314564,
+        "hold": 0.004675452718211791,
+        "zero": 0.004675452718211791,
+        "perturb_0": 0.0021778036892250493,
+        "perturb_1": 0.002111835260768196,
+        "perturb_2": 0.002462683527295096,
+        "alt_orientation_wrist3_pos": 0.0021334169808528707,
+        "alt_orientation_wrist3_neg": 0.0020669648468718705
+      },
+      "final_err_mm": {
+        "mpc": 3.194795507846729,
+        "hold": 21.622795189826387,
+        "zero": 21.622795189826387,
+        "perturb_0": 4.152246991171815,
+        "perturb_1": 3.2390912291125216,
+        "perturb_2": 6.531731239591895,
+        "alt_orientation_wrist3_pos": 3.222038665986206,
+        "alt_orientation_wrist3_neg": 3.2605769257550254
+      }
+    },
+    {
+      "scenario": 11,
+      "winner": "perturb_0",
+      "ranking": [
+        "perturb_0",
+        "alt_orientation_wrist3_neg",
+        "mpc",
+        "perturb_2",
+        "alt_orientation_wrist3_pos",
+        "perturb_1",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 24.241163034936637,
+      "costs_sse": {
+        "mpc": 0.00264478789699934,
+        "hold": 0.005876253018342924,
+        "zero": 0.005876253018342924,
+        "perturb_0": 0.002588064505526461,
+        "perturb_1": 0.0029166232362333785,
+        "perturb_2": 0.0026536501562760355,
+        "alt_orientation_wrist3_pos": 0.002698537232750374,
+        "alt_orientation_wrist3_neg": 0.0026154224648276
+      },
+      "final_err_mm": {
+        "mpc": 3.3085608606864136,
+        "hold": 24.240983928757768,
+        "zero": 24.240983928757768,
+        "perturb_0": 3.5565781198485142,
+        "perturb_1": 5.189039668117937,
+        "perturb_2": 4.473133308249289,
+        "alt_orientation_wrist3_pos": 3.463918234153782,
+        "alt_orientation_wrist3_neg": 3.3051119588275153
+      }
+    },
+    {
+      "scenario": 12,
+      "winner": "alt_orientation_wrist3_neg",
+      "ranking": [
+        "alt_orientation_wrist3_neg",
+        "mpc",
+        "perturb_1",
+        "alt_orientation_wrist3_pos",
+        "perturb_2",
+        "perturb_0",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 12.101753999843824,
+      "costs_sse": {
+        "mpc": 0.0006596312648766213,
+        "hold": 0.0014645935611305148,
+        "zero": 0.0014645935611305148,
+        "perturb_0": 0.0007005844788895557,
+        "perturb_1": 0.0006668152392186631,
+        "perturb_2": 0.0006893892168668324,
+        "alt_orientation_wrist3_pos": 0.0006749788631998968,
+        "alt_orientation_wrist3_neg": 0.0006523064754426162
+      },
+      "final_err_mm": {
+        "mpc": 2.4585972955708963,
+        "hold": 12.102039336948607,
+        "zero": 12.102039336948607,
+        "perturb_0": 2.604202361599591,
+        "perturb_1": 2.5799888149775336,
+        "perturb_2": 2.8358960546311773,
+        "alt_orientation_wrist3_pos": 2.4242094385867463,
+        "alt_orientation_wrist3_neg": 2.5151805010491035
+      }
+    },
+    {
+      "scenario": 13,
+      "winner": "mpc",
+      "ranking": [
+        "mpc",
+        "alt_orientation_wrist3_neg",
+        "alt_orientation_wrist3_pos",
+        "perturb_1",
+        "perturb_0",
+        "perturb_2",
+        "hold",
+        "zero"
+      ],
+      "target_displacement_mm": 13.53882835172035,
+      "costs_sse": {
+        "mpc": 0.0008296849194436124,
+        "hold": 0.0018329819316426574,
+        "zero": 0.0018329819316426574,
+        "perturb_0": 0.0008778836856305529,
+        "perturb_1": 0.0008331733431559514,
+        "perturb_2": 0.0008905192259668004,
+        "alt_orientation_wrist3_pos": 0.0008305518560791783,
+        "alt_orientation_wrist3_neg": 0.0008302295502793901
+      },
+      "final_err_mm": {
+        "mpc": 3.4987735586067275,
+        "hold": 13.538766308798806,
+        "zero": 13.538766308798806,
+        "perturb_0": 4.642515140941502,
+        "perturb_1": 3.1062816371541793,
+        "perturb_2": 4.355760003352621,
+        "alt_orientation_wrist3_pos": 3.286952634454728,
+        "alt_orientation_wrist3_neg": 3.6834038919312246
+      }
+    }
+  ]
+}

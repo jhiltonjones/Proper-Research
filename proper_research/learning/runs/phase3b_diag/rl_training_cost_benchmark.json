@@ -1,0 +1,50 @@
+{
+ "benchmarks": {
+  "one_nonlinear_plant_transition": {
+   "mean_s": 0.016730964183807373,
+   "p95_s": 0.01772066354751587,
+   "n": 20
+  },
+  "one_analytical_mpc_call": {
+   "mean_s": 0.0018016457557678222,
+   "p95_s": 0.0018774986267089846,
+   "n": 20
+  },
+  "one_full_env_step": {
+   "mean_s": 0.024816906452178954,
+   "p95_s": 0.025142407417297362,
+   "n": 20
+  },
+  "env_reset": {
+   "mean_s": 0.0070247650146484375,
+   "p95_s": 0.02007654905319211,
+   "n": 10
+  },
+  "one_full_episode_149_ticks": {
+   "mean_s": 4.029782295227051,
+   "p95_s": 4.048615503311157,
+   "n": 3
+  },
+  "batch_10_transitions": {
+   "mean_s": 0.2884511947631836,
+   "p95_s": 0.3120621681213379,
+   "n": 5
+  }
+ },
+ "extrapolated_collection_cost": {
+  "10000": {
+   "full_env_step_hours": 0.06893585125605266,
+   "plant_solve_only_hours": 0.04647490051057604
+  },
+  "100000": {
+   "full_env_step_hours": 0.6893585125605265,
+   "plant_solve_only_hours": 0.46474900510576034
+  },
+  "1000000": {
+   "full_env_step_hours": 6.893585125605266,
+   "plant_solve_only_hours": 4.647490051057604
+  }
+ },
+ "note": "Figures are SIMULATION-COLLECTION time only (env.step/plant.solve/MPC call), entirely separate from any neural-network forward/backward pass or optimizer step, which is not benchmarked here (no training occurred this phase, per the directive).",
+ "assessment": "One full env.step (MPC call + nonlinear plant solve) costs ~24.8ms. Collecting 1,000,000 transitions directly against the nonlinear plant would take ~6.9 hours of pure simulation time (single-threaded, no parallelism attempted in this bounded benchmark). This is impractical for iterative RL training (many such collection rounds). A learned (M3) predictor call, measured in Phase 3A at ~2ms vs ~280ms for an H=10 plant rollout (~140x faster per horizon-step), would bring 1M transitions to a more tractable regime IF its ranking fidelity (Phase 3A Q4, re-affirmed unresolved here) can be validated first -- this benchmark does not by itself resolve that; it only confirms the PLANT is the bottleneck, not which surrogate is trustworthy enough to replace it."
+}

@@ -1,0 +1,66 @@
+{
+ "BP": {
+  "stiffness_scale": {
+   "r2_heldout": -0.0010512611239905656,
+   "n_train": 135,
+   "n_test": 45,
+   "train_std": 0.09428090415820631
+  },
+  "magnetic_coupling_scale": {
+   "r2_heldout": -0.000548477284717741,
+   "n_train": 135,
+   "n_test": 45,
+   "train_std": 0.09428090415820631
+  },
+  "insertion_estimation_bias_m": {
+   "r2_heldout": -0.0012415701148755787,
+   "n_train": 135,
+   "n_test": 45,
+   "train_std": 0.0009428090415820636
+  },
+  "insertion_transmission_gain": {
+   "r2_heldout": -0.0016885026399542369,
+   "n_train": 135,
+   "n_test": 45,
+   "train_std": 0.03142696805273545
+  },
+  "deformation_sensitivity_proxy": {
+   "r2_heldout": -1.0537989659971099,
+   "n_train": 135,
+   "n_test": 45,
+   "train_std": 34.907487084978456
+  }
+ },
+ "DP": {
+  "stiffness_scale": {
+   "r2_heldout": -0.04101181021120581,
+   "n_train": 135,
+   "n_test": 45,
+   "train_std": 0.09428090415820631
+  },
+  "magnetic_coupling_scale": {
+   "r2_heldout": -0.03615252818252945,
+   "n_train": 135,
+   "n_test": 45,
+   "train_std": 0.09428090415820631
+  },
+  "insertion_estimation_bias_m": {
+   "r2_heldout": -0.30306748697700714,
+   "n_train": 135,
+   "n_test": 45,
+   "train_std": 0.0009428090415820636
+  },
+  "insertion_transmission_gain": {
+   "r2_heldout": -0.28376508418429847,
+   "n_train": 135,
+   "n_test": 45,
+   "train_std": 0.03142696805273545
+  },
+  "deformation_sensitivity_proxy": {
+   "r2_heldout": -5.729857691415676,
+   "n_train": 135,
+   "n_test": 45,
+   "train_std": 34.907487084978456
+  }
+ }
+}

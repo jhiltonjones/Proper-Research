@@ -1,0 +1,278 @@
+{
+  "zero": {
+    "mean_reward": -263.30786190479523,
+    "std_reward": 0.0,
+    "completion_rate": 1.0,
+    "mean_tracking_error_mm": 10.934120163756935,
+    "wall_time_s": 5.271551847457886,
+    "per_episode": [
+      {
+        "episode": 0,
+        "total_reward": -263.30786190479523,
+        "n_steps": 212,
+        "terminated": false,
+        "truncated": true,
+        "completed_without_violation": true,
+        "mean_tracking_error_mm": 10.934120163756933
+      },
+      {
+        "episode": 1,
+        "total_reward": -263.30786190479523,
+        "n_steps": 212,
+        "terminated": false,
+        "truncated": true,
+        "completed_without_violation": true,
+        "mean_tracking_error_mm": 10.934120163756933
+      },
+      {
+        "episode": 2,
+        "total_reward": -263.30786190479523,
+        "n_steps": 212,
+        "terminated": false,
+        "truncated": true,
+        "completed_without_violation": true,
+        "mean_tracking_error_mm": 10.934120163756933
+      }
+    ],
+    "band_mean_tracking_error_mm": {
+      "25-40mm": 10.934120163756933,
+      "40-65mm": null,
+      "65-90mm": null
+    },
+    "band_n_samples": {
+      "25-40mm": 636,
+      "40-65mm": 0,
+      "65-90mm": 0
+    }
+  },
+  "random": {
+    "mean_reward": -337.22823958633506,
+    "std_reward": 11.95854897278503,
+    "completion_rate": 1.0,
+    "mean_tracking_error_mm": 12.180140041336662,
+    "wall_time_s": 29.291763305664062,
+    "per_episode": [
+      {
+        "episode": 0,
+        "total_reward": -325.84384032003055,
+        "n_steps": 212,
+        "terminated": false,
+        "truncated": true,
+        "completed_without_violation": true,
+        "mean_tracking_error_mm": 11.315076838823213
+      },
+      {
+        "episode": 1,
+        "total_reward": -332.089606827156,
+        "n_steps": 212,
+        "terminated": false,
+        "truncated": true,
+        "completed_without_violation": true,
+        "mean_tracking_error_mm": 12.791591342600155
+      },
+      {
+        "episode": 2,
+        "total_reward": -353.7512716118185,
+        "n_steps": 212,
+        "terminated": false,
+        "truncated": true,
+        "completed_without_violation": true,
+        "mean_tracking_error_mm": 12.43375194258662
+      }
+    ],
+    "band_mean_tracking_error_mm": {
+      "25-40mm": 14.084066839474016,
+      "40-65mm": null,
+      "65-90mm": null
+    },
+    "band_n_samples": {
+      "25-40mm": 89,
+      "40-65mm": 0,
+      "65-90mm": 0
+    }
+  },
+  "analytical_linearized_mpc": {
+    "mean_reward": -266.3408840881004,
+    "std_reward": 0.0,
+    "completion_rate": 1.0,
+    "mean_tracking_error_mm": 9.5556142358827,
+    "wall_time_s": 1070.4933540821075,
+    "per_episode": [
+      {
+        "episode": 0,
+        "total_reward": -266.3408840881004,
+        "n_steps": 212,
+        "terminated": false,
+        "truncated": true,
+        "completed_without_violation": true,
+        "mean_tracking_error_mm": 9.5556142358827
+      },
+      {
+        "episode": 1,
+        "total_reward": -266.3408840881004,
+        "n_steps": 212,
+        "terminated": false,
+        "truncated": true,
+        "completed_without_violation": true,
+        "mean_tracking_error_mm": 9.5556142358827
+      },
+      {
+        "episode": 2,
+        "total_reward": -266.3408840881004,
+        "n_steps": 212,
+        "terminated": false,
+        "truncated": true,
+        "completed_without_violation": true,
+        "mean_tracking_error_mm": 9.5556142358827
+      }
+    ],
+    "band_mean_tracking_error_mm": {
+      "25-40mm": 10.393553683406168,
+      "40-65mm": null,
+      "65-90mm": null
+    },
+    "band_n_samples": {
+      "25-40mm": 252,
+      "40-65mm": 0,
+      "65-90mm": 0
+    }
+  },
+  "model_b_predictive": {
+    "mean_reward": -337.3587675043123,
+    "std_reward": 0.0,
+    "completion_rate": 1.0,
+    "mean_tracking_error_mm": 12.771643448341644,
+    "wall_time_s": 804.7123305797577,
+    "per_episode": [
+      {
+        "episode": 0,
+        "total_reward": -337.3587675043123,
+        "n_steps": 212,
+        "terminated": false,
+        "truncated": true,
+        "completed_without_violation": true,
+        "mean_tracking_error_mm": 12.771643448341644
+      },
+      {
+        "episode": 1,
+        "total_reward": -337.3587675043123,
+        "n_steps": 212,
+        "terminated": false,
+        "truncated": true,
+        "completed_without_violation": true,
+        "mean_tracking_error_mm": 12.771643448341644
+      },
+      {
+        "episode": 2,
+        "total_reward": -337.3587675043123,
+        "n_steps": 212,
+        "terminated": false,
+        "truncated": true,
+        "completed_without_violation": true,
+        "mean_tracking_error_mm": 12.771643448341644
+      }
+    ],
+    "band_mean_tracking_error_mm": {
+      "25-40mm": 9.547890887924975,
+      "40-65mm": null,
+      "65-90mm": null
+    },
+    "band_n_samples": {
+      "25-40mm": 264,
+      "40-65mm": 0,
+      "65-90mm": 0
+    }
+  },
+  "policy_prior_alone": {
+    "mean_reward": -96.037422655003,
+    "std_reward": 0.0,
+    "completion_rate": 0.0,
+    "mean_tracking_error_mm": 8.521535477290547,
+    "wall_time_s": 14.618494033813477,
+    "per_episode": [
+      {
+        "episode": 0,
+        "total_reward": -96.037422655003,
+        "n_steps": 79,
+        "terminated": true,
+        "truncated": false,
+        "completed_without_violation": false,
+        "mean_tracking_error_mm": 8.521535477290547
+      },
+      {
+        "episode": 1,
+        "total_reward": -96.037422655003,
+        "n_steps": 79,
+        "terminated": true,
+        "truncated": false,
+        "completed_without_violation": false,
+        "mean_tracking_error_mm": 8.521535477290547
+      },
+      {
+        "episode": 2,
+        "total_reward": -96.037422655003,
+        "n_steps": 79,
+        "terminated": true,
+        "truncated": false,
+        "completed_without_violation": false,
+        "mean_tracking_error_mm": 8.521535477290547
+      }
+    ],
+    "band_mean_tracking_error_mm": {
+      "25-40mm": 8.521535477290548,
+      "40-65mm": null,
+      "65-90mm": null
+    },
+    "band_n_samples": {
+      "25-40mm": 237,
+      "40-65mm": 0,
+      "65-90mm": 0
+    }
+  },
+  "full_tdmpc2": {
+    "mean_reward": -51.84944007228486,
+    "std_reward": 0.0,
+    "completion_rate": 0.0,
+    "mean_tracking_error_mm": 3.9457127780000025,
+    "wall_time_s": 12.519155979156494,
+    "per_episode": [
+      {
+        "episode": 0,
+        "total_reward": -51.84944007228486,
+        "n_steps": 45,
+        "terminated": true,
+        "truncated": false,
+        "completed_without_violation": false,
+        "mean_tracking_error_mm": 3.9457127780000025
+      },
+      {
+        "episode": 1,
+        "total_reward": -51.84944007228486,
+        "n_steps": 45,
+        "terminated": true,
+        "truncated": false,
+        "completed_without_violation": false,
+        "mean_tracking_error_mm": 3.9457127780000025
+      },
+      {
+        "episode": 2,
+        "total_reward": -51.84944007228486,
+        "n_steps": 45,
+        "terminated": true,
+        "truncated": false,
+        "completed_without_violation": false,
+        "mean_tracking_error_mm": 3.9457127780000025
+      }
+    ],
+    "band_mean_tracking_error_mm": {
+      "25-40mm": 3.945712778000001,
+      "40-65mm": null,
+      "65-90mm": null
+    },
+    "band_n_samples": {
+      "25-40mm": 135,
+      "40-65mm": 0,
+      "65-90mm": 0
+    }
+  }
+}

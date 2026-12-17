@@ -1,0 +1,118 @@
+{
+ "claim_1_warm_start_history_independence": {
+  "max_disagreement_mm_across_all_tests": 0.0017320642886391622,
+  "conclusion": "NO warm-start/history dependence detected (all disagreements < 0.001mm, consistent with solver numerical tolerance, not a genuine multi-stability or hysteresis effect) in the 3 configurations and 2 approach paths tested.",
+  "per_target": {
+   "small_bend": {
+    "target_state7": [
+     -0.853292,
+     -1.874457,
+     -1.731887,
+     -1.134479,
+     1.562592,
+     -2.053521,
+     0.035065
+    ],
+    "cold_tip_r_m": [
+     0.6355141324683279,
+     -0.7192934311606485,
+     -0.03982354874349217
+    ],
+    "warm_tips_r_m": {
+     "path_A": [
+      0.6355141315507425,
+      -0.7192934930655839,
+      -0.039823548887153094
+     ],
+     "path_B": [
+      0.6355141522703632,
+      -0.719291913092611,
+      -0.03982283944878212
+     ]
+    },
+    "max_disagreement_mm": 0.0016757152719903622,
+    "cold_success": true
+   },
+   "moderate_bend": {
+    "target_state7": [
+     -0.95,
+     -2.0,
+     -1.8,
+     -1.2,
+     1.6,
+     -2.1,
+     0.05
+    ],
+    "cold_tip_r_m": [
+     0.6213922099087817,
+     -0.716047365906302,
+     -0.045980469261373384
+    ],
+    "warm_tips_r_m": {
+     "path_A": [
+      0.6213922351557207,
+      -0.7160478284298548,
+      -0.045980838426671534
+     ],
+     "path_B": [
+      0.6213922198970541,
+      -0.7160473912017405,
+      -0.045980536831165854
+     ]
+    },
+    "max_disagreement_mm": 0.00059232462566813,
+    "cold_success": true
+   },
+   "larger_bend_shallow_insertion": {
+    "target_state7": [
+     -1.05,
+     -2.1,
+     -1.65,
+     -1.05,
+     1.7,
+     -2.0,
+     0.065
+    ],
+    "cold_tip_r_m": [
+     0.6081998723402438,
+     -0.7285841660116597,
+     -0.0512473597061132
+    ],
+    "warm_tips_r_m": {
+     "path_A": [
+      0.6081998500254132,
+      -0.7285843432907328,
+      -0.05124726483461916
+     ],
+     "path_B": [
+      0.6081999137613091,
+      -0.7285842576183233,
+      -0.05124748181072189
+     ]
+    },
+    "max_disagreement_mm": 0.00020230279740577424,
+    "cold_success": true
+   }
+  }
+ },
+ "claim_2_delay_accumulator_markov_sufficiency": {
+  "tails_differed_before_forcing_shared": true,
+  "older_history_was_made_to_differ": true,
+  "max_future_q_phys_disagreement_rad": 0.0,
+  "max_future_L_disagreement_m": 0.0,
+  "conclusion": "Markov-sufficiency CONFIRMED for the actuator/delay layer: with identical 3-entry c_hist tails and L, but DIFFERENT older history, all future q_phys/L trajectories are IDENTICAL (max disagreement 0.00e+00 rad, 0.00e+00 m -- floating-point noise). The minimal Markov state for the actuator/delay pipeline is {last 3 commanded joint vectors (or equivalently q_phys + the 2 pending joint commands), L, previous_input}, NOT the full c_hist."
+ },
+ "dynamics_categories_A_through_F": {
+  "A_genuine_physical_dynamics": "NONE beyond quasistatic equilibrium. The beam itself has no simulated inertia, damping, or time-domain settling -- a step change in magnet pose/insertion produces an INSTANT equilibrium jump in the simulator, not a transient motion. There is no beam-dynamics ODE being integrated anywhere in phase3a_sim; `solve_quasistatic_insertion` is exactly what its name says.",
+  "B_quasistatic_equilibrium_mappings": "The entire nonlinear Cosserat-rod beam-shape computation is this category: tip/node positions are a deterministic (empirically confirmed history-independent, see claim 1 above) function of the instantaneous magnet pose (p7, equivalently state7 via FK) and insertion length. This is the ONLY mechanism by which actuator motion produces beam deformation in this simulator.",
+  "C_numerical_solver_history": "A warm-start cache exists (`reuse_cache=True`) purely as a speed optimization: an exact p7 match returns the literal cached result (correct, since the input didn't change); otherwise a real solve runs from a warm-started initial guess. Empirically (claim 1), this does NOT change which equilibrium is found -- cold and warm solves of the same target agree to <0.001mm across all tested configurations. No hysteresis or multi-stability artifact was found; this does not rule it out at configurations not tested (e.g. much larger deflections), which is disclosed, not swept under.",
+  "D_simulated_actuator_delays": "A pure 2-sample (200ms at the 100ms control period) FIFO transport delay on the 6 robot joints (`DelayAccumulator`), with IDEAL velocity integration and no modeled servo dynamics -- no lag, overshoot, settling, or backlash beyond the fixed delay itself. Insertion is UNDELAYED and also ideally integrated (`L_{k+1} = L_k + dt*u_L`), with no transmission dynamics.",
+  "E_measurement_delays": "NONE currently modeled in phase3a_sim's own `_measure_and_observe()` -- it reads the current (already actuator-delayed) physical state directly, with no additional camera/sensor latency. This is a genuine simplification versus real hardware: Phase 3F Part 7 found real camera-vs-joint measurement staleness of ~15-45ms in logged runs (`camera_vision_age_s`/`joint_sample_age_at_use_s` in path_follow.jsonl), which this simulator does not reproduce. Flagged for Section 8's domain randomization, not silently assumed away.",
+  "F_unmodelled_mechanical_effects": "No beam inertia/momentum; no friction, sliding, or distributed contact (explicitly disabled); no hysteresis; no buckling bifurcation (single equilibrium found in every tested configuration); no insertion-stepper backlash/slip (insertion is logged as an open-loop integrated command estimate on real hardware too, per Phase 3F Part 2 -- but the SIMULATOR's `L` additionally has no modeled slip/backlash on top of that); no robot servo dynamics/overshoot; no measurement latency (category E)."
+ },
+ "markov_state_requirements": {
+  "beam_equilibrium_requires": "Only the instantaneous physical state7 = [q1..q6, insertion] (equivalently p7 via FK). No additional memory is needed for the beam's own response (claim 1).",
+  "overall_simulated_system_requires": "q_phys (6), L (1), the last 3 commanded joint vectors (c_hist tail, to cover the 2-sample pending delay pipeline) or equivalently q_phys + the 2 pending commanded joint increments, and previous_input (7, for velocity/acceleration-limit bookkeeping). Everything older than this tail is provably redundant for predicting any future trajectory (claim 2).",
+  "explicit_report_per_directive": "The current free-space beam has NO intrinsic history-dependent mechanical behaviour. All apparent 'history dependence' in the overall simulated system comes entirely from the actuator transport delay (a fully known, linear, 2-sample shift register), not from any beam memory, hysteresis, or numerical artifact. A learned model trained on this simulator's transitions CANNOT learn friction, hysteresis, buckling, or transient beam dynamics, because the simulator does not contain those phenomena -- any apparent gain from a history-based (GRU-context) architecture over a memoryless one on THIS simulator's free-space data must come from (a) the actuator delay pipeline (genuinely present, but already exactly known/invertible, so a MEMORYLESS model given the correct Markov state above needs no history either), or (b) Section 8's deliberately injected domain-randomized parameter variability -- NOT from any emergent beam-mechanical memory."
+ }
+}

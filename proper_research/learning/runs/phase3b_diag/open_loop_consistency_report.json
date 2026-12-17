@@ -1,0 +1,13 @@
+{
+ "n_ticks": 213,
+ "dt_s": 0.09999999999999964,
+ "delay_samples_joints": 2,
+ "c_vs_plan_state_max_deg": 0.21683348445829323,
+ "c_vs_plan_state_mean_deg": 0.02895339667239138,
+ "q_phys_vs_DELAY_SHIFTED_state_max_deg": 0.21683348445829323,
+ "q_phys_vs_UNSHIFTED_state_max_deg (negative control, expect LARGER)": 0.9312324644096568,
+ "insertion_undelayed_max_err_mm": 0.09035864130325921,
+ "initial_tick_q_phys_equals_q0": true,
+ "terminal_tick_handled": true,
+ "verdict": "PASS: open-loop accumulator reproduces the plan's own feedforward trajectory once delay-alignment is accounted for; delay machinery is NOT the source of the posture drift"
+}

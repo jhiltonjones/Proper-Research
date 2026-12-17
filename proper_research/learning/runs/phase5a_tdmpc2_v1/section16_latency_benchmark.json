@@ -1,0 +1,42 @@
+{
+  "network_only": {
+    "median_ms": 0.35381250199861825,
+    "p95_ms": 0.8312649151775984,
+    "p99_ms": 13.746902502607561,
+    "max_ms": 15.08612500037998,
+    "mean_ms": 0.6798767019063234,
+    "n": 100,
+    "p99_within_control_period_100ms": true,
+    "max_within_control_period_100ms": true,
+    "p99_within_tight_sub_budget_70ms": true,
+    "max_within_tight_sub_budget_70ms": true
+  },
+  "planner_only": {
+    "median_ms": 21.293625002726912,
+    "p95_ms": 41.13569793116767,
+    "p99_ms": 63.177729084272926,
+    "max_ms": 73.78924998920411,
+    "mean_ms": 24.244164999690838,
+    "n": 100,
+    "p99_within_control_period_100ms": true,
+    "max_within_control_period_100ms": true,
+    "p99_within_tight_sub_budget_70ms": true,
+    "max_within_tight_sub_budget_70ms": false
+  },
+  "full_end_to_end": {
+    "median_ms": 62.38206251873635,
+    "p95_ms": 90.191812501871,
+    "p99_ms": 117.98781847232027,
+    "max_ms": 127.66779097728431,
+    "mean_ms": 65.66993456392083,
+    "n": 100,
+    "p99_within_control_period_100ms": false,
+    "max_within_control_period_100ms": false,
+    "p99_within_tight_sub_budget_70ms": false,
+    "max_within_tight_sub_budget_70ms": false
+  },
+  "budgets_ms": {
+    "control_period_100ms": 100.0,
+    "tight_sub_budget_70ms": 70.0
+  }
+}

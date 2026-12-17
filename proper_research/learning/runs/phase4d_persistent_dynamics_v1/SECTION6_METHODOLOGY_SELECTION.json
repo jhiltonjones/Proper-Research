@@ -1,0 +1,6 @@
+{
+ "one_step_only__frozen": 8.814692302455922e-05,
+ "one_step_only__causal_hypothetical": 8.686007977167777e-05,
+ "full_curriculum__frozen": 9.662159713030439e-05,
+ "full_curriculum__causal_hypothetical": 9.695163987262613e-05
+}

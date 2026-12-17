@@ -1,0 +1,105 @@
+{
+ "ablations": {
+  "causal": {
+   "pre_change_mean_one_step_mm": 2.664309284090996,
+   "post_change_immediate_mean_one_step_mm": 1.1793014605840046,
+   "post_change_5_10_20_30_obs_mm": {
+    "5": 2.3519034385681152,
+    "10": 3.166759967803955,
+    "20": 0.8762215375900269,
+    "30": 1.959184169769287
+   },
+   "steady_state_last10_mm": 2.1488375425338746,
+   "horizon_mm_post_change_only": {
+    "1": 2.2869555950164795,
+    "5": 4.568885326385498,
+    "15": 5.661668300628662
+   }
+  },
+  "zeroed": {
+   "pre_change_mean_one_step_mm": 2.321299585700035,
+   "post_change_immediate_mean_one_step_mm": 1.779591957728068,
+   "post_change_5_10_20_30_obs_mm": {
+    "5": 1.3044935464859009,
+    "10": 2.771202325820923,
+    "20": 1.2159552574157715,
+    "30": 1.2838352918624878
+   },
+   "steady_state_last10_mm": 1.815257489681244,
+   "horizon_mm_post_change_only": {
+    "1": 1.6347378492355347,
+    "5": 3.9811432361602783,
+    "15": 5.9381208419799805
+   }
+  },
+  "reset": {
+   "pre_change_mean_one_step_mm": 2.321299585700035,
+   "post_change_immediate_mean_one_step_mm": 1.779591957728068,
+   "post_change_5_10_20_30_obs_mm": {
+    "5": 1.3044935464859009,
+    "10": 2.771202325820923,
+    "20": 1.2159552574157715,
+    "30": 1.2838352918624878
+   },
+   "steady_state_last10_mm": 1.815257489681244,
+   "horizon_mm_post_change_only": {
+    "1": 1.6347378492355347,
+    "5": 3.9811432361602783,
+    "15": 5.9381208419799805
+   }
+  },
+  "frozen_at_change": {
+   "pre_change_mean_one_step_mm": 2.664309284090996,
+   "post_change_immediate_mean_one_step_mm": 1.8529351949691772,
+   "post_change_5_10_20_30_obs_mm": {
+    "5": 2.0011677742004395,
+    "10": 3.0497467517852783,
+    "20": 1.4881596565246582,
+    "30": 1.9591010808944702
+   },
+   "steady_state_last10_mm": 2.024125874042511,
+   "horizon_mm_post_change_only": {
+    "1": 1.8013851642608643,
+    "5": 4.330535411834717,
+    "15": 6.349771022796631
+   }
+  },
+  "shuffled_from_unrelated_episode": {
+   "pre_change_mean_one_step_mm": 1.870688746124506,
+   "post_change_immediate_mean_one_step_mm": 1.1464648842811584,
+   "post_change_5_10_20_30_obs_mm": {
+    "5": 1.6564620733261108,
+    "10": 5.068207263946533,
+    "20": 1.3165053129196167,
+    "30": 2.4837894439697266
+   },
+   "steady_state_last10_mm": 1.8487700819969177,
+   "horizon_mm_post_change_only": {
+    "1": 2.153054714202881,
+    "5": 4.237854957580566,
+    "15": 5.610482692718506
+   }
+  }
+ },
+ "diagnostic_probe_r2": {
+  "stiffness_scale": {
+   "r2": 0.036592449615762246,
+   "n_train": 80,
+   "n_test": 33
+  },
+  "magnetic_coupling_scale": {
+   "r2": -0.041867228687604285,
+   "n_train": 80,
+   "n_test": 33
+  },
+  "insertion_transmission_gain": {
+   "r2": -0.24973181213946893,
+   "n_train": 80,
+   "n_test": 33
+  },
+  "observation_bias_m": {
+   "r2": null,
+   "note": "parameter constant or absent in this dataset split"
+  }
+ }
+}

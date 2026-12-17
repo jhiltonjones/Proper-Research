@@ -1,0 +1,229 @@
+{
+ "source_moment_Am2": 499.9999999995001,
+ "documented_hardware_magnet": "N52 NdFeB cylinder 100x100mm (paper/framework_main_v2.tex), order-of-magnitude-consistent with this moment (~900 A.m^2 estimate)",
+ "per_tick": {
+  "0": {
+   "tip_orig": [
+    0.645575000973271,
+    -0.7197300835372223,
+    -0.039621836540123474
+   ],
+   "tip_disabled": [
+    0.6455750000000001,
+    -0.719727,
+    -0.039627
+   ],
+   "tip_reversed": [
+    0.6455750009739906,
+    -0.7197239153836343,
+    -0.039632165374997814
+   ],
+   "deflection_from_straight_mm_xyz": [
+    9.732710193333105e-07,
+    -0.0030835372223370072,
+    0.00516345987652822
+   ],
+   "deflection_norm_mm": 0.006014110129130587,
+   "magnet_to_tip_distance_mm": 255.00000565819485
+  },
+  "60": {
+   "tip_orig": [
+    0.6362413896202083,
+    -0.7197354713752361,
+    -0.03961284593091592
+   ],
+   "tip_disabled": [
+    0.636241384374424,
+    -0.719727,
+    -0.039627
+   ],
+   "tip_reversed": [
+    0.636241389627925,
+    -0.7197185228411591,
+    -0.0396411645776089
+   ],
+   "deflection_from_straight_mm_xyz": [
+    5.245784362450934e-06,
+    -0.00847137523607433,
+    0.014154069084081067
+   ],
+   "deflection_norm_mm": 0.016495511436314014,
+   "magnet_to_tip_distance_mm": 245.94086276736746
+  },
+  "79": {
+   "tip_orig": [
+    0.6332597331926274,
+    -0.719738150926009,
+    -0.03960840663839897
+   ],
+   "tip_disabled": [
+    0.6332597249084958,
+    -0.719727,
+    -0.039627
+   ],
+   "tip_reversed": [
+    0.6332597332073391,
+    -0.7197158399440212,
+    -0.039645610063521866
+   ],
+   "deflection_from_straight_mm_xyz": [
+    8.2841317139426e-06,
+    -0.011150926009007023,
+    0.018593361601031144
+   ],
+   "deflection_norm_mm": 0.021680782160980423,
+   "magnet_to_tip_distance_mm": 242.97274930229818
+  },
+  "92": {
+   "tip_orig": [
+    0.6312195110348814,
+    -0.7197404160138902,
+    -0.03960488766376865
+   ],
+   "tip_disabled": [
+    0.6312194999114894,
+    -0.719727,
+    -0.039627
+   ],
+   "tip_reversed": [
+    0.6312195110573656,
+    -0.7197135715264633,
+    -0.03964913498292036
+   ],
+   "deflection_from_straight_mm_xyz": [
+    1.112339154119013e-05,
+    -0.01341601389015512,
+    0.022112336231353003
+   ],
+   "deflection_norm_mm": 0.025863970422947077,
+   "magnet_to_tip_distance_mm": 240.64030297476327
+  },
+  "120": {
+   "tip_orig": [
+    0.6294799739514363,
+    -0.7197430853860451,
+    -0.03960732038623567
+   ],
+   "tip_disabled": [
+    0.62947996332324,
+    -0.719727,
+    -0.039627
+   ],
+   "tip_reversed": [
+    0.6294799739772304,
+    -0.7197108961328218,
+    -0.03964670387911747
+   ],
+   "deflection_from_straight_mm_xyz": [
+    1.062819598995901e-05,
+    -0.016085386045139316,
+    0.019679613764332637
+   ],
+   "deflection_norm_mm": 0.02541706031572147,
+   "magnet_to_tip_distance_mm": 241.09964404488923
+  },
+  "150": {
+   "tip_orig": [
+    0.6332804865178018,
+    -0.7197411188277986,
+    -0.039612551814360374
+   ],
+   "tip_disabled": [
+    0.6332804793214031,
+    -0.719727,
+    -0.039627
+   ],
+   "tip_reversed": [
+    0.6332804865342785,
+    -0.7197128657402476,
+    -0.039641465038650424
+   ],
+   "deflection_from_straight_mm_xyz": [
+    7.196399032238787e-06,
+    -0.01411882779855933,
+    0.014448185639628908
+   ],
+   "deflection_norm_mm": 0.020201272694330665,
+   "magnet_to_tip_distance_mm": 258.0834308116299
+  },
+  "188": {
+   "tip_orig": [
+    0.6392438019261636,
+    -0.7197356492658478,
+    -0.03961950433086775
+   ],
+   "tip_disabled": [
+    0.6392437991426161,
+    -0.719727,
+    -0.039627
+   ],
+   "tip_reversed": [
+    0.6392438019308897,
+    -0.7197183436384462,
+    -0.039634502135560475
+   ],
+   "deflection_from_straight_mm_xyz": [
+    2.7835475036042112e-06,
+    -0.008649265847759935,
+    0.007495669132252802
+   ],
+   "deflection_norm_mm": 0.011445298737628938,
+   "magnet_to_tip_distance_mm": 261.9445945184057
+  },
+  "212": {
+   "tip_orig": [
+    0.6428503711139091,
+    -0.7197335431501392,
+    -0.03962206494735027
+   ],
+   "tip_disabled": [
+    0.6428503694909651,
+    -0.719727,
+    -0.039627
+   ],
+   "tip_reversed": [
+    0.6428503711162091,
+    -0.7197204523445927,
+    -0.039631938608212305
+   ],
+   "deflection_from_straight_mm_xyz": [
+    1.6229436683445897e-06,
+    -0.006543150139148857,
+    0.004935052649729377
+   ],
+   "deflection_norm_mm": 0.008195581799542408,
+   "magnet_to_tip_distance_mm": 255.24972551455193
+  }
+ },
+ "moment_scaling_test_tick150": {
+  "0.0": {
+   "moment_Am2": 0.0,
+   "tip_y_deflection_mm": 0.0
+  },
+  "0.5": {
+   "moment_Am2": 249.99999999975006,
+   "tip_y_deflection_mm": -0.007061343329839431
+  },
+  "1.0": {
+   "moment_Am2": 499.9999999995001,
+   "tip_y_deflection_mm": -0.01411882779855933
+  },
+  "2.0": {
+   "moment_Am2": 999.9999999990002,
+   "tip_y_deflection_mm": -0.0282222167266033
+  },
+  "10.0": {
+   "moment_Am2": 4999.999999995001,
+   "tip_y_deflection_mm": -0.14049311617814197
+  },
+  "100.0": {
+   "moment_Am2": 49999.999999950014,
+   "tip_y_deflection_mm": -1.3350583489813994
+  },
+  "1000.0": {
+   "moment_Am2": 499999.99999950017,
+   "tip_y_deflection_mm": -8.134732557549151
+  }
+ },
+ "conclusion": "The 10mm lateral (Y) deflection this rectangle plan requires is NOT achievable by this model's real, calibrated source magnet (|m|=500 A.m^2, order-of-magnitude consistent with the documented N52 100x100mm NdFeB hardware magnet) while the magnet stays outside the 240mm exclusion radius: the genuine nonlinear bending response at this standoff is only ~0.01-0.03mm (10-30 micrometers), roughly 1000x too small. Direct scaling test confirms the model responds correctly and smoothly to magnet moment changes (ruling out a caching/propagation bug: a fresh, never-solved plant instance with model.m_body zeroed BEFORE first solve gives the identical ~14-micron-smaller result as reset_cache()-based mutation on a warm instance) -- it would take approximately 1000x the real moment (or a standoff of roughly 28mm instead of 240mm+, since field falls off as 1/distance^3) to reach the needed 10mm deflection. This is a genuine PHYSICAL FEASIBILITY gap in the task specification, not a code or calibration bug -- confirmed by the remaining distance/moment numbers being self-consistent with the documented real hardware. It explains, independently of the tangent-tolerance defect, why the Phase 3B closed-loop controller's beam-tip Y stayed flat throughout (0.044mm total range against a 10mm target): the target was never reachable."
+}

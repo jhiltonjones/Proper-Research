@@ -1,0 +1,52 @@
+[
+  {
+    "seed": 2000,
+    "episode_length": 45,
+    "termination_reason": "geometric_violation_tcp_workspace",
+    "terminated": true,
+    "truncated": false,
+    "final_path_fraction": 0.20754716981132076,
+    "final_margin_joint_insertion": 0.07894204462027118,
+    "final_margin_tcp_workspace": 0.0023864477233093706
+  },
+  {
+    "seed": 2001,
+    "episode_length": 45,
+    "termination_reason": "geometric_violation_tcp_workspace",
+    "terminated": true,
+    "truncated": false,
+    "final_path_fraction": 0.20754716981132076,
+    "final_margin_joint_insertion": 0.07894204462027118,
+    "final_margin_tcp_workspace": 0.0023864477233093706
+  },
+  {
+    "seed": 2002,
+    "episode_length": 45,
+    "termination_reason": "geometric_violation_tcp_workspace",
+    "terminated": true,
+    "truncated": false,
+    "final_path_fraction": 0.20754716981132076,
+    "final_margin_joint_insertion": 0.07894204462027118,
+    "final_margin_tcp_workspace": 0.0023864477233093706
+  },
+  {
+    "seed": 2003,
+    "episode_length": 45,
+    "termination_reason": "geometric_violation_tcp_workspace",
+    "terminated": true,
+    "truncated": false,
+    "final_path_fraction": 0.20754716981132076,
+    "final_margin_joint_insertion": 0.07894204462027118,
+    "final_margin_tcp_workspace": 0.0023864477233093706
+  },
+  {
+    "seed": 2004,
+    "episode_length": 45,
+    "termination_reason": "geometric_violation_tcp_workspace",
+    "terminated": true,
+    "truncated": false,
+    "final_path_fraction": 0.20754716981132076,
+    "final_margin_joint_insertion": 0.07894204462027118,
+    "final_margin_tcp_workspace": 0.0023864477233093706
+  }
+]

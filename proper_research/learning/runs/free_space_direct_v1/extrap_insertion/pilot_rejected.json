@@ -1,0 +1,106 @@
+[
+  {
+    "index": 15,
+    "reason": "ValueError: The undeformed beam intersects the finite source magnet (minimum surface clearance -10.387 mm). The point-dipole field is invalid inside the 68 mm-class source and becomes singular near its centre. Move or rotate the source magnet so the complete beam remains outside it, or replace the point dipole with a finite-cylinder field and add source-magnet contact.",
+    "p7": [
+      0.5448713531173717,
+      -0.6748430778579518,
+      -0.03398341247872695,
+      -1.522810108352419,
+      1.831322530621148,
+      -0.3603472525818663,
+      0.13683808194541894
+    ]
+  },
+  {
+    "index": 16,
+    "reason": "solver_failure",
+    "p7": [
+      0.7015356257585462,
+      -0.8833582152586349,
+      -0.06331959331906356,
+      0.07038210868626273,
+      2.201461470966302,
+      2.126234205528092,
+      0.16912068645473366
+    ]
+  },
+  {
+    "index": 37,
+    "reason": "ValueError: The undeformed beam intersects the finite source magnet (minimum surface clearance -16.768 mm). The point-dipole field is invalid inside the 68 mm-class source and becomes singular near its centre. Move or rotate the source magnet so the complete beam remains outside it, or replace the point dipole with a finite-cylinder field and add source-magnet contact.",
+    "p7": [
+      0.5012029699225652,
+      -0.7439588648660134,
+      -0.014260089900952365,
+      -1.8307033337651577,
+      -0.22599216156115315,
+      2.090123380541732,
+      0.14081160501877973
+    ]
+  },
+  {
+    "index": 54,
+    "reason": "solver_failure",
+    "p7": [
+      0.6411553366073104,
+      -0.7069719689537418,
+      -0.1632384716623674,
+      -2.0551397884565104,
+      0.04774145077506916,
+      -0.2758160228300969,
+      0.13539392214567397
+    ]
+  },
+  {
+    "index": 57,
+    "reason": "solver_failure",
+    "p7": [
+      0.7997554478467037,
+      -0.7706582010406684,
+      0.0007187627522335094,
+      1.771688562413522,
+      -1.1400692863134947,
+      -2.1485723453941685,
+      0.14200076459486544
+    ]
+  },
+  {
+    "index": 107,
+    "reason": "solver_failure",
+    "p7": [
+      0.688655298891956,
+      -0.5919582231863236,
+      -0.014158374829135685,
+      -0.7003257323375999,
+      2.3634623300807003,
+      -1.340465329903561,
+      0.14399277444107686
+    ]
+  },
+  {
+    "index": 131,
+    "reason": "solver_failure",
+    "p7": [
+      0.7801196226083672,
+      -0.6923628312328097,
+      0.1067218287079647,
+      0.5279248521745277,
+      0.9103013774901156,
+      0.9449974573025414,
+      0.18541446416410304
+    ]
+  },
+  {
+    "index": 164,
+    "reason": "solver_failure",
+    "p7": [
+      0.5925336788673725,
+      -0.816371114837255,
+      -0.07810632560677241,
+      -1.418268976208293,
+      1.2381664117321964,
+      -0.35976706627670907,
+      0.14375814709493526
+    ]
+  }
+]

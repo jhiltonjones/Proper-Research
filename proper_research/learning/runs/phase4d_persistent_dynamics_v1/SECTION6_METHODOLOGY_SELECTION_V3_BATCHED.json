@@ -1,0 +1,10 @@
+{
+ "BP__one_step_only__frozen": 3360.724714343831,
+ "BP__one_step_only__causal_hypothetical": 3360.724714343831,
+ "BP__full_curriculum__frozen": 28.03951855433189,
+ "BP__full_curriculum__causal_hypothetical": 108.83075569443784,
+ "DP__one_step_only__frozen": 13.394380399736308,
+ "DP__one_step_only__causal_hypothetical": 13.394380399736308,
+ "DP__full_curriculum__frozen": 5.296040711261458,
+ "DP__full_curriculum__causal_hypothetical": 5.1228356457362745
+}

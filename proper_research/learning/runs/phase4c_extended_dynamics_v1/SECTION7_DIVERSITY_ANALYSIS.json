@@ -1,0 +1,51 @@
+{
+ "n_transitions": 106047,
+ "commanded_action_diversity": {
+  "action_std_per_channel_q1_6_then_Ldot": [
+   0.02175988595985279,
+   0.021715904868598805,
+   0.02148358309265754,
+   0.03428150917296254,
+   0.045335545090322976,
+   0.045662828640537355,
+   0.0009793832394613526
+  ],
+  "mean_pairwise_action_direction_angle_deg": 89.98489845151272
+ },
+ "physical_response_diversity": {
+  "mean_pairwise_dipole_direction_angle_deg": 10.089503576927372,
+  "phase4a_4b_old_dataset_value_deg_for_comparison": 9.544597257897868,
+  "magnet_pos_range_m_xyz": [
+   0.9573549902035052,
+   0.7278843317977244,
+   0.9762656015788604
+  ],
+  "magnet_pos_std_m_xyz": [
+   0.06657014513339432,
+   0.06662042650060301,
+   0.07277516444685125
+  ],
+  "magnet_tip_separation_mm": {
+   "mean": 226.76767514275622,
+   "std": 70.12839385112129,
+   "min": 0.8721403622294227,
+   "max": 792.2771895768037
+  },
+  "lateral_tip_displacement_mm": {
+   "mean": 8.86886313151703,
+   "std": 9.94250712086686,
+   "min": 0.007692163171984725,
+   "max": 72.87053970853823
+  },
+  "max_curvature_1_per_m": {
+   "mean": 12.61513017205563,
+   "std": 17.7589987854301,
+   "max": 353.14892599912935
+  },
+  "true_insertion_mm_range": [
+   1.1599999999999466,
+   98.83999999999902
+  ]
+ },
+ "interpretation": "Commanded-action diversity (how varied the raw joint/insertion-rate commands are) and physical-response diversity (how varied the resulting magnet pose / dipole direction / bending actually is) are reported separately per the directive -- randomizing joints does not by itself guarantee diverse magnetic actuation; compare the two angle metrics directly against each other and against Phase 4B's old ~8-9deg figure."
+}

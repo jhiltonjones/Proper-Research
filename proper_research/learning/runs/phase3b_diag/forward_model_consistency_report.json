@@ -1,0 +1,52 @@
+{
+ "n_samples": 213,
+ "all_solver_success": true,
+ "tip_vs_desired_position_error_mm": {
+  "max": 10.57751815230202,
+  "mean": 5.173730463440695,
+  "first_tick_over_0.5mm": 92,
+  "argmax": 212
+ },
+ "nominal_position_equals_desired_position": true,
+ "tcp_margin_m": {
+  "min": 0.1902968865411157,
+  "argmin": 82,
+  "first_negative_tick": null
+ },
+ "magnet_position_r_range_m": {
+  "x": [
+   0.3902968865411157,
+   0.4715775737116595
+  ],
+  "y": [
+   -0.7222630982697028,
+   -0.5304769680440047
+  ],
+  "z": [
+   -0.039635019707118635,
+   -0.03781317389977956
+  ]
+ },
+ "workspace_box_m": {
+  "min": [
+   0.2,
+   -1.2,
+   -0.3
+  ],
+  "max": [
+   1.1,
+   -0.2,
+   0.7
+  ]
+ },
+ "ruled_out_causes": {
+  "plant_contact_flag": "IDENTICAL tip error with plant_contact=True vs False at ticks 0,50,92,150,212 (free-space has no contact term active either way)",
+  "warm_start_vs_cold_start": "IDENTICAL tip error (to >=4 decimals) for commit=True/reuse_cache=True SEQUENTIAL (path-order warm-started) vs commit=False/reuse_cache=False COLD solves at every one of 213 samples -- solver is not warm-start-dependent here",
+  "magnet_moment_magnitude": "tip error at tick 212 changes by <0.001mm across m_body scale in [0.9, 1.1] (10% sweep) -- error is NOT sensitive to moment magnitude",
+  "rotation_vector_singularity_near_180deg": "rvec magnitude is 179.6deg at tick 80 descending smoothly to 171deg at tick 212, never crossing 180exactly; direct quaternion (from rotation matrix) vs rotvec-round-trip quaternion agree to 1e-16 at every checked tick -- NOT a coordinate-singularity artifact"
+ },
+ "correlation_with_joint0_deviation_from_start": 0.8379363558754868,
+ "pattern": "Error is <0.5mm for ticks 0-91 (agrees with the plan ownplanned_position_error_m claim of <=0.046mm throughout), then grows smoothly from tick ~92 to ~150 (0.5mm->10.4mm), then PLATEAUS at 10.4-10.6mm for ticks 150-212 DESPITE insertion decreasing from 41mm back to 27.7mm over that same plateau window (ruling out a simple insertion-magnitude-driven explanation, since the plateau does not reverse as insertion reverses). Moderate-to-strong correlation (r=0.84) with joint-0 (shoulder_pan) monotonic deviation from its tick-0 value, which unlike insertion does NOT reverse over the back half of the path.",
+ "unresolved": "The exact mechanism was not conclusively isolated within this bounded diagnostic pass -- the leading remaining hypothesis is a genuine property of the underlying nonlinear magneto-elastic equilibrium (or of the planning pipeline's own per-sample beam-validation methodology, given planned_position_error_m is computed by a DIFFERENT code path than this diagnostic's direct model.solve() calls) that this bounded investigation did not trace further. Recommended as a follow-up: instrument the planning pipeline's own beam-validation call directly (not just its logged output) to see whether IT also reproduces this discrepancy when re-run against the CURRENT solver, which would point at a solver/version change since 2026-11-03 rather than at this diagnostic's own model.solve() usage.",
+ "practical_consequence": "Because FreeSpaceMPCEnv._measure_and_observe() feeds model.solve()'s own tip output back into the controller as measured_beam_position every tick, this discrepancy means the Phase 3A closed-loop baseline's measured feedback was ALREADY inconsistent with the reference's own claimed target from tick ~90 onward, in OPEN-LOOP conditions with no MPC feedback at all. The Phase 3A gamma=1 comparison cannot by itself distinguish this pre-existing reference/model inconsistency from a genuine gamma=0 nullspace-cost limitation -- both are now plausible contributors, and the reference should be treated as validated only for ticks 0-89 pending further investigation of the planning pipeline (out of scope for this phase)."
+}

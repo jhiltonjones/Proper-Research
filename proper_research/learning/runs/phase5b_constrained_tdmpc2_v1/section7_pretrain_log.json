@@ -1,0 +1,226 @@
+{
+  "n_episodes_used": 1024,
+  "n_transitions_available": 106047,
+  "n_steps": 3000,
+  "batch_size": 64,
+  "horizon": 5,
+  "log": [
+    {
+      "step": 0,
+      "decoder_loss": 0.34700751304626465,
+      "consistency_loss": 0.364584743976593,
+      "decoder_rmse_mm": 340.1016891002655,
+      "elapsed_s": 0.025812864303588867
+    },
+    {
+      "step": 100,
+      "decoder_loss": 0.0007845686050131917,
+      "consistency_loss": 0.0006883995374664664,
+      "decoder_rmse_mm": 16.171667724847794,
+      "elapsed_s": 1.276749849319458
+    },
+    {
+      "step": 200,
+      "decoder_loss": 0.0005757157923653722,
+      "consistency_loss": 0.0006156250601634383,
+      "decoder_rmse_mm": 13.852987438440323,
+      "elapsed_s": 2.557278871536255
+    },
+    {
+      "step": 300,
+      "decoder_loss": 0.000595052435528487,
+      "consistency_loss": 0.0004365979984868318,
+      "decoder_rmse_mm": 14.083707705140114,
+      "elapsed_s": 3.806811809539795
+    },
+    {
+      "step": 400,
+      "decoder_loss": 0.0007274184608832002,
+      "consistency_loss": 0.001264437334612012,
+      "decoder_rmse_mm": 15.571538358926773,
+      "elapsed_s": 5.050607919692993
+    },
+    {
+      "step": 500,
+      "decoder_loss": 0.0005939295515418053,
+      "consistency_loss": 0.041949693113565445,
+      "decoder_rmse_mm": 14.070413075387478,
+      "elapsed_s": 6.2896177768707275
+    },
+    {
+      "step": 600,
+      "decoder_loss": 0.0005729338154196739,
+      "consistency_loss": 0.014606093056499958,
+      "decoder_rmse_mm": 13.819476589560509,
+      "elapsed_s": 7.556550741195679
+    },
+    {
+      "step": 700,
+      "decoder_loss": 0.0009836963145062327,
+      "consistency_loss": 0.03360998257994652,
+      "decoder_rmse_mm": 18.107974901795387,
+      "elapsed_s": 8.789145708084106
+    },
+    {
+      "step": 800,
+      "decoder_loss": 0.0006803102442063391,
+      "consistency_loss": 0.010264185257256031,
+      "decoder_rmse_mm": 15.05888719111681,
+      "elapsed_s": 10.023483753204346
+    },
+    {
+      "step": 900,
+      "decoder_loss": 0.0007872684509493411,
+      "consistency_loss": 0.02864806540310383,
+      "decoder_rmse_mm": 16.199469566345215,
+      "elapsed_s": 11.271565675735474
+    },
+    {
+      "step": 1000,
+      "decoder_loss": 0.0007096524350345135,
+      "consistency_loss": 0.04342758655548096,
+      "decoder_rmse_mm": 15.380208380520344,
+      "elapsed_s": 12.513726949691772
+    },
+    {
+      "step": 1100,
+      "decoder_loss": 0.0006367604364641011,
+      "consistency_loss": 0.003055672161281109,
+      "decoder_rmse_mm": 14.568922109901905,
+      "elapsed_s": 13.75920581817627
+    },
+    {
+      "step": 1200,
+      "decoder_loss": 0.0005665150820277631,
+      "consistency_loss": 0.0017414768226444721,
+      "decoder_rmse_mm": 13.74184712767601,
+      "elapsed_s": 14.99768877029419
+    },
+    {
+      "step": 1300,
+      "decoder_loss": 0.00042947870679199696,
+      "consistency_loss": 0.001254993723705411,
+      "decoder_rmse_mm": 11.964931152760983,
+      "elapsed_s": 16.231255769729614
+    },
+    {
+      "step": 1400,
+      "decoder_loss": 0.000717845163308084,
+      "consistency_loss": 0.0010929782874882221,
+      "decoder_rmse_mm": 15.468733385205269,
+      "elapsed_s": 17.456753969192505
+    },
+    {
+      "step": 1500,
+      "decoder_loss": 0.0005371763836592436,
+      "consistency_loss": 0.001996295992285013,
+      "decoder_rmse_mm": 13.381285592913628,
+      "elapsed_s": 18.693015813827515
+    },
+    {
+      "step": 1600,
+      "decoder_loss": 0.0008412723545916378,
+      "consistency_loss": 0.0010707139736041427,
+      "decoder_rmse_mm": 16.74586907029152,
+      "elapsed_s": 19.940945863723755
+    },
+    {
+      "step": 1700,
+      "decoder_loss": 0.0005883106496185064,
+      "consistency_loss": 0.0009279600926674902,
+      "decoder_rmse_mm": 14.003697782754898,
+      "elapsed_s": 21.174200773239136
+    },
+    {
+      "step": 1800,
+      "decoder_loss": 0.0006021182634867728,
+      "consistency_loss": 0.0010297322878614068,
+      "decoder_rmse_mm": 14.167077839374542,
+      "elapsed_s": 22.40239381790161
+    },
+    {
+      "step": 1900,
+      "decoder_loss": 0.0006787891034036875,
+      "consistency_loss": 0.0011719318572431803,
+      "decoder_rmse_mm": 15.04204235970974,
+      "elapsed_s": 23.63084077835083
+    },
+    {
+      "step": 2000,
+      "decoder_loss": 0.0005838835495524108,
+      "consistency_loss": 0.0010836152359843254,
+      "decoder_rmse_mm": 13.950908556580544,
+      "elapsed_s": 24.863377809524536
+    },
+    {
+      "step": 2100,
+      "decoder_loss": 0.0008067755261436105,
+      "consistency_loss": 0.0015874574892222881,
+      "decoder_rmse_mm": 16.39893837273121,
+      "elapsed_s": 26.084038972854614
+    },
+    {
+      "step": 2200,
+      "decoder_loss": 0.0007314207032322884,
+      "consistency_loss": 0.0013217204250395298,
+      "decoder_rmse_mm": 15.61431773006916,
+      "elapsed_s": 27.304610013961792
+    },
+    {
+      "step": 2300,
+      "decoder_loss": 0.0005934661603532732,
+      "consistency_loss": 0.0040237936191260815,
+      "decoder_rmse_mm": 14.06492292881012,
+      "elapsed_s": 28.543437004089355
+    },
+    {
+      "step": 2400,
+      "decoder_loss": 0.0006067671929486096,
+      "consistency_loss": 0.004919561557471752,
+      "decoder_rmse_mm": 14.221664518117905,
+      "elapsed_s": 29.791895866394043
+    },
+    {
+      "step": 2500,
+      "decoder_loss": 0.0006462986930273473,
+      "consistency_loss": 0.09919357299804688,
+      "decoder_rmse_mm": 14.677632600069046,
+      "elapsed_s": 31.031094074249268
+    },
+    {
+      "step": 2600,
+      "decoder_loss": 0.0006731143221259117,
+      "consistency_loss": 0.0041173105128109455,
+      "decoder_rmse_mm": 14.97903373092413,
+      "elapsed_s": 32.26812171936035
+    },
+    {
+      "step": 2700,
+      "decoder_loss": 0.0007484451052732766,
+      "consistency_loss": 0.003594362875446677,
+      "decoder_rmse_mm": 15.794990584254265,
+      "elapsed_s": 33.49487590789795
+    },
+    {
+      "step": 2800,
+      "decoder_loss": 0.00060124637093395,
+      "consistency_loss": 0.0036839782260358334,
+      "decoder_rmse_mm": 14.156816527247429,
+      "elapsed_s": 34.72282695770264
+    },
+    {
+      "step": 2900,
+      "decoder_loss": 0.0007387883961200714,
+      "consistency_loss": 0.007322460878640413,
+      "decoder_rmse_mm": 15.692763030529022,
+      "elapsed_s": 35.9443678855896
+    },
+    {
+      "step": 2999,
+      "decoder_loss": 0.0011566659668460488,
+      "consistency_loss": 1.2706722021102905,
+      "decoder_rmse_mm": 19.635561853647232,
+      "elapsed_s": 37.16823887825012
+    }
+  ]
+}

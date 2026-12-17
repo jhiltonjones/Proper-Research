@@ -1,0 +1,17 @@
+scenario                                            n   raw(V1)  disc(V1)   raw(V2)  disc(V2)
+perfect_tracking_completion                       212    12.000     0.189    12.000     0.189
+moderate_tracking_completion                      212  -217.829   -21.493  -221.829   -21.493
+stationary_tip_never_moves                        212  -184.801   -10.505  -196.801   -10.694
+early_termination_good_tracking_then_violation     21    -9.802    -3.460   -18.811    -6.690
+late_termination_good_tracking_then_violation     191    -8.198     0.188    -9.189     0.188
+oscillatory_behavior                              212  -125.699   -12.987  -128.699   -12.987
+motion_away_from_target                           212  -194.590   -15.274  -206.590   -15.463
+
+V1 (Phase 5A, audited as-is) -- confirmed findings:
+  stationary gets the FULL nominal progress credit under V1 purely from tick count elapsing (raw V1 includes the same +2.0 progress contribution as perfect tracking, despite never moving):
+    perfect_tracking_completion raw(V1)=12.000, stationary raw(V1)=-184.801 (difference is ONLY the tracking-error penalty, never the progress term)
+  late termination after 190/212 good-tracking ticks: disc(V1)=0.188 vs full successful completion disc(V1)=0.189 -- NEARLY INDISTINGUISHABLE at gamma=0.95 (confirms the discounting-collapse finding)
+
+V2 (Phase 5B corrected) -- same scenarios:
+  stationary now gets ZERO progress credit (insertion never changes): raw(V2)=-196.801 vs perfect_tracking raw(V2)=12.000
+  late termination disc(V2)=0.188 vs full completion disc(V2)=0.189 -- completion bonus is now accuracy-conditioned and failure penalty scaled by forfeited progress

@@ -1,0 +1,73 @@
+{
+ "split_counts_episodes": {
+  "train": 710,
+  "val": 159,
+  "test": 155
+ },
+ "split_insertion_ranges_m": {
+  "train": [
+   0.0011599999999999467,
+   0.09883999999999903
+  ],
+  "val": [
+   0.0011599999999999467,
+   0.09883999999999903
+  ],
+  "test": [
+   0.0011599999999999467,
+   0.09883999999999903
+  ]
+ },
+ "n_strata": 27,
+ "strata_with_lt3_reps_all_to_train": 0,
+ "interpolation_vs_extrapolation": "All of train/val/test (main dataset) and Section 8's matched-conditions dataset are drawn from the SAME 25-90mm envelope -> every evaluation here is INTERPOLATION within the research envelope. Rectangle B (group 10) is also within 25-90mm (35-56.4mm) so it is interpolation too, not a test of extrapolation beyond the envelope -- no extrapolation test is included in this phase; this is disclosed, not silently assumed.",
+ "evaluation_groups": {
+  "1_in_distribution_nominal": {
+   "n_transitions": 16014
+  },
+  "2_unseen_actions": {
+   "note": "every test episode uses an action-sequence seed never used in train/val (per-stratum split)",
+   "n_transitions": 16014
+  },
+  "3_unseen_initial_configs": {
+   "n_transitions": 2466
+  },
+  "4_unseen_mechanical_parameter_combos": {
+   "source": "Section 8 B/C/D/E (stiffness/coupling perturbed, never in main training)",
+   "n_episodes": 80
+  },
+  "5_short_insertion_25_40mm": {
+   "n_transitions": 3600
+  },
+  "6_long_insertion_70_90mm": {
+   "n_transitions": 4120
+  },
+  "7_large_lateral_bending_top_decile": {
+   "n_transitions": 1602,
+   "threshold_m": 0.023918821857216502
+  },
+  "8_large_orientation_change": {
+   "note": "deferred to Section 13 (needs per-tick dipole-angle delta, computed at eval time)"
+  },
+  "9_hidden_step_gradual_changes": {
+   "source": "Section 8 G_step + G_gradual",
+   "n_episodes": 40
+  },
+  "10_rectangle_B_untouched_reference": {
+   "status": "RESERVED, NOT YET GENERATED",
+   "plan_dir": "plans/rectangle_13x19p5mm_3sided_from_L0_35mm_insmax70mm_2026-11-24/time_parameterized_configuration_path",
+   "insertion_range_mm": [
+    35.0,
+    56.4
+   ],
+   "note": "genuinely untouched per directive; generate only once Section 11/12 model selection is frozen"
+  },
+  "measurement_only_F_for_reference": {
+   "n_episodes": 20
+  },
+  "no_change_control_H_for_reference": {
+   "n_episodes": 20
+  }
+ },
+ "normalization": "fit on TRAIN split only (normalization_stats_phase4c.json); privileged fields (true_insertion_m, true_dynamics_params, etc.) are never in the flat feature vector fed to any model's forward()."
+}

@@ -1,0 +1,10 @@
+{
+  "n_attempted": 40,
+  "n_solved": 40,
+  "n_rejected": 0,
+  "mean_solve_s": 0.28513494729995725,
+  "p95_solve_s": 0.8805683493614183,
+  "max_solve_s": 2.3164539337158203,
+  "wall_total_s": 11.415385007858276,
+  "stratify_octants": true
+}

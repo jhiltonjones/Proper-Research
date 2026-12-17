@@ -1,0 +1,314 @@
+[
+  {
+    "index": 0,
+    "reason": "solver_failure",
+    "p7": [
+      0.6722724078703853,
+      -0.7872280059008004,
+      -0.10042498029039557,
+      1.077457969281118,
+      1.9070216262957134,
+      -2.0601309241203447,
+      0.12328269892793076
+    ]
+  },
+  {
+    "index": 8,
+    "reason": "solver_failure",
+    "p7": [
+      0.6837078091248133,
+      -0.7663461356616534,
+      -0.13255845204956734,
+      2.567931301038846,
+      -1.441189550510453,
+      -0.7589488521646134,
+      0.12717914785084822
+    ]
+  },
+  {
+    "index": 23,
+    "reason": "solver_failure",
+    "p7": [
+      0.6402539560315776,
+      -0.6094748621689813,
+      -0.02093546892439866,
+      0.7151428972615619,
+      0.22661236626049713,
+      -1.1299285231867513,
+      0.12667876697990765
+    ]
+  },
+  {
+    "index": 29,
+    "reason": "ValueError: The undeformed beam intersects the finite source magnet (minimum surface clearance -20.776 mm). The point-dipole field is invalid inside the 68 mm-class source and becomes singular near its centre. Move or rotate the source magnet so the complete beam remains outside it, or replace the point dipole with a finite-cylinder field and add source-magnet contact.",
+    "p7": [
+      0.5772660936429294,
+      -0.7477003084638217,
+      -0.012203378781339463,
+      -0.4086187265220153,
+      0.6239149894487303,
+      -1.7088212923157813,
+      0.08990624235045519
+    ]
+  },
+  {
+    "index": 30,
+    "reason": "solver_failure",
+    "p7": [
+      0.6696746799969275,
+      -0.653288486326064,
+      -0.10750062940086647,
+      1.0607012610581452,
+      -0.5470132188639856,
+      0.39235501752127305,
+      0.04315558203317745
+    ]
+  },
+  {
+    "index": 49,
+    "reason": "solver_failure",
+    "p7": [
+      0.7602488114885407,
+      -0.7537357674441472,
+      0.012243026157065871,
+      1.359314936850062,
+      0.31174158237769467,
+      -0.8392525472290249,
+      0.11772352668068353
+    ]
+  },
+  {
+    "index": 57,
+    "reason": "solver_failure",
+    "p7": [
+      0.7268782720146509,
+      -0.7321334933512572,
+      0.03487937857295297,
+      -0.2553560350989176,
+      1.0683604981512065,
+      -0.07691785440218704,
+      0.08116163895032603
+    ]
+  },
+  {
+    "index": 61,
+    "reason": "solver_failure",
+    "p7": [
+      0.659209948140009,
+      -0.8236224410675698,
+      0.0013671525261390594,
+      -2.05141303208363,
+      -2.0031581284145754,
+      -0.08003220579560892,
+      0.12831797827029534
+    ]
+  },
+  {
+    "index": 68,
+    "reason": "solver_failure",
+    "p7": [
+      0.6153411013264038,
+      -0.7864080906449182,
+      -0.07221816673048014,
+      0.10548776860863503,
+      -0.30671226372478055,
+      2.8246917099490214,
+      0.11721629877302436
+    ]
+  },
+  {
+    "index": 85,
+    "reason": "ValueError: The undeformed beam intersects the finite source magnet (minimum surface clearance -2.726 mm). The point-dipole field is invalid inside the 68 mm-class source and becomes singular near its centre. Move or rotate the source magnet so the complete beam remains outside it, or replace the point dipole with a finite-cylinder field and add source-magnet contact.",
+    "p7": [
+      0.5786634639822039,
+      -0.764634517874052,
+      -0.007224540103899529,
+      -0.2710202115974951,
+      -0.05127591936536405,
+      0.7107344857031044,
+      0.08340529270179342
+    ]
+  },
+  {
+    "index": 92,
+    "reason": "ValueError: The undeformed beam intersects the finite source magnet (minimum surface clearance -23.018 mm). The point-dipole field is invalid inside the 68 mm-class source and becomes singular near its centre. Move or rotate the source magnet so the complete beam remains outside it, or replace the point dipole with a finite-cylinder field and add source-magnet contact.",
+    "p7": [
+      0.5710965989012122,
+      -0.7414138422768722,
+      -0.048613140039174094,
+      1.7457213485943335,
+      1.6005592806625848,
+      -1.781674879468407,
+      0.08423271170436747
+    ]
+  },
+  {
+    "index": 99,
+    "reason": "solver_failure",
+    "p7": [
+      0.7577593395860104,
+      -0.6491355483548235,
+      -0.03603372222779509,
+      -0.7792679505551828,
+      -0.4085609245728658,
+      -1.870486673828286,
+      0.11228646253788416
+    ]
+  },
+  {
+    "index": 103,
+    "reason": "ValueError: The undeformed beam intersects the finite source magnet (minimum surface clearance -18.824 mm). The point-dipole field is invalid inside the 68 mm-class source and becomes singular near its centre. Move or rotate the source magnet so the complete beam remains outside it, or replace the point dipole with a finite-cylinder field and add source-magnet contact.",
+    "p7": [
+      0.5854881316585141,
+      -0.6765741513871797,
+      -0.036341638757078756,
+      1.612663598854317,
+      2.340181012913825,
+      0.950392017129443,
+      0.12098453291563835
+    ]
+  },
+  {
+    "index": 113,
+    "reason": "solver_failure",
+    "p7": [
+      0.7613324780848175,
+      -0.7523562937819334,
+      -0.03739794493689298,
+      1.1218510425700123,
+      -1.1925967054071769,
+      2.4523530405364995,
+      0.12162778976443352
+    ]
+  },
+  {
+    "index": 118,
+    "reason": "ValueError: The undeformed beam intersects the finite source magnet (minimum surface clearance -23.424 mm). The point-dipole field is invalid inside the 68 mm-class source and becomes singular near its centre. Move or rotate the source magnet so the complete beam remains outside it, or replace the point dipole with a finite-cylinder field and add source-magnet contact.",
+    "p7": [
+      0.5707875680409286,
+      -0.7022642604420293,
+      -0.049941247284597826,
+      -0.010096201314705752,
+      -0.3805784613647238,
+      -1.5269813681878008,
+      0.07913745016644465
+    ]
+  },
+  {
+    "index": 129,
+    "reason": "solver_failure",
+    "p7": [
+      0.7441055388395041,
+      -0.7719734634367105,
+      -0.0374426818335052,
+      0.08148676759282847,
+      1.8591241388388349,
+      -1.31039090958439,
+      0.07657223547407345
+    ]
+  },
+  {
+    "index": 141,
+    "reason": "solver_failure",
+    "p7": [
+      0.6431794723795052,
+      -0.7781768057533408,
+      0.025030213701517125,
+      2.0609578090075344,
+      0.3894757100463014,
+      0.3356485552425836,
+      0.12675400398336553
+    ]
+  },
+  {
+    "index": 148,
+    "reason": "ValueError: The undeformed beam intersects the finite source magnet (minimum surface clearance -10.216 mm). The point-dipole field is invalid inside the 68 mm-class source and becomes singular near its centre. Move or rotate the source magnet so the complete beam remains outside it, or replace the point dipole with a finite-cylinder field and add source-magnet contact.",
+    "p7": [
+      0.5834661681270419,
+      -0.729940981203771,
+      -0.0943662935452924,
+      2.6522562287750926,
+      -1.1328320410998913,
+      -0.8843345354593729,
+      0.11726442993417456
+    ]
+  },
+  {
+    "index": 154,
+    "reason": "solver_failure",
+    "p7": [
+      0.7226616924595133,
+      -0.6607406746662389,
+      -0.0901742098152441,
+      -1.6625363090197067,
+      -0.4466359959919439,
+      0.1691132597468843,
+      0.07617378783018884
+    ]
+  },
+  {
+    "index": 156,
+    "reason": "solver_failure",
+    "p7": [
+      0.647360292893245,
+      -0.7630313986568817,
+      -0.11603289087028026,
+      -0.2152370988714207,
+      -0.31577838135029607,
+      0.8399068095378537,
+      0.10075611503900062
+    ]
+  },
+  {
+    "index": 168,
+    "reason": "solver_failure",
+    "p7": [
+      0.7769883142956633,
+      -0.7247179374568202,
+      -0.06007203451506085,
+      0.11236796157208233,
+      -2.0988335448695477,
+      -0.14607249121723215,
+      0.08595940209790001
+    ]
+  },
+  {
+    "index": 172,
+    "reason": "ValueError: The undeformed beam intersects the finite source magnet (minimum surface clearance -11.178 mm). The point-dipole field is invalid inside the 68 mm-class source and becomes singular near its centre. Move or rotate the source magnet so the complete beam remains outside it, or replace the point dipole with a finite-cylinder field and add source-magnet contact.",
+    "p7": [
+      0.5907703378547452,
+      -0.764903728447304,
+      -0.07030648445025629,
+      -0.40458176322858747,
+      0.8300572431932701,
+      0.17427114863532608,
+      0.10640373085510721
+    ]
+  },
+  {
+    "index": 181,
+    "reason": "solver_failure",
+    "p7": [
+      0.6671265483094432,
+      -0.7766656555704915,
+      0.0365477610787329,
+      2.384230708609865,
+      0.62600980701673,
+      -1.2258715767234256,
+      0.1286970183073078
+    ]
+  },
+  {
+    "index": 191,
+    "reason": "ValueError: The undeformed beam intersects the finite source magnet (minimum surface clearance -2.201 mm). The point-dipole field is invalid inside the 68 mm-class source and becomes singular near its centre. Move or rotate the source magnet so the complete beam remains outside it, or replace the point dipole with a finite-cylinder field and add source-magnet contact.",
+    "p7": [
+      0.5790813519017907,
+      -0.6887569715223067,
+      -0.001067561272061486,
+      -1.2857797488934064,
+      0.5286687261484381,
+      -1.4900288250767695,
+      0.12148582840676106
+    ]
+  }
+]

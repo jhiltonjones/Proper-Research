@@ -1,0 +1,147 @@
+{
+ "win_frequency_OLD_lateral_displacement_objective": {
+  "zero": 36
+ },
+ "win_frequency_NEW_tracking_objective": {
+  "mpc": 36
+ },
+ "n_episodes_total": 36,
+ "infeasible_fraction_by_candidate": {
+  "mpc": 0.0,
+  "hold": 0.0,
+  "zero": 0.0,
+  "perturb_0": 0.0,
+  "perturb_1": 0.0,
+  "perturb_2": 0.0,
+  "alt_orientation_wrist3_pos": 0.0,
+  "alt_orientation_wrist3_neg": 0.0
+ },
+ "all_episodes": {
+  "model_A": {
+   "n_episodes": 36,
+   "top1_agree_frac": 0.8333333333333334,
+   "top3_overlap_mean": 0.7407407407407407,
+   "kendall_tau_mean": 0.8136390358612581,
+   "tracking_cost_regret_mean": 2.9929782382802216e-05,
+   "tracking_cost_regret_p95": 0.000243066486817863
+  },
+  "model_B": {
+   "n_episodes": 36,
+   "top1_agree_frac": 0.8055555555555556,
+   "top3_overlap_mean": 0.7962962962962963,
+   "kendall_tau_mean": 0.6783509700176368,
+   "tracking_cost_regret_mean": 3.4085202628564426e-07,
+   "tracking_cost_regret_p95": 2.5206445893692262e-06
+  },
+  "model_C": {
+   "n_episodes": 36,
+   "top1_agree_frac": 0.9166666666666666,
+   "top3_overlap_mean": 0.8055555555555556,
+   "kendall_tau_mean": 0.8083480305702527,
+   "tracking_cost_regret_mean": 3.0581858124927926e-07,
+   "tracking_cost_regret_p95": 4.806620267006632e-07
+  },
+  "BP": {
+   "n_episodes": 36,
+   "top1_agree_frac": 0.8888888888888888,
+   "top3_overlap_mean": 0.8055555555555556,
+   "kendall_tau_mean": 0.727880658436214,
+   "tracking_cost_regret_mean": 8.04909745842366e-07,
+   "tracking_cost_regret_p95": 4.878128124715728e-07
+  },
+  "DP": {
+   "n_episodes": 36,
+   "top1_agree_frac": 0.8888888888888888,
+   "top3_overlap_mean": 0.7222222222222222,
+   "kendall_tau_mean": 0.7427983539094652,
+   "tracking_cost_regret_mean": 6.560234163132321e-07,
+   "tracking_cost_regret_p95": 2.921455667894616e-06
+  }
+ },
+ "low_motion_episodes": {
+  "model_A": {
+   "n_episodes": 30,
+   "top1_agree_frac": 1.0,
+   "top3_overlap_mean": 0.8222222222222224,
+   "kendall_tau_mean": 0.9382716049382718,
+   "tracking_cost_regret_mean": 0.0,
+   "tracking_cost_regret_p95": 0.0
+  },
+  "model_B": {
+   "n_episodes": 30,
+   "top1_agree_frac": 0.9333333333333333,
+   "top3_overlap_mean": 0.7666666666666668,
+   "kendall_tau_mean": 0.6592592592592593,
+   "tracking_cost_regret_mean": 2.582027781910258e-07,
+   "tracking_cost_regret_p95": 2.1301537702304156e-06
+  },
+  "model_C": {
+   "n_episodes": 30,
+   "top1_agree_frac": 1.0,
+   "top3_overlap_mean": 0.8000000000000002,
+   "kendall_tau_mean": 0.8271604938271607,
+   "tracking_cost_regret_mean": 0.0,
+   "tracking_cost_regret_p95": 0.0
+  },
+  "BP": {
+   "n_episodes": 30,
+   "top1_agree_frac": 1.0,
+   "top3_overlap_mean": 0.8,
+   "kendall_tau_mean": 0.7234567901234569,
+   "tracking_cost_regret_mean": 0.0,
+   "tracking_cost_regret_p95": 0.0
+  },
+  "DP": {
+   "n_episodes": 30,
+   "top1_agree_frac": 1.0,
+   "top3_overlap_mean": 0.7000000000000001,
+   "kendall_tau_mean": 0.7580246913580246,
+   "tracking_cost_regret_mean": 0.0,
+   "tracking_cost_regret_p95": 0.0
+  }
+ },
+ "high_motion_episodes": {
+  "model_A": {
+   "n_episodes": 6,
+   "top1_agree_frac": 0.0,
+   "top3_overlap_mean": 0.3333333333333333,
+   "kendall_tau_mean": 0.19047619047619047,
+   "tracking_cost_regret_mean": 0.0001795786942968133,
+   "tracking_cost_regret_p95": 0.0003168285543911196
+  },
+  "model_B": {
+   "n_episodes": 6,
+   "top1_agree_frac": 0.16666666666666666,
+   "top3_overlap_mean": 0.9444444444444443,
+   "kendall_tau_mean": 0.7738095238095237,
+   "tracking_cost_regret_mean": 7.540982667587362e-07,
+   "tracking_cost_regret_p95": 1.788967786726121e-06
+  },
+  "model_C": {
+   "n_episodes": 6,
+   "top1_agree_frac": 0.5,
+   "top3_overlap_mean": 0.8333333333333334,
+   "kendall_tau_mean": 0.7142857142857143,
+   "tracking_cost_regret_mean": 1.8349114874956757e-06,
+   "tracking_cost_regret_p95": 7.539864755931879e-06
+  },
+  "BP": {
+   "n_episodes": 6,
+   "top1_agree_frac": 0.3333333333333333,
+   "top3_overlap_mean": 0.8333333333333334,
+   "kendall_tau_mean": 0.75,
+   "tracking_cost_regret_mean": 4.829458475054196e-06,
+   "tracking_cost_regret_p95": 2.101200185823015e-05
+  },
+  "DP": {
+   "n_episodes": 6,
+   "top1_agree_frac": 0.3333333333333333,
+   "top3_overlap_mean": 0.8333333333333334,
+   "kendall_tau_mean": 0.6666666666666665,
+   "tracking_cost_regret_mean": 3.936140497879393e-06,
+   "tracking_cost_regret_p95": 1.3296402334521636e-05
+  }
+ },
+ "n_low_motion": 30,
+ "n_high_motion": 6
+}

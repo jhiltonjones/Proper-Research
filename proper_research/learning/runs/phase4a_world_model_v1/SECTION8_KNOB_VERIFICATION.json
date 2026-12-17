@@ -1,0 +1,53 @@
+{
+ "stiffness_0.6x": {
+  "diff_from_nominal_mm": 2.568657672936918,
+  "success": true,
+  "revert_exact_match": true
+ },
+ "stiffness_1.5x": {
+  "diff_from_nominal_mm": 1.822277053378372,
+  "success": true,
+  "revert_exact_match": true
+ },
+ "magnetic_coupling_0.6x": {
+  "diff_from_nominal_mm": 2.2480887463299144,
+  "success": true,
+  "revert_exact_match": true
+ },
+ "magnetic_coupling_1.5x": {
+  "diff_from_nominal_mm": 2.026969237620035,
+  "success": true,
+  "revert_exact_match": true
+ },
+ "beam_base_x_offset_20mm": {
+  "diff_from_nominal_mm": 19.83449222606323,
+  "success": true,
+  "note": "p7 held identical to the nominal plant's own p7_from_state7 output (same robot joint command); the tip SHOULD shift by close to the 20mm base offset since the magnet pose relative to the (now-shifted) base is what actually changed physically."
+ },
+ "delay_samples_0_vs_4": {
+  "q_phys_fast_delay0": [
+   0.015000000000000003,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "q_phys_slow_delay4": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "differ": true
+ },
+ "insertion_transmission_and_bias": {
+  "true_L_m": 0.045,
+  "gain": 0.9,
+  "bias_m": 0.003,
+  "observed_L_m": 0.043500000000000004,
+  "differs_from_true": true
+ }
+}

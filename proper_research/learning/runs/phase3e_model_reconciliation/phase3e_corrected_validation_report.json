@@ -1,0 +1,72 @@
+{
+  "rect13x19p5_tick141140Z_used_in_phase3d": {
+    "n_ticks": 38,
+    "err_buggy_call_mm": {
+      "mean": 10.998576821811627,
+      "max": 18.40160854723819
+    },
+    "err_fixed_call_mm": {
+      "mean": 3.8766533504773975,
+      "max": 6.734336555216135
+    },
+    "run_dir": "close_loop_logs/condition_A_mpc_N15_rect13x19p5_L035mm_2026-11-24_20261123T141140Z",
+    "held_out": false,
+    "stride": 8
+  },
+  "rect13x19p5_142853Z_crossrun": {
+    "n_ticks": 38,
+    "err_buggy_call_mm": {
+      "mean": 11.149020046568777,
+      "max": 18.89794206770963
+    },
+    "err_fixed_call_mm": {
+      "mean": 3.8125162419727623,
+      "max": 5.0655734995233
+    },
+    "run_dir": "close_loop_logs/condition_A_mpc_N15_rect13x19p5_L035mm_2026-11-24_20261123T142853Z",
+    "held_out": false,
+    "stride": 8
+  },
+  "rect13x19p5_143027Z_crossrun": {
+    "n_ticks": 38,
+    "err_buggy_call_mm": {
+      "mean": 10.865283052561004,
+      "max": 18.463473073751985
+    },
+    "err_fixed_call_mm": {
+      "mean": 3.980776901317763,
+      "max": 5.852010817783349
+    },
+    "run_dir": "close_loop_logs/condition_A_mpc_N15_rect13x19p5_L035mm_2026-11-24_20261123T143027Z",
+    "held_out": false,
+    "stride": 8
+  },
+  "rect10x15_sep12plan_nullq_r700_094845Z": {
+    "n_ticks": 35,
+    "err_buggy_call_mm": {
+      "mean": 157.42543270265904,
+      "max": 159.87696008824386
+    },
+    "err_fixed_call_mm": {
+      "mean": 157.9208792644502,
+      "max": 160.7729165080292
+    },
+    "run_dir": "close_loop_logs/myrun/mpc_delay_aware_nullq_r700_accumC_20260921T094845Z",
+    "held_out": false,
+    "stride": 8
+  },
+  "rect13x19p5_135021Z_HELD_OUT_not_used_to_select_fix": {
+    "n_ticks": 38,
+    "err_buggy_call_mm": {
+      "mean": 11.428668767511851,
+      "max": 18.59538375052211
+    },
+    "err_fixed_call_mm": {
+      "mean": 4.010784721241318,
+      "max": 6.572196675305802
+    },
+    "run_dir": "close_loop_logs/condition_A_mpc_N15_rect13x19p5_L035mm_2026-11-24_20261123T135021Z",
+    "held_out": true,
+    "stride": 8
+  }
+}

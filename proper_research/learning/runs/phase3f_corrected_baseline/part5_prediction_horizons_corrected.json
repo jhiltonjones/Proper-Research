@@ -1,0 +1,1008 @@
+{
+ "horizons": [
+  1,
+  3,
+  5,
+  10,
+  15,
+  30
+ ],
+ "near_zero_threshold_mm": 0.5,
+ "distribution_bands_seen_in_this_trajectory": [
+  "in_distribution_main"
+ ],
+ "aggregate": {
+  "H1_all": {
+   "n": 7,
+   "n_analytical_available": 7,
+   "mean_learned_absolute_error_mm": 5.699078809904166,
+   "mean_learned_anchored_error_mm": 0.08514944636672327,
+   "mean_learned_absolute_cosine": 0.9999909289950699,
+   "mean_learned_anchored_cosine": 0.999999996394526,
+   "mean_analytical_error_mm": 0.0013102913370234052,
+   "mean_analytical_cosine": 0.999999999999233
+  },
+  "H1_genuine_displacement_only": {
+   "n": 7,
+   "n_analytical_available": 7,
+   "mean_learned_absolute_error_mm": 5.699078809904166,
+   "mean_learned_anchored_error_mm": 0.08514944636672327,
+   "mean_learned_absolute_cosine": 0.9999909289950699,
+   "mean_learned_anchored_cosine": 0.999999996394526,
+   "mean_analytical_error_mm": 0.0013102913370234052,
+   "mean_analytical_cosine": 0.999999999999233
+  },
+  "H3_all": {
+   "n": 7,
+   "n_analytical_available": 7,
+   "mean_learned_absolute_error_mm": 5.796140159542751,
+   "mean_learned_anchored_error_mm": 0.2598526964575975,
+   "mean_learned_absolute_cosine": 0.9999907153095954,
+   "mean_learned_anchored_cosine": 0.9999999671700237,
+   "mean_analytical_error_mm": 0.0030114942218761056,
+   "mean_analytical_cosine": 0.9999999999951318
+  },
+  "H3_genuine_displacement_only": {
+   "n": 7,
+   "n_analytical_available": 7,
+   "mean_learned_absolute_error_mm": 5.796140159542751,
+   "mean_learned_anchored_error_mm": 0.2598526964575975,
+   "mean_learned_absolute_cosine": 0.9999907153095954,
+   "mean_learned_anchored_cosine": 0.9999999671700237,
+   "mean_analytical_error_mm": 0.0030114942218761056,
+   "mean_analytical_cosine": 0.9999999999951318
+  },
+  "H5_all": {
+   "n": 7,
+   "n_analytical_available": 7,
+   "mean_learned_absolute_error_mm": 5.895079645103475,
+   "mean_learned_anchored_error_mm": 0.4298642003115081,
+   "mean_learned_absolute_cosine": 0.9999905484503175,
+   "mean_learned_anchored_cosine": 0.9999999153489229,
+   "mean_analytical_error_mm": 0.009098357016226574,
+   "mean_analytical_cosine": 0.999999999929737
+  },
+  "H5_genuine_displacement_only": {
+   "n": 7,
+   "n_analytical_available": 7,
+   "mean_learned_absolute_error_mm": 5.895079645103475,
+   "mean_learned_anchored_error_mm": 0.4298642003115081,
+   "mean_learned_absolute_cosine": 0.9999905484503175,
+   "mean_learned_anchored_cosine": 0.9999999153489229,
+   "mean_analytical_error_mm": 0.009098357016226574,
+   "mean_analytical_cosine": 0.999999999929737
+  },
+  "H10_all": {
+   "n": 7,
+   "n_analytical_available": 7,
+   "mean_learned_absolute_error_mm": 6.168738216486644,
+   "mean_learned_anchored_error_mm": 0.8113671377583185,
+   "mean_learned_absolute_cosine": 0.9999903516711968,
+   "mean_learned_anchored_cosine": 0.9999997197640312,
+   "mean_analytical_error_mm": 0.014924679796294362,
+   "mean_analytical_cosine": 0.9999999997369358
+  },
+  "H10_genuine_displacement_only": {
+   "n": 7,
+   "n_analytical_available": 7,
+   "mean_learned_absolute_error_mm": 6.168738216486644,
+   "mean_learned_anchored_error_mm": 0.8113671377583185,
+   "mean_learned_absolute_cosine": 0.9999903516711968,
+   "mean_learned_anchored_cosine": 0.9999997197640312,
+   "mean_analytical_error_mm": 0.014924679796294362,
+   "mean_analytical_cosine": 0.9999999997369358
+  },
+  "H15_all": {
+   "n": 7,
+   "n_analytical_available": 7,
+   "mean_learned_absolute_error_mm": 6.396898380951304,
+   "mean_learned_anchored_error_mm": 1.138371387335423,
+   "mean_learned_absolute_cosine": 0.9999903306900336,
+   "mean_learned_anchored_cosine": 0.9999993846832703,
+   "mean_analytical_error_mm": 0.014402526157755172,
+   "mean_analytical_cosine": 0.9999999997358335
+  },
+  "H15_genuine_displacement_only": {
+   "n": 7,
+   "n_analytical_available": 7,
+   "mean_learned_absolute_error_mm": 6.396898380951304,
+   "mean_learned_anchored_error_mm": 1.138371387335423,
+   "mean_learned_absolute_cosine": 0.9999903306900336,
+   "mean_learned_anchored_cosine": 0.9999993846832703,
+   "mean_analytical_error_mm": 0.014402526157755172,
+   "mean_analytical_cosine": 0.9999999997358335
+  },
+  "H30_all": {
+   "n": 7,
+   "n_analytical_available": 0,
+   "mean_learned_absolute_error_mm": 6.969956259446661,
+   "mean_learned_anchored_error_mm": 2.0339678967912733,
+   "mean_learned_absolute_cosine": 0.9999894934030371,
+   "mean_learned_anchored_cosine": 0.9999973070663101,
+   "mean_analytical_error_mm": null,
+   "mean_analytical_cosine": null,
+   "analytical_note": "analytical predictor is bound to the MPC's own horizon (N=15); not available beyond H15"
+  },
+  "H30_genuine_displacement_only": {
+   "n": 7,
+   "n_analytical_available": 0,
+   "mean_learned_absolute_error_mm": 6.969956259446661,
+   "mean_learned_anchored_error_mm": 2.0339678967912733,
+   "mean_learned_absolute_cosine": 0.9999894934030371,
+   "mean_learned_anchored_cosine": 0.9999973070663101,
+   "mean_analytical_error_mm": null,
+   "mean_analytical_cosine": null,
+   "analytical_note": "analytical predictor is bound to the MPC's own horizon (N=15); not available beyond H15"
+  }
+ },
+ "per_tick": [
+  {
+   "tick": 10,
+   "control_index": 10,
+   "magnet_to_beam_base_distance_mm": 280.0864189491438,
+   "distribution_band": "in_distribution_main",
+   "by_horizon": {
+    "1": {
+     "true_displacement_mm": 984.3054061071136,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 6.385697613432045e-05,
+      "directional_cosine": 0.999999999999998,
+      "error_relative_to_true_displacement": 6.487516551074539e-08
+     },
+     "learned_absolute": {
+      "error_mm": 0.3793421045533224,
+      "directional_cosine": 0.9999999631521846,
+      "error_relative_to_true_displacement": 0.00038539065436367397
+     },
+     "learned_anchored": {
+      "error_mm": 0.00657068746392031,
+      "directional_cosine": 0.9999999999978375,
+      "error_relative_to_true_displacement": 6.675456035446459e-06
+     }
+    },
+    "3": {
+     "true_displacement_mm": 984.5207136143404,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 8.379812503572198e-05,
+      "directional_cosine": 0.9999999999999971,
+      "error_relative_to_true_displacement": 8.511565462963703e-08
+     },
+     "learned_absolute": {
+      "error_mm": 0.37162365172103734,
+      "directional_cosine": 0.9999999628549552,
+      "error_relative_to_true_displacement": 0.00037746656477825104
+     },
+     "learned_anchored": {
+      "error_mm": 0.01930037326317939,
+      "directional_cosine": 0.9999999999815276,
+      "error_relative_to_true_displacement": 1.9603826507950745e-05
+     }
+    },
+    "5": {
+     "true_displacement_mm": 984.735431420514,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 7.279492266505452e-05,
+      "directional_cosine": 0.9999999999999977,
+      "error_relative_to_true_displacement": 7.392333041174866e-08
+     },
+     "learned_absolute": {
+      "error_mm": 0.36455416676103053,
+      "directional_cosine": 0.9999999625250378,
+      "error_relative_to_true_displacement": 0.00037020518926098646
+     },
+     "learned_anchored": {
+      "error_mm": 0.03151300385440966,
+      "directional_cosine": 0.9999999999514465,
+      "error_relative_to_true_displacement": 3.2001492836457693e-05
+     }
+    },
+    "10": {
+     "true_displacement_mm": 985.2712706380753,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 9.380227307412692e-05,
+      "directional_cosine": 0.9999999999999966,
+      "error_relative_to_true_displacement": 9.52045146037591e-08
+     },
+     "learned_absolute": {
+      "error_mm": 0.34943688593695793,
+      "directional_cosine": 0.9999999616121656,
+      "error_relative_to_true_displacement": 0.0003546605857193601
+     },
+     "learned_anchored": {
+      "error_mm": 0.059930580048541286,
+      "directional_cosine": 0.9999999998300462,
+      "error_relative_to_true_displacement": 6.0826476762820266e-05
+     }
+    },
+    "15": {
+     "true_displacement_mm": 985.8069624902155,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 9.578397528643896e-05,
+      "directional_cosine": 0.9999999999999962,
+      "error_relative_to_true_displacement": 9.71630135827831e-08
+     },
+     "learned_absolute": {
+      "error_mm": 0.33744105983925915,
+      "directional_cosine": 0.9999999606297338,
+      "error_relative_to_true_displacement": 0.0003422993270273321
+     },
+     "learned_anchored": {
+      "error_mm": 0.08580596757667591,
+      "directional_cosine": 0.9999999996570114,
+      "error_relative_to_true_displacement": 8.704134870373019e-05
+     }
+    },
+    "30": {
+     "true_displacement_mm": 987.4207318275204,
+     "near_zero_displacement": false,
+     "analytical": null,
+     "learned_absolute": {
+      "error_mm": 0.3132767163934611,
+      "directional_cosine": 0.9999999582826496,
+      "error_relative_to_true_displacement": 0.0003172677120254989
+     },
+     "learned_anchored": {
+      "error_mm": 0.15310977584869517,
+      "directional_cosine": 0.9999999987654439,
+      "error_relative_to_true_displacement": 0.00015506032121213344
+     }
+    }
+   },
+   "inference_time_s": {
+    "plant": 0.94110107421875,
+    "analytical": 0.00113677978515625,
+    "learned_absolute": 0.0060460567474365234,
+    "learned_anchored": 0.0058400630950927734
+   }
+  },
+  {
+   "tick": 50,
+   "control_index": 50,
+   "magnet_to_beam_base_distance_mm": 280.25398028098385,
+   "distribution_band": "in_distribution_main",
+   "by_horizon": {
+    "1": {
+     "true_displacement_mm": 984.3066032911429,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 2.678586437925813e-06,
+      "directional_cosine": 0.9999999999999999,
+      "error_relative_to_true_displacement": 2.7212927648454757e-09
+     },
+     "learned_absolute": {
+      "error_mm": 0.310435373021003,
+      "directional_cosine": 0.9999999553363389,
+      "error_relative_to_true_displacement": 0.00031538483231040656
+     },
+     "learned_anchored": {
+      "error_mm": 0.002829392718490908,
+      "directional_cosine": 0.9999999999995532,
+      "error_relative_to_true_displacement": 2.874503441336781e-06
+     }
+    },
+    "3": {
+     "true_displacement_mm": 984.5205372564055,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 1.6591952623165045e-05,
+      "directional_cosine": 0.9999999999999999,
+      "error_relative_to_true_displacement": 1.685282530459178e-08
+     },
+     "learned_absolute": {
+      "error_mm": 0.3099446494343168,
+      "directional_cosine": 0.999999954990917,
+      "error_relative_to_true_displacement": 0.00031481786078129905
+     },
+     "learned_anchored": {
+      "error_mm": 0.008325288680267098,
+      "directional_cosine": 0.9999999999960403,
+      "error_relative_to_true_displacement": 8.456185894778227e-06
+     }
+    },
+    "5": {
+     "true_displacement_mm": 984.7345105856183,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 3.5289052795089515e-05,
+      "directional_cosine": 0.9999999999999996,
+      "error_relative_to_true_displacement": 3.583610853051472e-08
+     },
+     "learned_absolute": {
+      "error_mm": 0.3096245003804512,
+      "directional_cosine": 0.9999999546497805,
+      "error_relative_to_true_displacement": 0.0003144243418424714
+     },
+     "learned_anchored": {
+      "error_mm": 0.01348779977334311,
+      "directional_cosine": 0.9999999999893381,
+      "error_relative_to_true_displacement": 1.3696889494938042e-05
+     }
+    },
+    "10": {
+     "true_displacement_mm": 985.2696500677471,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 3.124792168376204e-05,
+      "directional_cosine": 0.9999999999999996,
+      "error_relative_to_true_displacement": 3.1715096148159477e-08
+     },
+     "learned_absolute": {
+      "error_mm": 0.30936237545428763,
+      "directional_cosine": 0.9999999538322003,
+      "error_relative_to_true_displacement": 0.0003139875215206476
+     },
+     "learned_anchored": {
+      "error_mm": 0.025163922057474666,
+      "directional_cosine": 0.9999999999606567,
+      "error_relative_to_true_displacement": 2.5540137215983865e-05
+     }
+    },
+    "15": {
+     "true_displacement_mm": 985.8051130903625,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 2.5845194794516818e-05,
+      "directional_cosine": 0.9999999999999998,
+      "error_relative_to_true_displacement": 2.6217347071264128e-08
+     },
+     "learned_absolute": {
+      "error_mm": 0.309666883801109,
+      "directional_cosine": 0.9999999530816653,
+      "error_relative_to_true_displacement": 0.00031412586492917066
+     },
+     "learned_anchored": {
+      "error_mm": 0.035115841387689146,
+      "directional_cosine": 0.9999999999182799,
+      "error_relative_to_true_displacement": 3.562148432929694e-05
+     }
+    },
+    "30": {
+     "true_displacement_mm": 987.4165734571621,
+     "near_zero_displacement": false,
+     "analytical": null,
+     "learned_absolute": {
+      "error_mm": 0.31164747941117776,
+      "directional_cosine": 0.9999999514382124,
+      "error_relative_to_true_displacement": 0.00031561904852379734
+     },
+     "learned_anchored": {
+      "error_mm": 0.05750094584926927,
+      "directional_cosine": 0.999999999668931,
+      "error_relative_to_true_displacement": 5.8233725658407613e-05
+     }
+    }
+   },
+   "inference_time_s": {
+    "plant": 0.886584997177124,
+    "analytical": 0.0010259151458740234,
+    "learned_absolute": 0.0058062076568603516,
+    "learned_anchored": 0.0060007572174072266
+   }
+  },
+  {
+   "tick": 90,
+   "control_index": 90,
+   "magnet_to_beam_base_distance_mm": 280.13306139941903,
+   "distribution_band": "in_distribution_main",
+   "by_horizon": {
+    "1": {
+     "true_displacement_mm": 983.9859383461616,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.00588913897102402,
+      "directional_cosine": 0.999999999994959,
+      "error_relative_to_true_displacement": 5.984982855468661e-06
+     },
+     "learned_absolute": {
+      "error_mm": 0.48245712952323794,
+      "directional_cosine": 0.9999998956842525,
+      "error_relative_to_true_displacement": 0.0004903089675591602
+     },
+     "learned_anchored": {
+      "error_mm": 0.052088637535439075,
+      "directional_cosine": 0.999999999140635,
+      "error_relative_to_true_displacement": 5.293636372790781e-05
+     }
+    },
+    "3": {
+     "true_displacement_mm": 984.0540693198922,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.008092093561242774,
+      "directional_cosine": 0.9999999999844843,
+      "error_relative_to_true_displacement": 8.223220464740775e-06
+     },
+     "learned_absolute": {
+      "error_mm": 0.6154728222438578,
+      "directional_cosine": 0.9999998414892068,
+      "error_relative_to_true_displacement": 0.0006254461430856423
+     },
+     "learned_anchored": {
+      "error_mm": 0.2030152315766274,
+      "directional_cosine": 0.9999999867920383,
+      "error_relative_to_true_displacement": 0.0002063049561056508
+     }
+    },
+    "5": {
+     "true_displacement_mm": 984.016424954862,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.01917742015498784,
+      "directional_cosine": 0.9999999998472369,
+      "error_relative_to_true_displacement": 1.9488922815355984e-05
+     },
+     "learned_absolute": {
+      "error_mm": 0.8514683370632715,
+      "directional_cosine": 0.9999997192266311,
+      "error_relative_to_true_displacement": 0.0008652989070810778
+     },
+     "learned_anchored": {
+      "error_mm": 0.46006284405804215,
+      "directional_cosine": 0.9999999320147993,
+      "error_relative_to_true_displacement": 0.0004675357365901141
+     }
+    },
+    "10": {
+     "true_displacement_mm": 983.126894384114,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.03876210496361732,
+      "directional_cosine": 0.9999999994871702,
+      "error_relative_to_true_displacement": 3.942736709272925e-05
+     },
+     "learned_absolute": {
+      "error_mm": 2.018604472492036,
+      "directional_cosine": 0.9999987231200359,
+      "error_relative_to_true_displacement": 0.002053249162466055
+     },
+     "learned_anchored": {
+      "error_mm": 1.6591496266011447,
+      "directional_cosine": 0.9999992300084589,
+      "error_relative_to_true_displacement": 0.0016876251032075867
+     }
+    },
+    "15": {
+     "true_displacement_mm": 982.0153869192699,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.03690824287471861,
+      "directional_cosine": 0.9999999995398969,
+      "error_relative_to_true_displacement": 3.7584179806495015e-05
+     },
+     "learned_absolute": {
+      "error_mm": 3.6446391428577023,
+      "directional_cosine": 0.9999965976608539,
+      "error_relative_to_true_displacement": 0.003711387002083016
+     },
+     "learned_anchored": {
+      "error_mm": 3.3002764413264694,
+      "directional_cosine": 0.9999974629521989,
+      "error_relative_to_true_displacement": 0.003360717647897487
+     }
+    },
+    "30": {
+     "true_displacement_mm": 978.7906901582007,
+     "near_zero_displacement": false,
+     "analytical": null,
+     "learned_absolute": {
+      "error_mm": 8.395786629976351,
+      "directional_cosine": 0.9999848077342244,
+      "error_relative_to_true_displacement": 0.008577714024455372
+     },
+     "learned_anchored": {
+      "error_mm": 8.059848635828278,
+      "directional_cosine": 0.999986734292599,
+      "error_relative_to_true_displacement": 0.008234496626163837
+     }
+    }
+   },
+   "inference_time_s": {
+    "plant": 1.1742689609527588,
+    "analytical": 0.001260995864868164,
+    "learned_absolute": 0.00580906867980957,
+    "learned_anchored": 0.0062367916107177734
+   }
+  },
+  {
+   "tick": 120,
+   "control_index": 120,
+   "magnet_to_beam_base_distance_mm": 281.00782285817195,
+   "distribution_band": "in_distribution_main",
+   "by_horizon": {
+    "1": {
+     "true_displacement_mm": 972.219959978536,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.0005355454490206918,
+      "directional_cosine": 0.999999999999981,
+      "error_relative_to_true_displacement": 5.50848029320973e-07
+     },
+     "learned_absolute": {
+      "error_mm": 8.906704318437571,
+      "directional_cosine": 0.999982474668102,
+      "error_relative_to_true_displacement": 0.009161202901691307
+     },
+     "learned_anchored": {
+      "error_mm": 0.26921013822585044,
+      "directional_cosine": 0.9999999864938791,
+      "error_relative_to_true_displacement": 0.00027690250077954976
+     }
+    },
+    "3": {
+     "true_displacement_mm": 971.7752642895584,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.0064614315432267215,
+      "directional_cosine": 0.9999999999839089,
+      "error_relative_to_true_displacement": 6.649100651836944e-06
+     },
+     "learned_absolute": {
+      "error_mm": 9.40489912581805,
+      "directional_cosine": 0.9999806882189702,
+      "error_relative_to_true_displacement": 0.009678059806033184
+     },
+     "learned_anchored": {
+      "error_mm": 0.7707659889082417,
+      "directional_cosine": 0.9999998941843407,
+      "error_relative_to_true_displacement": 0.0007931525088485661
+     }
+    },
+    "5": {
+     "true_displacement_mm": 971.288570796523,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.02647167309629881,
+      "directional_cosine": 0.9999999996847257,
+      "error_relative_to_true_displacement": 2.7254179542739014e-05
+     },
+     "learned_absolute": {
+      "error_mm": 9.820601649598636,
+      "directional_cosine": 0.9999792220651587,
+      "error_relative_to_true_displacement": 0.010110900040288822
+     },
+     "learned_anchored": {
+      "error_mm": 1.191738075949198,
+      "directional_cosine": 0.9999997590238888,
+      "error_relative_to_true_displacement": 0.0012269660240847799
+     }
+    },
+    "10": {
+     "true_displacement_mm": 970.1656991508358,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.05486538336239427,
+      "directional_cosine": 0.9999999986836775,
+      "error_relative_to_true_displacement": 5.655259035690161e-05
+     },
+     "learned_absolute": {
+      "error_mm": 10.259859274816627,
+      "directional_cosine": 0.9999778824872825,
+      "error_relative_to_true_displacement": 0.010575367984867792
+     },
+     "learned_anchored": {
+      "error_mm": 1.646055733065337,
+      "directional_cosine": 0.9999995872039861,
+      "error_relative_to_true_displacement": 0.0016966748407061724
+     }
+    },
+    "15": {
+     "true_displacement_mm": 969.6489476131753,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.05444001065850224,
+      "directional_cosine": 0.9999999986271148,
+      "error_relative_to_true_displacement": 5.614404140024926e-05
+     },
+     "learned_absolute": {
+      "error_mm": 10.0986343220405,
+      "directional_cosine": 0.9999787536307156,
+      "error_relative_to_true_displacement": 0.01041473241104282
+     },
+     "learned_anchored": {
+      "error_mm": 1.499450586334995,
+      "directional_cosine": 0.9999996855004988,
+      "error_relative_to_true_displacement": 0.0015463849984326233
+     }
+    },
+    "30": {
+     "true_displacement_mm": 967.9759187929254,
+     "near_zero_displacement": false,
+     "analytical": null,
+     "learned_absolute": {
+      "error_mm": 9.258081033808772,
+      "directional_cosine": 0.9999826114096642,
+      "error_relative_to_true_displacement": 0.009564371234930804
+     },
+     "learned_anchored": {
+      "error_mm": 0.70901949330145,
+      "directional_cosine": 0.9999999906322662,
+      "error_relative_to_true_displacement": 0.0007324763762569668
+     }
+    }
+   },
+   "inference_time_s": {
+    "plant": 1.4093828201293945,
+    "analytical": 0.0011582374572753906,
+    "learned_absolute": 0.005686044692993164,
+    "learned_anchored": 0.005822896957397461
+   }
+  },
+  {
+   "tick": 150,
+   "control_index": 150,
+   "magnet_to_beam_base_distance_mm": 292.7558893254054,
+   "distribution_band": "in_distribution_main",
+   "by_horizon": {
+    "1": {
+     "true_displacement_mm": 969.5631287683872,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 6.23888257526738e-05,
+      "directional_cosine": 0.999999999999998,
+      "error_relative_to_true_displacement": 6.43473580022838e-08
+     },
+     "learned_absolute": {
+      "error_mm": 9.270285491059026,
+      "directional_cosine": 0.999982496632673,
+      "error_relative_to_true_displacement": 0.009561301596560141
+     },
+     "learned_anchored": {
+      "error_mm": 0.06844587940192676,
+      "directional_cosine": 0.9999999978162923,
+      "error_relative_to_true_displacement": 7.059455683805954e-05
+     }
+    },
+    "3": {
+     "true_displacement_mm": 969.3323016935847,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.0002251645381371774,
+      "directional_cosine": 0.9999999999999842,
+      "error_relative_to_true_displacement": 2.3228828518741975e-07
+     },
+     "learned_absolute": {
+      "error_mm": 9.18975262298107,
+      "directional_cosine": 0.9999830050769857,
+      "error_relative_to_true_displacement": 0.009480497665171216
+     },
+     "learned_anchored": {
+      "error_mm": 0.21326428355993524,
+      "directional_cosine": 0.9999999777082422,
+      "error_relative_to_true_displacement": 0.0002200115308107726
+     }
+    },
+    "5": {
+     "true_displacement_mm": 969.1012953068754,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.00040317187834705976,
+      "directional_cosine": 0.9999999999999543,
+      "error_relative_to_true_displacement": 4.160265601743845e-07
+     },
+     "learned_absolute": {
+      "error_mm": 9.125033027817313,
+      "directional_cosine": 0.9999834974349718,
+      "error_relative_to_true_displacement": 0.009415974441482696
+     },
+     "learned_anchored": {
+      "error_mm": 0.3699569680126292,
+      "directional_cosine": 0.9999999303073153,
+      "error_relative_to_true_displacement": 0.0003817526297862172
+     }
+    },
+    "10": {
+     "true_displacement_mm": 968.5232235870321,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.0008130817353637214,
+      "directional_cosine": 0.9999999999998909,
+      "error_relative_to_true_displacement": 8.395067000586562e-07
+     },
+     "learned_absolute": {
+      "error_mm": 9.048071589128584,
+      "directional_cosine": 0.9999846065827509,
+      "error_relative_to_true_displacement": 0.00934213178246574
+     },
+     "learned_anchored": {
+      "error_mm": 0.8281128339038583,
+      "directional_cosine": 0.9999996348962945,
+      "error_relative_to_true_displacement": 0.0008550263057573895
+     }
+    },
+    "15": {
+     "true_displacement_mm": 967.9460659146506,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.001181865429793389,
+      "directional_cosine": 0.9999999999998715,
+      "error_relative_to_true_displacement": 1.2210033920398216e-06
+     },
+     "learned_absolute": {
+      "error_mm": 9.106347906697284,
+      "directional_cosine": 0.9999854253261877,
+      "error_relative_to_true_displacement": 0.009407908381850114
+     },
+     "learned_anchored": {
+      "error_mm": 1.3837908285477667,
+      "directional_cosine": 0.9999989899605338,
+      "error_relative_to_true_displacement": 0.0014296156338423338
+     }
+    },
+    "30": {
+     "true_displacement_mm": 966.54732826992,
+     "near_zero_displacement": false,
+     "analytical": null,
+     "learned_absolute": {
+      "error_mm": 9.435621752397784,
+      "directional_cosine": 0.9999865078394011,
+      "error_relative_to_true_displacement": 0.009762193196775123
+     },
+     "learned_anchored": {
+      "error_mm": 2.8557475485570296,
+      "directional_cosine": 0.9999958805433401,
+      "error_relative_to_true_displacement": 0.002954586356023249
+     }
+    }
+   },
+   "inference_time_s": {
+    "plant": 1.1009447574615479,
+    "analytical": 0.0012450218200683594,
+    "learned_absolute": 0.0051229000091552734,
+    "learned_anchored": 0.0054929256439208984
+   }
+  },
+  {
+   "tick": 180,
+   "control_index": 180,
+   "magnet_to_beam_base_distance_mm": 291.5869745432417,
+   "distribution_band": "in_distribution_main",
+   "by_horizon": {
+    "1": {
+     "true_displacement_mm": 969.5612315514699,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.0004234581042777258,
+      "directional_cosine": 0.9999999999999054,
+      "error_relative_to_true_displacement": 4.367523066079259e-07
+     },
+     "learned_absolute": {
+      "error_mm": 9.906934031463974,
+      "directional_cosine": 0.999985641710125,
+      "error_relative_to_true_displacement": 0.010217956029049473
+     },
+     "learned_anchored": {
+      "error_mm": 0.0748429353223121,
+      "directional_cosine": 0.9999999990807868,
+      "error_relative_to_true_displacement": 7.719258246593683e-05
+     }
+    },
+    "3": {
+     "true_displacement_mm": 969.3260602549293,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.0006466202012486266,
+      "directional_cosine": 0.9999999999998379,
+      "error_relative_to_true_displacement": 6.670822417366637e-07
+     },
+     "learned_absolute": {
+      "error_mm": 10.013685160726759,
+      "directional_cosine": 0.9999856063740526,
+      "error_relative_to_true_displacement": 0.010330564266572174
+     },
+     "learned_anchored": {
+      "error_mm": 0.2057794312699744,
+      "directional_cosine": 0.9999999952694986,
+      "error_relative_to_true_displacement": 0.0002122912399733224
+     }
+    },
+    "5": {
+     "true_displacement_mm": 969.0905080293754,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.0006661419347375426,
+      "directional_cosine": 0.999999999999862,
+      "error_relative_to_true_displacement": 6.873887724812492e-07
+     },
+     "learned_absolute": {
+      "error_mm": 10.11254370553816,
+      "directional_cosine": 0.9999856000386478,
+      "error_relative_to_true_displacement": 0.010435086941571432
+     },
+     "learned_anchored": {
+      "error_mm": 0.31577735934699924,
+      "directional_cosine": 0.999999993928027,
+      "error_relative_to_true_displacement": 0.0003258491923413074
+     }
+    },
+    "10": {
+     "true_displacement_mm": 968.500297178386,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.0020031100085622015,
+      "directional_cosine": 0.9999999999984229,
+      "error_relative_to_true_displacement": 2.0682595703873624e-06
+     },
+     "learned_absolute": {
+      "error_mm": 10.317244824827547,
+      "directional_cosine": 0.9999857194675328,
+      "error_relative_to_true_displacement": 0.010652805017082236
+     },
+     "learned_anchored": {
+      "error_mm": 0.5471376819724814,
+      "directional_cosine": 0.9999999995925831,
+      "error_relative_to_true_displacement": 0.0005649329004508352
+     }
+    },
+    "15": {
+     "true_displacement_mm": 967.9100287024095,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.004087686018288505,
+      "directional_cosine": 0.9999999999921899,
+      "error_relative_to_true_displacement": 4.2232086630701625e-06
+     },
+     "learned_absolute": {
+      "error_mm": 10.442442040668311,
+      "directional_cosine": 0.9999859677417667,
+      "error_relative_to_true_displacement": 0.01078864949324635
+     },
+     "learned_anchored": {
+      "error_mm": 0.7839838558855994,
+      "directional_cosine": 0.9999999453114299,
+      "error_relative_to_true_displacement": 0.0008099759612333147
+     }
+    },
+    "30": {
+     "true_displacement_mm": 966.6083332890953,
+     "near_zero_displacement": false,
+     "analytical": null,
+     "learned_absolute": {
+      "error_mm": 10.193389630430136,
+      "directional_cosine": 0.9999870501702791,
+      "error_relative_to_true_displacement": 0.01054552219278403
+     },
+     "learned_anchored": {
+      "error_mm": 1.5066518182943747,
+      "directional_cosine": 0.9999989414369629,
+      "error_relative_to_true_displacement": 0.0015586993887872493
+     }
+    }
+   },
+   "inference_time_s": {
+    "plant": 1.16168212890625,
+    "analytical": 0.0011279582977294922,
+    "learned_absolute": 0.005643606185913086,
+    "learned_anchored": 0.0057599544525146484
+   }
+  },
+  {
+   "tick": 205,
+   "control_index": 205,
+   "magnet_to_beam_base_distance_mm": 276.1520688043916,
+   "distribution_band": "in_distribution_main",
+   "by_horizon": {
+    "1": {
+     "true_displacement_mm": 969.5547796320119,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.0021949724465164786,
+      "directional_cosine": 0.9999999999997896,
+      "error_relative_to_true_displacement": 2.263897298664822e-06
+     },
+     "learned_absolute": {
+      "error_mm": 10.637393221271028,
+      "directional_cosine": 0.9999860757818139,
+      "error_relative_to_true_displacement": 0.010971420537278337
+     },
+     "learned_anchored": {
+      "error_mm": 0.12205845389912322,
+      "directional_cosine": 0.9999999922326979,
+      "error_relative_to_true_displacement": 0.00012589124045724338
+     }
+    },
+    "3": {
+     "true_displacement_mm": 969.3510992268547,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.005554759631618556,
+      "directional_cosine": 0.9999999999977104,
+      "error_relative_to_true_displacement": 5.7303897793575314e-06
+     },
+     "learned_absolute": {
+      "error_mm": 10.667603083874166,
+      "directional_cosine": 0.9999859481620802,
+      "error_relative_to_true_displacement": 0.011004890892868999
+     },
+     "learned_anchored": {
+      "error_mm": 0.3985182779449577,
+      "directional_cosine": 0.9999999162584775,
+      "error_relative_to_true_displacement": 0.00041111861147401815
+     }
+    },
+    "5": {
+     "true_displacement_mm": 969.1727230170814,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.016862008073754618,
+      "directional_cosine": 0.9999999999763824,
+      "error_relative_to_true_displacement": 1.739835188640305e-05
+     },
+     "learned_absolute": {
+      "error_mm": 10.681732128565464,
+      "directional_cosine": 0.9999858832119959,
+      "error_relative_to_true_displacement": 0.011021494801579556
+     },
+     "learned_anchored": {
+      "error_mm": 0.626513351185935,
+      "directional_cosine": 0.9999997922276449,
+      "error_relative_to_true_displacement": 0.0006464413786178058
+     }
+    },
+    "10": {
+     "true_displacement_mm": 968.9014961657657,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.007904028309365133,
+      "directional_cosine": 0.9999999999893934,
+      "error_relative_to_true_displacement": 8.157721234453396e-06
+     },
+     "learned_absolute": {
+      "error_mm": 10.878588092750467,
+      "directional_cosine": 0.9999856145964089,
+      "error_relative_to_true_displacement": 0.011227754457806402
+     },
+     "learned_anchored": {
+      "error_mm": 0.9140195866593929,
+      "directional_cosine": 0.9999995868561935,
+      "error_relative_to_true_displacement": 0.0009433565643942578
+     }
+    },
+    "15": {
+     "true_displacement_mm": 968.9372191100872,
+     "near_zero_displacement": false,
+     "analytical": {
+      "error_mm": 0.0040782489529025134,
+      "directional_cosine": 0.9999999999917656,
+      "error_relative_to_true_displacement": 4.208991947536239e-06
+     },
+     "learned_absolute": {
+      "error_mm": 10.839117310754956,
+      "directional_cosine": 0.9999856567593114,
+      "error_relative_to_true_displacement": 0.011186604350599783
+     },
+     "learned_anchored": {
+      "error_mm": 0.8801761902887661,
+      "directional_cosine": 0.9999996094829394,
+      "error_relative_to_true_displacement": 0.0009083934159296276
+     }
+    },
+    "30": {
+     "true_displacement_mm": 968.9236670756703,
+     "near_zero_displacement": false,
+     "analytical": null,
+     "learned_absolute": {
+      "error_mm": 10.881890573708946,
+      "directional_cosine": 0.9999855669468286,
+      "error_relative_to_true_displacement": 0.011230905945926387
+     },
+     "learned_anchored": {
+      "error_mm": 0.8958970598598153,
+      "directional_cosine": 0.9999996041246275,
+      "error_relative_to_true_displacement": 0.0009246312070833627
+     }
+    }
+   },
+   "inference_time_s": {
+    "plant": 1.012455940246582,
+    "analytical": 0.0011458396911621094,
+    "learned_absolute": 0.005702018737792969,
+    "learned_anchored": 0.005544900894165039
+   }
+  }
+ ]
+}

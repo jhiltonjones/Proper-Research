@@ -1,0 +1,67 @@
+{
+  "config": {
+    "mode": "smoke",
+    "budget_steps": 200,
+    "seed": 0,
+    "pretrained": false,
+    "warmup_steps": 300,
+    "horizon": 5,
+    "batch_size": 32
+  },
+  "episodes": [
+    {
+      "n_steps": 60,
+      "total_reward": -115.28200503395122,
+      "terminated": false,
+      "truncated": true,
+      "completed_without_violation": true,
+      "mean_tracking_error_mm": 992.4937089498366,
+      "n_actions_screened_infeasible": 0,
+      "step": 60,
+      "stage": "A_point_reaching"
+    },
+    {
+      "n_steps": 60,
+      "total_reward": -115.21349332696803,
+      "terminated": false,
+      "truncated": true,
+      "completed_without_violation": true,
+      "mean_tracking_error_mm": 996.7046543490505,
+      "n_actions_screened_infeasible": 0,
+      "step": 120,
+      "stage": "A_point_reaching"
+    },
+    {
+      "n_steps": 60,
+      "total_reward": -115.19973584174808,
+      "terminated": false,
+      "truncated": true,
+      "completed_without_violation": true,
+      "mean_tracking_error_mm": 999.7505332554955,
+      "n_actions_screened_infeasible": 0,
+      "step": 180,
+      "stage": "A_point_reaching"
+    },
+    {
+      "n_steps": 60,
+      "total_reward": -115.35945078667606,
+      "terminated": false,
+      "truncated": true,
+      "completed_without_violation": true,
+      "mean_tracking_error_mm": 971.8287397267802,
+      "n_actions_screened_infeasible": 0,
+      "step": 240,
+      "stage": "A_point_reaching"
+    }
+  ],
+  "updates": [],
+  "curriculum_events": [],
+  "final": {
+    "total_steps": 240,
+    "total_episodes": 4,
+    "final_stage": "A_point_reaching",
+    "highest_stage_mastered": -1,
+    "curriculum_stalled": false,
+    "wall_time_s": 24.050970792770386
+  }
+}

@@ -1,0 +1,70 @@
+{
+ "rect13x19p5_insmax70mm": {
+  "run_dir": "close_loop_logs/condition_A_mpc_N15_rect13x19p5_L035mm_2026-11-24_20261123T141140Z",
+  "n_ticks": 301,
+  "insertion_range_mm": [
+   35.065,
+   56.548
+  ],
+  "measured_lateral_Y_range_mm": 16.171000000000046,
+  "measured_hardware_tracking_error_mm": {
+   "final": 0.1410141836838269,
+   "max": 2.080000000000034,
+   "mean": 0.5004107644320088
+  },
+  "sim_vs_measured_error_mm": {
+   "max_norm": 19.099718228324555,
+   "mean_norm": 11.070202030449437,
+   "first_tick": 4.239989661220658,
+   "last_tick": 15.768464774823244,
+   "max_abs_per_axis_xyz": [
+    2.7640158423427597,
+    19.01936853408237,
+    0.028985446908554036
+   ],
+   "argmax_tick": 172,
+   "insertion_mm_at_argmax": 54.675000000000004
+  },
+  "all_solver_success": true,
+  "solver_nit_range": [
+   1,
+   6
+  ],
+  "stop_reason": "path_complete",
+  "final_error_mm_reported": 0.141
+ },
+ "rect10x15_nullq_r700_2026-09-12": {
+  "run_dir": "close_loop_logs/myrun/mpc_delay_aware_nullq_r700_accumC_20260921T094845Z",
+  "n_ticks": 274,
+  "insertion_range_mm": [
+   24.048,
+   39.144
+  ],
+  "measured_lateral_Y_range_mm": 13.04700000000003,
+  "measured_hardware_tracking_error_mm": {
+   "final": 2.119237834694357,
+   "max": 3.419723088204662,
+   "mean": 2.391490000162395
+  },
+  "sim_vs_measured_error_mm": {
+   "max_norm": 159.95977368246415,
+   "mean_norm": 157.4242627847452,
+   "first_tick": 157.37575208845004,
+   "last_tick": 155.93624259177116,
+   "max_abs_per_axis_xyz": [
+    147.80500087122695,
+    62.11496834254571,
+    23.057132538336194
+   ],
+   "argmax_tick": 125,
+   "insertion_mm_at_argmax": 38.245000000000005
+  },
+  "all_solver_success": true,
+  "solver_nit_range": [
+   3,
+   3
+  ],
+  "stop_reason": "path_complete",
+  "final_error_mm_reported": 2.119
+ }
+}

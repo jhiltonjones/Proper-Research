@@ -1,0 +1,23 @@
+{
+ "plan_dir": "plans/rectangle_10x15mm_skipglobal_basecorrected_2026-11-03/time_parameterized_configuration_path",
+ "n_ticks_run": 212,
+ "n_ticks_total": 212,
+ "path_completion_frac": 1.0,
+ "tracking_rmse_mm": 9.076588043914311,
+ "tracking_mean_mm": 6.521911233269841,
+ "tracking_max_mm": 17.655335392307762,
+ "tracking_final_mm": 17.305064765794782,
+ "tracking_p95_mm": 16.545939196609638,
+ "solver_infeasible_count": 0,
+ "solver_infeasible_frac": 0.0,
+ "mpc_solve_time_ms": {
+  "mean": 3.316561006150156,
+  "max": 39.00504112243652,
+  "p95": 5.609023571014403
+ },
+ "command_smoothness_rms": 0.010815771670850077,
+ "min_tcp_workspace_margin_m": -0.3332931131245121,
+ "min_joint_insertion_margin": 0.07502790051376841,
+ "mean_reward": -328.6575974767723,
+ "wall_time_s": 6.117800951004028
+}

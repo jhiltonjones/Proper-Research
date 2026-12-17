@@ -1,0 +1,1027 @@
+{
+ "effective_lengths_audit": {
+  "sweep_1mm_resolution": [
+   {
+    "L_ins_mm": 5.0,
+    "L_model_mm": 10.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 5.0
+   },
+   {
+    "L_ins_mm": 6.0,
+    "L_model_mm": 10.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 6.0
+   },
+   {
+    "L_ins_mm": 7.0,
+    "L_model_mm": 10.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 7.0
+   },
+   {
+    "L_ins_mm": 8.0,
+    "L_model_mm": 10.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 8.0
+   },
+   {
+    "L_ins_mm": 9.0,
+    "L_model_mm": 10.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 9.0
+   },
+   {
+    "L_ins_mm": 10.0,
+    "L_model_mm": 10.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 10.0
+   },
+   {
+    "L_ins_mm": 11.0,
+    "L_model_mm": 11.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 11.0
+   },
+   {
+    "L_ins_mm": 12.0,
+    "L_model_mm": 12.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 12.0
+   },
+   {
+    "L_ins_mm": 13.0,
+    "L_model_mm": 13.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 13.0
+   },
+   {
+    "L_ins_mm": 14.0,
+    "L_model_mm": 14.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 14.0
+   },
+   {
+    "L_ins_mm": 15.0,
+    "L_model_mm": 15.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 15.0
+   },
+   {
+    "L_ins_mm": 16.0,
+    "L_model_mm": 16.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 16.0
+   },
+   {
+    "L_ins_mm": 17.0,
+    "L_model_mm": 17.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 17.0
+   },
+   {
+    "L_ins_mm": 18.0,
+    "L_model_mm": 18.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 18.0
+   },
+   {
+    "L_ins_mm": 19.0,
+    "L_model_mm": 19.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 19.0
+   },
+   {
+    "L_ins_mm": 20.0,
+    "L_model_mm": 20.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 20.0
+   },
+   {
+    "L_ins_mm": 21.0,
+    "L_model_mm": 21.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 21.0
+   },
+   {
+    "L_ins_mm": 22.0,
+    "L_model_mm": 22.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 22.0
+   },
+   {
+    "L_ins_mm": 23.0,
+    "L_model_mm": 23.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 23.0
+   },
+   {
+    "L_ins_mm": 24.0,
+    "L_model_mm": 24.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 24.0
+   },
+   {
+    "L_ins_mm": 25.0,
+    "L_model_mm": 25.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 25.0
+   },
+   {
+    "L_ins_mm": 26.0,
+    "L_model_mm": 26.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 26.0
+   },
+   {
+    "L_ins_mm": 27.0,
+    "L_model_mm": 27.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 27.0
+   },
+   {
+    "L_ins_mm": 28.0,
+    "L_model_mm": 28.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 28.0
+   },
+   {
+    "L_ins_mm": 29.0,
+    "L_model_mm": 29.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 29.0
+   },
+   {
+    "L_ins_mm": 30.0,
+    "L_model_mm": 30.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 30.0
+   },
+   {
+    "L_ins_mm": 31.0,
+    "L_model_mm": 31.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 31.0
+   },
+   {
+    "L_ins_mm": 32.0,
+    "L_model_mm": 32.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 32.0
+   },
+   {
+    "L_ins_mm": 33.0,
+    "L_model_mm": 33.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 33.0
+   },
+   {
+    "L_ins_mm": 34.0,
+    "L_model_mm": 34.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 34.0
+   },
+   {
+    "L_ins_mm": 35.0,
+    "L_model_mm": 35.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 35.0
+   },
+   {
+    "L_ins_mm": 36.0,
+    "L_model_mm": 36.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 36.0
+   },
+   {
+    "L_ins_mm": 37.0,
+    "L_model_mm": 37.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 37.0
+   },
+   {
+    "L_ins_mm": 38.0,
+    "L_model_mm": 38.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 38.0
+   },
+   {
+    "L_ins_mm": 39.0,
+    "L_model_mm": 39.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 39.0
+   },
+   {
+    "L_ins_mm": 40.0,
+    "L_model_mm": 40.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 41.0,
+    "L_model_mm": 41.0,
+    "wire_len_mm": 1.0000000000000009,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 42.0,
+    "L_model_mm": 42.0,
+    "wire_len_mm": 2.0000000000000018,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 43.0,
+    "L_model_mm": 43.0,
+    "wire_len_mm": 2.9999999999999956,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 44.0,
+    "L_model_mm": 44.0,
+    "wire_len_mm": 3.9999999999999964,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 45.0,
+    "L_model_mm": 45.0,
+    "wire_len_mm": 4.999999999999997,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 46.0,
+    "L_model_mm": 46.0,
+    "wire_len_mm": 5.999999999999998,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 47.0,
+    "L_model_mm": 47.0,
+    "wire_len_mm": 6.999999999999999,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 48.0,
+    "L_model_mm": 48.0,
+    "wire_len_mm": 8.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 49.0,
+    "L_model_mm": 49.0,
+    "wire_len_mm": 9.000000000000002,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 50.0,
+    "L_model_mm": 50.0,
+    "wire_len_mm": 10.000000000000002,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 51.0,
+    "L_model_mm": 51.0,
+    "wire_len_mm": 10.999999999999996,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 52.0,
+    "L_model_mm": 52.0,
+    "wire_len_mm": 11.999999999999996,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 53.0,
+    "L_model_mm": 53.0,
+    "wire_len_mm": 12.999999999999998,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 54.0,
+    "L_model_mm": 54.0,
+    "wire_len_mm": 13.999999999999998,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 55.0,
+    "L_model_mm": 55.0,
+    "wire_len_mm": 15.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 56.0,
+    "L_model_mm": 56.0,
+    "wire_len_mm": 16.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 57.0,
+    "L_model_mm": 57.0,
+    "wire_len_mm": 17.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 58.0,
+    "L_model_mm": 58.0,
+    "wire_len_mm": 18.000000000000004,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 59.0,
+    "L_model_mm": 59.0,
+    "wire_len_mm": 18.999999999999996,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 60.0,
+    "L_model_mm": 60.0,
+    "wire_len_mm": 19.999999999999996,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 61.0,
+    "L_model_mm": 61.0,
+    "wire_len_mm": 20.999999999999996,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 62.0,
+    "L_model_mm": 62.0,
+    "wire_len_mm": 22.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 63.0,
+    "L_model_mm": 63.0,
+    "wire_len_mm": 23.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 64.0,
+    "L_model_mm": 64.0,
+    "wire_len_mm": 24.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 65.0,
+    "L_model_mm": 65.0,
+    "wire_len_mm": 25.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 66.0,
+    "L_model_mm": 66.0,
+    "wire_len_mm": 26.000000000000004,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 67.0,
+    "L_model_mm": 67.0,
+    "wire_len_mm": 27.000000000000004,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 68.0,
+    "L_model_mm": 68.0,
+    "wire_len_mm": 28.000000000000004,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 69.0,
+    "L_model_mm": 69.0,
+    "wire_len_mm": 29.000000000000004,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 70.0,
+    "L_model_mm": 70.0,
+    "wire_len_mm": 30.000000000000007,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 71.0,
+    "L_model_mm": 71.0,
+    "wire_len_mm": 30.999999999999993,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 72.0,
+    "L_model_mm": 72.0,
+    "wire_len_mm": 31.999999999999993,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 73.0,
+    "L_model_mm": 73.0,
+    "wire_len_mm": 32.99999999999999,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 74.0,
+    "L_model_mm": 74.0,
+    "wire_len_mm": 33.99999999999999,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 75.0,
+    "L_model_mm": 75.0,
+    "wire_len_mm": 34.99999999999999,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 76.0,
+    "L_model_mm": 76.0,
+    "wire_len_mm": 36.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 77.0,
+    "L_model_mm": 77.0,
+    "wire_len_mm": 37.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 78.0,
+    "L_model_mm": 78.0,
+    "wire_len_mm": 38.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 79.0,
+    "L_model_mm": 79.0,
+    "wire_len_mm": 39.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 80.0,
+    "L_model_mm": 80.0,
+    "wire_len_mm": 40.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 81.0,
+    "L_model_mm": 81.0,
+    "wire_len_mm": 41.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 82.0,
+    "L_model_mm": 82.0,
+    "wire_len_mm": 42.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 83.0,
+    "L_model_mm": 83.0,
+    "wire_len_mm": 43.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 84.0,
+    "L_model_mm": 84.0,
+    "wire_len_mm": 44.00000000000001,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 85.0,
+    "L_model_mm": 85.0,
+    "wire_len_mm": 45.00000000000001,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 86.0,
+    "L_model_mm": 86.0,
+    "wire_len_mm": 45.99999999999999,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 87.0,
+    "L_model_mm": 87.0,
+    "wire_len_mm": 46.99999999999999,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 88.0,
+    "L_model_mm": 88.0,
+    "wire_len_mm": 47.99999999999999,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 89.0,
+    "L_model_mm": 89.0,
+    "wire_len_mm": 48.99999999999999,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 90.0,
+    "L_model_mm": 90.0,
+    "wire_len_mm": 49.99999999999999,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 91.0,
+    "L_model_mm": 91.0,
+    "wire_len_mm": 51.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 92.0,
+    "L_model_mm": 92.0,
+    "wire_len_mm": 52.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 93.0,
+    "L_model_mm": 93.0,
+    "wire_len_mm": 53.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 94.0,
+    "L_model_mm": 94.0,
+    "wire_len_mm": 54.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 95.0,
+    "L_model_mm": 95.0,
+    "wire_len_mm": 55.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 96.0,
+    "L_model_mm": 96.0,
+    "wire_len_mm": 56.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 97.0,
+    "L_model_mm": 97.0,
+    "wire_len_mm": 57.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 98.0,
+    "L_model_mm": 98.0,
+    "wire_len_mm": 58.0,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 99.0,
+    "L_model_mm": 99.0,
+    "wire_len_mm": 59.00000000000001,
+    "tip_len_mm": 40.0
+   },
+   {
+    "L_ins_mm": 100.0,
+    "L_model_mm": 100.0,
+    "wire_len_mm": 60.00000000000001,
+    "tip_len_mm": 40.0
+   }
+  ],
+  "node_spacing_at_band_edges_N10": [
+   {
+    "L_ins_mm": 25.0,
+    "L_model_mm": 25.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 25.0,
+    "node_spacing_mm_at_N10": 2.7777777777777777,
+    "EI_step_position_in_node_units": 0.0,
+    "EI_step_falls_on_a_node_boundary": true
+   },
+   {
+    "L_ins_mm": 30.0,
+    "L_model_mm": 30.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 30.0,
+    "node_spacing_mm_at_N10": 3.333333333333333,
+    "EI_step_position_in_node_units": 0.0,
+    "EI_step_falls_on_a_node_boundary": true
+   },
+   {
+    "L_ins_mm": 35.0,
+    "L_model_mm": 35.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 35.0,
+    "node_spacing_mm_at_N10": 3.8888888888888893,
+    "EI_step_position_in_node_units": 0.0,
+    "EI_step_falls_on_a_node_boundary": true
+   },
+   {
+    "L_ins_mm": 40.0,
+    "L_model_mm": 40.0,
+    "wire_len_mm": 0.0,
+    "tip_len_mm": 40.0,
+    "node_spacing_mm_at_N10": 4.444444444444445,
+    "EI_step_position_in_node_units": 0.0,
+    "EI_step_falls_on_a_node_boundary": true
+   },
+   {
+    "L_ins_mm": 45.0,
+    "L_model_mm": 45.0,
+    "wire_len_mm": 4.999999999999997,
+    "tip_len_mm": 40.0,
+    "node_spacing_mm_at_N10": 5.0,
+    "EI_step_position_in_node_units": 0.9999999999999994,
+    "EI_step_falls_on_a_node_boundary": true
+   },
+   {
+    "L_ins_mm": 50.0,
+    "L_model_mm": 50.0,
+    "wire_len_mm": 10.000000000000002,
+    "tip_len_mm": 40.0,
+    "node_spacing_mm_at_N10": 5.555555555555555,
+    "EI_step_position_in_node_units": 1.8000000000000003,
+    "EI_step_falls_on_a_node_boundary": false
+   },
+   {
+    "L_ins_mm": 55.0,
+    "L_model_mm": 55.0,
+    "wire_len_mm": 15.0,
+    "tip_len_mm": 40.0,
+    "node_spacing_mm_at_N10": 6.111111111111112,
+    "EI_step_position_in_node_units": 2.454545454545454,
+    "EI_step_falls_on_a_node_boundary": false
+   },
+   {
+    "L_ins_mm": 60.0,
+    "L_model_mm": 60.0,
+    "wire_len_mm": 19.999999999999996,
+    "tip_len_mm": 40.0,
+    "node_spacing_mm_at_N10": 6.666666666666666,
+    "EI_step_position_in_node_units": 2.9999999999999996,
+    "EI_step_falls_on_a_node_boundary": true
+   },
+   {
+    "L_ins_mm": 65.0,
+    "L_model_mm": 65.0,
+    "wire_len_mm": 25.0,
+    "tip_len_mm": 40.0,
+    "node_spacing_mm_at_N10": 7.222222222222222,
+    "EI_step_position_in_node_units": 3.4615384615384617,
+    "EI_step_falls_on_a_node_boundary": false
+   },
+   {
+    "L_ins_mm": 70.0,
+    "L_model_mm": 70.0,
+    "wire_len_mm": 30.000000000000007,
+    "tip_len_mm": 40.0,
+    "node_spacing_mm_at_N10": 7.777777777777779,
+    "EI_step_position_in_node_units": 3.8571428571428577,
+    "EI_step_falls_on_a_node_boundary": false
+   },
+   {
+    "L_ins_mm": 75.0,
+    "L_model_mm": 75.0,
+    "wire_len_mm": 34.99999999999999,
+    "tip_len_mm": 40.0,
+    "node_spacing_mm_at_N10": 8.333333333333334,
+    "EI_step_position_in_node_units": 4.199999999999999,
+    "EI_step_falls_on_a_node_boundary": false
+   },
+   {
+    "L_ins_mm": 80.0,
+    "L_model_mm": 80.0,
+    "wire_len_mm": 40.0,
+    "tip_len_mm": 40.0,
+    "node_spacing_mm_at_N10": 8.88888888888889,
+    "EI_step_position_in_node_units": 4.5,
+    "EI_step_falls_on_a_node_boundary": false
+   },
+   {
+    "L_ins_mm": 85.0,
+    "L_model_mm": 85.0,
+    "wire_len_mm": 45.00000000000001,
+    "tip_len_mm": 40.0,
+    "node_spacing_mm_at_N10": 9.444444444444445,
+    "EI_step_position_in_node_units": 4.764705882352942,
+    "EI_step_falls_on_a_node_boundary": false
+   },
+   {
+    "L_ins_mm": 90.0,
+    "L_model_mm": 90.0,
+    "wire_len_mm": 49.99999999999999,
+    "tip_len_mm": 40.0,
+    "node_spacing_mm_at_N10": 10.0,
+    "EI_step_position_in_node_units": 4.999999999999999,
+    "EI_step_falls_on_a_node_boundary": true
+   }
+  ],
+  "wire_segment_onset_mm": 41.0,
+  "L_tip_full_mm": 40.0,
+  "interpretation": "tip_len = min(L_ins, 40mm); wire_len = max(L_ins-40mm, 0). For ALL of Phase 4A/4B's envelope (insertion <= 40mm) wire_len is EXACTLY zero and the entire inserted beam is magnetic-tip material -- the bimaterial EI step was NEVER exercised before. Phase 4C's 25-90mm envelope is the FIRST campaign to exercise insertion > 40mm, where tip_len freezes at exactly 40mm (does not keep growing -- confirms the model does not accidentally grow magnetic material volume merely because insertion increased) and wire_len grows from 0 to 50mm, introducing a step change in bending/torsional stiffness (EI_tip/EI_wire computed separately below) at an arclength that moves relative to the fixed 10-node discretization."
+ },
+ "stiffness_ratio": {
+  "wire_r_m": 0.0002,
+  "wire_E_Pa": 50000000.0,
+  "wire_EI": 6.283185307179588e-08,
+  "wire_GJ": 4.4879895051282774e-08,
+  "tip_r_m": 0.001,
+  "tip_E_Pa": 1000000.0,
+  "tip_EI": 7.853981633974484e-07,
+  "tip_GJ": 5.271128613405694e-07,
+  "EI_tip_over_EI_wire": 12.5,
+  "GJ_tip_over_GJ_wire": 11.744966442953016,
+  "note": "The magnetic tip material is the STIFFER of the two sections here (EI_tip/EI_wire = 12.50x), not softer -- i.e. extending insertion past 40mm makes an increasing fraction of the beam the MORE compliant wire material, which plausibly amplifies lateral bending per unit magnetic torque at long insertion (tested directly in Section 5)."
+ },
+ "hardcoded_limits_check": {
+  "ActuatorLimits.insertion_min_m": -0.05,
+  "ActuatorLimits.insertion_max_m": 0.2,
+  "25_90mm_envelope_within_limits": true,
+  "BeamModelConfig.L_tip_full_m (hardcoded cap, not a limit)": 0.04,
+  "note": "No hardcoded insertion ceiling below 90mm was found in ActuatorLimits (production default max is 200mm) or in effective_lengths (which has no upper L_ins bound -- wire_len grows unboundedly past 40mm). The only insertion-dependent cap in the geometry is L_tip_full=40mm, which caps tip_len (not L_ins itself)."
+ },
+ "basic_solve_sweep_25_90mm": [
+  {
+   "L_ins_mm": 25.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.02499999939736075,
+    1.4867922668416932e-08,
+    4.732528521224973e-06
+   ],
+   "elapsed_s": 0.06781888008117676,
+   "nit": 3,
+   "grad_inf_scaled": NaN
+  },
+  {
+   "L_ins_mm": 30.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.02999999841975065,
+    2.6608367894261946e-08,
+    8.428684604001596e-06
+   ],
+   "elapsed_s": 0.07553935050964355,
+   "nit": 3,
+   "grad_inf_scaled": NaN
+  },
+  {
+   "L_ins_mm": 35.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.03499999636202045,
+    4.403025435463599e-08,
+    1.3879851767073311e-05
+   ],
+   "elapsed_s": 0.07530093193054199,
+   "nit": 3,
+   "grad_inf_scaled": NaN
+  },
+  {
+   "L_ins_mm": 40.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.0399999923256904,
+    6.910107664819177e-08,
+    2.1677275130400466e-05
+   ],
+   "elapsed_s": 0.06936311721801758,
+   "nit": 3,
+   "grad_inf_scaled": NaN
+  },
+  {
+   "L_ins_mm": 45.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.04499999039464697,
+    7.931705475958057e-08,
+    2.4756656161730034e-05
+   ],
+   "elapsed_s": 0.0673530101776123,
+   "nit": 4,
+   "grad_inf_scaled": NaN
+  },
+  {
+   "L_ins_mm": 50.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.049999989965948566,
+    8.274730351656783e-08,
+    2.5683003214703417e-05
+   ],
+   "elapsed_s": 0.07893705368041992,
+   "nit": 6,
+   "grad_inf_scaled": NaN
+  },
+  {
+   "L_ins_mm": 55.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.05499998965291519,
+    8.668334686714869e-08,
+    2.6742755789481637e-05
+   ],
+   "elapsed_s": 0.11875033378601074,
+   "nit": 5,
+   "grad_inf_scaled": NaN
+  },
+  {
+   "L_ins_mm": 60.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.0599999860904572,
+    1.0430759453650408e-07,
+    3.198576036431106e-05
+   ],
+   "elapsed_s": 0.11858725547790527,
+   "nit": 4,
+   "grad_inf_scaled": NaN
+  },
+  {
+   "L_ins_mm": 65.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.06499998688513242,
+    1.054085104961956e-07,
+    3.209673754176269e-05
+   ],
+   "elapsed_s": 0.12732791900634766,
+   "nit": 6,
+   "grad_inf_scaled": NaN
+  },
+  {
+   "L_ins_mm": 70.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.0699999841063017,
+    1.1992738364355348e-07,
+    3.6259770800496794e-05
+   ],
+   "elapsed_s": 0.12233901023864746,
+   "nit": 5,
+   "grad_inf_scaled": NaN
+  },
+  {
+   "L_ins_mm": 75.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.07499997730717245,
+    1.491822102080767e-07,
+    4.4856622745012234e-05
+   ],
+   "elapsed_s": 0.12320685386657715,
+   "nit": 5,
+   "grad_inf_scaled": NaN
+  },
+  {
+   "L_ins_mm": 80.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.07999998153041055,
+    1.4158300955756384e-07,
+    4.2179437013395595e-05
+   ],
+   "elapsed_s": 0.12523412704467773,
+   "nit": 5,
+   "grad_inf_scaled": NaN
+  },
+  {
+   "L_ins_mm": 85.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.08499997953970118,
+    1.5363611879340106e-07,
+    4.5379589022935936e-05
+   ],
+   "elapsed_s": 0.12394332885742188,
+   "nit": 5,
+   "grad_inf_scaled": NaN
+  },
+  {
+   "L_ins_mm": 90.0,
+   "success": true,
+   "tip_xyz_base_m": [
+    -0.0899999724374122,
+    1.8464408336085208e-07,
+    5.421416519215886e-05
+   ],
+   "elapsed_s": 0.12229704856872559,
+   "nit": 5,
+   "grad_inf_scaled": NaN
+  }
+ ],
+ "mesh_convergence_N10_vs_N20": [
+  {
+   "L_ins_mm": 25.0,
+   "config": "nominal_straight",
+   "N10_success": true,
+   "N20_success": true,
+   "N10_tip_xyz_mm": [
+    645.5750006026393,
+    -719.7270148679397,
+    -39.63173252852118
+   ],
+   "N20_tip_xyz_mm": [
+    645.5750006582842,
+    -719.7270158834807,
+    -39.632052273709185
+   ],
+   "tip_disagreement_mm": 0.0003197468055790608,
+   "N10_solve_time_s": 0.06167197227478027,
+   "N20_solve_time_s": 0.1767740249633789,
+   "cost_ratio_N20_over_N10": 2.866359197590762
+  },
+  {
+   "L_ins_mm": 25.0,
+   "config": "bent_offaxis",
+   "N10_success": true,
+   "N20_success": true,
+   "N10_tip_xyz_mm": [
+    645.5750014376969,
+    -719.7326013583395,
+    -39.62230305345319
+   ],
+   "N20_tip_xyz_mm": [
+    645.5750015759652,
+    -719.7329901638583,
+    -39.621976852141046
+   ],
+   "tip_disagreement_mm": 0.0005075204888389391,
+   "N10_solve_time_s": 0.060920000076293945,
+   "N20_solve_time_s": 0.17579317092895508,
+   "cost_ratio_N20_over_N10": 2.8856397030334575
+  },
+  {
+   "L_ins_mm": 55.0,
+   "config": "nominal_straight",
+   "N10_success": true,
+   "N20_success": true,
+   "N10_tip_xyz_mm": [
+    615.5750103470848,
+    -719.7270866834428,
+    -39.653742755789175
+   ],
+   "N20_tip_xyz_mm": [
+    615.5750118335762,
+    -719.7270950444027,
+    -39.656284457788814
+   ],
+   "tip_disagreement_mm": 0.00254171618602177,
+   "N10_solve_time_s": 0.12322092056274414,
+   "N20_solve_time_s": 0.29512977600097656,
+   "cost_ratio_N20_over_N10": 2.3951271801341263
+  },
+  {
+   "L_ins_mm": 55.0,
+   "config": "bent_offaxis",
+   "N10_success": true,
+   "N20_success": true,
+   "N10_tip_xyz_mm": [
+    615.5750286096755,
+    -719.7610991173988,
+    -39.598364170296044
+   ],
+   "N20_tip_xyz_mm": [
+    615.5750331301654,
+    -719.7645595242791,
+    -39.59545614265099
+   ],
+   "tip_disagreement_mm": 0.00452007311845777,
+   "N10_solve_time_s": 0.12168598175048828,
+   "N20_solve_time_s": 0.3242340087890625,
+   "cost_ratio_N20_over_N10": 2.6645140559731026
+  },
+  {
+   "L_ins_mm": 90.0,
+   "config": "nominal_straight",
+   "N10_success": true,
+   "N20_success": true,
+   "N10_tip_xyz_mm": [
+    580.5750275625878,
+    -719.7271846442779,
+    -39.6812141651915
+   ],
+   "N20_tip_xyz_mm": [
+    580.5750287337498,
+    -719.7271941799252,
+    -39.68387572087552
+   ],
+   "tip_disagreement_mm": 0.0026615730234824924,
+   "N10_solve_time_s": 0.12220096588134766,
+   "N20_solve_time_s": 0.30828094482421875,
+   "cost_ratio_N20_over_N10": 2.5227373826451376
+  },
+  {
+   "L_ins_mm": 90.0,
+   "config": "bent_offaxis",
+   "N10_success": true,
+   "N20_success": true,
+   "N10_tip_xyz_mm": [
+    580.5750945346306,
+    -719.8045632086585,
+    -39.56172993259159
+   ],
+   "N20_tip_xyz_mm": [
+    580.5750997557199,
+    -719.8088293532785,
+    -39.55813375635962
+   ],
+   "tip_disagreement_mm": 0.005579650586735879,
+   "N10_solve_time_s": 0.12754106521606445,
+   "N20_solve_time_s": 0.33818483352661133,
+   "cost_ratio_N20_over_N10": 2.6515760469281013
+  }
+ ],
+ "basic_solve_sweep_all_succeeded": true,
+ "max_mesh_tip_disagreement_mm": 0.005579650586735879
+}

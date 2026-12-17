@@ -1,0 +1,91 @@
+{
+ "n_episodes": 370,
+ "n_transitions": 19798,
+ "family_counts": {
+  "mpc_rect_A": 111,
+  "smooth_curve": 93,
+  "insertion_ramp": 37,
+  "orientation_sweep": 74,
+  "random_init_explore": 18,
+  "within_episode_change": 37
+ },
+ "termination_reasons": {
+  "none": 364,
+  "geometric_violation_tcp_workspace": 6
+ },
+ "n_solver_failures_total": 0,
+ "joint_coverage_rad": {
+  "min": [
+   -1.24065266003636,
+   -2.145783024661983,
+   -2.0511953128285483,
+   -1.4419812143860524,
+   1.3181872911996557,
+   -2.5227952059407213
+  ],
+  "max": [
+   -0.5775853175317672,
+   -1.4646460381391748,
+   -1.2689174801917382,
+   -0.8247961100000377,
+   1.94300068502282,
+   -1.6618795944036107
+  ],
+  "range": [
+   0.6630673425045929,
+   0.6811369865228081,
+   0.78227783263681,
+   0.6171851043860147,
+   0.6248133938231644,
+   0.8609156115371106
+  ]
+ },
+ "insertion_coverage_mm": {
+  "min": 13.414129716639055,
+  "max": 39.86632366821286
+ },
+ "magnet_position_coverage_mm": {
+  "min": [
+   -560.4662535088084,
+   -318.4325358693272,
+   -616.4533217555288
+  ],
+  "max": [
+   66.98196523904387,
+   249.03712068944512,
+   186.40027470213013
+  ]
+ },
+ "dipole_direction_coverage": {
+  "mean_pairwise_angle_deg": 9.544597257897868
+ },
+ "tip_excursion_from_episode_start_mm": {
+  "mean": 3.6225879093040847,
+  "max": 31.567933627277807,
+  "p10": 0.5496838683992253,
+  "p90": 7.928279670944903,
+  "frac_near_zero_lt_0p5mm": 0.09202949792908374
+ },
+ "action_excitation": {
+  "joint_action_rms_rad_s": [
+   0.02523221477755563,
+   0.024740966327332442,
+   0.02521852602903512,
+   0.030341309401193218,
+   0.034823779002560055,
+   0.0350342313993398
+  ],
+  "insertion_action_rms_m_s": 0.0011740154896473691,
+  "frac_near_zero_action": 0.0
+ },
+ "mechanical_parameter_coverage": {
+  "stiffness_scale_range": [
+   0.7106689956078227,
+   1.298583251431159
+  ],
+  "magnetic_coupling_scale_range": [
+   0.7110512780958426,
+   1.2948758652887549
+  ]
+ }
+}

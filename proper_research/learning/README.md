@@ -934,6 +934,700 @@ isn't encouraging: more configuration coverage does not help — it leaves
 blind/residual flat and makes direct conditioning measurably worse. The
 study stops here, at the predefined stage 2, per the directive.
 
+## 13. Equilibrium beam-shape learning study (`runs/beam_shape_v1/`, 2026-12-13 directive — Phase 1 of a new physics-informed model-based-RL line)
+
+A new direction: learn `(q1..q6, L[, G]) -> P_beam` (the full
+discretized equilibrium beam shape), not the Jacobian §§10–12 learn.
+Explicitly scoped to Phase 1 only — no RL, MPC, or hardware this phase.
+
+**No new data was generated.** `beam_node_positions_base_m` (10 nodes ×
+3, beam-base frame) turned out to already be a stored column of every
+sample in the existing 26+2-geometry campaign — combining
+`full_campaign` + `config_coverage_v1` gives 2800 zero-duplicate samples
+across 28 geometries with zero new nonlinear solves, confirmed before
+writing any generation proposal (manifest §13.2).
+
+Four architectures compared (fixed, solve-free Tier-A/A2 inputs
+throughout — sub-millisecond inference, 4–5 orders of magnitude faster
+than a live solve): **F1** tip-only, **F2** full-shape (same inputs as
+F1), **F3** geometry-conditioned (reuses the existing full centreline
+encoder), **F4** physics-informed residual on the undeformed straight
+beam (new solve-free nominal-field/wall-clearance features, zero-
+initialized so it starts out exactly at the straight baseline).
+
+Headline, stated with both its encouraging and unflattering parts
+together, not separately: **predicting the full shape instead of just
+the tip does not improve tip accuracy** (F2 ties or slightly loses to
+F1 everywhere). **Geometry conditioning (F3) helps here** — the
+opposite of §§10–12's Jacobian finding — beating the geometry-blind
+model on every confirmatory generalization axis (e.g. 2.9mm vs. 6.4mm
+tip error on held-out configs) and showing real (23–31% relative error,
+0.99 direction-cosine) cross-vessel shape-difference accuracy once a
+metric artifact is corrected (most matched-config pairs have a near-
+zero true difference, which inflates a pooled relative-error median by
+orders of magnitude unless stratified — caught and fixed before
+reporting). But F3 is also the least stable architecture: worst on the
+2 extrapolation geometries (up to 20.9mm, unstable across seeds) and
+shows a real overfitting signature (train/val standardized-MSE gap
+50× larger than the other three). F4 is the most ROBUST — best
+extrapolation stability, best segment-length preservation — but a
+deformation-relative error check shows it captures comparatively little
+of the true geometry-dependent correction beyond its straight-line
+starting point; its good absolute numbers partly reflect that most
+evaluation samples deform only modestly in the first place. No single
+architecture is simultaneously accurate, geometry-aware, and stable —
+stated as the directive asked, not resolved into a single winner.
+Full numbers, the 6 explicit end-of-phase answers, and the cross-vessel
+metric-artifact writeup are in manifest §13.
+
+## 14. Free-space equilibrium forward-model study (`runs/free_space_v1/`, 2026-12-13 directive — Phase 2, no vessel)
+
+Phase 2: learn `(r_src, m_src, L) -> P_beam` directly from magnet
+position/moment and insertion, contact genuinely disabled throughout,
+before any vessel-conditioned or contact-correction work. Established a
+7-dim minimal physical input (not an 11-dim quaternion encoding —
+confirmed both from the solver's own code and empirically that only the
+dipole-moment *direction*, 2 DOF, matters, not the full 3-DOF magnet
+rotation). Pooled 4573 existing robot-reachable no-contact samples with
+1762 newly generated direct magnet-pose samples (a deliberately
+octant/orientation-stratified sampler, piloted before a bounded ~11-
+minute campaign, built because the existing data's magnet-pose coverage
+was an incidental byproduct of robot-joint sampling, not a deliberate
+design).
+
+Same four-architecture family as §13 (M1 tip-only, M2 full-shape, M3
+deformation-residual, M4 strain + differentiable reconstruction), now
+on the minimal physical input and compared against the existing 61-dim
+robot-joint feature set. **A real calibration bug was caught before any
+conclusion was drawn**: M4's output-scale constant was hardcoded at 770×
+its true value, making a working architecture look unusable (24–44mm
+error); recalibrating it from the data's own true segment-strain std
+made M4 the single *best* in-distribution and far-extrapolation
+architecture. M3 is the most ROBUST architecture overall — best or
+near-best in 4 of 5 evaluation groups and never catastrophically bad —
+while M4 swings from best-in-class (in-distribution, far/weak
+deformation) to worst-in-class (close-range, deep-insertion
+extrapolation), a sharp, regime-dependent finding rather than a simple
+win. A separate, bounded physics-derived-feature ablation (nominal
+dipole field/gradient at the undeformed straight-beam nodes, relative
+distance, etc., all zero-solve) roughly halves M2's error in-
+distribution and on far-extrapolation but *worsens* it on close-range
+extrapolation — the straight-beam approximation underlying those
+features breaks down exactly where the deformation is strongest.
+
+The most consequential single finding is from the local-displacement
+(Jacobian-like) check the directive specifically called out as essential
+for future control use: for small individual-joint, insertion, and
+combined actuator perturbations, the **existing analytical Jacobian
+stays near-perfectly directional** (cosine similarity ≥0.996 and small
+absolute error in every case) while the **learned forward model's
+implied local derivative does not** (cosine similarity as low as 0.18,
+absolute error frequently exceeding the true displacement itself).
+Training on absolute-position loss does not make a model's local
+derivative trustworthy — the existing analytical Jacobian, not any
+model trained here, should remain the source of gradient information
+for near-term control work. Full numbers, the attractive/repulsive
+regime split, and all 6 explicit end-of-phase answers are in manifest
+§14.
+
+## 15. Free-space hybrid analytical-MPC + model-based-RL simulation platform (`phase3a_sim/`, `runs/phase3a_v1/`, 2026-12-13 directive — Phase 3A)
+
+Phase 3A: a standalone, versioned simulation package
+(`proper_research/learning/phase3a_sim/`) reusing production
+implementations directly — the REAL `solve_delay_aware()` controller
+(`StagewiseTaskNullspaceDelayAwareMPC`, frozen production config:
+`dt=0.1s`, `N=15`, `gamma=0`, `R=700×R0`, `delay_samples=2`, the real
+deployed `joint_acceleration_limit_rad_s2=0.4` — NOT
+`replay_common.build_mpc_config`'s own 0.5 default), the Phase 2 M3
+checkpoint as the learned predictor, and the real nonlinear
+contact-disabled Cosserat beam solver as ground truth — behind a
+Gym-style `FreeSpaceMPCEnv` (`reset`/`step`/`get_state`/`restore_state`/
+`predict_sequence`/`evaluate_candidate_sequence`, with
+prediction/evaluation guaranteed not to mutate the live accumulator or
+plant cache; verified in `test_env_regression.py`).
+
+**Plan-provenance catch, before any baseline run**: the originally-named
+rectangle plan (`plans/rectangle_10x15mm_skipglobal_2026-09-12`, the one
+cited throughout `CONTROLLER_JUSTIFICATION.md`'s live-hardware evidence)
+is STALE relative to this repository's CURRENT model calibration —
+solving that plan's OWN `reference.state[0]` with the current model
+lands 145mm/−50mm/−23mm away from the plan's own `desired_position_m[0]`,
+even though the plan's own stored planning-time error there is exactly
+0.0mm. The live hardware run tracked that plan to 1.1mm final error, so
+the mismatch is specific to a calibration change made sometime after
+the live run, not a flaw in the plan or the hardware. The
+`rectangle_10x15mm_skipglobal_basecorrected_2026-11-03` plan variant,
+regenerated after that change, was verified consistent with the current
+model to ~0.2mm and used for everything below instead. **Anyone reusing
+plans from before November 2026 against the current model should run
+this same state[0]-vs-desired_position[0] check first.**
+
+**Analytical MPC baseline** (full 212-tick run,
+`runs/phase3a_v1/mpc_baseline_report.json`): 100% path completion, zero
+solver infeasibilities, mean solve time 3.3ms (max 39ms — both far under
+the 100ms budget). Tracking is near-perfect (<0.3mm) for roughly the
+first 90 ticks, matching the live hardware's own ~1mm-scale accuracy,
+but **a previously-undemonstrated posture (nullspace) drift develops
+over the full closed-loop rollout**: joint configuration deviates from
+the reference by >30° by the end, tip RMSE reaches 9.1mm (mean 6.5mm,
+max/final ~17mm), and the TCP workspace margin goes negative. This is
+NOT visible in any of the existing offline evidence, because that
+evidence is built entirely on single-tick counterfactual replay against
+REAL (never-diverging) historical states — this is the first time the
+real controller has been run as a genuine multi-tick rollout away from
+a real anchor. A `gamma=1` (isotropic, M0-equivalent state cost)
+comparison bounds the drift (≈10–15° / ≈10–11mm plateau instead of
+unbounded growth) without eliminating it, confirming this is a real
+property of the `gamma=0` nullspace-cost design under long rollouts, not
+a simulation bug.
+
+**Learned (M3) prediction across horizons** (1/3/5/10/15/30,
+`runs/phase3a_v1/learned_prediction_horizons_report.json`): measurement
+anchoring helps at every horizon tested (100% of trials at H1–H5, 71–86%
+at H10–H30), most dramatically at short horizons (H1 mean error
+4.3mm→0.46mm, ≈10×) and still meaningfully at H30 (4.7mm→3.7mm).
+
+**Candidate-action ranking** (central objective of this phase; 8
+candidates × 7 representative ticks spanning both the well-tracked and
+drifted regimes, `runs/phase3a_v1/candidate_ranking_report.json`): top-1
+agreement with the nonlinear plant's own best candidate was weak for
+ALL three fast evaluators — analytical 14%, learned-absolute 43%,
+learned-anchored 29% — and the previously-trusted analytical predictor
+did worst on this metric. Mean Spearman rank correlation was weak-to-
+moderate for all three (0.21–0.30, no clear winner). Mean cost regret
+from trusting the wrong top choice was small and similar across all
+three (≈2.5×10⁻⁵ m² summed over a 10-step horizon), because candidate
+costs were themselves close together at this horizon/actuator-limit
+combination — so low agreement mostly reflects near-ties here, not
+large practical penalties, in this bounded pilot. The plant is ≈230×
+slower per 10-step evaluation than either fast predictor (280ms vs
+1–2ms).
+
+**Transition pipeline**: a bounded pilot (2 episodes × 40 ticks, the
+production MPC as the acting policy, `ConfigurableReward` with
+progress credited only up to the reference's own monotonic arc-length
+coordinate so it cannot be farmed by index alone) wrote and read back 80
+complete transitions successfully (`runs/phase3a_v1/transition_pilot.jsonl`).
+No reward tuning or policy training was attempted, per the directive.
+
+**The 7 required research-question answers**, in full, are in
+`phase3a_sim/PHASE3A_MANIFEST.md`. Short form: (1) the MPC reproduces
+faithfully in structure and short-horizon accuracy, but a genuine
+nullspace-drift limitation appears under true rollout that the existing
+single-tick-replay evidence could not reveal; (2) M3's useful-lookahead
+accuracy tracks how far the actual trajectory is from the Phase 2
+validated region, degrading from ~0.1–1mm to 5–15mm as that gap grows;
+(3) measurement anchoring helps clearly and consistently; (4)-(5) on
+this bounded pilot, no predictor — including the existing analytical
+one — ranks candidates reliably yet, though the practical cost of that
+is small here; (6) the environment's plumbing is ready, but the MODEL's
+validity (ranking fidelity, rollout-distribution coverage) is not yet,
+so RL value-function training should not start without addressing (4)
+first; (7) the nonlinear plant is the bottleneck (≈230× slower than
+either fast predictor), unaffordable in an RL training loop at scale.
+
+All Phase 1/2 datasets, checkpoints, and production controller settings
+are unmodified; everything in this section is additive, under
+`learning/phase3a_sim/` and `learning/runs/phase3a_v1/`.
+
+## 16. Phase 3A validation and posture-drift root-cause investigation (`runs/phase3b_diag/`, 2026-12-13 directive — Phase 3B)
+
+Phase 3B re-examined §15's two headline findings — the posture drift
+and the TCP-workspace violation — after being explicitly told that a
+`gamma=1` comparison alone cannot rule out a simulation implementation
+error. That caution was justified. Full findings, every ruled-out
+hypothesis, and exact numbers are in
+`runs/phase3b_diag/ROOT_CAUSE_FINDINGS.md` and
+`runs/phase3b_diag/PHASE3B_MANIFEST.md`; summary:
+
+- **A genuine, unexplained forward-model/reference inconsistency**
+  exists in `rectangle_10x15mm_skipglobal_basecorrected_2026-11-03`
+  from roughly tick 92 of 213 onward: solving the nonlinear plant at
+  the reference's OWN `state[i]`, with zero MPC feedback, disagrees
+  with the plan's own `desired_position_m[i]` by up to 10.6mm, even
+  though the plan's own stored validation claims ≤0.046mm throughout.
+  Four specific candidate causes were tested directly and ruled out
+  (contact flag, warm-start sequencing, magnet-moment magnitude,
+  a rotation-vector/quaternion coordinate singularity) — the precise
+  mechanism was not conclusively isolated and is flagged as a specific
+  follow-up (instrument the planning pipeline's own validation call
+  directly), not guessed at.
+- **Posture drift begins at tick 79** (max per-joint deviation first
+  exceeds 1°), gradually and with no solver failure — a few ticks
+  before the forward-model inconsistency's own onset. The evidence
+  supports gamma=0's weak nullspace cost permitting the drift to
+  *start*, but not attributing its full ~17-44° magnitude to gamma
+  alone; the controller's own linearized prediction measurably
+  diverges from the nonlinear plant (up to 3.9mm) in the same region,
+  which is at least a second, compounding, independent contributor.
+- **The TCP-workspace violation's mechanism — no QP-level geometric
+  constraint — is confirmed IDENTICAL between the simulation and the
+  actual live-validated production script** (`run_mpc_delay_aware_
+  nullq_r700.py`, read directly, not via CLI defaults): neither
+  configures `tcp_workspace`/`magnet_exclusion`/`magnet_workspace`.
+  This is not a simulation-only gap. Full instantiated-attribute
+  equivalence (gamma, horizon, all cost weights/scales, all limits,
+  delay model) found **no difference** from production.
+- **A genuine, now-fixed simulation bug was found and corrected**: the
+  Phase 3A environment continued through the −333mm TCP-workspace
+  violation and reported a clean truncation at the final reference
+  index — exactly the kind of error a value function would have
+  silently learned from as "success." `FreeSpaceMPCEnv.step()` now
+  checks geometric constraint compliance independently of solver
+  status and terminates (with an explicit reason) instead.
+- Re-running the identical, unmodified production controller against
+  the corrected environment: the episode now stops at tick 150/212
+  (71%) with `termination_reason=geometric_violation_tcp_workspace`
+  instead of running to completion. The resulting lower tracking-error
+  numbers reflect a shorter, honestly-terminated run, not an
+  improvement — the drift itself was not tuned away.
+- **Computational benchmark**: one full `env.step` (MPC + nonlinear
+  plant) costs ~25ms; collecting 1M transitions directly against the
+  nonlinear plant would take ~6.9 hours single-threaded — a bounded
+  pilot (10k-100k transitions, <1 hour) is not ruled out, but
+  iterative-scale training is impractical without a trustworthy fast
+  surrogate (the open question from §15 Q4/Q6, not resolved here).
+- **Readiness for value-function training: still not yet**, for two
+  concrete reasons: the reference is validated against the current
+  model only for ticks 0-~89 of 213, and the drift mechanism is not
+  yet attributable to a single, well-understood cause. Recommended
+  before any pilot: instrument the planning pipeline's own validation
+  call directly, and re-run the candidate-ranking study restricted to
+  the validated region.
+
+All Phase 1/2/3A datasets, checkpoints, reports, and the production
+controller are unmodified and hash-verified preserved
+(`runs/phase3b_diag/phase3a_v1_sha256_preserved.txt`); the only code
+change is the environment termination fix described above.
+
+## 17. A physically consistent free-space simulation baseline (`runs/phase3c_diag/`, 2026-12-13 directive — Phase 3C)
+
+Phase 3C root-caused §16's two headline findings to their physical
+source and established a validated, working simulation baseline. Full
+detail: `runs/phase3c_diag/ROOT_CAUSE_FINDINGS.md` and
+`PHASE3C_MANIFEST.md`.
+
+**Root cause**: the historical rectangle plan asked for 10mm of lateral
+magnetic bending that the real, calibrated source magnet (500 A·m²,
+order-of-magnitude consistent with the project's documented N52 NdFeB
+hardware magnet) cannot physically produce at the >=240mm standoff its
+own safety-relevant magnet-exclusion constraint requires. Measured
+genuine deflection at that standoff: **6-26 micrometers** — roughly
+1000x too small — confirmed via a magnet disable/reverse/scale test on
+a plant instance that had never been solved before (ruling out a
+caching artifact) and consistent with the planning tool's own `--help`
+text ("the beam has weak lateral authority with the current magnet").
+This is a genuine physical-feasibility gap in the task specification,
+not a calibration drift or a solver-version difference — no differing
+numerical quantity was found between the planning-time model and this
+simulator's model.
+
+A second, independent finding: the simulation's `tcp_workspace_m` field
+is computed from the **magnet** position, not the catheter tip (`env.py`
+line 114) — at the historical worst tick, the true tip's margin was a
+healthy +0.260m while the magnet's was -0.333m. The two production
+controller scripts also genuinely differ: the older
+`run_mpc_delay_aware_nullq_r700.py` wires no geometric QP constraint;
+the later `run_mpc_delay_aware_insertion_anchor.py` wires a real
+TCP-workspace and magnet-exclusion term by default — §16's "no
+production controller enforces a geometric constraint" is correctly
+scoped to the former script only.
+
+**A fresh, simulator-validated reference** was built by keeping a small
+(2x3mm-seeking) joint/insertion trajectory but defining its
+`desired_position_m` directly from this simulator's own nonlinear plant
+solve at each sample — self-consistent by construction (0.0mm
+residual). Re-running the identical, unmodified, frozen production
+controller against it: posture drift drops from 44° to **1.9°**, the
+workspace margin goes from -0.333m (violated) to **+0.191m** (healthy),
+and tracking RMSE is **0.018mm** over a clean 38/38-tick completion —
+only the reference changed. See `phase3c_before_after.png`.
+
+**Readiness**: ready for a bounded RL pilot on this validated reference
+(~0.94s/episode, ~263 episodes / ~4 minutes for 10,000 transitions at
+the unchanged ~24.8ms/step cost). Caveat: this reference's real lateral
+content is only ~1.5 micrometers, so a value function trained on it
+would learn insertion-tracking and redundancy management, not
+meaningful lateral/bending control — constructing a reference that
+exercises genuine (likely sub-millimeter) lateral bending, with the
+magnet's dipole orientation actually optimized for bending torque
+(currently an inert, unused tool option), is flagged as the next open
+item rather than pursued further in this time-boxed phase.
+
+All Phase 1/2/3A/3B datasets, checkpoints, reports, and the production
+controller are unmodified and hash-verified preserved
+(`runs/phase3c_diag/phase3b_diag_sha256_preserved.txt`); no production
+controller code was changed in this phase.
+
+## 18. Hardware-vs-simulator cross-check (`runs/phase3d_diag/`, 2026-12-13 directive — Phase 3D)
+
+Phase 3D tested §17's conclusion directly against real hardware. Full
+detail: `runs/phase3d_diag/PHASE3D_MANIFEST.md`. **This supersedes §17's
+"physically infeasible" framing**: §17 correctly measured what the current
+`NonlinearFreeSpacePlant` predicts; it incorrectly attributed that to the
+physical task being infeasible on the real rig.
+
+**Method**: pulled two genuinely successful (`stop_reason: path_complete`,
+sub-3mm final tracking error) closed-loop hardware rectangle runs from
+`close_loop_logs/`, one of which (`condition_A_mpc_N15_rect13x19p5_
+L035mm_2026-11-24_20261123T141140Z`) post-dates the last known beam-base
+recalibration by 7 weeks. Fed every tick's measured `q1..q6`/`insertion_m`
+through the same `NonlinearFreeSpacePlant.solve()` §16/§17 used, and
+compared the solver's `tip_r_m` against the camera-measured tip
+(`tip_trajectory.csv`'s raw vision reading, confirmed identical to
+`path_follow.jsonl`'s own `tip_raw_mm`).
+
+**Finding**: on that post-recalibration run, the real rig achieved 16.2mm
+of genuine lateral (Y) tracking with 0.14mm final error — strong,
+successful real bending — while the simulator, fed the *exact same*
+measured states, predicted essentially zero deflection (−0.01 to
+−0.02mm) at every tick, growing to a 19.1mm disagreement, 19.0mm of it in
+Y alone, by the end of the run. All solves converged
+(`solver.success=True` throughout); units, frames and the
+`q_meas_rad`/camera-tip extraction were independently verified against
+`path_follow.jsonl` and found correct. This rules out a convergence,
+unit, or frame-extraction bug as the explanation.
+
+**Likely cause, not fixed (constraints/parameters left unchanged per the
+directive)**: this run's own logged `dipole_unit_in_magnet_body` is
+nearly exactly antiparallel (dot = −0.998) to
+`rig_calibration.SOURCE_DIPOLE_BODY_AXIS`. Reversing the simulator's
+dipole sign (same calibrated magnitude) flips its prediction to the
+measured bending *direction* at every tick tested; matching the measured
+*magnitude* additionally needs a ~200–900x moment-scale correction that
+is not tick-invariant, pointing at the model's own stiffness parameter
+too (`effective_youngs_modulus` is explicitly commented as "a
+provisional runnable value" in `magnetic_beam_command_input.py`).
+
+**Implication**: the offline planner and this RL simulator share one
+model (`plant.py`'s own ground-truth class), but that model does not yet
+reproduce the real rig's magnetic bending — not merely a calibration
+nuance, a structural modeling gap with hardware evidence behind it. §17's
+fresh baseline is still internally consistent and a sound engineering
+artifact, but training a value function on it now would teach the
+*simulator's* (wrong) physics, not the real system's. Recommend
+reconciling the dipole-sign convention and the stiffness parameter
+against this hardware evidence before RL training resumes — see
+`PHASE3D_MANIFEST.md` §5 and its open items for what was and wasn't
+pinned down.
+
+No code, constraint, or parameter was changed anywhere in the repo in
+this phase; this was a read-only diagnostic.
+
+## 19. Model reconciliation — root cause located (`runs/phase3e_model_reconciliation/`, 2026-12-14 directive — Phase 3E)
+
+Phase 3E traced §18's hardware-vs-simulator mismatch to its source. Full
+detail: `runs/phase3e_model_reconciliation/PHASE3E_MANIFEST.md`.
+**This retracts §18's dipole-sign and "1000x too weak" findings — they
+were artifacts of a one-line bug, not real physics or calibration
+problems.**
+
+**Root cause**: `proper_research/learning/phase3a_sim/plant.py`'s
+`NonlinearFreeSpacePlant.solve()` computes the correct magnet pose
+(`p7`, via forward kinematics) but then calls
+`self.model.solve(state7, ...)` — passing the raw `[q1..q6, insertion_m]`
+joint state instead of `p7`. Both are length-7, so nothing crashed; the
+solver just converged confidently to the wrong equilibrium (joint angles,
+in radians, read as metres of magnet position), producing near-zero,
+sign-indeterminate "deflection" that looked exactly like a 1000x-too-weak
+magnet. `p7` is still used correctly downstream for frame bookkeeping,
+which is why the bug stayed hidden.
+
+**Confirmation**: with every other value held fixed (same model instance,
+same `rig_calibration.SOURCE_DIPOLE_BODY_AXIS`, no scaling of anything),
+swapping only the solver's argument from `state7` to `p7` closes the
+error from 11.0/18.4mm (mean/max) down to 3.9/6.7mm, in the *correct*
+bending direction, consistently across all four 2026-11-24 hardware runs
+checked — including one held out of every decision this phase made
+(4.0/6.6mm there too). A fifth run, built from a stale pre-recalibration
+plan, correctly stays unchanged (~157mm either way) — its error is the
+already-documented 2026-10-03/04 beam-base recalibration gap, unrelated
+to this bug, and the fix rightly does not touch it. (This cross-run
+figure used 38 evenly-strided ticks per run, not every tick; see §20 for
+a full every-tick replay, which gives the same ~65% figure.) The offline planner's own model
+construction is numerically identical to the RL simulator's (confirmed to
+~1e-10m at a shared state) — they were never the actual source of
+divergence; only `plant.py`'s own separate wrapper called the shared
+model incorrectly. The planner's own `achieved_position_m` self-
+consistency puzzle (flagged unresolved since §17) is also now explained:
+`offline_inverse_configuration`'s solver always called the model through
+a correctly-wired adapter; only `plant.py`'s parallel wrapper had the bug.
+
+**Scope confirmed**: Phase 1/2's own `dataset_generation.py` calls
+`model.solve(p7, ...)` directly and never goes through `plant.py` —
+**Phase 1/2 datasets and checkpoints are unaffected and remain valid**.
+Production MPC's actual Jacobian source (`AnalyticalBeamJacobianProvider`,
+built via `beam_hardware_experiment_v2.py`/`robotics_frame_measurement_validation.py`)
+is an entirely separate pipeline that never calls `plant.py` either —
+**production MPC is unaffected**. The bug is isolated to this session's
+own Phase 3A–3D RL-prep code (`plant.py`, and therefore `env.py`, which
+calls the same buggy wrapper for every ground-truth step and horizon
+rollout) — meaning §16/§17's own closed-loop findings (44° posture drift,
+the 0.018mm-RMSE validated baseline) were built on top of this bug and
+should be treated as unvalidated against real physics, not as confirmed,
+until re-run with the one-line fix below in place.
+
+**Smallest proposed correction (proposed in Phase 3E; APPLIED in Phase 3F, §20 below)**:
+```python
+# plant.py, NonlinearFreeSpacePlant.solve():
+- result = self.model.solve(state7, commit=commit, reuse_cache=reuse_cache)
++ result = self.model.solve(p7, commit=commit, reuse_cache=reuse_cache)
+```
+No calibration constant, moment, or stiffness value was changed anywhere
+in this phase. The separate, ~176° dipole-axis difference between
+`rig_calibration.py` and the live-hardware pipeline's own hardcoded
+constant (flagged in §18) remains observed but is no longer evidence of
+an error: once the bug above is accounted for, `rig_calibration`'s value
+positively reproduces the measured bending direction unmodified. It is
+left as a low-priority, likely-convention (not correctness) open item —
+see the manifest's Part 4.
+
+No production code, controller, constraint, or calibration file was
+changed in this phase; this was a read-only diagnostic, and `plant.py`
+itself was left exactly as found.
+
+## 20. Fix applied, MPC–RL baseline re-established (`runs/phase3f_corrected_baseline/`, 2026-12-14 directive — Phase 3F)
+
+Phase 3F applied §19's fix and repeated every affected experiment. Full
+detail: `runs/phase3f_corrected_baseline/PHASE3F_MANIFEST.md`.
+
+**The fix is live**: `plant.py`'s `NonlinearFreeSpacePlant.solve()` now
+calls `self.model.solve(p7, ...)`. A new permanent test suite
+(`test_plant_fix_regression.py`, 6 tests) and a corrected assertion in
+the existing `test_env_regression.py` (its old assertion had encoded
+the BUGGY plant's 44°-drift/workspace-violation behaviour as "correct";
+both pass now, and the correction is explained in-line, not hidden).
+
+**Headline results**: both the §18/§19 ~10.6mm reference-trajectory
+discrepancy and the 44° closed-loop posture drift **disappear** with
+the fix applied — the corrected simulator reproduces the offline
+planner's own desired/achieved tip positions to ~0.04mm, and the
+original Phase 3A MPC config now completes its reference with only
+~10.2° max posture deviation and a magnet-workspace margin that stays
+positive throughout (previously negative). A full-tick (not strided)
+replay of all four 2026-11-24 hardware runs confirms the ~3.9mm mean
+absolute error (vs. the earlier 38-tick-strided estimate) and finds
+it splits roughly in half between genuine deformation-shape error
+(~2.1mm) and a highly reproducible constant offset
+(≈[-2.9,+1.3,+0.4]mm, nearly identical across all four independent
+runs including the held-out one) — diagnosed, not root-caused or
+corrected, and flagged for a future calibration investigation.
+
+**A genuine reversal on the learned model**: once compared against the
+corrected plant, M3 is NOT more accurate than §14/§15 suggested (its
+raw error is similar or slightly worse), but the **existing analytical
+Jacobian** is now dramatically more accurate than M3 at predicting
+future motion (sub-0.02mm vs. several mm) and at candidate ranking
+(100% top-1 agreement with the plant vs. M3's 0%) — the opposite of how
+Phase 3A's own (bug-affected) numbers framed the comparison. M3's
+candidate choices still incur only small absolute regret
+(~2.4-2.5mm cost-equivalent), consistent with Phase 3A's original
+"good but not optimal" framing.
+
+**RL readiness verdict**: proceed with a bounded, free-space-only RL
+pilot against the corrected simulator, using the analytical Jacobian
+(not M3) as the fast surrogate. Root-cause the Part 7 sim-to-real
+offset before any hardware-facing claim; M3's role should be revisited
+only if a future exploration regime leaves the analytical Jacobian's
+valid local-linearization range, which was not tested here.
+
+No RL training was performed. No hardware was executed. No production
+controller, calibration constant, beam stiffness, or geometric
+constraint was changed. No previous run's artifacts were overwritten.
+Nothing in this phase was committed to git.
+
+## 21. Learned world-model dynamics for free-space RL (`phase4a_world_model/`, `runs/phase4a_world_model_v1/`, 2026-12-14 directive — Phase 4A)
+
+Full detail: `runs/phase4a_world_model_v1/PHASE4A_MANIFEST.md`. A new
+research direction (model-based RL / TD-MPC2-style adaptive dynamics),
+built on the Phase 3F-corrected simulator, free-space/no-contact only.
+Audited the simulator first (`scripts/audit_simulator_dynamics.py`):
+confirmed **no warm-start/history-dependence artifact** and that the
+free-space beam has **no intrinsic history-dependent mechanical
+behaviour** at all (no friction/hysteresis/buckling/inertial dynamics
+are present in this simulator, confirmed not merely unexamined). Built
+a transition-learning environment (`envs/world_model_env.py`) with an
+observable/privileged/task information split, verified
+simulation-only domain randomization (stiffness, magnetic coupling,
+beam-base offset, actuator delay, insertion gain/bias, measurement
+noise — all independently verified to produce a genuine, reversible
+physical change before use), and generated a 370-episode / 19,798-
+transition dataset with zero solver failures.
+
+Trained Models B (pure learned), C (physics-informed residual), and D
+(adaptive residual with a GRU history/context encoder) against Model A
+(a fresh, schedule-independent local analytical Jacobian baseline) and
+two simple non-neural baselines. **Headline finding, reported
+honestly**: the existing analytical Jacobian baseline beats every
+learned model at every tested prediction horizon (0.1-3.0s) and in the
+primary hidden-mechanical-change adaptation experiment, none of the
+learned models (B/C/D) demonstrate a change-locked adaptation signal
+distinguishable from a no-change control — the physics-residual models
+(C, D) in particular suffer from a large open-loop error-compounding
+problem that swamps whatever adaptation benefit their architecture
+provides. A simple non-neural recursive gain/bias estimator
+outperforms every neural model on the adaptation task. Diagnosed cause:
+all learned models were trained on one-step targets only, then
+evaluated under open-loop multi-step/long-episode rollout — a known
+mismatch Section 13 of the directive anticipated but this phase did
+not have time to close. World-model interface stubs for a future
+TD-MPC2 integration (`models/world_model_interfaces.py`) are defined
+but intentionally unimplemented/untrained. Recommended next step:
+add multi-step/open-loop recursive-rollout training losses to Models C
+and D and re-run the same evaluation, before any architecture or scale
+change.
+
+No RL (policy/value) training was performed. No hardware was executed.
+No production controller, calibration constant, beam stiffness, or
+geometric constraint was changed. Reference trajectory (B) was
+deliberately never used, reserved for a future held-out-generalization
+test. No previous run's artifacts were overwritten. Nothing in this
+phase was committed to git.
+
+## 22. Extended insertion-range predictive dynamics + adaptive memory (`phase4c_extended_dynamics/`, `runs/phase4c_extended_dynamics_v1/`, 2026-12-14/15 directive — Phase 4C)
+
+Full detail: `runs/phase4c_extended_dynamics_v1/PHASE4C_MANIFEST.md`.
+Extends Phase 4A/4B's free-space dynamics-learning work (both still
+13-40mm insertion) to a **simulation-only 25-90mm research envelope** —
+never a production insertion-range constant. Repaired a held-out
+reference-cache bug in Phase 3A's analytical predictor (content-hash +
+calibration-provenance verified, so a stale cache is rejected rather than
+silently reused) and a reversed rectangle-A/B sample-count claim in Phase
+4B's own JSON. Validated the extended envelope (solver convergence, mesh
+insensitivity) and characterized mechanical sensitivity across it before
+generating any data: the magnetic tip caps at 40mm, so insertion beyond
+that exposes a far softer non-magnetic wire segment Phase 4A/4B never
+exercised, and both bending sensitivity and nonlinearity increase there.
+
+Generated a 1024-episode/~104k-transition dataset (25-90mm) plus a
+separate 180-episode matched-conditions set (9 mechanical-perturbation
+conditions, A-H, verified genuinely different, not noise). Ran a
+controlled data-coverage experiment: datasets S (narrow range, ~12.3k),
+W (full range, matched volume to S), L (full range, ~73.4k, the full
+train split). **Headline, honestly qualified finding**: broadening range
+coverage at fixed volume (S->W) measurably trades short-insertion
+accuracy for long-insertion accuracy; increasing volume at fixed coverage
+(W->L) substantially helps the fully-learned and physics-residual models
+(B/C) but not the GRU-context adaptive model (D). On the full dataset,
+model_B and model_C both beat the analytical baseline by mean error, but
+**the win narrows sharply and partly reverses under RMSE/the more honest
+per-tick evaluation protocol** (Section 13/14) — model_B clears every
+predefined success criterion, model_C does not (short-insertion tail
+risk). A follow-up adaptive-memory investigation found Model D's existing
+sliding-window GRU context is **ablation-confirmed net harmful** (it
+loses to having no context at all), while a new, from-scratch persistent-
+recurrent-context variant (DP) is ablation-confirmed net helpful but was
+only evaluated under a smaller, disclosed-as-unmatched training budget —
+~~a promising direction, not a finished fix~~ **corrected by Phase 4D
+(§23): once properly trained on the matched budget, this characterization
+did not hold up.** Every learned model is 60-9000x cheaper per control
+tick than a full physics solve.
+
+No RL training was performed. No hardware was executed. No production
+controller, calibration constant, beam stiffness, insertion-range
+constant, or geometric constraint was changed. No previous run's
+artifacts were overwritten. Nothing in this phase was committed to git.
+
+## 23. Persistent adaptive world-model development and final model selection (`phase4d_persistent_dynamics/`, `runs/phase4d_persistent_dynamics_v1/`, Phase 4D)
+
+Full detail: `runs/phase4d_persistent_dynamics_v1/PHASE4D_MANIFEST.md`.
+Built Model BP (a new, fully-learned persistent-context model, §22's
+memoryless model_B plus a GRU-based mechanical context) and retrained
+Model DP (§22's prototype) from scratch on the full, matched
+73.4k-transition dataset, after finding and fixing two real bugs in the
+training pipeline: context was grounded only once per training window
+instead of every tick, and (more consequential) a per-transition
+optimizer step was killing the network's hidden layers within 1-2 epochs,
+collapsing both models to a constant output regardless of input —
+confirmed by direct inspection, not assumed. With both bugs fixed and
+training matched to §22's own curriculum/batching convention:
+
+**Headline, honestly negative finding: neither BP nor DP beats the
+existing memoryless model_B baseline on the primary 15-step RMSE
+criterion, at any horizon or insertion band tested** — this directly
+corrects §22's framing of the persistent-context approach as "a
+promising direction." Diagnostic probes and an ablation study
+independently found the learned context carries real information about
+actuator/trajectory identity but **no decodable information about the
+hidden mechanical condition** it was meant to track (all four probes,
+R² ≤ 0). A follow-up mechanical-adaptation experiment (9 conditions,
+including constructed and natural within-episode changes) confirmed the
+same conclusion from a different angle: **none of BP, DP, or a simple
+recursive online gain/bias estimator show a genuine, condition-specific
+adaptive response** to an introduced mechanical change — their accuracy
+edge over a non-adaptive analytical baseline is identical whether or not
+a real change occurred. A TD-MPC2-readiness candidate-ranking check (no
+policy trained) found BP to be the least reliable of four models at
+ranking 8 candidate action sequences against the genuine nonlinear
+simulator, while the physics-anchored models (the analytical baseline,
+and DP) ranked far more reliably — computation itself is not a limiting
+factor for any model (sub-millisecond per step, <1.5ms for a 30-step
+batched rollout). **Recommendation for the next phase: carry model_B
+forward as the primary world model; do not use BP for any role; the
+persistent-context mechanism as built here does not yet earn its keep.**
+
+No RL/TD-MPC2 policy was trained — this bounded phase stops here, per
+its own closing instruction. No hardware was executed. No production
+controller, calibration constant, or shared constant was changed. No
+previous run's artifacts were overwritten. Nothing in this phase was
+committed to git.
+
+## 24. Initial TD-MPC2-based RL, bounded pilot (`phase5a_tdmpc2/`, `runs/phase5a_tdmpc2_v1/`, Phase 5A)
+
+Full detail: `runs/phase5a_tdmpc2_v1/PHASE5A_MANIFEST.md`. First phase
+to actually train an RL agent, after first correcting five real Phase 4D
+reporting errors (episode counts, a mislabeled lateral-RMSE metric that
+was really mean 3D error, a false "BP is the strongest predictor" claim,
+and a reconciliation of distinct "analytical baseline" meanings) and the
+candidate-ranking experiment itself — confirmed Phase 4D's own suspicion
+that scoring candidates by raw displacement-from-start made "zero"
+trivially win 100% of episodes; a corrected genuine-tracking objective
+**reverses** §23's "physics anchoring drives good ranking" conclusion in
+the informative (high-motion) subset.
+
+Built a schedule-independent Gymnasium environment, a bounded/
+non-exploitable reward, and a TD-MPC2 world model (encoder, delay-aware
+latent dynamics, two-hot reward/Q regression, EMA target critic, policy
+prior, plus a disclosed physical-decoder extension) — with a stricter
+physical/task separation than the official multi-task design, a bug
+caught and fixed before any training code used it. Implemented the full
+training objective, a 4-stage curriculum (nominal-short →
+nominal-full → episode-randomized → within-episode-shift, reusing §23's
+own "mechanical adaptation" scenario for the hardest stage), and an
+MPPI-style latent-space planner with an independent (model-free) Euler-
+extrapolation feasibility check.
+
+**Ran a real, if reduced, bounded training pilot** (4,012 of a planned
+10,000 steps — cut short by a genuine output-buffering bug that cost 46
+minutes of invisible progress before being diagnosed and fixed) and an
+honest 6-controller comparison. **Headline, mixed-honest finding: the
+full TD-MPC2 system's tracking accuracy (3.95mm mean error) beats every
+baseline by more than 2×, including a hand-designed analytical MPC and a
+learned Model-B predictive controller — but, like a bare policy-prior
+baseline, it never completes a full episode without a geometric
+violation, while the baselines that do complete reliably all track far
+worse.** Reward and completion rate both measurably *degraded*, not
+improved, once the curriculum advanced past its short initial stage —
+reported as-is, not re-run until it looked better. A second real bug
+(the Model-B baseline initially collapsed to always choosing the
+near-zero action because its checkpoint's input normalization was
+missing) was caught by noticing suspiciously identical numbers, fixed,
+and guarded with a new regression test before any comparison was
+reported. End-to-end control-loop latency occasionally exceeds the
+100ms control period at the tail (p99=118ms) — driven almost entirely by
+the existing simulator's own physics solve, not the learned model or
+planner, both of which comfortably fit the budget alone. The
+insertion-band evaluation could not be meaningfully exercised: this
+reference plan's own task never calls for insertion past ~40mm, so all
+six controllers' samples landed in the shallowest band — confirmed by a
+direct probe, disclosed as a scoping gap rather than reported as if
+coverage existed.
+
+No vessel/catheter contact, no hardware, no production controller or
+calibration constant touched, no commit to git. 31 regression tests
+across the environment, training objective, curriculum, planner, and
+baselines, all passing.
+
 ## Unsupported regions / deployment gaps (§1–9, superseded task)
 
 - **Accuracy is not yet production-grade.** Early stopping + a quick

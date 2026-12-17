@@ -1,0 +1,26 @@
+{
+ "timings_s": {
+  "analytical_jacobian_COLD_fresh_plant_no_warm_start": 1.6144283667003037,
+  "analytical_jacobian_WARM_started_from_previous_real_tick": 0.07698745333997067,
+  "analytical_jacobian_fresh_linearize_SAME_STATE_REPEATED_warm_start_artifact": 0.0016687783400993793,
+  "feature_construction_normalize": 1.1733203427866102e-06,
+  "analytical_jacobian_cached_predict_call": 1.7941597616299987e-06,
+  "model_B_neural_inference_full_forward": 1.489832007791847e-05,
+  "model_C_neural_inference_full_forward": 1.5662499936297537e-05,
+  "model_D_context_update_gru_only": 4.371916002128273e-05,
+  "model_D_neural_inference_full_forward": 7.535418029874563e-05,
+  "single_step_prediction_modelD_feature+context+nn": 8.157084957929328e-05,
+  "recursive_15step_prediction_modelD_end_to_end": 0.0013512583012925462,
+  "batched_candidate_rollout_8cand_x15step_modelD": 0.001625437499023974,
+  "complete_end_to_end_REALISTIC_warm_jacobian_PLUS_15step_nn_SUM": 0.07833871164126321
+ },
+ "notes": {
+  "jacobian_timing_regimes": "Phase 4A's manifest reported ~0.27s per fresh analytical Jacobian call. This benchmark found that number depends heavily on warm-start regime: a COLD solve (fresh plant, no prior solution) measured here at 1614ms; a REALISTIC warm start from the immediately preceding REAL tick (the regime an actual deployed controller would see) measured 77.0ms -- the same order of magnitude as Phase 4A's figure, plausibly explaining it. Calling linearize() repeatedly on the IDENTICAL state (as an early, invalid version of this benchmark did) instead warm-starts from an already-converged solution and reads orders of magnitude faster -- this is a measurement artifact, not a real capability, and is reported separately above labeled accordingly so it is never mistaken for a deployable number.",
+  "cacheable": [
+   "The analytical Jacobian linearization (tens of ms when realistically warm-started, confirmed here) is the dominant cost by far and does NOT need to be recomputed every control tick: it only needs re-linearizing when the operating point (joint config/insertion) moves enough to invalidate the local linear approximation, or on a fixed schedule -- exactly the 'precomputed analytical Jacobian schedule' the directive asks about.",
+   "Model D's context update (GRU over a fixed 5-entry window) and neural inference are both sub-millisecond and dominated by Python/tensor-construction overhead, not by any inherent model cost."
+  ],
+  "model_D_with_precomputed_jacobian_schedule": "Yes -- Model D's forward() only ever consumes `nominal_delta` as a plain input tensor; it has no dependency on how that nominal term was produced. Substituting a precomputed/scheduled analytical Jacobian for the fresh per-tick linearization (used only for feature/nominal-term construction, never inside the NN) removes the ~0.27s cost entirely with no change to the trained weights or architecture.",
+  "real_time_caveat": "The NN forward pass alone (<1ms) is NOT sufficient evidence of real-time compatibility by itself: the complete pipeline -- feature construction, history/context bookkeeping, and (if not cached/scheduled) the analytical Jacobian -- must be counted. With a precomputed Jacobian schedule, the complete single-step pipeline is sub-millisecond; WITHOUT it, a fresh per-tick linearization alone (~0.27s) would exceed the 100ms control period by itself."
+ }
+}

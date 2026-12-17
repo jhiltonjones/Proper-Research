@@ -1,0 +1,105 @@
+{
+ "n_samples": 213,
+ "note": "'stored planned' = the plan's own L1-solve achieved_position_m (what the offline planner itself computed). 'fresh nonlinear' = re-solving the SAME plant used by this simulation at the plan's own reference.state[i]. Both are compared against the plan's own desired_position_m[i] (the rectangle target).",
+ "fresh_nonlinear_vs_desired_mm": {
+  "max_norm": 10.57751815230202,
+  "argmax": 212,
+  "first_tick_over_0.5mm": 92,
+  "max_abs_per_axis": [
+   2.7260760996919986,
+   10.229959903713336,
+   0.11914585190041238
+  ]
+ },
+ "stored_planned_vs_desired_mm": {
+  "max_norm": 0.04596649505790606,
+  "max_abs_per_axis": [
+   0.0452491276393685,
+   0.020327418138843534,
+   0.008702534582814836
+  ],
+  "comment": "tiny throughout (<0.05mm) -- this IS the plan's own validated quantity; position-only."
+ },
+ "fresh_nonlinear_vs_stored_planned_mm": {
+  "max_norm": 10.586795219745987,
+  "argmax": 211,
+  "first_tick_over_0.5mm": 92,
+  "comment": "the SAME joint/insertion state solved by two independent code paths (offline planner's own L1 solve vs this simulator's plant.solve) disagrees once this grows -- NOT a planner-vs-sim calibration difference (same current model/calibration used by both; see production_vs_sim_equivalence.md), but a SENSITIVITY difference, explained below via tangent error."
+ },
+ "tangent_error_deg": {
+  "max": 156.36047885522356,
+  "first_tick_over_30deg": 92,
+  "first_tick_over_80deg": 98,
+  "n_samples_over_80deg": 100,
+  "n_total": 213,
+  "representative_ticks": {
+   "0": {
+    "tangent_error_deg": 0.8859804847682466,
+    "position_error_mm_stored": 0.0,
+    "insertion_mm": 25.0,
+    "fresh_vs_desired_mm": 0.23883897838116994
+   },
+   "60": {
+    "tangent_error_deg": 0.6158296229167175,
+    "position_error_mm_stored": 0.044442005035310046,
+    "insertion_mm": 34.333615625576115,
+    "fresh_vs_desired_mm": 0.2513788385950141
+   },
+   "79": {
+    "tangent_error_deg": 0.5566555818302779,
+    "position_error_mm_stored": 0.04443003638979317,
+    "insertion_mm": 37.31527509150432,
+    "fresh_vs_desired_mm": 0.2557212184438446
+   },
+   "92": {
+    "tangent_error_deg": 30.286954564667578,
+    "position_error_mm_stored": 0.04048234200122868,
+    "insertion_mm": 39.3555000885102,
+    "fresh_vs_desired_mm": 0.5044676804348596
+   },
+   "120": {
+    "tangent_error_deg": 73.45558173314474,
+    "position_error_mm_stored": 0.011717765396291713,
+    "insertion_mm": 41.09503667675978,
+    "fresh_vs_desired_mm": 8.415545386929947
+   },
+   "150": {
+    "tangent_error_deg": 154.70944451963197,
+    "position_error_mm_stored": 0.042203174375467646,
+    "insertion_mm": 37.29452067859731,
+    "fresh_vs_desired_mm": 10.401205604500243
+   },
+   "188": {
+    "tangent_error_deg": 148.366940262205,
+    "position_error_mm_stored": 0.041563627196951586,
+    "insertion_mm": 31.33120085738398,
+    "fresh_vs_desired_mm": 10.48621982787014
+   },
+   "212": {
+    "tangent_error_deg": 142.9258143019752,
+    "position_error_mm_stored": 0.0416818899995563,
+    "insertion_mm": 27.724630509034633,
+    "fresh_vs_desired_mm": 10.57751815230202
+   }
+  }
+ },
+ "beam_remains_approximately_straight": {
+  "comment": "straight-vs-desired error measures how far the UNDEFORMED (zero-bending) tip would be from the rectangle target; if fresh-nonlinear tracks desired but straight does not, the beam IS bending correctly. If fresh-nonlinear error grows while tangent error also grows past 90 deg, the magnetic bending is occurring in the WRONG direction, not absent.",
+  "straight_vs_desired_max_norm_mm": 10.571150816947362,
+  "straight_vs_desired_min_norm_mm": 0.23387907503474792
+ },
+ "root_cause_from_planning_pipeline": "plan_shape_path.py's own --tangent-tolerance-deg CLI argument defaults to 179.9 deg (near-total disablement of beam-tangent/orientation validation); this plan was built without overriding it. The plan's OWN stored tangent_error_rad array (not recomputed here, read directly from time_parameterized_configuration_path.npz) confirms 100/213 samples exceed even an ordinarily-loose 80 deg tolerance, reaching 156 deg, while position_error_m stays <0.05mm throughout (because 1mm position tolerance WAS enforced). The first tick with tangent_error>30deg is tick 92 -- matching Phase 3B's independently-found forward-model-inconsistency onset tick almost exactly. This is the mechanism: the planner found configurations that hit the right tip XYZ by whatever numerical path its L1 solver took, without the beam actually bending in the intended direction, making that configuration's equilibrium position sensitive to exactly which code path re-solves it.",
+ "closed_loop_y_tracking_failure": {
+  "comment": "the rectangle requires a ~10mm lateral (Y) excursion; the Phase 3B closed-loop beam tip Y stays essentially flat at the baseline the entire run -- it does not execute the commanded lateral motion at all, despite X tracking reasonably and the plan itself calling for a clean step in Y.",
+  "desired_y_range_mm": 9.999999999990017,
+  "closed_loop_achieved_y_range_mm": 0.04388998331761318,
+  "desired_y_mm_start_end": [
+   -719.5138483741156,
+   -709.5138483741256
+  ],
+  "closed_loop_y_mm_start_end": [
+   -719.7300938306166,
+   -719.7366547411824
+  ]
+ }
+}

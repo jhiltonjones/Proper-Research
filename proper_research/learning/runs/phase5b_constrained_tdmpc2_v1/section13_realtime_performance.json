@@ -1,0 +1,52 @@
+{
+  "n_decisions": 1000,
+  "horizon": 4,
+  "neural_inference": {
+    "n": 1000,
+    "median_ms": 4.927749512717128,
+    "p95_ms": 5.297048221109435,
+    "p99_ms": 5.515967177925631,
+    "max_ms": 30.5693750269711,
+    "mean_ms": 4.972276491636876,
+    "miss_count_70ms": 0,
+    "miss_fraction_70ms": 0.0,
+    "miss_count_100ms": 0,
+    "miss_fraction_100ms": 0.0
+  },
+  "full_constrained_planner": {
+    "n": 1000,
+    "median_ms": 98.49510400090367,
+    "p95_ms": 101.11190796887968,
+    "p99_ms": 103.47993383242283,
+    "max_ms": 171.37412499869242,
+    "mean_ms": 98.81307781423675,
+    "miss_count_70ms": 1000,
+    "miss_fraction_70ms": 1.0,
+    "miss_count_100ms": 158,
+    "miss_fraction_100ms": 0.158
+  },
+  "nonlinear_env_propagation": {
+    "n": 1000,
+    "median_ms": 28.68879196466878,
+    "p95_ms": 34.946710072108544,
+    "p99_ms": 35.1466873078607,
+    "max_ms": 35.44720797799528,
+    "mean_ms": 26.31622841983335,
+    "miss_count_70ms": 0,
+    "miss_fraction_70ms": 0.0,
+    "miss_count_100ms": 0,
+    "miss_fraction_100ms": 0.0
+  },
+  "combined_loop": {
+    "n": 1000,
+    "median_ms": 127.06627050647512,
+    "p95_ms": 135.20572259731125,
+    "p99_ms": 136.6907449765131,
+    "max_ms": 191.08133303234354,
+    "mean_ms": 125.1293062340701,
+    "miss_count_70ms": 1000,
+    "miss_fraction_70ms": 1.0,
+    "miss_count_100ms": 916,
+    "miss_fraction_100ms": 0.916
+  }
+}

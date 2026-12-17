@@ -1,0 +1,15 @@
+{
+ "plan_dir": "proper_research/learning/runs/phase3c_diag/fresh_reference_simconsistent",
+ "n_reference_samples": 39,
+ "completed_ticks": 38,
+ "completion_fraction": 0.9743589743589743,
+ "termination_reason": "none",
+ "tracking_rmse_mm": 0.01779813515086144,
+ "tracking_mean_mm": 0.013692244773894677,
+ "tracking_max_mm": 0.042744153418568374,
+ "tracking_final_mm": 0.027502706561132035,
+ "max_joint_posture_dev_deg": 1.8574925347696913,
+ "min_tcp_margin_m": 0.19056733202433634,
+ "min_joint_insertion_margin": 0.07502499844506554,
+ "all_solver_success": true
+}

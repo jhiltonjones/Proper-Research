@@ -1,0 +1,1414 @@
+{
+  "n_steps_per_episode": 50,
+  "start_indices": [
+    0,
+    18,
+    36,
+    54,
+    72,
+    90,
+    108,
+    126,
+    144,
+    162
+  ],
+  "results": {
+    "zero": {
+      "name": "zero",
+      "episodes": [
+        {
+          "start_index": 0,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.30000000000000004,
+          "mean_tracking_error_mm": 4.120989123941043,
+          "final_segment_mean_tracking_error_mm": 7.259862308896648,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.120989123941043,
+          "latency_s": {
+            "median": 3.750319592654705e-07,
+            "mean": 3.942009061574936e-07
+          }
+        },
+        {
+          "start_index": 18,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.31097031615579035,
+          "mean_tracking_error_mm": 4.2032490379768515,
+          "final_segment_mean_tracking_error_mm": 7.341950271554846,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.2032490379768515,
+          "latency_s": {
+            "median": 3.750319592654705e-07,
+            "mean": 5.399808287620544e-07
+          }
+        },
+        {
+          "start_index": 36,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3222692360307685,
+          "mean_tracking_error_mm": 4.203204737253942,
+          "final_segment_mean_tracking_error_mm": 7.341818959669853,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.203204737253942,
+          "latency_s": {
+            "median": 3.750319592654705e-07,
+            "mean": 3.9078062400221827e-07
+          }
+        },
+        {
+          "start_index": 54,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3335681559462324,
+          "mean_tracking_error_mm": 4.145184784653963,
+          "final_segment_mean_tracking_error_mm": 7.052182302578148,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.145184784653963,
+          "latency_s": {
+            "median": 4.1601015254855156e-07,
+            "mean": 5.692231934517622e-07
+          }
+        },
+        {
+          "start_index": 72,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3448670769402299,
+          "mean_tracking_error_mm": 4.505473582017831,
+          "final_segment_mean_tracking_error_mm": 8.554540008133369,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 4.505473582017831,
+          "latency_s": {
+            "median": 3.750319592654705e-07,
+            "mean": 5.25828218087554e-07
+          }
+        },
+        {
+          "start_index": 90,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3561662060774251,
+          "mean_tracking_error_mm": 6.404785869933521,
+          "final_segment_mean_tracking_error_mm": 9.979850946987044,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 6.404785869933521,
+          "latency_s": {
+            "median": 3.750319592654705e-07,
+            "mean": 4.791631363332271e-07
+          }
+        },
+        {
+          "start_index": 108,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3614234077581475,
+          "mean_tracking_error_mm": 5.311294119350967,
+          "final_segment_mean_tracking_error_mm": 7.61560700725875,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 5.311294119350967,
+          "latency_s": {
+            "median": 3.750319592654705e-07,
+            "mean": 5.550193600356579e-07
+          }
+        },
+        {
+          "start_index": 126,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3642449799855091,
+          "mean_tracking_error_mm": 4.50204455769439,
+          "final_segment_mean_tracking_error_mm": 7.8425994504828065,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.50204455769439,
+          "latency_s": {
+            "median": 3.7497375160455704e-07,
+            "mean": 4.366354551166296e-07
+          }
+        },
+        {
+          "start_index": 144,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.35294438967168384,
+          "mean_tracking_error_mm": 4.488458158156234,
+          "final_segment_mean_tracking_error_mm": 7.878020059090228,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.488458158156234,
+          "latency_s": {
+            "median": 4.169996827840805e-07,
+            "mean": 5.983002483844757e-07
+          }
+        },
+        {
+          "start_index": 162,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3416454686341033,
+          "mean_tracking_error_mm": 4.534786960960308,
+          "final_segment_mean_tracking_error_mm": 7.93977793262321,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.534786960960308,
+          "latency_s": {
+            "median": 3.750319592654705e-07,
+            "mean": 3.966246731579304e-07
+          }
+        }
+      ]
+    },
+    "random": {
+      "name": "random",
+      "episodes": [
+        {
+          "start_index": 0,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.30038655805983583,
+          "mean_tracking_error_mm": 4.320804154061538,
+          "final_segment_mean_tracking_error_mm": 7.894532128087059,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.320804154061538,
+          "latency_s": {
+            "median": 2.412448520772159e-05,
+            "mean": 2.730157691985369e-05
+          }
+        },
+        {
+          "start_index": 18,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.308582597993582,
+          "mean_tracking_error_mm": 6.212034717267025,
+          "final_segment_mean_tracking_error_mm": 9.823953839624346,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 6.212034717267025,
+          "latency_s": {
+            "median": 2.356251934543252e-05,
+            "mean": 2.7742425445467233e-05
+          }
+        },
+        {
+          "start_index": 36,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.32590077761480485,
+          "mean_tracking_error_mm": 4.151440093056188,
+          "final_segment_mean_tracking_error_mm": 6.966334215053777,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.151440093056188,
+          "latency_s": {
+            "median": 2.147900522686541e-05,
+            "mean": 2.36740754917264e-05
+          }
+        },
+        {
+          "start_index": 54,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.33645807779710657,
+          "mean_tracking_error_mm": 4.949939319717683,
+          "final_segment_mean_tracking_error_mm": 6.501586353878084,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.949939319717683,
+          "latency_s": {
+            "median": 2.3062486434355378e-05,
+            "mean": 2.5845917407423257e-05
+          }
+        },
+        {
+          "start_index": 72,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3409297445702607,
+          "mean_tracking_error_mm": 4.950405182725513,
+          "final_segment_mean_tracking_error_mm": 7.844322986272568,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.950405182725513,
+          "latency_s": {
+            "median": 2.4228997062891722e-05,
+            "mean": 2.7174201095476745e-05
+          }
+        },
+        {
+          "start_index": 90,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.35495553612289954,
+          "mean_tracking_error_mm": 7.081034447098685,
+          "final_segment_mean_tracking_error_mm": 11.408071327862839,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 7.081034447098685,
+          "latency_s": {
+            "median": 2.293798024766147e-05,
+            "mean": 2.6408381527289747e-05
+          }
+        },
+        {
+          "start_index": 108,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3597154950734963,
+          "mean_tracking_error_mm": 4.583803621305064,
+          "final_segment_mean_tracking_error_mm": 7.035484720992369,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.583803621305064,
+          "latency_s": {
+            "median": 2.2770982468500733e-05,
+            "mean": 2.5347544578835368e-05
+          }
+        },
+        {
+          "start_index": 126,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.36693617688024793,
+          "mean_tracking_error_mm": 5.015955245057519,
+          "final_segment_mean_tracking_error_mm": 8.091767575598599,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 5.015955245057519,
+          "latency_s": {
+            "median": 2.46044946834445e-05,
+            "mean": 2.5667380541563034e-05
+          }
+        },
+        {
+          "start_index": 144,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3566908067317127,
+          "mean_tracking_error_mm": 5.404004931736345,
+          "final_segment_mean_tracking_error_mm": 9.688841441279541,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 5.404004931736345,
+          "latency_s": {
+            "median": 2.37500062212348e-05,
+            "mean": 2.5550859281793236e-05
+          }
+        },
+        {
+          "start_index": 162,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.34497693152823294,
+          "mean_tracking_error_mm": 6.1210463303936224,
+          "final_segment_mean_tracking_error_mm": 9.894723160701844,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 6.1210463303936224,
+          "latency_s": {
+            "median": 2.3749977117404342e-05,
+            "mean": 2.5314135709777473e-05
+          }
+        }
+      ]
+    },
+    "analytical_linearized_mpc": {
+      "name": "analytical_linearized_mpc",
+      "episodes": [
+        {
+          "start_index": 0,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3005858647520654,
+          "mean_tracking_error_mm": 4.471813783744456,
+          "final_segment_mean_tracking_error_mm": 7.589647517780753,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.471813783744456,
+          "latency_s": {
+            "median": 1.3979527914780192,
+            "mean": 1.470357072541956
+          }
+        },
+        {
+          "start_index": 18,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.31119424924624617,
+          "mean_tracking_error_mm": 4.422822165055163,
+          "final_segment_mean_tracking_error_mm": 7.553514083350882,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.422822165055163,
+          "latency_s": {
+            "median": 1.3853248125233222,
+            "mean": 1.412202029246837
+          }
+        },
+        {
+          "start_index": 36,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.32243458265649516,
+          "mean_tracking_error_mm": 4.3760270899280105,
+          "final_segment_mean_tracking_error_mm": 7.519238135050711,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.3760270899280105,
+          "latency_s": {
+            "median": 1.3842462085012812,
+            "mean": 1.3482299800042528
+          }
+        },
+        {
+          "start_index": 54,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.33287511162368966,
+          "mean_tracking_error_mm": 4.189702951097227,
+          "final_segment_mean_tracking_error_mm": 6.901485363565018,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.189702951097227,
+          "latency_s": {
+            "median": 1.4241677084646653,
+            "mean": 1.378027214994654
+          }
+        },
+        {
+          "start_index": 72,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.34440490754214204,
+          "mean_tracking_error_mm": 3.4421444742964025,
+          "final_segment_mean_tracking_error_mm": 5.020392133607215,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 3.4421444742964025,
+          "latency_s": {
+            "median": 1.5414642285031732,
+            "mean": 1.5740015099942684
+          }
+        },
+        {
+          "start_index": 90,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3525315806136786,
+          "mean_tracking_error_mm": 6.766966975042569,
+          "final_segment_mean_tracking_error_mm": 10.975016386938291,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 6.766966975042569,
+          "latency_s": {
+            "median": 1.3490561459911987,
+            "mean": 1.3220448574563488
+          }
+        },
+        {
+          "start_index": 108,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.35855795976286553,
+          "mean_tracking_error_mm": 1.812361114010526,
+          "final_segment_mean_tracking_error_mm": 4.145466479665124,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 1.812361114010526,
+          "latency_s": {
+            "median": 1.8567247914907057,
+            "mean": 1.7896016417548526
+          }
+        },
+        {
+          "start_index": 126,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3562488039652668,
+          "mean_tracking_error_mm": 4.574873350097793,
+          "final_segment_mean_tracking_error_mm": 8.192595451323397,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 4.574873350097793,
+          "latency_s": {
+            "median": 1.8271530630299821,
+            "mean": 1.8035161067231094
+          }
+        },
+        {
+          "start_index": 144,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.34300974673744344,
+          "mean_tracking_error_mm": 4.368940390733688,
+          "final_segment_mean_tracking_error_mm": 7.97305408347877,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.368940390733688,
+          "latency_s": {
+            "median": 1.8919042500201613,
+            "mean": 1.818406044942094
+          }
+        },
+        {
+          "start_index": 162,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3302569755376473,
+          "mean_tracking_error_mm": 3.953118017218399,
+          "final_segment_mean_tracking_error_mm": 7.28244567317479,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 3.953118017218399,
+          "latency_s": {
+            "median": 1.8236512709991075,
+            "mean": 1.7954929317417554
+          }
+        }
+      ]
+    },
+    "model_b_predictive": {
+      "name": "model_b_predictive",
+      "episodes": [
+        {
+          "start_index": 0,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.30277480940567336,
+          "mean_tracking_error_mm": 5.032635109867179,
+          "final_segment_mean_tracking_error_mm": 9.984635663157174,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 5.032635109867179,
+          "latency_s": {
+            "median": 1.4089553954836447,
+            "mean": 1.3531003257923293
+          }
+        },
+        {
+          "start_index": 18,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.31028177475768615,
+          "mean_tracking_error_mm": 5.553734578178928,
+          "final_segment_mean_tracking_error_mm": 11.093084457619977,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 5.553734578178928,
+          "latency_s": {
+            "median": 1.4107879794901237,
+            "mean": 1.4778243474359625
+          }
+        },
+        {
+          "start_index": 36,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3198124817887917,
+          "mean_tracking_error_mm": 5.8921097320446005,
+          "final_segment_mean_tracking_error_mm": 11.904955892667697,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 5.8921097320446005,
+          "latency_s": {
+            "median": 1.538277666491922,
+            "mean": 1.5492999292176683
+          }
+        },
+        {
+          "start_index": 54,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.33089459929058684,
+          "mean_tracking_error_mm": 6.426129991562837,
+          "final_segment_mean_tracking_error_mm": 12.61678036499613,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 6.426129991562837,
+          "latency_s": {
+            "median": 1.613198562496109,
+            "mean": 1.610717692459002
+          }
+        },
+        {
+          "start_index": 72,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.346314803586668,
+          "mean_tracking_error_mm": 5.646080923876009,
+          "final_segment_mean_tracking_error_mm": 10.073738749184205,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 5.646080923876009,
+          "latency_s": {
+            "median": 1.4568123540084343,
+            "mean": 1.3932409742020537
+          }
+        },
+        {
+          "start_index": 90,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3561662060774251,
+          "mean_tracking_error_mm": 6.404785869933521,
+          "final_segment_mean_tracking_error_mm": 9.979850946987044,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 6.404785869933521,
+          "latency_s": {
+            "median": 0.6067801665049046,
+            "mean": 0.6111197890772019
+          }
+        },
+        {
+          "start_index": 108,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3614234077581475,
+          "mean_tracking_error_mm": 5.5179587840384,
+          "final_segment_mean_tracking_error_mm": 7.5215314289755755,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 5.5179587840384,
+          "latency_s": {
+            "median": 1.201862104004249,
+            "mean": 1.2094402542337774
+          }
+        },
+        {
+          "start_index": 126,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3642449799855091,
+          "mean_tracking_error_mm": 4.50204455769439,
+          "final_segment_mean_tracking_error_mm": 7.8425994504828065,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 4.50204455769439,
+          "latency_s": {
+            "median": 0.855283499986399,
+            "mean": 0.8553197491134051
+          }
+        },
+        {
+          "start_index": 144,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.35294438967168384,
+          "mean_tracking_error_mm": 4.675760406207166,
+          "final_segment_mean_tracking_error_mm": 8.149718617102995,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 4.675760406207166,
+          "latency_s": {
+            "median": 1.1517314164957497,
+            "mean": 1.0242144116410055
+          }
+        },
+        {
+          "start_index": 162,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3416454686341033,
+          "mean_tracking_error_mm": 4.7706666165095415,
+          "final_segment_mean_tracking_error_mm": 8.268752882938832,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 4.7706666165095415,
+          "latency_s": {
+            "median": 1.1249205415369943,
+            "mean": 1.038067067541415
+          }
+        }
+      ]
+    },
+    "policy_prior_alone": {
+      "name": "policy_prior_alone",
+      "episodes": [
+        {
+          "start_index": 0,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.26014957376755776,
+          "mean_tracking_error_mm": 9.971105324075431,
+          "final_segment_mean_tracking_error_mm": 16.65986874177339,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 9.971105324075431,
+          "latency_s": {
+            "median": 0.0002709164982661605,
+            "mean": 0.0005835309030953795
+          }
+        },
+        {
+          "start_index": 18,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.27116820502930783,
+          "mean_tracking_error_mm": 10.568856242727138,
+          "final_segment_mean_tracking_error_mm": 17.01605626939325,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 10.568856242727138,
+          "latency_s": {
+            "median": 0.0003297500079497695,
+            "mean": 0.001024374085245654
+          }
+        },
+        {
+          "start_index": 36,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.28254022795219336,
+          "mean_tracking_error_mm": 11.224787106249828,
+          "final_segment_mean_tracking_error_mm": 17.37939340217862,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 11.224787106249828,
+          "latency_s": {
+            "median": 0.0002699579927138984,
+            "mean": 0.0002927367005031556
+          }
+        },
+        {
+          "start_index": 54,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.2937102420665547,
+          "mean_tracking_error_mm": 11.703267476370957,
+          "final_segment_mean_tracking_error_mm": 16.68790549254709,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 11.703267476370957,
+          "latency_s": {
+            "median": 0.00026220851577818394,
+            "mean": 0.00028636249830015
+          }
+        },
+        {
+          "start_index": 72,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3049041473598693,
+          "mean_tracking_error_mm": 11.28241303150967,
+          "final_segment_mean_tracking_error_mm": 14.361589684916476,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 11.28241303150967,
+          "latency_s": {
+            "median": 0.0002732084831222892,
+            "mean": 0.0003100566403008997
+          }
+        },
+        {
+          "start_index": 90,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3161715400039538,
+          "mean_tracking_error_mm": 10.068528541755098,
+          "final_segment_mean_tracking_error_mm": 10.389410492367762,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 10.068528541755098,
+          "latency_s": {
+            "median": 0.0002758335031103343,
+            "mean": 0.00030096663627773526
+          }
+        },
+        {
+          "start_index": 108,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.32142642110821706,
+          "mean_tracking_error_mm": 8.417626216367873,
+          "final_segment_mean_tracking_error_mm": 7.837013991233047,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 8.417626216367873,
+          "latency_s": {
+            "median": 0.0002585420152172446,
+            "mean": 0.00027509925770573317
+          }
+        },
+        {
+          "start_index": 126,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3242473576147892,
+          "mean_tracking_error_mm": 7.211116275685989,
+          "final_segment_mean_tracking_error_mm": 5.638734069019629,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 7.211116275685989,
+          "latency_s": {
+            "median": 0.00025337448460049927,
+            "mean": 0.00028077997849322854
+          }
+        },
+        {
+          "start_index": 144,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.31294622666820937,
+          "mean_tracking_error_mm": 5.427597094184989,
+          "final_segment_mean_tracking_error_mm": 4.808434861340972,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 5.427597094184989,
+          "latency_s": {
+            "median": 0.0002662914921529591,
+            "mean": 0.0002858150447718799
+          }
+        },
+        {
+          "start_index": 162,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.30164704467404346,
+          "mean_tracking_error_mm": 3.5211028626410115,
+          "final_segment_mean_tracking_error_mm": 2.386306573130823,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 3.5211028626410115,
+          "latency_s": {
+            "median": 0.0002625625056680292,
+            "mean": 0.0003576382400933653
+          }
+        }
+      ]
+    },
+    "constrained_tdmpc2": {
+      "name": "constrained_tdmpc2",
+      "episodes": [
+        {
+          "start_index": 0,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.2838509999695816,
+          "mean_tracking_error_mm": 5.669934856594241,
+          "final_segment_mean_tracking_error_mm": 10.459352523491278,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 5.669934856594241,
+          "latency_s": {
+            "median": 0.10100695848814212,
+            "mean": 0.10334799925913103
+          }
+        },
+        {
+          "start_index": 18,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.27938399835918104,
+          "mean_tracking_error_mm": 7.98895265968241,
+          "final_segment_mean_tracking_error_mm": 14.734220186481172,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 7.98895265968241,
+          "latency_s": {
+            "median": 0.1025479790114332,
+            "mean": 0.10387902837712318
+          }
+        },
+        {
+          "start_index": 36,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.2897692930440082,
+          "mean_tracking_error_mm": 8.515642508759255,
+          "final_segment_mean_tracking_error_mm": 15.251541214755216,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 8.515642508759255,
+          "latency_s": {
+            "median": 0.10254422901198268,
+            "mean": 0.1037625691993162
+          }
+        },
+        {
+          "start_index": 54,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.29995078250092827,
+          "mean_tracking_error_mm": 8.987502520563375,
+          "final_segment_mean_tracking_error_mm": 15.290244692239359,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 8.987502520563375,
+          "latency_s": {
+            "median": 0.10252949999994598,
+            "mean": 0.10347747656167484
+          }
+        },
+        {
+          "start_index": 72,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3099692255143084,
+          "mean_tracking_error_mm": 8.452904869111249,
+          "final_segment_mean_tracking_error_mm": 14.461086588503477,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 8.452904869111249,
+          "latency_s": {
+            "median": 0.10252093750750646,
+            "mean": 0.104029500776669
+          }
+        },
+        {
+          "start_index": 90,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3233523584303766,
+          "mean_tracking_error_mm": 6.245236623283181,
+          "final_segment_mean_tracking_error_mm": 10.771067045448243,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 6.245236623283181,
+          "latency_s": {
+            "median": 0.10292158351512626,
+            "mean": 0.10429648157791234
+          }
+        },
+        {
+          "start_index": 108,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.32489192849726334,
+          "mean_tracking_error_mm": 5.639845866966738,
+          "final_segment_mean_tracking_error_mm": 9.759930411315192,
+          "survived_full_segment": true,
+          "tracking_success": false,
+          "failure_inclusive_score_mm": 5.639845866966738,
+          "latency_s": {
+            "median": 0.10369914650800638,
+            "mean": 0.10459460597718134
+          }
+        },
+        {
+          "start_index": 126,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3295516737492141,
+          "mean_tracking_error_mm": 3.6289759148937204,
+          "final_segment_mean_tracking_error_mm": 7.249080182702246,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 3.6289759148937204,
+          "latency_s": {
+            "median": 0.10407425000448711,
+            "mean": 0.1048569833766669
+          }
+        },
+        {
+          "start_index": 144,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.31638163102245015,
+          "mean_tracking_error_mm": 3.6035528163479413,
+          "final_segment_mean_tracking_error_mm": 5.940375705575079,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 3.6035528163479413,
+          "latency_s": {
+            "median": 0.10289662500144914,
+            "mean": 0.1036559116828721
+          }
+        },
+        {
+          "start_index": 162,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3052919571398681,
+          "mean_tracking_error_mm": 2.3034068395127862,
+          "final_segment_mean_tracking_error_mm": 2.8321042771615916,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 2.3034068395127862,
+          "latency_s": {
+            "median": 0.1032706664991565,
+            "mean": 0.10475992833729833
+          }
+        }
+      ]
+    },
+    "scheduled_analytical_mpc": {
+      "name": "scheduled_analytical_mpc",
+      "episodes": [
+        {
+          "start_index": 0,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.33123502354137596,
+          "mean_tracking_error_mm": 0.16409150148264623,
+          "final_segment_mean_tracking_error_mm": 0.15693832939309116,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 0.16409150148264623,
+          "latency_s": {
+            "median": 0.0024260624777525663,
+            "mean": 0.0035746516415383666
+          }
+        },
+        {
+          "start_index": 18,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3425339148184052,
+          "mean_tracking_error_mm": 0.1589127005219854,
+          "final_segment_mean_tracking_error_mm": 0.15694557613926247,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 0.1589127005219854,
+          "latency_s": {
+            "median": 0.0022637495130766183,
+            "mean": 0.0023626124346628787
+          }
+        },
+        {
+          "start_index": 36,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3538306751425974,
+          "mean_tracking_error_mm": 0.15897305833360612,
+          "final_segment_mean_tracking_error_mm": 0.15726910666736577,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 0.15897305833360612,
+          "latency_s": {
+            "median": 0.0025638749939389527,
+            "mean": 0.0025576217006891967
+          }
+        },
+        {
+          "start_index": 54,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.36082761744062786,
+          "mean_tracking_error_mm": 0.19795038184985392,
+          "final_segment_mean_tracking_error_mm": 0.34030132396901663,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 0.19795038184985392,
+          "latency_s": {
+            "median": 0.0026788124814629555,
+            "mean": 0.002736702517140657
+          }
+        },
+        {
+          "start_index": 72,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3648167556501932,
+          "mean_tracking_error_mm": 0.2508025996200714,
+          "final_segment_mean_tracking_error_mm": 0.30866039201098416,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 0.2508025996200714,
+          "latency_s": {
+            "median": 0.0023868335119914263,
+            "mean": 0.0026953551394399257
+          }
+        },
+        {
+          "start_index": 90,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.3552962804946146,
+          "mean_tracking_error_mm": 0.286500697180306,
+          "final_segment_mean_tracking_error_mm": 0.18269530633762462,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 0.286500697180306,
+          "latency_s": {
+            "median": 0.0025928539980668575,
+            "mean": 0.002604426678735763
+          }
+        },
+        {
+          "start_index": 108,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.34398623456409927,
+          "mean_tracking_error_mm": 0.2687441495924282,
+          "final_segment_mean_tracking_error_mm": 0.1668471233903588,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 0.2687441495924282,
+          "latency_s": {
+            "median": 0.002283917012391612,
+            "mean": 0.002423194122966379
+          }
+        },
+        {
+          "start_index": 126,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.33268764092818276,
+          "mean_tracking_error_mm": 0.17685626633007634,
+          "final_segment_mean_tracking_error_mm": 0.16858445931741878,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 0.17685626633007634,
+          "latency_s": {
+            "median": 0.0023340834595728666,
+            "mean": 0.002653940854361281
+          }
+        },
+        {
+          "start_index": 144,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.32138501669898684,
+          "mean_tracking_error_mm": 0.17920904485462916,
+          "final_segment_mean_tracking_error_mm": 0.17189939659397507,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 0.17920904485462916,
+          "latency_s": {
+            "median": 0.002506937977159396,
+            "mean": 0.0026579666417092087
+          }
+        },
+        {
+          "start_index": 162,
+          "n_steps": 50,
+          "terminated": false,
+          "truncated": true,
+          "crashed": false,
+          "termination_reason": "none",
+          "final_progress_fraction": 0.31072151349160526,
+          "mean_tracking_error_mm": 0.1879209527445707,
+          "final_segment_mean_tracking_error_mm": 0.193327525155766,
+          "survived_full_segment": true,
+          "tracking_success": true,
+          "failure_inclusive_score_mm": 0.1879209527445707,
+          "latency_s": {
+            "median": 0.0025219374801963568,
+            "mean": 0.0026143024570774286
+          }
+        }
+      ]
+    }
+  },
+  "summaries": {
+    "zero": {
+      "name": "zero",
+      "n_episodes": 10,
+      "survival_rate": 1.0,
+      "tracking_success_rate": 0.8,
+      "mean_tracking_error_mm_survived_only": 4.641947093193905,
+      "failure_inclusive_score_mm": 4.641947093193905,
+      "n_crashed": 0,
+      "termination_reasons": {
+        "none": 10
+      },
+      "information_advantage": "none"
+    },
+    "random": {
+      "name": "random",
+      "n_episodes": 10,
+      "survival_rate": 1.0,
+      "tracking_success_rate": 0.5,
+      "mean_tracking_error_mm_survived_only": 5.2790468042419185,
+      "failure_inclusive_score_mm": 5.2790468042419185,
+      "n_crashed": 0,
+      "termination_reasons": {
+        "none": 10
+      },
+      "information_advantage": "none"
+    },
+    "analytical_linearized_mpc": {
+      "name": "analytical_linearized_mpc",
+      "n_episodes": 10,
+      "survival_rate": 1.0,
+      "tracking_success_rate": 0.8,
+      "mean_tracking_error_mm_survived_only": 4.237877031122424,
+      "failure_inclusive_score_mm": 4.237877031122424,
+      "n_crashed": 0,
+      "termination_reasons": {
+        "none": 10
+      },
+      "information_advantage": "PRIVILEGED: re-linearizes the real nonlinear plant about the true current state every decision (not available to any learned controller)"
+    },
+    "model_b_predictive": {
+      "name": "model_b_predictive",
+      "n_episodes": 10,
+      "survival_rate": 1.0,
+      "tracking_success_rate": 0.2,
+      "mean_tracking_error_mm_survived_only": 5.442190656991257,
+      "failure_inclusive_score_mm": 5.442190656991257,
+      "n_crashed": 0,
+      "termination_reasons": {
+        "none": 10
+      },
+      "information_advantage": "trained offline on privileged simulation data, but uses only observation-equivalent inputs at inference"
+    },
+    "policy_prior_alone": {
+      "name": "policy_prior_alone",
+      "n_episodes": 10,
+      "survival_rate": 1.0,
+      "tracking_success_rate": 0.4,
+      "mean_tracking_error_mm_survived_only": 8.9396400171568,
+      "failure_inclusive_score_mm": 8.9396400171568,
+      "n_crashed": 0,
+      "termination_reasons": {
+        "none": 10
+      },
+      "information_advantage": "none beyond what the RL agent itself observes"
+    },
+    "constrained_tdmpc2": {
+      "name": "constrained_tdmpc2",
+      "n_episodes": 10,
+      "survival_rate": 1.0,
+      "tracking_success_rate": 0.3,
+      "mean_tracking_error_mm_survived_only": 6.10359554757149,
+      "failure_inclusive_score_mm": 6.10359554757149,
+      "n_crashed": 0,
+      "termination_reasons": {
+        "none": 10
+      },
+      "information_advantage": "none beyond what the RL agent itself observes, plus the SAME real DelayAccumulator state used for feasibility checking only (not for cost/reward)"
+    },
+    "scheduled_analytical_mpc": {
+      "name": "scheduled_analytical_mpc",
+      "n_episodes": 10,
+      "survival_rate": 1.0,
+      "tracking_success_rate": 1.0,
+      "mean_tracking_error_mm_survived_only": 0.20299613525101737,
+      "failure_inclusive_score_mm": 0.20299613525101737,
+      "n_crashed": 0,
+      "termination_reasons": {
+        "none": 10
+      },
+      "information_advantage": "LARGEST ADVANTAGE: driven by an offline Jacobian schedule built with knowledge of the real plant AND the specific reference trajectory being tracked -- this is the real, currently-deployed component B, not a fair learned-controller comparison point"
+    }
+  },
+  "information_advantage": {
+    "zero": "none",
+    "random": "none",
+    "analytical_linearized_mpc": "PRIVILEGED: re-linearizes the real nonlinear plant about the true current state every decision (not available to any learned controller)",
+    "model_b_predictive": "trained offline on privileged simulation data, but uses only observation-equivalent inputs at inference",
+    "policy_prior_alone": "none beyond what the RL agent itself observes",
+    "constrained_tdmpc2": "none beyond what the RL agent itself observes, plus the SAME real DelayAccumulator state used for feasibility checking only (not for cost/reward)",
+    "scheduled_analytical_mpc": "LARGEST ADVANTAGE: driven by an offline Jacobian schedule built with knowledge of the real plant AND the specific reference trajectory being tracked -- this is the real, currently-deployed component B, not a fair learned-controller comparison point"
+  }
+}

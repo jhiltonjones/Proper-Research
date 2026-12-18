@@ -173,6 +173,48 @@ class _CompositeExclusionConstraintWithXYBox(oic._CompositeExclusionConstraint):
         if self._absolute_z_floor_singleton is not None:
             self._subs.append(self._absolute_z_floor_singleton)
 
+    # 2026-12-16 fix: the base class's physical_metrics (offline_inverse_
+    # configuration_head_exclusion.py's _CompositeExclusionConstraint,
+    # left untouched per this file's own "shared production file is never
+    # edited" convention) only ever reports self._lumen's own satisfied
+    # flag -- hardcoding True whenever there is no lumen sub-constraint,
+    # and otherwise still ignoring z_floor/z_ceiling/base entirely. Every
+    # OTHER sub-constraint (z_floor, z_ceiling, base, and this file's own
+    # x/y floor/ceiling + absolute z-floor) DOES feed into the real SLSQP
+    # inequality constraints via value()/jacobian(), so the optimizer
+    # genuinely gets pushed toward satisfying them -- but SLSQP's
+    # numerical convergence is not exact, especially against the
+    # ill-conditioned (rank-5-of-6) Jacobian this vessel's region
+    # produces, so residual violations were silently never caught by
+    # node.feasible. Found via the 2026-12-16 Phase A build
+    # (node11->node43, extended2 vessel): all_nodes_feasible=True while a
+    # post-hoc recompute found 138/240 checkpointed nodes actually
+    # violating the box/Z-floor. Fix: aggregate EVERY active sub's own
+    # physical_metrics()'s satisfied flag with AND (not just lumen's), and
+    # report whichever sub has the worst (most negative) margin for
+    # diagnostics, so a node violating ONLY the box/Z constraints is no
+    # longer reported feasible.
+    def physical_metrics(self, state: Any):
+        if not self._subs:
+            return (float("nan"), float("nan"), -1, True)
+        worst_margin = float("inf")
+        worst_distance = float("nan")
+        worst_segment = -1
+        all_satisfied = True
+        for sub in self._subs:
+            metrics = sub.physical_metrics(state)
+            if len(metrics) == 4:
+                distance, margin, segment, satisfied = metrics
+            else:
+                distance, margin, satisfied = metrics
+                segment = -1
+            all_satisfied = all_satisfied and bool(satisfied)
+            if float(margin) < worst_margin:
+                worst_margin = float(margin)
+                worst_distance = float(distance)
+                worst_segment = int(segment)
+        return (worst_distance, worst_margin, worst_segment, all_satisfied)
+
 
 @contextmanager
 def magnet_xy_box_constrained_solve(*, adapter: Any, state_min: Array, state_max: Array,

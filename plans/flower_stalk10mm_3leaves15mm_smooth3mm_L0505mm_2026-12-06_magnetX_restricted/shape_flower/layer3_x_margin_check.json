@@ -1,0 +1,11 @@
+{
+  "pre_fix_min_margin_mm": -0.20647414673152786,
+  "fix_applied": true,
+  "fix_summary": {
+    "n_samples_total": 515,
+    "n_samples_corrected": 52,
+    "max_x_violation_before_mm": 0.20647414673152786,
+    "max_abs_dq_rad": 0.0001245702121230874,
+    "max_position_error_degradation_mm": 0.003915983965704799
+  }
+}

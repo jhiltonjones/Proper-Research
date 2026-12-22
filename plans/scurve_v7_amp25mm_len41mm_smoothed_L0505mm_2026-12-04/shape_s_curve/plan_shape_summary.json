@@ -1,0 +1,16 @@
+{
+  "shape": "s_curve",
+  "amplitude_mm": 25.0,
+  "length_mm": 41.0,
+  "corner_smoothed": true,
+  "L0_m": 0.0505,
+  "insertion_max_override_m": 0.17,
+  "beam_base_xyz_m": [
+    0.670575,
+    -0.719727,
+    -0.039627
+  ],
+  "all_nodes_feasible": true,
+  "time_param_dir": "/home/jack/Proper-Research/.claude/worktrees/contact-mechanism-analysis/plans/scurve_v7_amp25mm_len41mm_smoothed_L0505mm_2026-12-04/time_parameterized_configuration_path",
+  "time_param_samples": 309
+}

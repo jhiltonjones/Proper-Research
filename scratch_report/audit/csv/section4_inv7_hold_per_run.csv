@@ -1,0 +1,11 @@
+err_mean_20ticks_after_first_hold_mm,err_mean_before_first_hold_mm,family,final_error_mm,first_hold_t_s,first_hold_tick_idx,hold_active_frac,last_adapter_abort_reason,min_external_clearance_gap_m,n_gap_valid_ticks,n_hold_ticks,n_ticks,run,status,stop_reason
+1.871,0.438,rectangle_C,14.949,32.74,152,0.379,,0.2756,248,94,248,condition_C_inv7_virtual_hold_rect13x19p5_L035mm_2026-11-24_20261123T135809Z,OK,tracking_error_exceeded(15.22mm > 15.00mm)
+2.535,0.451,rectangle_C,14.99,37.38,152,0.3821,,0.2756,246,94,246,condition_C_inv7_virtual_hold_rect13x19p5_L035mm_2026-11-24_20261123T141931Z,OK,tracking_error_exceeded(15.12mm > 15.00mm)
+2.175,0.365,rectangle_C,14.973,33.34,154,0.374,,0.2756,246,92,246,condition_C_inv7_virtual_hold_rect13x19p5_L035mm_2026-11-24_20261123T142131Z,OK,tracking_error_exceeded(15.18mm > 15.00mm)
+1.771,0.413,flower_C,14.858,35.76,115,0.3575,,0.2751,179,64,179,condition_C_inv7_virtual_hold_flower_2026-11-24_20261123T170031Z,OK,tracking_error_exceeded(15.11mm > 15.00mm)
+1.754,0.445,flower_C,14.894,31.3,115,0.3611,,0.2757,180,65,180,condition_C_inv7_virtual_hold_flower_2026-11-24_20261123T170219Z,OK,tracking_error_exceeded(15.19mm > 15.00mm)
+1.743,0.465,flower_C,14.963,40.41,114,0.3667,,0.2746,180,66,180,condition_C_inv7_virtual_hold_flower_2026-11-24_20261123T170349Z,OK,tracking_error_exceeded(15.18mm > 15.00mm)
+,,zigzag_C,,,,,,,,,,condition_C_inv7_virtual_hold_flower_zigzag_2026-11-24_20261125T125918Z,TOO_SHORT n=0 (likely killed mid-run),
+,,zigzag_C,0.579,,-1,0.0,,0.2766,259,0,259,condition_C_inv7_virtual_hold_flower_zigzag_2026-11-24_20261125T130016Z,OK,path_complete
+,,zigzag_C,0.566,,-1,0.0,,0.2769,258,0,258,condition_C_inv7_virtual_hold_flower_zigzag_2026-11-24_20261125T130211Z,OK,path_complete
+,,zigzag_C,0.696,,-1,0.0,,0.277,258,0,258,condition_C_inv7_virtual_hold_flower_zigzag_2026-11-24_20261125T130405Z,OK,path_complete

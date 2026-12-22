@@ -1,0 +1,481 @@
+VESSEL / FLOWER / RECTANGLE HARDWARE RUN INVENTORY
+Generated 2026-11-24. All paths relative to /home/jack/Proper-Research unless noted.
+Full data lives under close_loop_logs/<run_dir>/{path_follow.jsonl, summary.json,
+controller_metadata.json (MPC runs only; INV-7 runs do not write this file),
+tip_trajectory.csv, path_follow_plot.png}.
+
+NOTE ON SCOPE: this file lists only the runs that use the FINAL, correct plan/config
+for each condition. Earlier debugging/margin-tuning attempts for the vessel campaign
+(pre magnet-workspace-constraint fix, wrong plan directory, etc.) exist on disk under
+the same close_loop_logs/vessel_*_condition_A/ folders but are NOT listed here -- see
+the full raw scan if you need those too.
+
+====================================================================
+1. VESSEL -- CONTACT MODEL
+   Plan: plans/vessel_NEW_2026-11-24_contact_checkpointed_trunc540
+   (540 reference samples, tip arclength ends at s=103.14mm, insertion depth ~95.7mm)
+====================================================================
+
+--- Condition A (MPC, nullspace_r700, horizon=15, scheduled Jacobian, margin=3.0mm) -- 5/5 runs found, ALL path_complete ---
+  vessel_contact_condition_A/vessel_contact_condition_A_20261124T205234Z  final=0.082mm max=6.857mm steps=560
+  vessel_contact_condition_A/vessel_contact_condition_A_20261124T205833Z  final=0.136mm max=6.726mm steps=561
+  vessel_contact_condition_A/vessel_contact_condition_A_20261124T210428Z  final=0.117mm max=6.862mm steps=561
+  vessel_contact_condition_A/vessel_contact_condition_A_20261124T220548Z  final=0.180mm max=6.921mm steps=560
+  vessel_contact_condition_A/vessel_contact_condition_A_20261124T220833Z  final=0.154mm max=6.939mm steps=561
+  => mean final_err=0.134mm std=0.037mm (n=5)
+
+--- Condition A_np3 (same as A but --horizon 3) -- 5/5 runs found, ALL path_complete ---
+  vessel_contact_condition_A/vessel_contact_condition_A_np3_20261124T222158Z  final=0.457mm max=7.214mm steps=560
+  vessel_contact_condition_A/vessel_contact_condition_A_np3_20261124T222442Z  final=0.268mm max=6.820mm steps=560
+  vessel_contact_condition_A/vessel_contact_condition_A_np3_20261124T222728Z  final=0.218mm max=6.831mm steps=560
+  vessel_contact_condition_A/vessel_contact_condition_A_np3_20261124T223151Z  final=0.313mm max=6.783mm steps=561
+  vessel_contact_condition_A/vessel_contact_condition_A_np3_20261124T223440Z  final=0.187mm max=6.724mm steps=561
+  => mean final_err=0.289mm std=0.106mm (n=5)
+
+--- Condition B (MPC, nullspace_r700, horizon=15, --freeze-jacobian, margin=3.0mm) -- only 4 runs found, 0/4 path_complete ---
+  vessel_contact_condition_B/vessel_contact_condition_B_20261124T214717Z  tracking_error_exceeded(9.57>9.00mm) steps=397 final=8.444mm
+  vessel_contact_condition_B/vessel_contact_condition_B_20261124T215253Z  tracking_error_exceeded(9.43>9.00mm) steps=396 final=8.902mm
+  vessel_contact_condition_B/vessel_contact_condition_B_20261124T221153Z  tracking_error_exceeded(9.35>9.00mm) steps=397 final=8.664mm
+  vessel_contact_condition_B/vessel_contact_condition_B_20261124T221519Z  tracking_error_exceeded(9.22>9.00mm) steps=399 final=8.707mm
+  DATA GAP: only 4 of the claimed 5 reps found on disk; no rep 5.
+
+--- Condition C (INV-7 reactive, nullspace_gain=0) -- 9 runs found (mix of debugging + final attempts), 1/9 path_complete ---
+  NOTE: run_inverse_jacobian_online_vessel.py does NOT write controller_metadata.json,
+  so the exact --magnet-protection mode/margin used per run cannot be recovered from
+  disk; only path_follow.jsonl/summary.json exist. Listed in chronological order:
+  vessel_contact_condition_C/vessel_contact_condition_C_20261124T212950Z  independent_magnet_z_violated(z=0.9mm) steps=9  final=5.492mm
+  vessel_contact_condition_C/vessel_contact_condition_C_20261124T213121Z  independent_magnet_z_violated(z=3.1mm) steps=10 final=5.504mm
+  vessel_contact_condition_C/vessel_contact_condition_C_20261124T213735Z  path_complete                          steps=560 final=0.987mm max=7.145mm  <-- only success
+  vessel_contact_condition_C/vessel_contact_condition_C_20261124T214106Z  independent_magnet_z_violated(z=0.4mm) steps=9  final=4.684mm
+  vessel_contact_condition_C/vessel_contact_condition_C_20261124T214222Z  tracking_error_exceeded(15.10>15.00mm) steps=72 final=14.915mm
+  vessel_contact_condition_C/vessel_contact_condition_C_20261124T214343Z  tracking_error_exceeded(15.13>15.00mm) steps=71 final=14.991mm
+  vessel_contact_condition_C/vessel_contact_condition_C_20261124T214533Z  tracking_error_exceeded(15.15>15.00mm) steps=72 final=14.968mm
+  vessel_contact_condition_C/vessel_contact_condition_C_20261124T221747Z  tracking_error_exceeded(15.06>15.00mm) steps=77 final=14.955mm
+  vessel_contact_condition_C/vessel_contact_condition_C_20261124T221911Z  tracking_error_exceeded(15.16>15.00mm) steps=70 final=14.989mm
+  DATA GAP: not a clean "5 reps" -- this is 9 exploratory attempts at different
+  margin/protection settings, only one of which (213735Z) reached path_complete.
+
+--- Condition E (MPC, nullspace_r700, --jacobian-adaptation-mode active, margin=3.0mm) -- only 2 runs found, 2/2 path_complete ---
+  vessel_contact_condition_E/vessel_contact_condition_E_20261124T214954Z  final=0.261mm max=6.934mm steps=561
+  vessel_contact_condition_E/vessel_contact_condition_E_20261124T215522Z  final=0.044mm max=6.858mm steps=560
+  DATA GAP: only 2 of the claimed 5 reps found on disk.
+
+====================================================================
+2. VESSEL -- NO-CONTACT MODEL
+   Plan: plans/vessel_NEW_2026-11-24_nocontact_checkpointed_trunc_matched103
+   (450 reference samples, matched to the SAME tip arclength ~103mm as the contact
+   plan, insertion depth ~86mm)
+====================================================================
+
+--- Condition A -- 5/5 runs found, ALL path_complete ---
+  vessel_nocontact_condition_A/vessel_nocontact_condition_A_20261124T204924Z  final=2.570mm max=6.590mm steps=470
+  vessel_nocontact_condition_A/vessel_nocontact_condition_A_20261124T205548Z  final=2.471mm max=6.565mm steps=470
+  vessel_nocontact_condition_A/vessel_nocontact_condition_A_20261124T210134Z  final=2.401mm max=6.614mm steps=471
+  vessel_nocontact_condition_A/vessel_nocontact_condition_A_20261124T220044Z  final=2.411mm max=6.821mm steps=471
+  vessel_nocontact_condition_A/vessel_nocontact_condition_A_20261124T220315Z  final=2.381mm max=6.832mm steps=470
+  => mean final_err=2.447mm std=0.077mm (n=5)
+
+--- Condition A_np3 -- NONE FOUND. No horizon=3 run exists for the no-contact plan.
+
+--- Condition B -- only 2 runs found, 0/2 path_complete ---
+  vessel_nocontact_condition_B/vessel_nocontact_condition_B_20261124T212334Z  tracking_error_exceeded(9.02>9.00mm) steps=316 final=8.269mm
+  vessel_nocontact_condition_B/vessel_nocontact_condition_B_20261124T215830Z  tracking_error_exceeded(9.66>9.00mm) steps=329 final=8.370mm
+  DATA GAP: only 2 of the claimed 5 reps found.
+
+--- Condition C -- only 2 runs found, 0/2 path_complete ---
+  vessel_nocontact_condition_C/vessel_nocontact_condition_C_20261124T212541Z  independent_magnet_z_violated(z=2.3mm) steps=9 final=5.117mm
+  vessel_nocontact_condition_C/vessel_nocontact_condition_C_20261124T212841Z  summary.json has stop_reason=None (incomplete/corrupted log)
+  DATA GAP: only 2 attempts found, neither successful.
+
+--- Condition E -- NONE FOUND. No jacobian-adaptation run exists for the no-contact plan.
+
+====================================================================
+3. FLOWER SHAPE (free-space, no vessel wall) -- dated 2026-11-23
+   Directory prefix: close_loop_logs/condition_<X>_..._flower_2026-11-24_<timestamp>Z
+====================================================================
+
+--- A (MPC N15) -- 11 runs found, 9/11 path_complete (2 have no stop_reason logged) ---
+  mean final_err=0.227mm std=0.131mm (n=9 successful)
+  Full list: 165711Z(0.053) 170949Z(0.258) 171400Z(0.314) 172511Z(INCOMPLETE/no-summary)
+  173746Z(0.201) 174216Z(0.306) 174412Z(0.276) 174953Z(0.441) 175243Z(INCOMPLETE/no-summary)
+  180728Z(0.030) 180916Z(0.166)
+
+--- A_N3 (horizon=3) -- 8/8 runs found, ALL path_complete ---
+  mean final_err=0.156mm std=0.083mm (n=8)
+  160211Z(0.272) 164925Z(0.147) 174023Z(0.228) 174606Z(0.061) 174801Z(0.050)
+  181122Z(0.237) 181327Z(0.108) 181522Z(0.147)
+
+--- B (frozen jacobian) -- 3/3 runs found, ALL path_complete ---
+  mean final_err=0.202mm std=0.112mm (n=3)
+  165315Z(0.096) 170600Z(0.191) 170756Z(0.319)
+
+--- C (INV-7, virtual hold gate) -- 3/3 runs found, 0/3 path_complete ---
+  ALL THREE aborted on tracking_error_exceeded(~15.1-15.2mm > 15.00mm), final_err~14.86-14.96mm
+  170031Z 170219Z 170349Z
+
+--- D -- NONE FOUND for flower.
+
+--- E (jacobian-adaptation) -- 4/4 runs found, ALL path_complete ---
+  mean final_err=0.224mm std=0.264mm (n=4)
+  175529Z(0.618) 180130Z(0.057) 180316Z(0.113) 180515Z(0.108)
+
+====================================================================
+4. RECTANGLE SHAPE (free-space, 13x19.5mm, "L035mm" = latest/most complete campaign,
+   dated 2026-11-23) -- directory prefix:
+   close_loop_logs/condition_<X>_..._rect13x19p5_L035mm_2026-11-24_<timestamp>Z
+   NOTE: an EARLIER, separate rectangle campaign (same shape, no "L035mm" suffix,
+   dated 2026-11-21) also exists with only A/B/E -- listed separately at the end of
+   this section; use the L035mm set as the primary A-E comparison.
+====================================================================
+
+--- A (MPC N15) -- 7 runs found, 4/7 path_complete ---
+  133206Z stale_vision(age=0.54s) steps=103 final=1.788mm
+  133505Z INCOMPLETE/no-summary
+  133618Z tcp_out_of_workspace steps=342 final=5.785mm
+  135021Z path_complete final=0.157mm
+  141140Z path_complete final=0.141mm
+  142853Z path_complete final=0.356mm
+  143027Z path_complete final=0.494mm
+  => mean final_err=0.287mm std=0.169mm (n=4 successful)
+
+--- A_N3 -- NONE FOUND under this exact label (rectangle campaign instead has A_N6, see below;
+  check condition_D, which is itself labeled "mpc_N3" -- likely the N3 analogue for rectangle).
+
+--- A_N6 (horizon=6 variant, rectangle-specific) -- 5 runs found, 3/5 path_complete ---
+  141404Z/141535Z INCOMPLETE/no-summary; 141740Z(1.081) 144225Z(0.335) 144415Z(0.120)
+  => mean final_err=0.512mm std=0.504mm (n=3 successful)
+
+--- B (frozen jacobian) -- 3 runs found, 1/3 path_complete ---
+  135432Z tracking_error_exceeded(7.11mm) steps=295 final=6.979mm
+  142334Z path_complete final=3.454mm (large residual error even though it "completed")
+  142657Z tracking_error_exceeded(7.06mm) steps=275 final=6.859mm
+
+--- C (INV-7, virtual hold gate) -- 3 runs found, 0/3 path_complete ---
+  ALL THREE aborted tracking_error_exceeded(~15.1-15.2mm), final~14.95-14.99mm
+  135809Z 141931Z 142131Z
+
+--- D (mpc_N3 variant) -- 3/3 runs found, ALL path_complete ---
+  mean final_err=0.267mm std=0.146mm (n=3)
+  140639Z(0.433) 143747Z(0.156) 144005Z(0.212)
+
+--- E (jacobian-adaptation, N15) -- 3/3 runs found, ALL path_complete ---
+  mean final_err=0.420mm std=0.210mm (n=3)
+  140917Z(0.660) 143313Z(0.269) 143604Z(0.331)
+
+--- (beyond A-E, this campaign also has F/G/H/I conditions not requested but present on disk:
+  F=N3+adaptation (3/3 complete, mean 0.378mm), G=N15 variant (3/3 complete, mean 0.331mm),
+  H=N3+adaptation variant (4/4 complete, mean 0.306mm), I=N15+adaptation variant (3/4 complete,
+  one tracking_error_exceeded at 7.20mm). Full run lists for each are in the raw scan if needed.)
+
+--- EARLIER/SEPARATE rect13x19p5 campaign (no L035mm suffix, dated 2026-11-21) ---
+  A: 2/2 path_complete, mean final_err=1.641mm (100814Z=1.510, 101745Z=1.773)
+  B: 0/2 path_complete, both tracking_error_exceeded (~6.0-6.9mm final)
+  E: 1/1 path_complete, final_err=1.521mm
+  (No C or D found in this older campaign.)
+
+
+================================================================================
+DIPOLE-ALIGNED VESSEL CAMPAIGN (2026-11-25) -- plans/vessel_NEW_2026-11-24_
+contact_dipole_checkpointed_trunc690 (690 samples, s_end=118.712mm) and
+plans/vessel_NEW_2026-11-24_nocontact_dipole_checkpointed_trunc_matched
+(539 samples, s_end=118.644mm). All MPC-family runs: --dipole-alignment-weight
+1.0 --dipole-alignment-sign 1.0, --magnet-workspace-robust-margin-mm 3.0,
+--controller-kind nullspace_r700. INV-7/condition-C runs have NO
+controller_metadata.json (same limitation as the non-dipole campaign) so their
+dipole-alignment flag cannot be confirmed from disk.
+================================================================================
+
+--- vessel_contact_dipole_condition_A (horizon=15) -- 6 dirs found (user said 5) ---
+  ALL 6 stop_reason=path_complete, but final error is BIMODAL:
+    094245Z: 3.818mm (degraded)   095229Z: 0.267mm
+    103331Z: 0.387mm              104118Z: 0.113mm
+    105206Z: 0.077mm              120908Z: 2.365mm (degraded)
+  4/6 tight (<0.4mm), 2/6 degraded (2.4-3.8mm) -- the two degraded reps are the
+  chronologically FIRST and LAST of the six, no other distinguishing flag found.
+  mean (n=6) = 1.171mm; mean excluding the 2 outliers (n=4) = 0.211mm.
+
+--- vessel_contact_dipole_condition_B (frozen Jacobian) -- 6 dirs found, 1 missing
+    summary.json (110656Z, likely killed mid-run) -- 5 valid ---
+  ALL 5 valid runs FAILED via tracking_error_exceeded (9.0-9.6mm cap), steps 360-378:
+    100045Z(8.184) 110222Z(8.376) 110437Z(8.600) 110802Z(8.910) 111032Z(8.516)
+  mean final_err=8.517mm (n=5). Total failure, consistent with non-dipole B.
+
+--- vessel_contact_dipole_condition_C (INV-7 reactive) -- 5/5 found ---
+  ALL 5 FAILED via independent_magnet_z_violated, at steps 19-20 (very early,
+  tight/reproducible). NOTE: violation is on the FLOOR side this time
+  (z ~ -81.8 to -86.6mm, bound min=-79.7mm) -- opposite direction from the
+  non-dipole campaign's C failures (which hit the +0.3mm ceiling). final_err
+  6.2-7.5mm, max_err 8.9-9.7mm at the abort tick.
+  mean final_err=6.862mm (n=5). Total failure, worse (0/5) than non-dipole C's
+  mixed 1/9.
+
+--- vessel_contact_dipole_condition_D (horizon=3) -- 7 dirs found, 2 missing
+    summary.json (111405Z, 111800Z) -- 5 valid ---
+  ALL 5 valid stop_reason=path_complete, again BIMODAL:
+    102039Z: 0.261mm   102359Z: 1.570mm (degraded)
+    105537Z: 0.090mm   105851Z: 0.104mm
+    111907Z: 1.942mm (degraded)
+  3/5 tight (<0.3mm), 2/5 degraded (1.6-1.9mm). mean (n=5)=0.793mm.
+  ALSO found: 2 extra "D_np=6" runs (--horizon 6, an exploratory variant not
+  part of the requested 5): 120131Z(1.053mm), 120455Z(2.975mm), both path_complete.
+
+--- vessel_contact_dipole_condition_E (jacobian-adaptation active) -- 5/5 found ---
+  ALL 5 stop_reason=path_complete, BIMODAL again:
+    101208Z: 1.229mm   113306Z: 0.450mm
+    113657Z: 0.647mm   114026Z: 3.252mm (degraded)
+    114343Z: 3.587mm (degraded)
+  3/5 moderate (0.45-1.23mm), 2/5 degraded (3.25-3.59mm). mean (n=5)=1.833mm.
+
+--- vessel_nocontact_dipole_condition_A (horizon=15) -- 5/5 found ---
+  ALL 5 FAILED via tracking_error_exceeded (9.0-9.2mm cap), steps 520-521
+  (i.e. failing right at the very end of the 539-sample path, not early):
+    094631Z(8.812) 095707Z(8.866) 102903Z(8.832) 103738Z(8.870) 104829Z(8.970)
+  mean final_err=8.870mm (n=5), extremely tight std (~0.06mm) -- a highly
+  reproducible late-path failure, not noise.
+
+--- vessel_nocontact_dipole_condition_A_np3 (horizon=3, = "D" for no-contact
+    per the user's own description) -- 5/5 found ---
+  ALL 5 FAILED the same way, same step range (519-524), nearly identical
+  final error to the horizon=15 no-contact run above:
+    112345Z(8.997) 114721Z(8.810) 115019Z(8.998) 115340Z(8.822) 115708Z(8.849)
+  mean final_err=8.895mm (n=5). Horizon (15 vs 3) made no material difference
+  for no-contact+dipole -- both configurations fail identically late in the run.
+
+--- No vessel_nocontact_dipole_condition_{B,C,E} found on disk. User's verbal
+    description only claimed no-contact A (h=15) and D (h=3), which matches. ---
+
+
+================================================================================
+5. ZIGZAG SHAPE (free-space, flower_stalk10mm_3leaves6mm_L035mm_2026-11-24 --
+   a DIFFERENT flower-family plan than section 3's "smooth" one: 3 sharp
+   wave-like lobes along a short stalk, not a smooth closed flower. Run via
+   run_mpc_delay_aware_insertion_anchor.py (A/B) and run_inv_7dof_delay_aware.py
+   (C), both from proper_research/hardware/online/rectangle_stage_a/.
+   RMSE = sqrt(mean(error_norm_mm^2)) over path_follow.jsonl, computed fresh
+   this pass -- NOT the same metric as final_error_mm used elsewhere in this
+   file. Added 2026-11-25.
+================================================================================
+
+DATA QUALITY NOTE: condition D (horizon=3) reps for this plan were run under
+the run-name prefix "condition_A_mpc_N3_Flower_2026-11-24" -- IDENTICAL to
+flower-smooth's own A_N3 prefix (section 3), with no "_zigzag_" in the name.
+The two were disambiguated here by reading controller_metadata.json's actual
+--plan-dir/--schedule-cache argv (3leaves6mm = zigzag, 3leaves10mm_smooth3mm =
+flower-smooth) -- do not trust the run-name prefix alone for these dirs.
+
+--- Condition A (MPC, horizon=15, scheduled Jacobian) -- 3/3 runs, ALL path_complete ---
+  condition_A_mpc_N15_flower_zigzag_2026-11-24_20261125T130811Z  RMSE=0.572mm final=0.432mm max=2.016mm n=258
+  condition_A_mpc_N15_flower_zigzag_2026-11-24_20261125T130953Z  RMSE=0.524mm final=0.068mm max=1.535mm n=259
+  condition_A_mpc_N15_flower_zigzag_2026-11-24_20261125T131145Z  RMSE=0.552mm final=0.167mm max=1.674mm n=258
+  => mean RMSE=0.549mm std=0.019mm (n=3)
+
+--- Condition B (frozen Jacobian) -- 3/3 runs, ALL path_complete ---
+  condition_B_frozen_jacobian_flower_zigzag_2026-11-24_20261125T125336Z  RMSE=0.488mm final=0.178mm max=1.923mm n=258
+  condition_B_frozen_jacobian_flower_zigzag_2026-11-24_20261125T125525Z  RMSE=0.527mm final=0.216mm max=2.106mm n=258
+  condition_B_frozen_jacobian_flower_zigzag_2026-11-24_20261125T125712Z  RMSE=0.540mm final=0.279mm max=1.949mm n=259
+  => mean RMSE=0.518mm std=0.022mm (n=3)
+
+--- Condition C (INV-7, virtual-hold gate) -- 4 attempts found, 3/4 path_complete ---
+  condition_C_inv7_virtual_hold_flower_zigzag_2026-11-24_20261125T125918Z  NO summary.json/path_follow.jsonl (killed mid-run, excluded)
+  condition_C_inv7_virtual_hold_flower_zigzag_2026-11-24_20261125T130016Z  RMSE=0.601mm final=0.579mm max=1.874mm n=259
+  condition_C_inv7_virtual_hold_flower_zigzag_2026-11-24_20261125T130211Z  RMSE=0.568mm final=0.566mm max=1.631mm n=258
+  condition_C_inv7_virtual_hold_flower_zigzag_2026-11-24_20261125T130405Z  RMSE=0.575mm final=0.696mm max=1.799mm n=258
+  => mean RMSE=0.581mm std=0.014mm (n=3 valid)
+
+--- Condition D (horizon=3) -- 5 runs found (1 original pilot + 4 added 2026-11-25), 4/5 path_complete ---
+  condition_A_mpc_N3_Flower_2026-11-24_20261123T160211Z  RMSE=0.406mm final=0.272mm max=1.225mm n=258
+  condition_A_mpc_N3_Flower_2026-11-24_20261125T124505Z  stale_vision(age=0.503s) RMSE=0.509mm final=1.028mm n=209 (FAILED, excluded)
+  condition_A_mpc_N3_Flower_2026-11-24_20261125T124803Z  RMSE=0.415mm final=0.228mm max=1.040mm n=259
+  condition_A_mpc_N3_Flower_2026-11-24_20261125T124952Z  RMSE=0.442mm final=0.131mm max=1.484mm n=259
+  condition_A_mpc_N3_Flower_2026-11-24_20261125T125134Z  RMSE=0.429mm final=0.061mm max=1.419mm n=258
+  => mean RMSE=0.423mm std=0.014mm (n=4 valid)
+
+NOTE: unlike every other shape/plant in this project, on this short zigzag
+path BOTH condition B (frozen Jacobian) and condition C (INV-7, nullspace_
+gain=0) complete reliably with RMSE close to (B even slightly better than)
+condition A's scheduled-Jacobian MPC baseline. This is a genuine exception,
+not an error -- see the cross-campaign comparison report for the standing
+hypothesis (short path / limited insertion range 20-70mm never stresses the
+Jacobian-variation or redundant-DOF-drift failure modes that break B and C
+on every other shape).
+
+================================================================================
+6. MATCHED-N CROSS-REFERENCE TABLE (built 2026-11-25 for the full cross-
+   campaign comparison -- "best-N" selection: where two groups being compared
+   have different valid-rep counts, the larger is trimmed to the smaller's
+   count by keeping its N LOWEST-RMSE reps. See the comparison report for the
+   caveat on this method's optimistic bias. RMSE recomputed fresh from
+   path_follow.jsonl for every run below -- values will differ from
+   final_error_mm elsewhere in this file, which measures only the last tick.)
+================================================================================
+
+AXIS: scheduled (A) vs frozen (B) Jacobian
+  rectangle:      A kept(n=1): 142853Z            | B kept(n=1): 142334Z
+  flower_smooth:  A kept(n=3): 180728Z,165711Z,173746Z | B kept(n=3): 170756Z,165315Z,170600Z
+  zigzag:         A kept(n=3): 130953Z,131145Z,130811Z | B kept(n=3): 125336Z,125525Z,125712Z
+  vessel_contact/vessel_nocontact: NO COMPARISON POSSIBLE -- B has 0 successes on both plant models.
+
+AXIS: MPC (A) vs INV-7 (C)
+  rectangle, flower_smooth, vessel_nocontact: NO COMPARISON POSSIBLE -- C has 0 successes.
+  zigzag:          A kept(n=3): 130953Z,131145Z,130811Z | C kept(n=3): 130211Z,130405Z,130016Z
+  vessel_contact:  A kept(n=1): 205833Z               | C kept(n=1): 213735Z (the only C success out of 9 attempts)
+
+AXIS: contact vs no-contact plant model (vessel only)
+  non-dipole A: contact kept(n=5): 205833Z,220833Z,210428Z,205234Z,220548Z
+                no-contact kept(n=5): 205548Z,204924Z,210134Z,220315Z,220044Z
+  dipole A: NO COMPARISON POSSIBLE -- no-contact+dipole A has 0/5 successes (all tracking_error_exceeded).
+
+AXIS: horizon 3 (D) vs horizon 15 (A)
+  rectangle:       A kept(n=3): 142853Z,135021Z,141140Z | D kept(n=3): 144005Z,143747Z,140639Z
+  flower_smooth:   A kept(n=7): 180728Z,165711Z,173746Z,174953Z,180916Z,123747Z(2026-11-25),171400Z
+                   D(A_N3) kept(n=7): 181327Z,164925Z,174801Z,181522Z,174606Z,174023Z,181122Z
+  zigzag:          A kept(n=3): 130953Z,131145Z,130811Z | D kept(n=3): 160211Z,124803Z(2026-11-25),125134Z(2026-11-25)
+  vessel_contact (non-dipole): A kept(n=5): 205833Z,220833Z,210428Z,205234Z,220548Z
+                                D kept(n=5): 222728Z,223440Z,223151Z,222442Z,222158Z
+  vessel_contact_dipole:        A kept(n=5, of 6): 103331Z,095229Z,105206Z,104118Z,120908Z (dropped 094245Z, the single worst)
+                                D kept(n=5): 102039Z,102359Z,105851Z,105537Z,111907Z
+  vessel_nocontact_dipole: NO COMPARISON POSSIBLE -- both A and D have 0/5 successes.
+
+AXIS: dipole alignment vs no dipole alignment (vessel only)
+  contact A: non-dipole kept(n=5): [see above] | dipole kept(n=5, of 6): 103331Z,095229Z,105206Z,104118Z,120908Z
+  contact B: NO COMPARISON POSSIBLE -- both non-dipole and dipole B have 0 successes.
+  contact C: NO COMPARISON POSSIBLE -- non-dipole C has 1 success, dipole C has 0.
+  contact D(h3): non-dipole kept(n=5): [see above] | dipole kept(n=5): 102039Z,102359Z,105851Z,105537Z,111907Z
+  contact E: non-dipole kept(n=3, all 3): 214954Z,215522Z,112920Z(2026-11-25, NEWLY FOUND, not in section 1's
+             original 2-run list) | dipole kept(n=3, of 5): the 3 lowest-RMSE of the 5 dipole E reps
+  nocontact A: NO COMPARISON POSSIBLE -- dipole nocontact A has 0 successes.
+
+CORRECTION TO SECTION 1: a third vessel_contact_condition_E run was found this
+pass, close_loop_logs/vessel_contact_condition_E/vessel_contact_condition_E_
+20261125T112920Z (path_complete, RMSE=1.504mm) -- section 1 above only lists
+the original 2 (214954Z, 215522Z) found on 2026-11-24. Non-dipole E is
+therefore n=3, not n=2 as originally logged.
+
+================================================================================
+SECTION ADDED 2026-11-25: FULL RECTANGLE 3-SIDED CAMPAIGN (A-I, all conditions)
+  + HISTORICAL CLOSED-RECTANGLE CAMPAIGN (2026-11-21) + DEADLINE-MISS AUDIT
+================================================================================
+
+This section documents every run folder behind the final comprehensive report
+delivered 2026-11-25 ("put this together with the other results... check the
+deadlines of the real time"). RMSE = sqrt(mean(error_norm_mm**2)) over the
+whole path_follow.jsonl, computed fresh from each run's own log.
+
+--- Rectangle 3-sided, plan rectangle_13x19p5mm_3sided_from_L0_35mm_insmax70mm_2026-11-24 ---
+Runner: rectangle_stage_a/run_mpc_delay_aware_insertion_anchor.py (A,A_N6,B,D,E,F,G,H,I),
+        run_inv_7dof_delay_aware.py (C). All dirs under close_loop_logs/condition_<X>_..._rect13x19p5_L035mm_2026-11-24_<ts>Z/
+
+Condition A (N15, scheduled Jacobian, --input-penalty planned), n=7 attempts:
+  133206Z: stale_vision abort, n=103, RMSE=0.504mm (pilot, excluded from clean baseline)
+  133505Z: MISSING log
+  133618Z: tcp_out_of_workspace abort, n=342, RMSE=1.880mm (pilot, excluded from clean baseline)
+  135021Z: path_complete, n=300, final=0.157mm, RMSE=0.621mm  [clean]
+  141140Z: path_complete, n=301, final=0.141mm, RMSE=0.631mm  [clean]
+  142853Z: path_complete, n=301, final=0.356mm, RMSE=0.609mm  [clean]
+  143027Z: path_complete, n=300, final=0.494mm, RMSE=0.633mm  [clean]
+  --> clean subset (n=4): RMSE 0.609-0.633mm, mean 0.624+-0.011mm (tight, matches earlier
+      thin-sample report number 0.609mm was NOT cherry-picked -- it's the best of 4 consistent reps).
+
+Condition A_N6 (N6, scheduled, planned), n=3: 141740Z RMSE=0.665mm, 144225Z RMSE=0.532mm,
+  144415Z RMSE=0.599mm. mean=0.599+-0.054mm, all path_complete.
+
+Condition B (N15, FROZEN Jacobian), n=3, ALL FAIL (correction, see below):
+  135432Z: tracking_error_exceeded(7.11>7.00mm), n=295, RMSE=2.328mm  [FAIL]
+  142334Z: nominally path_complete, n=300, final=3.454mm, RMSE=1.392mm  [FAIL, see note]
+  142657Z: tracking_error_exceeded(7.06>7.00mm), n=275, RMSE=2.044mm  [FAIL]
+  --> 3/3 fail. mean RMSE=1.922+-0.392mm (RMSE kept for comparability, but the
+      pass/fail count corrected -- see note).
+
+  NOTE on 142334Z, formerly logged as "1/3 marginal pass": inspected its
+  path_follow.jsonl tail on 2026-12-03 after the final_error_mm (3.454mm) ~=
+  max_error_mm (3.508mm) looked suspicious for a "pass" -- error_norm_mm rises
+  monotonically for the entire last 40+ ticks (2.17mm at tick 262 -> 3.45mm at
+  tick 299) with no peak/recovery, including during the terminal end-hold
+  phase where insertion_length_m is flat (~0.0367m, ticks 280-299) -- i.e. the
+  beam tip keeps drifting away from a STATIC held target, not catching up to
+  a moving one. All three B reps cross the 2.5-3mm error band at the same
+  insertion depth (~37-44mm) and all three error-accelerate sharply once past
+  it (135432Z: 96 ticks to go 2->3mm then only 6 ticks 3->4mm; 142657Z: 6
+  ticks 2->3mm then 9 ticks 3->4mm; 142334Z: 100 ticks 2->3mm, on the same
+  slow-accelerating trajectory, but reaches that depth later in absolute tick
+  count (268-281) than the other two (234-258), leaving only ~20 ticks before
+  the fixed 300-step path ends -- not enough for the same blow-up to finish
+  before the clock runs out. This is run-to-run timing variability (vision/
+  servo jitter shifting WHEN each run reaches the critical insertion depth),
+  not a difference in underlying stability: 142334Z is the same divergence
+  mechanism as the other two, censored by the path's fixed length rather than
+  genuinely converged/held. Treat condition B as 0/3 genuine completions on
+  this shape, not 1/3.
+
+Condition C (INV-7 reactive, virtual-boundary-hold gate), n=3, ALL FAIL:
+  135809Z: tracking_error_exceeded(15.22>15.00mm), n=248, RMSE=5.412mm, virtual_boundary_hold_active on 94/248 ticks
+  141931Z: tracking_error_exceeded(15.12>15.00mm), n=246, RMSE=5.451mm, vbh_active 94/246 ticks
+  142131Z: tracking_error_exceeded(15.18>15.00mm), n=246, RMSE=5.401mm, vbh_active 92/246 ticks
+  --> 3/3 fail, mean RMSE=5.422+-0.021mm. vbh_active flips True ~tick 155-165 in every run and
+      error_norm_mm grows monotonically and unrecovered from that point on (2.6mm->14mm).
+
+Condition D (N3, scheduled, planned), n=3, all path_complete:
+  140639Z RMSE=0.589mm, 143747Z RMSE=0.511mm, 144005Z RMSE=0.475mm. mean=0.525+-0.048mm.
+
+Condition E (N15, jacobian-adaptation ACTIVE, planned), n=3, all path_complete:
+  140917Z RMSE=0.588mm, 143313Z RMSE=0.592mm, 143604Z RMSE=0.597mm. mean=0.592+-0.004mm.
+
+Condition F (N3, adaptation active, planned), n=3, all path_complete:
+  144606Z RMSE=0.574mm, 144759Z RMSE=0.578mm, 144952Z RMSE=0.499mm. mean=0.550+-0.036mm.
+
+Condition G (N15, scheduled, --input-penalty zero_centered), n=3, all path_complete:
+  145306Z RMSE=0.620mm, 145450Z RMSE=0.508mm, 145635Z RMSE=0.625mm. mean=0.585+-0.054mm.
+
+Condition H (N3, adaptation active, zero_centered), n=4, all path_complete:
+  145923Z RMSE=0.566mm, 150104Z RMSE=0.586mm, 150252Z RMSE=0.568mm, 150441Z RMSE=0.620mm. mean=0.585+-0.021mm.
+
+Condition I (N15, adaptation active, zero_centered), n=4:
+  150631Z: tracking_error_exceeded(7.20>7.00mm), n=130, RMSE=2.216mm  [FAIL]
+  150818Z: path_complete, RMSE=0.712mm
+  150953Z: path_complete, RMSE=0.660mm
+  151126Z: path_complete, RMSE=0.628mm
+  --> 1/4 fail, mean RMSE=1.054+-0.671mm (bimodal -- same instability signature seen on
+      dipole-aligned vessel runs; isolated to adaptation+zero_centered combo since E, same
+      adaptation but with planned input-penalty, is tight and 3/3 succeed).
+
+GI_FLAGS confirmed via controller_metadata.json argv diff: G and I differ from A and E ONLY
+by --input-penalty zero_centered (vs planned). A/E/G/I are otherwise identical horizon/adaptation config.
+
+--- Historical closed-rectangle campaign (2026-11-21), plan rectangle_13x19p5mm_skipglobal_closed_2026-11-20 ---
+DIFFERENT SHAPE from the 3-sided campaign above (closed 4-sided loop vs open 3-sided)
+ -- not directly comparable, kept separate.
+  A (n=2): 100814Z path_complete RMSE=1.726mm dmiss=0 sdmiss=0;
+           101745Z path_complete RMSE=2.073mm dmiss=0 sdmiss=1  <- the ONE nonzero
+           solver_deadline_missed value found in this entire analysis (1/357 ticks,
+           0.28%; run still completed successfully, no consequence).
+  B (n=2): both FAIL tracking_error_exceeded(~7.0-7.4mm), RMSE 1.577mm/1.710mm, dmiss=0.
+  E (n=1): 102246Z path_complete RMSE=1.677mm, dmiss=0 sdmiss=0.
+
+--- Real-time deadline-miss audit (2026-11-25), ALL campaigns ---
+Scanned every path_follow.jsonl tick in: rectangle 3-sided (A-I, ~9,997 ticks),
+flower-smooth (A/A_N3/B/C/E, ~10,007+4,124+1,234+539+1,647 ticks), zigzag (A/B/C,
+~2,325 ticks), vessel non-dipole contact+no-contact (A/A_np3/B/C/E, ~20,884 ticks),
+vessel dipole contact+no-contact (A/B/C/D/E, ~13,733 ticks).
+Grand total: ~58,600 control ticks across every condition analyzed.
+Result: deadline_miss=0 and solver_deadline_missed=0 in every run EXCEPT the single
+historical-campaign exception noted above (101745Z, 1 solver_deadline_missed tick
+out of 357, zero consequence). No run in the 2026-11-24/25 campaigns (the primary
+dataset for this report) missed either deadline a single time, including the
+shorter-horizon (N3/N6) and jacobian-adaptation-active conditions that do more
+per-tick computation.
+
+--- Y-range / path-shape metrics (for frozen-Jacobian mechanism analysis) ---
+Computed from each plan's desired_position_m / state[:,6] (insertion length):
+  rectangle_3sided:   X_range=19.5mm Y_range=13.0mm  Y_total_variation=14.2mm  arclen=51.2mm  Y_TV/arclen=0.28
+                      Y profile: monotonic ramp 0->13mm then HOLDS at +13mm for a long stretch (no reversal)
+  zigzag:             X_range=34.0mm Y_range=12.0mm  Y_total_variation=35.9mm  arclen=54.5mm  Y_TV/arclen=0.66
+                      Y profile: oscillates through zero repeatedly (3 reversals), never sustained
+  flower_smooth:      X_range=19.6mm Y_range=17.0mm  Y_total_variation=41.0mm  arclen=73.0mm  Y_TV/arclen=0.56
+                      Y profile: oscillates through zero (4 reversals), never sustained
+  vessel_contact:     X_range=28.0mm Y_range=65.2mm  Y_total_variation=65.2mm  arclen=81.2mm  Y_TV/arclen=0.80
+  vessel_contact_dipole: X_range=28.0mm Y_range=80.7mm Y_total_variation=80.7mm arclen=96.7mm  Y_TV/arclen=0.83
+CONCLUSION: raw Y-range does NOT predict frozen-Jacobian (B) success/failure (rectangle's
+13.0mm Y-range is actually the SMALLEST of the three free-space shapes, yet B fails worst
+there). The real driver is SUSTAINED large lateral deflection without return-through-zero
+(rectangle holds near its max lateral offset for an extended stretch; zigzag/flower never
+hold, they oscillate back through the origin). See full report for discussion.

@@ -1,0 +1,183 @@
+{
+  "n_demo_pairs": 208,
+  "bc_seeds": [
+    0,
+    1,
+    2
+  ],
+  "held_out_tasks": [
+    "straight_insertion_tracking",
+    "single_direction_lateral_bending",
+    "smooth_combined_insertion_and_bending"
+  ],
+  "results": {
+    "straight_insertion_tracking": {
+      "bc_student_3seeds": {
+        "per_seed": [
+          {
+            "n_trials": 1,
+            "survival_rate": 1.0,
+            "mean_final_tracking_error_mm": 25.95754145787325,
+            "mean_tracking_error_mm": 10.943563220506334
+          },
+          {
+            "n_trials": 1,
+            "survival_rate": 1.0,
+            "mean_final_tracking_error_mm": 25.40628937636325,
+            "mean_tracking_error_mm": 10.559378660130271
+          },
+          {
+            "n_trials": 1,
+            "survival_rate": 1.0,
+            "mean_final_tracking_error_mm": 23.07141419553372,
+            "mean_tracking_error_mm": 10.01588111182778
+          }
+        ],
+        "mean_final_tracking_error_mm": 24.81174834325674,
+        "survival_rate": 1.0
+      },
+      "analytical_mpc_teacher": {
+        "n_trials": 1,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 14.977154520708252,
+        "mean_tracking_error_mm": 8.231745490961963
+      },
+      "tdmpc2_from_scratch_single_seed": {
+        "n_trials": 1,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 15.150571175235948,
+        "mean_tracking_error_mm": 9.244391918351317
+      },
+      "model_b_predictive": {
+        "n_trials": 1,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 14.969661032184215,
+        "mean_tracking_error_mm": 8.2369976878031
+      },
+      "random_feasible": {
+        "n_trials": 5,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 15.135649813365513,
+        "mean_tracking_error_mm": 8.451555000762365
+      },
+      "zero_action": {
+        "n_trials": 1,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 15.000000000000014,
+        "mean_tracking_error_mm": 8.258026159334126
+      }
+    },
+    "single_direction_lateral_bending": {
+      "bc_student_3seeds": {
+        "per_seed": [
+          {
+            "n_trials": 1,
+            "survival_rate": 1.0,
+            "mean_final_tracking_error_mm": 18.659924400916488,
+            "mean_tracking_error_mm": 6.379023699018324
+          },
+          {
+            "n_trials": 1,
+            "survival_rate": 1.0,
+            "mean_final_tracking_error_mm": 24.06472263785489,
+            "mean_tracking_error_mm": 7.301594209076209
+          },
+          {
+            "n_trials": 1,
+            "survival_rate": 1.0,
+            "mean_final_tracking_error_mm": 8.9820124958378,
+            "mean_tracking_error_mm": 4.976252362351449
+          }
+        ],
+        "mean_final_tracking_error_mm": 17.23555317820306,
+        "survival_rate": 1.0
+      },
+      "analytical_mpc_teacher": {
+        "n_trials": 1,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 10.960058718728556,
+        "mean_tracking_error_mm": 5.630327961068648
+      },
+      "tdmpc2_from_scratch_single_seed": {
+        "n_trials": 1,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 10.624719002758273,
+        "mean_tracking_error_mm": 8.58029695772301
+      },
+      "model_b_predictive": {
+        "n_trials": 1,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 18.996110230298143,
+        "mean_tracking_error_mm": 9.716360572822465
+      },
+      "random_feasible": {
+        "n_trials": 5,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 12.49209289029792,
+        "mean_tracking_error_mm": 7.779187256613814
+      },
+      "zero_action": {
+        "n_trials": 1,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 11.353248548672125,
+        "mean_tracking_error_mm": 6.868632309539562
+      }
+    },
+    "smooth_combined_insertion_and_bending": {
+      "bc_student_3seeds": {
+        "per_seed": [
+          {
+            "n_trials": 1,
+            "survival_rate": 1.0,
+            "mean_final_tracking_error_mm": 45.58557217410138,
+            "mean_tracking_error_mm": 18.743310291008665
+          },
+          {
+            "n_trials": 1,
+            "survival_rate": 1.0,
+            "mean_final_tracking_error_mm": 43.9970492705199,
+            "mean_tracking_error_mm": 20.104980435668235
+          },
+          {
+            "n_trials": 1,
+            "survival_rate": 1.0,
+            "mean_final_tracking_error_mm": 51.15699326251052,
+            "mean_tracking_error_mm": 20.66084245029518
+          }
+        ],
+        "mean_final_tracking_error_mm": 46.91320490237727,
+        "survival_rate": 1.0
+      },
+      "analytical_mpc_teacher": {
+        "n_trials": 1,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 32.138554107681095,
+        "mean_tracking_error_mm": 14.356781206062905
+      },
+      "tdmpc2_from_scratch_single_seed": {
+        "n_trials": 1,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 7.937131361125204,
+        "mean_tracking_error_mm": 6.480040119662002
+      },
+      "model_b_predictive": {
+        "n_trials": 1,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 33.54485316030483,
+        "mean_tracking_error_mm": 15.879153416535903
+      },
+      "random_feasible": {
+        "n_trials": 5,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 25.083362240018896,
+        "mean_tracking_error_mm": 10.549957591600458
+      },
+      "zero_action": {
+        "n_trials": 1,
+        "survival_rate": 1.0,
+        "mean_final_tracking_error_mm": 26.829681590148784,
+        "mean_tracking_error_mm": 11.446747560481922
+      }
+    }
+  }
+}

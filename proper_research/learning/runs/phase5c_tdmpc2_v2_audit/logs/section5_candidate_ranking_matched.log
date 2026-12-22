@@ -1,0 +1,117 @@
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][19:18:29.700][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][19:18:29.700][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][19:18:29.701][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][19:18:29.703][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][19:18:29.703][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][19:18:32.458][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][19:18:32.458][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][19:18:32.459][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][19:18:32.461][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][19:18:32.461][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][19:18:34.135][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][19:18:34.135][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][19:18:34.135][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][19:18:34.137][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][19:18:34.137][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][19:18:35.443][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][19:18:35.443][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][19:18:35.444][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][19:18:35.446][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][19:18:35.446][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+tick=0: spearman_finite=-0.045 (p=0.776) immediate_corr=0.161 (p=0.307) regret=0.5108 best_improve_over_hold=0.0000 n_feasible=30/42
+tick=1: spearman_finite=-0.026 (p=0.868) immediate_corr=0.196 (p=0.212) regret=0.3187 best_improve_over_hold=0.0000 n_feasible=31/42
+tick=2: spearman_finite=0.052 (p=0.742) immediate_corr=0.119 (p=0.452) regret=0.2050 best_improve_over_hold=0.0000 n_feasible=30/42
+tick=3: spearman_finite=0.264 (p=0.092) immediate_corr=0.329 (p=0.033) regret=0.2611 best_improve_over_hold=0.0000 n_feasible=31/42
+tick=4: spearman_finite=0.356 (p=0.021) immediate_corr=-0.072 (p=0.650) regret=0.2669 best_improve_over_hold=0.0000 n_feasible=27/42
+tick=5: spearman_finite=0.481 (p=0.001) immediate_corr=0.182 (p=0.249) regret=0.2357 best_improve_over_hold=0.0286 n_feasible=27/42
+tick=6: spearman_finite=-0.123 (p=0.439) immediate_corr=-0.189 (p=0.230) regret=0.3167 best_improve_over_hold=0.0000 n_feasible=27/42
+tick=7: spearman_finite=-0.138 (p=0.383) immediate_corr=0.285 (p=0.067) regret=0.3274 best_improve_over_hold=0.0000 n_feasible=32/42
+tick=8: spearman_finite=0.228 (p=0.146) immediate_corr=0.293 (p=0.060) regret=0.1553 best_improve_over_hold=0.0788 n_feasible=29/42
+tick=9: spearman_finite=0.244 (p=0.119) immediate_corr=0.363 (p=0.018) regret=0.2235 best_improve_over_hold=0.0000 n_feasible=29/42
+tick=10: spearman_finite=0.300 (p=0.054) immediate_corr=0.463 (p=0.002) regret=0.3432 best_improve_over_hold=0.0929 n_feasible=33/42
+tick=11: spearman_finite=-0.067 (p=0.675) immediate_corr=0.404 (p=0.008) regret=0.2071 best_improve_over_hold=0.0658 n_feasible=28/42
+tick=12: spearman_finite=0.031 (p=0.846) immediate_corr=0.262 (p=0.094) regret=0.2933 best_improve_over_hold=0.0797 n_feasible=30/42
+tick=13: spearman_finite=0.185 (p=0.241) immediate_corr=0.250 (p=0.111) regret=0.2312 best_improve_over_hold=0.0801 n_feasible=28/42
+{
+  "n_decision_points": 14,
+  "decision_ticks": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "finite_horizon_return_correlation": {
+    "mean": 0.12437056501556949,
+    "90pct_bootstrap_ci_over_points": [
+      0.043151747369395865,
+      0.20805445263754968
+    ],
+    "n_points_individually_significant_at_p<0.05": 2,
+    "n_points_total": 14
+  },
+  "immediate_reward_correlation": {
+    "mean": 0.21761376132982974,
+    "90pct_bootstrap_ci_over_points": [
+      0.1401015199046153,
+      0.2888883744081864
+    ],
+    "n_points_individually_significant_at_p<0.05": 4,
+    "n_points_total": 14
+  },
+  "mean_selection_regret": 0.27827203866470723,
+  "mean_best_improvement_over_holding": 0.030422265583089088,
+  "fraction_selections_changed_by_terminal_value": 0.14285714285714285,
+  "fraction_selected_candidate_feasible": 0.35714285714285715
+}
+
+Saved proper_research/learning/runs/phase5c_tdmpc2_v2_audit/section5_candidate_ranking_matched.json

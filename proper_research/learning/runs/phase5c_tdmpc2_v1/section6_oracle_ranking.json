@@ -1,0 +1,70 @@
+{
+  "checkpoint": "proper_research/learning/runs/phase5c_tdmpc2_v1/world_model_section4_budget10000_seed0.pt",
+  "decision_points": [
+    {
+      "tick": 0,
+      "spearman_rank_correlation": 0.05459662288930583,
+      "single_step_reward_pred_correlation": -0.015523507946571875,
+      "n_candidates": 40,
+      "n_oracle_feasible": 40,
+      "learned_top1_candidate_idx": 21,
+      "learned_top1_oracle_rank_out_of_n": 23,
+      "oracle_top1_candidate_idx": 13,
+      "oracle_top1_learned_rank_out_of_n": 14,
+      "oracle_best_sse": 974.1324526669104,
+      "oracle_sse_of_learned_choice": 1098.6255290524923
+    },
+    {
+      "tick": 1,
+      "spearman_rank_correlation": 0.3452157598499062,
+      "single_step_reward_pred_correlation": -0.09725799313581307,
+      "n_candidates": 40,
+      "n_oracle_feasible": 40,
+      "learned_top1_candidate_idx": 9,
+      "learned_top1_oracle_rank_out_of_n": 38,
+      "oracle_top1_candidate_idx": 35,
+      "oracle_top1_learned_rank_out_of_n": 24,
+      "oracle_best_sse": 844.3875478219277,
+      "oracle_sse_of_learned_choice": 1078.5371775486567
+    },
+    {
+      "tick": 2,
+      "spearman_rank_correlation": -0.06210131332082553,
+      "single_step_reward_pred_correlation": 0.09095336555385158,
+      "n_candidates": 40,
+      "n_oracle_feasible": 40,
+      "learned_top1_candidate_idx": 27,
+      "learned_top1_oracle_rank_out_of_n": 30,
+      "oracle_top1_candidate_idx": 9,
+      "oracle_top1_learned_rank_out_of_n": 4,
+      "oracle_best_sse": 805.8994929297614,
+      "oracle_sse_of_learned_choice": 863.40256140431
+    },
+    {
+      "tick": 3,
+      "spearman_rank_correlation": -0.150281425891182,
+      "single_step_reward_pred_correlation": -0.03148185783397586,
+      "n_candidates": 40,
+      "n_oracle_feasible": 40,
+      "learned_top1_candidate_idx": 11,
+      "learned_top1_oracle_rank_out_of_n": 25,
+      "oracle_top1_candidate_idx": 30,
+      "oracle_top1_learned_rank_out_of_n": 39,
+      "oracle_best_sse": 743.9649067733527,
+      "oracle_sse_of_learned_choice": 783.4409235858218
+    },
+    {
+      "tick": 4,
+      "spearman_rank_correlation": -0.11876172607879927,
+      "single_step_reward_pred_correlation": -0.026252920870120367,
+      "n_candidates": 40,
+      "n_oracle_feasible": 40,
+      "learned_top1_candidate_idx": 11,
+      "learned_top1_oracle_rank_out_of_n": 26,
+      "oracle_top1_candidate_idx": 36,
+      "oracle_top1_learned_rank_out_of_n": 11,
+      "oracle_best_sse": 762.3174456549488,
+      "oracle_sse_of_learned_choice": 797.5101428483459
+    }
+  ]
+}

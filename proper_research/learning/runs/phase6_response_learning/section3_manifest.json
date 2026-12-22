@@ -1,0 +1,95 @@
+{
+  "regime": {
+    "insertion_m": 0.0475,
+    "standoff_mm": [
+      180.0,
+      280.0
+    ],
+    "pair_joint_step_rad": 0.008,
+    "n_pair_directions": 4,
+    "cartesian_translation_mm": 3.0,
+    "rotation_deg": 8.0
+  },
+  "budget": {
+    "solve_cap": 600,
+    "wall_cap_s": 5400,
+    "n_solves_used": 591,
+    "wall_time_s": 89.52570104598999,
+    "budget_exhausted": false
+  },
+  "coverage": {
+    "n_base_configs": 60,
+    "n_pairs": 480,
+    "n_diagnostics": 36,
+    "rejected": {
+      "fk_out_of_band": 2865,
+      "solver_failed": 0
+    },
+    "n_fk_screened": 3045
+  },
+  "repeatability": {
+    "per_config": [
+      {
+        "base_config_id": 0,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 1,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 2,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 3,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 4,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 5,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 6,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 7,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 8,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 9,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 10,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 11,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 12,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 13,
+        "tip_diff_mm": 0.0
+      },
+      {
+        "base_config_id": 14,
+        "tip_diff_mm": 0.0
+      }
+    ],
+    "noise_floor_mm": 0.0
+  }
+}

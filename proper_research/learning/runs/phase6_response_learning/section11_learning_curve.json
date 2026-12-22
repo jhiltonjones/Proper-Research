@@ -1,0 +1,261 @@
+{
+  "config_counts": [
+    5,
+    10,
+    20,
+    30,
+    42
+  ],
+  "per_count": [
+    {
+      "n_configs": 5,
+      "seeds": [
+        {
+          "seed": 0,
+          "epochs": 302,
+          "n_train_pairs": 30,
+          "val": {
+            "vector_disp_err_mm_mean": 1.0737337969653646,
+            "abs_tip_error_mm_mean": 22.087985579596943,
+            "direction_cosine_mean": 0.26513118173814415
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.125896228663988,
+            "abs_tip_error_mm_mean": 26.194114572900567,
+            "direction_cosine_mean": 0.03621479850431089
+          }
+        },
+        {
+          "seed": 1,
+          "epochs": 302,
+          "n_train_pairs": 30,
+          "val": {
+            "vector_disp_err_mm_mean": 1.0727600470465921,
+            "abs_tip_error_mm_mean": 22.165218566660766,
+            "direction_cosine_mean": 0.24561171837074516
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.114443557337375,
+            "abs_tip_error_mm_mean": 25.873764386948736,
+            "direction_cosine_mean": 0.1661773738643794
+          }
+        },
+        {
+          "seed": 2,
+          "epochs": 305,
+          "n_train_pairs": 30,
+          "val": {
+            "vector_disp_err_mm_mean": 1.1096330478032348,
+            "abs_tip_error_mm_mean": 23.46890448432137,
+            "direction_cosine_mean": -0.0015046490501793267
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.1043852057517585,
+            "abs_tip_error_mm_mean": 25.587815923327483,
+            "direction_cosine_mean": 0.21419118607193735
+          }
+        }
+      ]
+    },
+    {
+      "n_configs": 10,
+      "seeds": [
+        {
+          "seed": 0,
+          "epochs": 306,
+          "n_train_pairs": 60,
+          "val": {
+            "vector_disp_err_mm_mean": 1.0984380598891959,
+            "abs_tip_error_mm_mean": 29.217911656458366,
+            "direction_cosine_mean": -0.10351950578625393
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.1637652885256788,
+            "abs_tip_error_mm_mean": 27.64954298372679,
+            "direction_cosine_mean": -0.30947126654693125
+          }
+        },
+        {
+          "seed": 1,
+          "epochs": 398,
+          "n_train_pairs": 60,
+          "val": {
+            "vector_disp_err_mm_mean": 1.0729767340440286,
+            "abs_tip_error_mm_mean": 29.68166463821539,
+            "direction_cosine_mean": 0.16397304555226053
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.2215088429591532,
+            "abs_tip_error_mm_mean": 28.473591086703873,
+            "direction_cosine_mean": 0.0828179300451466
+          }
+        },
+        {
+          "seed": 2,
+          "epochs": 307,
+          "n_train_pairs": 60,
+          "val": {
+            "vector_disp_err_mm_mean": 1.1025134135883776,
+            "abs_tip_error_mm_mean": 30.938149483851703,
+            "direction_cosine_mean": -0.14727421409453456
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.1498015008470917,
+            "abs_tip_error_mm_mean": 28.148887624113986,
+            "direction_cosine_mean": -0.23592088307483738
+          }
+        }
+      ]
+    },
+    {
+      "n_configs": 20,
+      "seeds": [
+        {
+          "seed": 0,
+          "epochs": 960,
+          "n_train_pairs": 120,
+          "val": {
+            "vector_disp_err_mm_mean": 0.8702767849604375,
+            "abs_tip_error_mm_mean": 16.704150286846875,
+            "direction_cosine_mean": 0.5926415407140982
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.1937060569781803,
+            "abs_tip_error_mm_mean": 17.508933792582226,
+            "direction_cosine_mean": 0.39290871983065895
+          }
+        },
+        {
+          "seed": 1,
+          "epochs": 892,
+          "n_train_pairs": 120,
+          "val": {
+            "vector_disp_err_mm_mean": 0.8641514769574489,
+            "abs_tip_error_mm_mean": 14.759275861316224,
+            "direction_cosine_mean": 0.5851444833405044
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.1356962020487602,
+            "abs_tip_error_mm_mean": 17.166774854581465,
+            "direction_cosine_mean": 0.37495841340010627
+          }
+        },
+        {
+          "seed": 2,
+          "epochs": 354,
+          "n_train_pairs": 120,
+          "val": {
+            "vector_disp_err_mm_mean": 1.0838639693605017,
+            "abs_tip_error_mm_mean": 23.10228460280848,
+            "direction_cosine_mean": 0.18615064965016478
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.1414856702225498,
+            "abs_tip_error_mm_mean": 25.104666052618786,
+            "direction_cosine_mean": 0.009569712554731373
+          }
+        }
+      ]
+    },
+    {
+      "n_configs": 30,
+      "seeds": [
+        {
+          "seed": 0,
+          "epochs": 469,
+          "n_train_pairs": 180,
+          "val": {
+            "vector_disp_err_mm_mean": 0.9396726460419232,
+            "abs_tip_error_mm_mean": 16.40156510024828,
+            "direction_cosine_mean": 0.45421684146019076
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.1881440413733233,
+            "abs_tip_error_mm_mean": 17.4593484255246,
+            "direction_cosine_mean": 0.38831369360027934
+          }
+        },
+        {
+          "seed": 1,
+          "epochs": 507,
+          "n_train_pairs": 180,
+          "val": {
+            "vector_disp_err_mm_mean": 1.00184994822986,
+            "abs_tip_error_mm_mean": 13.540954091745498,
+            "direction_cosine_mean": 0.45150346724401635
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.1930464852392428,
+            "abs_tip_error_mm_mean": 17.74184437558212,
+            "direction_cosine_mean": 0.35124395155650523
+          }
+        },
+        {
+          "seed": 2,
+          "epochs": 1156,
+          "n_train_pairs": 180,
+          "val": {
+            "vector_disp_err_mm_mean": 1.00326825717716,
+            "abs_tip_error_mm_mean": 15.946142137414578,
+            "direction_cosine_mean": 0.5188997568280299
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.1790094432836786,
+            "abs_tip_error_mm_mean": 17.25765628024053,
+            "direction_cosine_mean": 0.32376352400504904
+          }
+        }
+      ]
+    },
+    {
+      "n_configs": 42,
+      "seeds": [
+        {
+          "seed": 0,
+          "epochs": 1067,
+          "n_train_pairs": 252,
+          "val": {
+            "vector_disp_err_mm_mean": 0.9137818576944254,
+            "abs_tip_error_mm_mean": 13.332695622040129,
+            "direction_cosine_mean": 0.576669897810256
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.0915255784032363,
+            "abs_tip_error_mm_mean": 14.925972553684309,
+            "direction_cosine_mean": 0.3991079467523211
+          }
+        },
+        {
+          "seed": 1,
+          "epochs": 1066,
+          "n_train_pairs": 252,
+          "val": {
+            "vector_disp_err_mm_mean": 1.0380202929178663,
+            "abs_tip_error_mm_mean": 16.734178987752507,
+            "direction_cosine_mean": 0.4950393237218824
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.142406159246974,
+            "abs_tip_error_mm_mean": 16.923148942823524,
+            "direction_cosine_mean": 0.3948354379433836
+          }
+        },
+        {
+          "seed": 2,
+          "epochs": 1999,
+          "n_train_pairs": 252,
+          "val": {
+            "vector_disp_err_mm_mean": 0.8792935208957307,
+            "abs_tip_error_mm_mean": 17.50492049473685,
+            "direction_cosine_mean": 0.6355571875127215
+          },
+          "test": {
+            "vector_disp_err_mm_mean": 1.055778181733415,
+            "abs_tip_error_mm_mean": 12.509911279553497,
+            "direction_cosine_mean": 0.593143031693233
+          }
+        }
+      ]
+    }
+  ]
+}

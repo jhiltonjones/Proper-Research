@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "n_solves": 126,
+    "wall_s": 20.504947185516357,
+    "train_positions": [
+      57,
+      0,
+      54,
+      2,
+      5
+    ],
+    "transfer_position": 20
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "epochs": 2999,
+      "best_val_mae_mm": 0.37891471977649366,
+      "train_fit": {
+        "n": 75,
+        "vector_disp_err_mm_mean": 0.14459147850351484,
+        "vector_disp_err_mm_median": 0.1031158583208157,
+        "direction_cosine_mean": 0.9964682581981078,
+        "wrong_direction_frequency": 0.0
+      },
+      "interpolation_test": {
+        "n": 15,
+        "vector_disp_err_mm_mean": 0.3012135595451465,
+        "vector_disp_err_mm_median": 0.1258665377130204,
+        "direction_cosine_mean": 0.9827124015650895,
+        "wrong_direction_frequency": 0.0
+      },
+      "transfer_test": {
+        "n": 21,
+        "vector_disp_err_mm_mean": 42.73856029790632,
+        "vector_disp_err_mm_median": 42.786615076470525,
+        "direction_cosine_mean": -0.08298943442662092,
+        "wrong_direction_frequency": 0.65
+      }
+    },
+    {
+      "seed": 1,
+      "epochs": 2999,
+      "best_val_mae_mm": 0.2307342151929879,
+      "train_fit": {
+        "n": 75,
+        "vector_disp_err_mm_mean": 0.11771094269723446,
+        "vector_disp_err_mm_median": 0.094590283471902,
+        "direction_cosine_mean": 0.9983343113949514,
+        "wrong_direction_frequency": 0.0
+      },
+      "interpolation_test": {
+        "n": 15,
+        "vector_disp_err_mm_mean": 0.282707295476133,
+        "vector_disp_err_mm_median": 0.10557626500626872,
+        "direction_cosine_mean": 0.9799431379732203,
+        "wrong_direction_frequency": 0.0
+      },
+      "transfer_test": {
+        "n": 21,
+        "vector_disp_err_mm_mean": 43.94227727582413,
+        "vector_disp_err_mm_median": 43.64444667509654,
+        "direction_cosine_mean": -0.08647474617412856,
+        "wrong_direction_frequency": 0.65
+      }
+    },
+    {
+      "seed": 2,
+      "epochs": 2999,
+      "best_val_mae_mm": 0.2268086072190986,
+      "train_fit": {
+        "n": 75,
+        "vector_disp_err_mm_mean": 0.1328625785998074,
+        "vector_disp_err_mm_median": 0.1104872127292252,
+        "direction_cosine_mean": 0.99614021748623,
+        "wrong_direction_frequency": 0.0
+      },
+      "interpolation_test": {
+        "n": 15,
+        "vector_disp_err_mm_mean": 0.23095717152320852,
+        "vector_disp_err_mm_median": 0.14455966207056925,
+        "direction_cosine_mean": 0.9860655649432977,
+        "wrong_direction_frequency": 0.0
+      },
+      "transfer_test": {
+        "n": 21,
+        "vector_disp_err_mm_mean": 42.77514453196055,
+        "vector_disp_err_mm_median": 42.560788883432195,
+        "direction_cosine_mean": -0.10765140619205826,
+        "wrong_direction_frequency": 0.65
+      }
+    }
+  ]
+}

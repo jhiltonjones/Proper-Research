@@ -1,0 +1,818 @@
+{
+  "summary": {
+    "A": {
+      "1": {
+        "abs_forecast_mean_mm": 14.92094358240903,
+        "abs_forecast_p95_mm": 21.107803167382016,
+        "anchored_forecast_mean_mm": 0.0,
+        "anchored_forecast_p95_mm": 0.0
+      },
+      "3": {
+        "abs_forecast_mean_mm": 15.100424152043871,
+        "abs_forecast_p95_mm": 21.424444497316863,
+        "anchored_forecast_mean_mm": 0.7976546209494536,
+        "anchored_forecast_p95_mm": 1.8800304502115321
+      },
+      "5": {
+        "abs_forecast_mean_mm": 15.552677418234957,
+        "abs_forecast_p95_mm": 23.004728656341108,
+        "anchored_forecast_mean_mm": 2.4605679830562455,
+        "anchored_forecast_p95_mm": 5.8539650618687356
+      },
+      "15": {
+        "abs_forecast_mean_mm": 19.316653825055724,
+        "abs_forecast_p95_mm": 40.50174020515504,
+        "anchored_forecast_mean_mm": 10.730842011341434,
+        "anchored_forecast_p95_mm": 27.287369785757843
+      }
+    },
+    "B": {
+      "1": {
+        "abs_forecast_mean_mm": 14.690181438354118,
+        "abs_forecast_p95_mm": 21.24486537348335,
+        "anchored_forecast_mean_mm": 0.0,
+        "anchored_forecast_p95_mm": 0.0
+      },
+      "3": {
+        "abs_forecast_mean_mm": 14.867563564336178,
+        "abs_forecast_p95_mm": 21.736045090949577,
+        "anchored_forecast_mean_mm": 0.7971582162974946,
+        "anchored_forecast_p95_mm": 1.8730575897809028
+      },
+      "5": {
+        "abs_forecast_mean_mm": 15.313090859432869,
+        "abs_forecast_p95_mm": 23.69345691034754,
+        "anchored_forecast_mean_mm": 2.4632750355582322,
+        "anchored_forecast_p95_mm": 6.0014484627653335
+      },
+      "15": {
+        "abs_forecast_mean_mm": 18.967382656306864,
+        "abs_forecast_p95_mm": 39.56353235212363,
+        "anchored_forecast_mean_mm": 10.681028237822156,
+        "anchored_forecast_p95_mm": 26.57564041266728
+      }
+    }
+  },
+  "per_sequence": {
+    "A": [
+      {
+        "seq_id": "cfg5_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 10.533632245549374,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 11.316793819329384,
+            "anchored_forecast_err_mm": 0.8068257143508082
+          },
+          "5": {
+            "abs_forecast_err_mm": 12.833253914211342,
+            "anchored_forecast_err_mm": 2.3510819705105592
+          },
+          "15": {
+            "abs_forecast_err_mm": 19.12210234745962,
+            "anchored_forecast_err_mm": 8.676399635973757
+          }
+        }
+      },
+      {
+        "seq_id": "cfg5_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 10.533632245549374,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 11.379151255493412,
+            "anchored_forecast_err_mm": 0.9536482737939825
+          },
+          "5": {
+            "abs_forecast_err_mm": 13.054973812850672,
+            "anchored_forecast_err_mm": 2.804982621639836
+          },
+          "15": {
+            "abs_forecast_err_mm": 20.741360548674585,
+            "anchored_forecast_err_mm": 11.012019850606876
+          }
+        }
+      },
+      {
+        "seq_id": "cfg14_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 21.107803167382016,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 21.410283847683452,
+            "anchored_forecast_err_mm": 0.5031514862532985
+          },
+          "5": {
+            "abs_forecast_err_mm": 21.93726321804424,
+            "anchored_forecast_err_mm": 1.474785278815879
+          },
+          "15": {
+            "abs_forecast_err_mm": 22.485300585050645,
+            "anchored_forecast_err_mm": 5.807364553568911
+          }
+        }
+      },
+      {
+        "seq_id": "cfg14_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 21.107803167382016,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 21.504688178572856,
+            "anchored_forecast_err_mm": 0.47555741824511366
+          },
+          "5": {
+            "abs_forecast_err_mm": 22.278253447918022,
+            "anchored_forecast_err_mm": 1.3998163503251688
+          },
+          "15": {
+            "abs_forecast_err_mm": 25.660300783028113,
+            "anchored_forecast_err_mm": 5.4085855395355305
+          }
+        }
+      },
+      {
+        "seq_id": "cfg15_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 18.243092385623367,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 16.962417781137717,
+            "anchored_forecast_err_mm": 1.8737429712658238
+          },
+          "5": {
+            "abs_forecast_err_mm": 14.82592245239971,
+            "anchored_forecast_err_mm": 5.619127082586615
+          },
+          "15": {
+            "abs_forecast_err_mm": 46.69255179219055,
+            "anchored_forecast_err_mm": 39.08924979861821
+          }
+        }
+      },
+      {
+        "seq_id": "cfg15_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 18.243092385623367,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 19.54817895330478,
+            "anchored_forecast_err_mm": 1.915659497570546
+          },
+          "5": {
+            "abs_forecast_err_mm": 23.729496304893107,
+            "anchored_forecast_err_mm": 7.184713611134103
+          },
+          "15": {
+            "abs_forecast_err_mm": 39.409244042737015,
+            "anchored_forecast_err_mm": 25.204685077606037
+          }
+        }
+      },
+      {
+        "seq_id": "cfg29_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 19.96579409941921,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 20.965592840249457,
+            "anchored_forecast_err_mm": 1.2596772566602958
+          },
+          "5": {
+            "abs_forecast_err_mm": 22.876828483067225,
+            "anchored_forecast_err_mm": 3.704228706755355
+          },
+          "15": {
+            "abs_forecast_err_mm": 30.347455516365255,
+            "anchored_forecast_err_mm": 14.09540291375282
+          }
+        }
+      },
+      {
+        "seq_id": "cfg29_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 19.96579409941921,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 19.402350681514758,
+            "anchored_forecast_err_mm": 0.8835380956984276
+          },
+          "5": {
+            "abs_forecast_err_mm": 18.26380203647588,
+            "anchored_forecast_err_mm": 2.621586728919277
+          },
+          "15": {
+            "abs_forecast_err_mm": 12.4899842489404,
+            "anchored_forecast_err_mm": 10.634475760028627
+          }
+        }
+      },
+      {
+        "seq_id": "cfg31_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 11.91596224567797,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 11.364479847423926,
+            "anchored_forecast_err_mm": 0.8717248791414792
+          },
+          "5": {
+            "abs_forecast_err_mm": 10.358259200364216,
+            "anchored_forecast_err_mm": 2.526519906275585
+          },
+          "15": {
+            "abs_forecast_err_mm": 8.179443900415443,
+            "anchored_forecast_err_mm": 8.458790759237045
+          }
+        }
+      },
+      {
+        "seq_id": "cfg31_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 11.91596224567797,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 12.225493805944494,
+            "anchored_forecast_err_mm": 0.4937585623853125
+          },
+          "5": {
+            "abs_forecast_err_mm": 12.83661921797084,
+            "anchored_forecast_err_mm": 1.4263823821438648
+          },
+          "15": {
+            "abs_forecast_err_mm": 15.47059967446346,
+            "anchored_forecast_err_mm": 5.095187864912852
+          }
+        }
+      },
+      {
+        "seq_id": "cfg33_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 12.657501907600999,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 12.151956849287707,
+            "anchored_forecast_err_mm": 0.6043353417108503
+          },
+          "5": {
+            "abs_forecast_err_mm": 10.969442704042597,
+            "anchored_forecast_err_mm": 1.9465195273700402
+          },
+          "15": {
+            "abs_forecast_err_mm": 3.1586426619172507,
+            "anchored_forecast_err_mm": 11.705182920411094
+          }
+        }
+      },
+      {
+        "seq_id": "cfg33_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 12.657501907600999,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 12.922276931818766,
+            "anchored_forecast_err_mm": 0.7189112257809528
+          },
+          "5": {
+            "abs_forecast_err_mm": 13.34405981377409,
+            "anchored_forecast_err_mm": 2.22052345497558
+          },
+          "15": {
+            "abs_forecast_err_mm": 13.342228923760556,
+            "anchored_forecast_err_mm": 11.02252954186065
+          }
+        }
+      },
+      {
+        "seq_id": "cfg41_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 11.24370754024169,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 11.746822132540931,
+            "anchored_forecast_err_mm": 0.5723979843190883
+          },
+          "5": {
+            "abs_forecast_err_mm": 12.754108913411619,
+            "anchored_forecast_err_mm": 1.6675426558275206
+          },
+          "15": {
+            "abs_forecast_err_mm": 16.8092430616123,
+            "anchored_forecast_err_mm": 5.64465931217747
+          }
+        }
+      },
+      {
+        "seq_id": "cfg41_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 11.24370754024169,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 11.556397185420865,
+            "anchored_forecast_err_mm": 0.382022321231732
+          },
+          "5": {
+            "abs_forecast_err_mm": 12.187548086746808,
+            "anchored_forecast_err_mm": 1.137920358397994
+          },
+          "15": {
+            "abs_forecast_err_mm": 14.891364994934476,
+            "anchored_forecast_err_mm": 4.237670392421318
+          }
+        }
+      },
+      {
+        "seq_id": "cfg49_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 19.772676539375272,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 19.485856345171435,
+            "anchored_forecast_err_mm": 0.40577605617649287
+          },
+          "5": {
+            "abs_forecast_err_mm": 18.8114279712681,
+            "anchored_forecast_err_mm": 1.32916173609692
+          },
+          "15": {
+            "abs_forecast_err_mm": 14.033916337070027,
+            "anchored_forecast_err_mm": 7.792432970021567
+          }
+        }
+      },
+      {
+        "seq_id": "cfg49_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 19.772676539375272,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 19.590919079648735,
+            "anchored_forecast_err_mm": 0.207875301217713
+          },
+          "5": {
+            "abs_forecast_err_mm": 19.20555564008877,
+            "anchored_forecast_err_mm": 0.6565111137254741
+          },
+          "15": {
+            "abs_forecast_err_mm": 17.027930767555343,
+            "anchored_forecast_err_mm": 3.3963729098807205
+          }
+        }
+      },
+      {
+        "seq_id": "cfg56_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 8.848322110811358,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 9.006958591594316,
+            "anchored_forecast_err_mm": 0.6488182548238047
+          },
+          "5": {
+            "abs_forecast_err_mm": 9.431710847399925,
+            "anchored_forecast_err_mm": 1.8512100649660574
+          },
+          "15": {
+            "abs_forecast_err_mm": 10.746801535215717,
+            "anchored_forecast_err_mm": 5.061739224944783
+          }
+        }
+      },
+      {
+        "seq_id": "cfg56_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 8.848322110811358,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 9.267016610652725,
+            "anchored_forecast_err_mm": 0.7803625364644433
+          },
+          "5": {
+            "abs_forecast_err_mm": 10.249667463302018,
+            "anchored_forecast_err_mm": 2.3676101445465934
+          },
+          "15": {
+            "abs_forecast_err_mm": 17.0912971296123,
+            "anchored_forecast_err_mm": 10.812407178587524
+          }
+        }
+      }
+    ],
+    "B": [
+      {
+        "seq_id": "cfg5_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 9.821013846600895,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 10.536736782351499,
+            "anchored_forecast_err_mm": 0.7370379622808989
+          },
+          "5": {
+            "abs_forecast_err_mm": 11.93688075416564,
+            "anchored_forecast_err_mm": 2.164298274412723
+          },
+          "15": {
+            "abs_forecast_err_mm": 17.949931188989172,
+            "anchored_forecast_err_mm": 8.231449678424772
+          }
+        }
+      },
+      {
+        "seq_id": "cfg5_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 9.821013846600895,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 10.606619349796997,
+            "anchored_forecast_err_mm": 0.898294387366343
+          },
+          "5": {
+            "abs_forecast_err_mm": 12.167624988675287,
+            "anchored_forecast_err_mm": 2.643108754490776
+          },
+          "15": {
+            "abs_forecast_err_mm": 19.36403231164287,
+            "anchored_forecast_err_mm": 10.397778901932696
+          }
+        }
+      },
+      {
+        "seq_id": "cfg14_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 21.23825579083264,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 21.566592757733886,
+            "anchored_forecast_err_mm": 0.5689602630149267
+          },
+          "5": {
+            "abs_forecast_err_mm": 22.163757458453617,
+            "anchored_forecast_err_mm": 1.682504373706029
+          },
+          "15": {
+            "abs_forecast_err_mm": 23.465044894436105,
+            "anchored_forecast_err_mm": 6.631587302229759
+          }
+        }
+      },
+      {
+        "seq_id": "cfg14_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 21.23825579083264,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 21.63822944766027,
+            "anchored_forecast_err_mm": 0.4832562097777708
+          },
+          "5": {
+            "abs_forecast_err_mm": 22.418870607591877,
+            "anchored_forecast_err_mm": 1.423529798729869
+          },
+          "15": {
+            "abs_forecast_err_mm": 25.85009993393227,
+            "anchored_forecast_err_mm": 5.518566233827279
+          }
+        }
+      },
+      {
+        "seq_id": "cfg15_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 18.408669071250596,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 17.061289381411353,
+            "anchored_forecast_err_mm": 1.937187489121243
+          },
+          "5": {
+            "abs_forecast_err_mm": 14.778171629361125,
+            "anchored_forecast_err_mm": 5.824244215668968
+          },
+          "15": {
+            "abs_forecast_err_mm": 45.36032606491454,
+            "anchored_forecast_err_mm": 38.631601309560565
+          }
+        }
+      },
+      {
+        "seq_id": "cfg15_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 18.408669071250596,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 19.627848815457245,
+            "anchored_forecast_err_mm": 1.861740548720843
+          },
+          "5": {
+            "abs_forecast_err_mm": 23.588409742615358,
+            "anchored_forecast_err_mm": 7.005605862978079
+          },
+          "15": {
+            "abs_forecast_err_mm": 38.54056875574878,
+            "anchored_forecast_err_mm": 24.448117901450843
+          }
+        }
+      },
+      {
+        "seq_id": "cfg29_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 21.24486537348335,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 22.290333736255672,
+            "anchored_forecast_err_mm": 1.3041854619931355
+          },
+          "5": {
+            "abs_forecast_err_mm": 24.288724194163244,
+            "anchored_forecast_err_mm": 3.837098680529704
+          },
+          "15": {
+            "abs_forecast_err_mm": 31.671219083584283,
+            "anchored_forecast_err_mm": 14.688684588613745
+          }
+        }
+      },
+      {
+        "seq_id": "cfg29_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 21.24486537348335,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 20.753214849857883,
+            "anchored_forecast_err_mm": 0.8834267312936271
+          },
+          "5": {
+            "abs_forecast_err_mm": 19.75454395797319,
+            "anchored_forecast_err_mm": 2.6190553396896625
+          },
+          "15": {
+            "abs_forecast_err_mm": 14.551591019037431,
+            "anchored_forecast_err_mm": 10.561132780150915
+          }
+        }
+      },
+      {
+        "seq_id": "cfg31_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 11.607386794514984,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 11.000305671094809,
+            "anchored_forecast_err_mm": 0.871626215070951
+          },
+          "5": {
+            "abs_forecast_err_mm": 9.8834609032188,
+            "anchored_forecast_err_mm": 2.515739372686048
+          },
+          "15": {
+            "abs_forecast_err_mm": 7.037178701266184,
+            "anchored_forecast_err_mm": 8.014349310910369
+          }
+        }
+      },
+      {
+        "seq_id": "cfg31_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 11.607386794514984,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 11.894398849475031,
+            "anchored_forecast_err_mm": 0.4251073054119466
+          },
+          "5": {
+            "abs_forecast_err_mm": 12.452603964096832,
+            "anchored_forecast_err_mm": 1.223757478422894
+          },
+          "15": {
+            "abs_forecast_err_mm": 14.761924570951681,
+            "anchored_forecast_err_mm": 4.303353776116487
+          }
+        }
+      },
+      {
+        "seq_id": "cfg33_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 12.968407460219424,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 12.386381484773633,
+            "anchored_forecast_err_mm": 0.6397714220139861
+          },
+          "5": {
+            "abs_forecast_err_mm": 11.027689931906021,
+            "anchored_forecast_err_mm": 2.086292147829185
+          },
+          "15": {
+            "abs_forecast_err_mm": 1.986233859511876,
+            "anchored_forecast_err_mm": 12.58271752267937
+          }
+        }
+      },
+      {
+        "seq_id": "cfg33_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 12.968407460219424,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 13.239204952891587,
+            "anchored_forecast_err_mm": 0.6794119930759187
+          },
+          "5": {
+            "abs_forecast_err_mm": 13.661876138561311,
+            "anchored_forecast_err_mm": 2.1050217745818878
+          },
+          "15": {
+            "abs_forecast_err_mm": 13.474341638606594,
+            "anchored_forecast_err_mm": 10.742478591631036
+          }
+        }
+      },
+      {
+        "seq_id": "cfg41_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 10.002726399118744,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 10.57205610160009,
+            "anchored_forecast_err_mm": 0.6352802477222147
+          },
+          "5": {
+            "abs_forecast_err_mm": 11.731884689380477,
+            "anchored_forecast_err_mm": 1.8754258346181971
+          },
+          "15": {
+            "abs_forecast_err_mm": 16.603235624445148,
+            "anchored_forecast_err_mm": 6.66044029714331
+          }
+        }
+      },
+      {
+        "seq_id": "cfg41_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 10.002726399118744,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 10.330104408949824,
+            "anchored_forecast_err_mm": 0.378588958016323
+          },
+          "5": {
+            "abs_forecast_err_mm": 10.989803810508292,
+            "anchored_forecast_err_mm": 1.128514835551276
+          },
+          "15": {
+            "abs_forecast_err_mm": 13.798543093717942,
+            "anchored_forecast_err_mm": 4.209982784044545
+          }
+        }
+      },
+      {
+        "seq_id": "cfg49_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 18.82725327166577,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 18.569179235147434,
+            "anchored_forecast_err_mm": 0.36221210759782085
+          },
+          "5": {
+            "abs_forecast_err_mm": 17.956829196646673,
+            "anchored_forecast_err_mm": 1.1983988691583465
+          },
+          "15": {
+            "abs_forecast_err_mm": 13.503081669513485,
+            "anchored_forecast_err_mm": 7.279181405416676
+          }
+        }
+      },
+      {
+        "seq_id": "cfg49_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 18.82725327166577,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 18.621842438856806,
+            "anchored_forecast_err_mm": 0.2343538517645534
+          },
+          "5": {
+            "abs_forecast_err_mm": 18.192735941548477,
+            "anchored_forecast_err_mm": 0.7336112724390096
+          },
+          "15": {
+            "abs_forecast_err_mm": 15.871324588612097,
+            "anchored_forecast_err_mm": 3.67763228449214
+          }
+        }
+      },
+      {
+        "seq_id": "cfg56_dir0",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 8.093054937500652,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 8.357250437958145,
+            "anchored_forecast_err_mm": 0.6666712679596022
+          },
+          "5": {
+            "abs_forecast_err_mm": 8.989978375738826,
+            "anchored_forecast_err_mm": 1.8993245832906975
+          },
+          "15": {
+            "abs_forecast_err_mm": 10.716366844483085,
+            "anchored_forecast_err_mm": 4.807767740024794
+          }
+        }
+      },
+      {
+        "seq_id": "cfg56_dir1",
+        "by_horizon": {
+          "1": {
+            "abs_forecast_err_mm": 8.093054937500652,
+            "anchored_forecast_err_mm": 0.0
+          },
+          "3": {
+            "abs_forecast_err_mm": 8.564555456779049,
+            "anchored_forecast_err_mm": 0.7817354711527997
+          },
+          "5": {
+            "abs_forecast_err_mm": 9.65178918518659,
+            "anchored_forecast_err_mm": 2.3734191712648287
+          },
+          "15": {
+            "abs_forecast_err_mm": 16.90784397013,
+            "anchored_forecast_err_mm": 10.871685872149527
+          }
+        }
+      }
+    ]
+  }
+}

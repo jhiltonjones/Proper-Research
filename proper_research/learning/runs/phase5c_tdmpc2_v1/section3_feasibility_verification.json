@@ -1,0 +1,42 @@
+{
+  "fixed_target_regulation": {
+    "name": "fixed_target_regulation",
+    "n_ticks": 29,
+    "terminated": false,
+    "truncated": true,
+    "mean_tracking_error_mm": 5.743454743800395,
+    "final_tracking_error_mm": 1.5512995387597643,
+    "max_tracking_error_mm": 15.318197237212093,
+    "feasible": true
+  },
+  "straight_insertion_tracking": {
+    "name": "straight_insertion_tracking",
+    "n_ticks": 29,
+    "terminated": false,
+    "truncated": true,
+    "mean_tracking_error_mm": 8.231745490961963,
+    "final_tracking_error_mm": 14.977154520708252,
+    "max_tracking_error_mm": 15.093508859562439,
+    "feasible": true
+  },
+  "single_direction_lateral_bending": {
+    "name": "single_direction_lateral_bending",
+    "n_ticks": 29,
+    "terminated": false,
+    "truncated": true,
+    "mean_tracking_error_mm": 5.630327961068648,
+    "final_tracking_error_mm": 10.960058718728556,
+    "max_tracking_error_mm": 11.818696581813287,
+    "feasible": true
+  },
+  "smooth_combined_insertion_and_bending": {
+    "name": "smooth_combined_insertion_and_bending",
+    "n_ticks": 29,
+    "terminated": false,
+    "truncated": true,
+    "mean_tracking_error_mm": 14.356781206062905,
+    "final_tracking_error_mm": 32.138554107681095,
+    "max_tracking_error_mm": 32.138554107681095,
+    "feasible": true
+  }
+}

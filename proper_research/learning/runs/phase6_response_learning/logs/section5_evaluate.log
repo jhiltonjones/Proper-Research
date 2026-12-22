@@ -1,0 +1,875 @@
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][10:06:36.209][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][10:06:36.210][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][10:06:36.210][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][10:06:36.212][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][10:06:36.212][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+{
+  "per_seed": {
+    "A": [
+      {
+        "seed": 0,
+        "test": {
+          "label": "A_seed0_test",
+          "n": 72,
+          "abs_tip_error_mm": {
+            "mean": 14.954043880446887,
+            "median": 12.651651002733665,
+            "p95": 21.335725437172684,
+            "max": 22.732969371156596
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.3615741756926241,
+            "p95": 1.0341821579106654
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 72,
+            "mean": 0.3963360643764829,
+            "median": 0.4747509130248694
+          },
+          "wrong_direction_frequency": 0.19444444444444445,
+          "by_sign": {
+            "1": {
+              "n": 36,
+              "abs_err_mean_mm": 14.702854566284023
+            },
+            "-1": {
+              "n": 36,
+              "abs_err_mean_mm": 15.205233194609756
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.9711214093642868,
+            "axial_err_mean_mm": 0.42820325891817507
+          },
+          "tail_worst_3_abs_err_mm": [
+            22.732969371156596,
+            21.80107296317569,
+            21.532319403848973
+          ]
+        },
+        "heldout_direction_all": {
+          "label": "A_seed0_heldout_direction_all",
+          "n": 120,
+          "abs_tip_error_mm": {
+            "mean": 4.968998413547403,
+            "median": 1.274358847618188,
+            "p95": 19.533980417040397,
+            "max": 35.124906961531806
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.43027765828793346,
+            "p95": 1.1573994049444263
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 120,
+            "mean": 0.49978318850406367,
+            "median": 0.6161489501719912
+          },
+          "wrong_direction_frequency": 0.16666666666666666,
+          "by_sign": {
+            "1": {
+              "n": 60,
+              "abs_err_mean_mm": 4.956575377434239
+            },
+            "-1": {
+              "n": 60,
+              "abs_err_mean_mm": 4.981421449660565
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.7053691344812009,
+            "axial_err_mean_mm": 0.38948492540815544
+          },
+          "tail_worst_3_abs_err_mm": [
+            35.124906961531806,
+            34.02041118314769,
+            21.40348202762953
+          ]
+        },
+        "heldout_direction_from_train_configs": {
+          "label": "A_seed0_heldout_direction_from_train_configs",
+          "n": 84,
+          "abs_tip_error_mm": {
+            "mean": 1.0203489997238797,
+            "median": 0.9197293132229676,
+            "p95": 1.7035851010361616,
+            "max": 7.393528035638406
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.47715158285599035,
+            "p95": 1.2059270066411691
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 84,
+            "mean": 0.5036499393024165,
+            "median": 0.6356461940615505
+          },
+          "wrong_direction_frequency": 0.15476190476190477,
+          "by_sign": {
+            "1": {
+              "n": 42,
+              "abs_err_mean_mm": 1.0301776123940725
+            },
+            "-1": {
+              "n": 42,
+              "abs_err_mean_mm": 1.0105203870536872
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.7299583699057977,
+            "axial_err_mean_mm": 0.4026792992581497
+          },
+          "tail_worst_3_abs_err_mm": [
+            7.393528035638406,
+            6.9721535518478595,
+            2.1959545030156193
+          ]
+        },
+        "abs_on_test_bases": {
+          "label": "A_seed0_abs_on_test_bases",
+          "n": 9,
+          "mean_mm": 14.920942940078163,
+          "p95_mm": 20.650997399426622
+        },
+        "diagnostics": {
+          "translation": {
+            "mean_err_mm": 0.3053785811835608,
+            "mean_cosine": 0.7344776493359105,
+            "n": 18
+          },
+          "rotation": {
+            "mean_err_mm": 2.746002142580052,
+            "mean_cosine": 0.2068007762187733,
+            "n": 18
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "test": {
+          "label": "A_seed1_test",
+          "n": 72,
+          "abs_tip_error_mm": {
+            "mean": 16.97972980723492,
+            "median": 17.269429584362243,
+            "p95": 25.49346464777466,
+            "max": 26.30840220059401
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.4023364835891199,
+            "p95": 1.0879356459044756
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 72,
+            "mean": 0.40152320759277216,
+            "median": 0.4455600771316214
+          },
+          "wrong_direction_frequency": 0.2222222222222222,
+          "by_sign": {
+            "1": {
+              "n": 36,
+              "abs_err_mean_mm": 16.77988783534856
+            },
+            "-1": {
+              "n": 36,
+              "abs_err_mean_mm": 17.179571779121282
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 1.0274240449712935,
+            "axial_err_mean_mm": 0.3825739994255076
+          },
+          "tail_worst_3_abs_err_mm": [
+            26.30840220059401,
+            26.272184509018416,
+            26.092775527915006
+          ]
+        },
+        "heldout_direction_all": {
+          "label": "A_seed1_heldout_direction_all",
+          "n": 120,
+          "abs_tip_error_mm": {
+            "mean": 5.744752620820974,
+            "median": 1.223960228561698,
+            "p95": 24.439710342698536,
+            "max": 36.96134177625034
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.42551147606633194,
+            "p95": 1.1273434010832855
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 120,
+            "mean": 0.5217862118750215,
+            "median": 0.6449070658129528
+          },
+          "wrong_direction_frequency": 0.14166666666666666,
+          "by_sign": {
+            "1": {
+              "n": 60,
+              "abs_err_mean_mm": 5.6958115275705
+            },
+            "-1": {
+              "n": 60,
+              "abs_err_mean_mm": 5.793693714071448
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.6898484881551386,
+            "axial_err_mean_mm": 0.38808207577437187
+          },
+          "tail_worst_3_abs_err_mm": [
+            36.96134177625034,
+            36.60921984286384,
+            35.36389653276988
+          ]
+        },
+        "heldout_direction_from_train_configs": {
+          "label": "A_seed1_heldout_direction_from_train_configs",
+          "n": 84,
+          "abs_tip_error_mm": {
+            "mean": 0.9790388627248016,
+            "median": 0.826006720956312,
+            "p95": 1.7077970006767071,
+            "max": 7.271546036014259
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.4850025212143039,
+            "p95": 1.1360887273966969
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 84,
+            "mean": 0.5408079838627875,
+            "median": 0.6700708048634546
+          },
+          "wrong_direction_frequency": 0.13095238095238096,
+          "by_sign": {
+            "1": {
+              "n": 42,
+              "abs_err_mean_mm": 0.9799516249634773
+            },
+            "-1": {
+              "n": 42,
+              "abs_err_mean_mm": 0.9781261004861251
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.6927721187079919,
+            "axial_err_mean_mm": 0.39328547887673876
+          },
+          "tail_worst_3_abs_err_mm": [
+            7.271546036014259,
+            6.977015302105878,
+            2.1860006008187782
+          ]
+        },
+        "abs_on_test_bases": {
+          "label": "A_seed1_abs_on_test_bases",
+          "n": 9,
+          "mean_mm": 16.948464776483547,
+          "p95_mm": 24.94981453087522
+        },
+        "diagnostics": {
+          "translation": {
+            "mean_err_mm": 0.36400346620892493,
+            "mean_cosine": 0.576728272990747,
+            "n": 18
+          },
+          "rotation": {
+            "mean_err_mm": 2.7515955209951413,
+            "mean_cosine": 0.2607783618565605,
+            "n": 18
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "test": {
+          "label": "A_seed2_test",
+          "n": 72,
+          "abs_tip_error_mm": {
+            "mean": 12.71998115881412,
+            "median": 13.069123235681275,
+            "p95": 25.45763937797522,
+            "max": 27.052515462627316
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.4528677184575888,
+            "p95": 1.0208945799152114
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 72,
+            "mean": 0.5629181265312607,
+            "median": 0.7947633867297872
+          },
+          "wrong_direction_frequency": 0.1111111111111111,
+          "by_sign": {
+            "1": {
+              "n": 36,
+              "abs_err_mean_mm": 12.462796334565889
+            },
+            "-1": {
+              "n": 36,
+              "abs_err_mean_mm": 12.977165983062356
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.9846603854631155,
+            "axial_err_mean_mm": 0.3303602502793376
+          },
+          "tail_worst_3_abs_err_mm": [
+            27.052515462627316,
+            26.72009036058848,
+            25.77523088801352
+          ]
+        },
+        "heldout_direction_all": {
+          "label": "A_seed2_heldout_direction_all",
+          "n": 120,
+          "abs_tip_error_mm": {
+            "mean": 5.041259802845171,
+            "median": 0.8551797808155999,
+            "p95": 19.524966827860077,
+            "max": 41.28554292129038
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.35907722828935185,
+            "p95": 0.9349081267330629
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 120,
+            "mean": 0.6749945066632035,
+            "median": 0.8441295100392336
+          },
+          "wrong_direction_frequency": 0.08333333333333333,
+          "by_sign": {
+            "1": {
+              "n": 60,
+              "abs_err_mean_mm": 5.0356297297346035
+            },
+            "-1": {
+              "n": 60,
+              "abs_err_mean_mm": 5.0468898759557375
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.6496453021997162,
+            "axial_err_mean_mm": 0.2515854369006038
+          },
+          "tail_worst_3_abs_err_mm": [
+            41.28554292129038,
+            38.339831697184096,
+            26.72009036058848
+          ]
+        },
+        "heldout_direction_from_train_configs": {
+          "label": "A_seed2_heldout_direction_from_train_configs",
+          "n": 84,
+          "abs_tip_error_mm": {
+            "mean": 0.8341583960288028,
+            "median": 0.6261720096156129,
+            "p95": 1.6310468305305152,
+            "max": 9.536778701938971
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.38573929067454815,
+            "p95": 1.2751533855677253
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 84,
+            "mean": 0.7235019608713599,
+            "median": 0.8441295100392336
+          },
+          "wrong_direction_frequency": 0.047619047619047616,
+          "by_sign": {
+            "1": {
+              "n": 42,
+              "abs_err_mean_mm": 0.9169021235822221
+            },
+            "-1": {
+              "n": 42,
+              "abs_err_mean_mm": 0.7514146684753832
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.6215370776846632,
+            "axial_err_mean_mm": 0.2628165595670037
+          },
+          "tail_worst_3_abs_err_mm": [
+            9.536778701938971,
+            3.6854736042237217,
+            1.8634508680702564
+          ]
+        },
+        "abs_on_test_bases": {
+          "label": "A_seed2_abs_on_test_bases",
+          "n": 9,
+          "mean_mm": 12.634122124279221,
+          "p95_mm": 22.80646087618863
+        },
+        "diagnostics": {
+          "translation": {
+            "mean_err_mm": 0.2299142380804796,
+            "mean_cosine": 0.8008898325091952,
+            "n": 18
+          },
+          "rotation": {
+            "mean_err_mm": 4.887972988158065,
+            "mean_cosine": -0.26247063719194763,
+            "n": 18
+          }
+        }
+      }
+    ],
+    "B": [
+      {
+        "seed": 0,
+        "test": {
+          "label": "B_seed0_test",
+          "n": 72,
+          "abs_tip_error_mm": {
+            "mean": 14.721204610548833,
+            "median": 12.954916415318944,
+            "p95": 21.8902274278388,
+            "max": 22.912907751764344
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.3638100232660928,
+            "p95": 1.0124061574424856
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 72,
+            "mean": 0.37193095298679457,
+            "median": 0.44465708768249707
+          },
+          "wrong_direction_frequency": 0.25,
+          "by_sign": {
+            "1": {
+              "n": 36,
+              "abs_err_mean_mm": 14.470526617316864
+            },
+            "-1": {
+              "n": 36,
+              "abs_err_mean_mm": 14.971882603780806
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.950721306068566,
+            "axial_err_mean_mm": 0.4490492781773767
+          },
+          "tail_worst_3_abs_err_mm": [
+            22.912907751764344,
+            22.37831223964166,
+            22.08593114151987
+          ]
+        },
+        "heldout_direction_all": {
+          "label": "B_seed0_heldout_direction_all",
+          "n": 120,
+          "abs_tip_error_mm": {
+            "mean": 4.9239462495375825,
+            "median": 1.2378658753023268,
+            "p95": 19.70944791519885,
+            "max": 35.974288314845474
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.4436987002595849,
+            "p95": 1.172546959935102
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 120,
+            "mean": 0.5000837518961874,
+            "median": 0.6506061734795123
+          },
+          "wrong_direction_frequency": 0.175,
+          "by_sign": {
+            "1": {
+              "n": 60,
+              "abs_err_mean_mm": 4.923106267030919
+            },
+            "-1": {
+              "n": 60,
+              "abs_err_mean_mm": 4.924786232044247
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.6934272960478334,
+            "axial_err_mean_mm": 0.40887588238740946
+          },
+          "tail_worst_3_abs_err_mm": [
+            35.974288314845474,
+            34.937463964432354,
+            22.08593114151987
+          ]
+        },
+        "heldout_direction_from_train_configs": {
+          "label": "B_seed0_heldout_direction_from_train_configs",
+          "n": 84,
+          "abs_tip_error_mm": {
+            "mean": 1.0254069976987303,
+            "median": 0.926220332206199,
+            "p95": 1.7460544228980122,
+            "max": 7.442500234909357
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.4856939339481794,
+            "p95": 1.2243663463496297
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 84,
+            "mean": 0.5080746852386223,
+            "median": 0.6550050599839143
+          },
+          "wrong_direction_frequency": 0.15476190476190477,
+          "by_sign": {
+            "1": {
+              "n": 42,
+              "abs_err_mean_mm": 1.048540852220548
+            },
+            "-1": {
+              "n": 42,
+              "abs_err_mean_mm": 1.0022731431769127
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.7093129136961753,
+            "axial_err_mean_mm": 0.4227743273036414
+          },
+          "tail_worst_3_abs_err_mm": [
+            7.442500234909357,
+            6.55443912909681,
+            2.2852719908549632
+          ]
+        },
+        "abs_on_test_bases": {
+          "label": "B_seed0_abs_on_test_bases",
+          "n": 9,
+          "mean_mm": 14.690182189999108,
+          "p95_mm": 21.24222321419931
+        },
+        "diagnostics": {
+          "translation": {
+            "mean_err_mm": 0.30214977671428633,
+            "mean_cosine": 0.7527655235186879,
+            "n": 18
+          },
+          "rotation": {
+            "mean_err_mm": 2.781676135044478,
+            "mean_cosine": 0.21071234358826277,
+            "n": 18
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "test": {
+          "label": "B_seed1_test",
+          "n": 72,
+          "abs_tip_error_mm": {
+            "mean": 16.696918477178446,
+            "median": 16.58472494599627,
+            "p95": 27.734953920594617,
+            "max": 28.29430367754789
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.42998145887579103,
+            "p95": 1.176600584902185
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 72,
+            "mean": 0.3064183147344414,
+            "median": 0.3005861854934432
+          },
+          "wrong_direction_frequency": 0.3333333333333333,
+          "by_sign": {
+            "1": {
+              "n": 36,
+              "abs_err_mean_mm": 16.51628770166226
+            },
+            "-1": {
+              "n": 36,
+              "abs_err_mean_mm": 16.87754925269464
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 1.0260309484790233,
+            "axial_err_mean_mm": 0.4412889442170036
+          },
+          "tail_worst_3_abs_err_mm": [
+            28.29430367754789,
+            28.16771332049973,
+            27.983239956057744
+          ]
+        },
+        "heldout_direction_all": {
+          "label": "B_seed1_heldout_direction_all",
+          "n": 120,
+          "abs_tip_error_mm": {
+            "mean": 5.966586830530157,
+            "median": 1.433281099891219,
+            "p95": 22.773792249383263,
+            "max": 38.373608640664145
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.43388158358520906,
+            "p95": 1.3038756647014855
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 120,
+            "mean": 0.3824264796128773,
+            "median": 0.48667023522695935
+          },
+          "wrong_direction_frequency": 0.24166666666666667,
+          "by_sign": {
+            "1": {
+              "n": 60,
+              "abs_err_mean_mm": 5.9023040086216225
+            },
+            "-1": {
+              "n": 60,
+              "abs_err_mean_mm": 6.0308696524386916
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.7542072230611361,
+            "axial_err_mean_mm": 0.46542719477903494
+          },
+          "tail_worst_3_abs_err_mm": [
+            38.373608640664145,
+            38.35943964808164,
+            34.319110694284944
+          ]
+        },
+        "heldout_direction_from_train_configs": {
+          "label": "B_seed1_heldout_direction_from_train_configs",
+          "n": 84,
+          "abs_tip_error_mm": {
+            "mean": 1.225812383160309,
+            "median": 0.9930242901280876,
+            "p95": 2.511336766500437,
+            "max": 7.737559119375291
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.49190255842149916,
+            "p95": 1.4937945254471166
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 84,
+            "mean": 0.38416827598434394,
+            "median": 0.5178120437828058
+          },
+          "wrong_direction_frequency": 0.2619047619047619,
+          "by_sign": {
+            "1": {
+              "n": 42,
+              "abs_err_mean_mm": 1.200811739618974
+            },
+            "-1": {
+              "n": 42,
+              "abs_err_mean_mm": 1.250813026701644
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.7836084858293982,
+            "axial_err_mean_mm": 0.4776588885439431
+          },
+          "tail_worst_3_abs_err_mm": [
+            7.737559119375291,
+            6.216032074267121,
+            3.3707903203679237
+          ]
+        },
+        "abs_on_test_bases": {
+          "label": "B_seed1_abs_on_test_bases",
+          "n": 9,
+          "mean_mm": 16.658509316321137,
+          "p95_mm": 25.318175965202293
+        },
+        "diagnostics": {
+          "translation": {
+            "mean_err_mm": 0.36845713784924305,
+            "mean_cosine": 0.529729082083858,
+            "n": 18
+          },
+          "rotation": {
+            "mean_err_mm": 3.0239725633569545,
+            "mean_cosine": 0.3839807747539026,
+            "n": 18
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "test": {
+          "label": "B_seed2_test",
+          "n": 72,
+          "abs_tip_error_mm": {
+            "mean": 16.304840951373283,
+            "median": 19.186774778603635,
+            "p95": 23.30339450157458,
+            "max": 24.19319983110401
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.47588850792935083,
+            "p95": 1.3182415301624473
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 72,
+            "mean": 0.3669132049436235,
+            "median": 0.6126800340940557
+          },
+          "wrong_direction_frequency": 0.2638888888888889,
+          "by_sign": {
+            "1": {
+              "n": 36,
+              "abs_err_mean_mm": 16.00332639514822
+            },
+            "-1": {
+              "n": 36,
+              "abs_err_mean_mm": 16.606355507598344
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 1.002170484365763,
+            "axial_err_mean_mm": 0.4270338650306973
+          },
+          "tail_worst_3_abs_err_mm": [
+            24.19319983110401,
+            23.437353215008958,
+            23.369527775736906
+          ]
+        },
+        "heldout_direction_all": {
+          "label": "B_seed2_heldout_direction_all",
+          "n": 120,
+          "abs_tip_error_mm": {
+            "mean": 6.426873896973366,
+            "median": 1.5459154044136079,
+            "p95": 23.481148000601856,
+            "max": 35.230065872767106
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.4616979076052541,
+            "p95": 1.3299712392428962
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 120,
+            "mean": 0.38594772194438653,
+            "median": 0.6091169907772729
+          },
+          "wrong_direction_frequency": 0.25,
+          "by_sign": {
+            "1": {
+              "n": 60,
+              "abs_err_mean_mm": 6.35572943549678
+            },
+            "-1": {
+              "n": 60,
+              "abs_err_mean_mm": 6.498018358449954
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.7733247904670542,
+            "axial_err_mean_mm": 0.4679666413670098
+          },
+          "tail_worst_3_abs_err_mm": [
+            35.230065872767106,
+            34.55962754862232,
+            31.89997036168035
+          ]
+        },
+        "heldout_direction_from_train_configs": {
+          "label": "B_seed2_heldout_direction_from_train_configs",
+          "n": 84,
+          "abs_tip_error_mm": {
+            "mean": 1.3241101984949253,
+            "median": 1.0276333222413827,
+            "p95": 2.6930825877129116,
+            "max": 8.015447411206846
+          },
+          "displacement_magnitude_error_mm": {
+            "mean": 0.5142002886277299,
+            "p95": 1.4473028934720442
+          },
+          "direction_cosine_meaningful_only": {
+            "n_meaningful": 84,
+            "mean": 0.3701898401308176,
+            "median": 0.4216866377157563
+          },
+          "wrong_direction_frequency": 0.23809523809523808,
+          "by_sign": {
+            "1": {
+              "n": 42,
+              "abs_err_mean_mm": 1.3161557974078772
+            },
+            "-1": {
+              "n": 42,
+              "abs_err_mean_mm": 1.3320645995819735
+            }
+          },
+          "lateral_vs_axial": {
+            "lateral_err_mean_mm": 0.8454101381692022,
+            "axial_err_mean_mm": 0.4738255767245133
+          },
+          "tail_worst_3_abs_err_mm": [
+            8.015447411206846,
+            6.614629132545137,
+            4.584029536256672
+          ]
+        },
+        "abs_on_test_bases": {
+          "label": "B_seed2_abs_on_test_bases",
+          "n": 9,
+          "mean_mm": 16.2689556049357,
+          "p95_mm": 22.827959032250433
+        },
+        "diagnostics": {
+          "translation": {
+            "mean_err_mm": 0.33880235143187176,
+            "mean_cosine": 0.66013123089487,
+            "n": 18
+          },
+          "rotation": {
+            "mean_err_mm": 3.5177730486658394,
+            "mean_cosine": 0.053919707323778064,
+            "n": 18
+          }
+        }
+      }
+    ]
+  },
+  "jacobian": {
+    "test": {
+      "abs_tip_error_mm": {
+        "mean": 0.5475784487437431,
+        "p95": 2.2877745626593424,
+        "max": 12.328720455104145
+      },
+      "displacement_magnitude_error_mm": {
+        "mean": 0.48179054935753435
+      },
+      "direction_cosine_meaningful_only": {
+        "mean": 0.9860636479710616,
+        "n_meaningful": 72
+      },
+      "wrong_direction_frequency": 0.0
+    }
+  },
+  "no_displacement": {
+    "test": {
+      "displacement_magnitude_error_mm_mean": 1.1348025480257617,
+      "abs_tip_error_mm_mean_using_own_base_as_prediction": 1.1348025480257617
+    }
+  }
+}
+Saved proper_research/learning/runs/phase6_response_learning/section5_evaluation.json

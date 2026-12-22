@@ -1,0 +1,46 @@
+{
+  "focused_checks": [
+    {
+      "name": "fk_matches_plant_solve",
+      "passed": "True",
+      "diff_pos_mm": 0.0,
+      "diff_dipole": 1.9984014443252818e-15
+    },
+    {
+      "name": "delay_propagation_matches_checker",
+      "passed": true,
+      "max_diff": 0.0
+    },
+    {
+      "name": "explicit_objective_uses_real_reward_function",
+      "passed": true
+    }
+  ],
+  "timing_profile": {
+    "frozen_tdmpc2": {
+      "mean_decision_latency_s": 0.13161586170535353,
+      "real_time_feasible_at_0.1s_tick": false,
+      "slowdown_factor_vs_control_period": 1.316158617053535
+    },
+    "structured_planner_B": {
+      "mean_decision_latency_s": 4.570024018937891,
+      "real_time_feasible_at_0.1s_tick": false,
+      "slowdown_factor_vs_control_period": 45.70024018937891
+    },
+    "structured_planner_A_jacobian": {
+      "mean_decision_latency_s": 5.068938365488341,
+      "real_time_feasible_at_0.1s_tick": false,
+      "slowdown_factor_vs_control_period": 50.68938365488341
+    },
+    "analytical_teacher": {
+      "mean_decision_latency_s": 1.4080271540266096,
+      "real_time_feasible_at_0.1s_tick": false,
+      "slowdown_factor_vs_control_period": 14.080271540266095
+    },
+    "zero_hold": {
+      "mean_decision_latency_s": 2.8592167478619204e-06,
+      "real_time_feasible_at_0.1s_tick": true,
+      "slowdown_factor_vs_control_period": 2.8592167478619203e-05
+    }
+  }
+}

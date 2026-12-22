@@ -1,0 +1,21 @@
+Small-subset overfitting check...
+{
+  "n_small": 12,
+  "initial_loss": 1.000999093055725,
+  "final_loss": 1.6507937595014455e-13,
+  "final_train_mae_mm": 3.0875452299911685e-06,
+  "passed_can_overfit": true
+}
+Selecting displacement-loss weight (lambda) for variant B using VALIDATION data only...
+  lambda=0.5: best_val_combined=7.0177mm (n_epochs=967)
+  lambda=1.0: best_val_combined=7.0034mm (n_epochs=875)
+  lambda=2.0: best_val_combined=7.0246mm (n_epochs=764)
+  lambda=5.0: best_val_combined=7.1471mm (n_epochs=642)
+Selected lambda = 1.0
+[A seed=0] best_val_mae_mm=6.6353 n_epochs=1130
+[B seed=0] best_val_combined_mae_mm=7.0034 n_epochs=875
+[A seed=1] best_val_mae_mm=8.0749 n_epochs=1149
+[B seed=1] best_val_combined_mae_mm=8.8436 n_epochs=596
+[A seed=2] best_val_mae_mm=8.2912 n_epochs=2000
+[B seed=2] best_val_combined_mae_mm=10.1371 n_epochs=612
+Saved proper_research/learning/runs/phase6_response_learning/section4_training_results.json

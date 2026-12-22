@@ -1,0 +1,151 @@
+{
+  "demo_collection": {
+    "n_pairs": 208
+  },
+  "bc_train_info": {
+    "n_samples": 208,
+    "final_loss": 0.0002766150573734194,
+    "initial_loss": 0.0016808348009362817,
+    "loss_curve_every_20": [
+      0.0016808348009362817,
+      0.0006645856192335486,
+      0.0006358291138894856,
+      0.0006242015515454113,
+      0.0006163599900901318,
+      0.0006080945022404194,
+      0.0005974941304884851,
+      0.0005818494246341288,
+      0.0005578842828981578,
+      0.0005251532420516014,
+      0.00048031919868662953,
+      0.00042897529783658683,
+      0.00038144688005559146,
+      0.0003397149557713419,
+      0.00030426718876697123
+    ]
+  },
+  "controller_results": {
+    "analytical_mpc_teacher": {
+      "n_trials": 1,
+      "survival_rate": 1.0,
+      "mean_final_tracking_error_mm": 1.5512995387597643,
+      "mean_tracking_error_mm": 5.743454743800395,
+      "trials": [
+        {
+          "terminated": false,
+          "truncated": true,
+          "mean_tracking_error_mm": 5.743454743800395,
+          "final_tracking_error_mm": 1.5512995387597643
+        }
+      ]
+    },
+    "bc_student": {
+      "n_trials": 1,
+      "survival_rate": 1.0,
+      "mean_final_tracking_error_mm": 2.5707145392937782,
+      "mean_tracking_error_mm": 5.547277247487947,
+      "trials": [
+        {
+          "terminated": false,
+          "truncated": true,
+          "mean_tracking_error_mm": 5.547277247487947,
+          "final_tracking_error_mm": 2.5707145392937782
+        }
+      ]
+    },
+    "tdmpc2_from_scratch": {
+      "n_trials": 1,
+      "survival_rate": 0.0,
+      "mean_final_tracking_error_mm": 14.434373002086463,
+      "mean_tracking_error_mm": 13.07777315966487,
+      "trials": [
+        {
+          "terminated": true,
+          "truncated": false,
+          "mean_tracking_error_mm": 13.07777315966487,
+          "final_tracking_error_mm": 14.434373002086463
+        }
+      ]
+    },
+    "tdmpc2_demo_replay": {
+      "n_trials": 1,
+      "survival_rate": 1.0,
+      "mean_final_tracking_error_mm": 17.36557103491599,
+      "mean_tracking_error_mm": 18.05320182648599,
+      "trials": [
+        {
+          "terminated": false,
+          "truncated": true,
+          "mean_tracking_error_mm": 18.05320182648599,
+          "final_tracking_error_mm": 17.36557103491599
+        }
+      ]
+    },
+    "model_b_predictive": {
+      "n_trials": 1,
+      "survival_rate": 1.0,
+      "mean_final_tracking_error_mm": 20.92794583999222,
+      "mean_tracking_error_mm": 17.825333757799562,
+      "trials": [
+        {
+          "terminated": false,
+          "truncated": true,
+          "mean_tracking_error_mm": 17.825333757799562,
+          "final_tracking_error_mm": 20.92794583999222
+        }
+      ]
+    },
+    "random_feasible": {
+      "n_trials": 5,
+      "survival_rate": 1.0,
+      "mean_final_tracking_error_mm": 14.561543679055095,
+      "mean_tracking_error_mm": 15.340334051878202,
+      "trials": [
+        {
+          "terminated": false,
+          "truncated": true,
+          "mean_tracking_error_mm": 17.550287488908594,
+          "final_tracking_error_mm": 18.482117923506213
+        },
+        {
+          "terminated": false,
+          "truncated": true,
+          "mean_tracking_error_mm": 14.324760935791252,
+          "final_tracking_error_mm": 14.168411847286649
+        },
+        {
+          "terminated": false,
+          "truncated": true,
+          "mean_tracking_error_mm": 15.399014363519235,
+          "final_tracking_error_mm": 9.674180136118084
+        },
+        {
+          "terminated": false,
+          "truncated": true,
+          "mean_tracking_error_mm": 15.999687251074207,
+          "final_tracking_error_mm": 16.35887497367054
+        },
+        {
+          "terminated": false,
+          "truncated": true,
+          "mean_tracking_error_mm": 13.427920220097715,
+          "final_tracking_error_mm": 14.124133514693995
+        }
+      ]
+    },
+    "zero_action": {
+      "n_trials": 1,
+      "survival_rate": 1.0,
+      "mean_final_tracking_error_mm": 14.820474461431543,
+      "mean_tracking_error_mm": 14.820474461431544,
+      "trials": [
+        {
+          "terminated": false,
+          "truncated": true,
+          "mean_tracking_error_mm": 14.820474461431544,
+          "final_tracking_error_mm": 14.820474461431543
+        }
+      ]
+    }
+  }
+}

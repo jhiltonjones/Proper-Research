@@ -37,6 +37,9 @@ from proper_research.learning.phase4a_world_model.envs.dynamics_randomization im
 )
 from proper_research.learning.phase4a_world_model.envs.world_model_env import Phase4AWorldModelEnv
 from proper_research.learning.phase5a_tdmpc2.envs.reward import RewardConfig, compute_step_reward
+from proper_research.learning.phase5b_constrained_tdmpc2.envs.reward import (
+    RewardConfigV2, compute_step_reward as compute_step_reward_v2,
+)
 
 REFERENCE_PREVIEW_HORIZON_USED = 5  # how much of the env's own preview window we flatten into the observation
 # ObservableState (A) fields actually exposed to the policy, Section 6:
@@ -85,15 +88,29 @@ class GuidewireTrackingEnv(gym.Env):
     metadata = {"render_modes": [None, "rgb_array"]}
 
     def __init__(self, *, plan_dir: str | None = None, dynamics_config: DynamicsRandomizationConfig = ENVIRONMENT_A_NOMINAL,
-                 dynamics_family: str = "A_nominal", reward_config: RewardConfig | None = None,
+                 dynamics_family: str = "A_nominal", reward_config: RewardConfig | RewardConfigV2 | None = None,
+                 reward_version: str = "v1",
                  render_mode: str | None = None, max_steps: int | None = None,
                  reference_override=None, start_index: int = 0) -> None:
+        """`reward_version`: "v1" (default, Phase 5A's original reward --
+        unchanged behavior for every existing caller that omits this arg)
+        or "v2" (Phase 5B Section 5's `RewardConfigV2`, Phase 5C Section 2's
+        actual wiring-in). `reward_config`, if given, must match
+        `reward_version`'s type."""
         super().__init__()
         self._env = Phase4AWorldModelEnv(plan_dir=plan_dir, action_history_len=3, max_steps=max_steps,
                                           reference_override=reference_override, start_index=start_index)
         self._dynamics_config = dynamics_config
         self._dynamics_family = dynamics_family
-        self._reward_cfg = reward_config or RewardConfig()
+        self._reward_version = reward_version
+        if reward_version == "v2":
+            self._reward_cfg = reward_config or RewardConfigV2()
+            assert isinstance(self._reward_cfg, RewardConfigV2)
+        elif reward_version == "v1":
+            self._reward_cfg = reward_config or RewardConfig()
+            assert isinstance(self._reward_cfg, RewardConfig)
+        else:
+            raise ValueError(f"unknown reward_version {reward_version!r}, expected 'v1' or 'v2'")
         self.render_mode = render_mode
 
         limits = DEFAULT_LIMITS
@@ -113,6 +130,9 @@ class GuidewireTrackingEnv(gym.Env):
         self._last_obs, self._last_priv, self._last_task = obs, priv, task
         self._prev_task = None
         self._prev_action = np.zeros(7, dtype=np.float32)
+        self._prev_insertion_m = priv.true_insertion_m
+        self._tracking_err_sum = 0.0
+        self._tracking_err_count = 0
         info = {"true_tip_rel_base_m": priv.true_tip_rel_base_m.copy(), "true_insertion_m": priv.true_insertion_m}
         return _flatten_observation(obs, task), info
 
@@ -121,12 +141,29 @@ class GuidewireTrackingEnv(gym.Env):
         result = self._env.step(action)
         self._prev_task, self._last_obs, self._last_priv, self._last_task = self._last_task, result.observable, result.privileged, result.task
 
-        reward, reward_terms = compute_step_reward(
-            task_info=result.task, prev_task_info=self._prev_task, true_tip_m=result.privileged.true_tip_rel_base_m,
-            action=action, previous_action=self._prev_action, terminated=result.terminated, truncated=result.truncated,
-            cfg=self._reward_cfg,
+        if result.task.tracking_error_mm is not None:
+            self._tracking_err_sum += float(result.task.tracking_error_mm)
+            self._tracking_err_count += 1
+        episode_mean_tracking_error_mm = (
+            self._tracking_err_sum / self._tracking_err_count if self._tracking_err_count > 0 else None
         )
+
+        if self._reward_version == "v2":
+            reward, reward_terms = compute_step_reward_v2(
+                task_info=result.task, prev_task_info=self._prev_task, true_tip_m=result.privileged.true_tip_rel_base_m,
+                action=action, previous_action=self._prev_action, terminated=result.terminated, truncated=result.truncated,
+                insertion_m=result.privileged.true_insertion_m, prev_insertion_m=self._prev_insertion_m,
+                episode_mean_tracking_error_mm=episode_mean_tracking_error_mm,
+                cfg=self._reward_cfg,
+            )
+        else:
+            reward, reward_terms = compute_step_reward(
+                task_info=result.task, prev_task_info=self._prev_task, true_tip_m=result.privileged.true_tip_rel_base_m,
+                action=action, previous_action=self._prev_action, terminated=result.terminated, truncated=result.truncated,
+                cfg=self._reward_cfg,
+            )
         self._prev_action = action.copy()
+        self._prev_insertion_m = result.privileged.true_insertion_m
 
         info = dict(result.info)
         info["reward_terms"] = reward_terms
@@ -154,6 +191,8 @@ class GuidewireTrackingEnv(gym.Env):
         return {
             "env_state": self._env.get_state(), "last_obs": self._last_obs, "last_priv": self._last_priv,
             "last_task": self._last_task, "prev_task": self._prev_task, "prev_action": self._prev_action.copy(),
+            "prev_insertion_m": self._prev_insertion_m,
+            "tracking_err_sum": self._tracking_err_sum, "tracking_err_count": self._tracking_err_count,
         }
 
     def restore_state(self, state: dict) -> None:
@@ -161,6 +200,9 @@ class GuidewireTrackingEnv(gym.Env):
         self._last_obs, self._last_priv, self._last_task = state["last_obs"], state["last_priv"], state["last_task"]
         self._prev_task = state["prev_task"]
         self._prev_action = state["prev_action"].copy()
+        self._prev_insertion_m = state["prev_insertion_m"]
+        self._tracking_err_sum = state["tracking_err_sum"]
+        self._tracking_err_count = state["tracking_err_count"]
 
     def evaluate_candidate_sequences(self, action_sequences: list[np.ndarray]) -> list[CandidateResult]:
         """Evaluate several hypothetical action sequences from the CURRENT

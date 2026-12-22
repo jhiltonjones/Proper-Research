@@ -1,0 +1,8 @@
+{
+  "n_transitions": 106,
+  "final_train_mse": 0.13316816091537476,
+  "initial_train_mse": 50.41246795654297,
+  "in_sample_mae": 0.20794634521007538,
+  "in_sample_target_std": 5.568928241729736,
+  "in_sample_mae_vs_predict_mean_baseline": 5.568928241729736
+}

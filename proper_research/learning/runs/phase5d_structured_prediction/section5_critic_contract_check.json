@@ -1,0 +1,90 @@
+{
+  "summary": {
+    "n_decision_points": 10,
+    "mean_abs_error_WRONG_zero_forever_comparison": 4.975361479009363,
+    "mean_abs_error_CORRECT_zero_once_then_actor_comparison": 5.195307183083774,
+    "conclusion": "The correct, contract-matched comparison (zero once, then the actor's own policy) is the only one that should be used to judge this critic's accuracy at Q(s,zero). The Phase 5C audit's own SECTION5_CANDIDATE_RANKING_MATCHED.md used the WRONG (zero-forever) comparison for its terminal-value-accuracy check; a correction is appended to that file pointing here."
+  },
+  "per_decision": [
+    {
+      "decision_index": 0,
+      "q_zero_predicted": -5.711272716522217,
+      "wrong_comparison_zero_forever_return": -9.432231605036277,
+      "wrong_comparison_abs_error": 3.72095888851406,
+      "correct_comparison_zero_once_then_actor_return": -10.271479422904667,
+      "correct_comparison_abs_error": 4.56020670638245
+    },
+    {
+      "decision_index": 1,
+      "q_zero_predicted": -5.63084077835083,
+      "wrong_comparison_zero_forever_return": -9.210340800490863,
+      "wrong_comparison_abs_error": 3.5795000221400333,
+      "correct_comparison_zero_once_then_actor_return": -10.737388619555846,
+      "correct_comparison_abs_error": 5.106547841205016
+    },
+    {
+      "decision_index": 2,
+      "q_zero_predicted": -5.628916263580322,
+      "wrong_comparison_zero_forever_return": -8.27103541103021,
+      "wrong_comparison_abs_error": 2.642119147449888,
+      "correct_comparison_zero_once_then_actor_return": -10.925383184883003,
+      "correct_comparison_abs_error": 5.296466921302681
+    },
+    {
+      "decision_index": 3,
+      "q_zero_predicted": -5.655650615692139,
+      "wrong_comparison_zero_forever_return": -9.335299567348653,
+      "wrong_comparison_abs_error": 3.679648951656514,
+      "correct_comparison_zero_once_then_actor_return": -11.164231636654801,
+      "correct_comparison_abs_error": 5.508581020962662
+    },
+    {
+      "decision_index": 4,
+      "q_zero_predicted": -5.71846342086792,
+      "wrong_comparison_zero_forever_return": -10.666868239254203,
+      "wrong_comparison_abs_error": 4.948404818386283,
+      "correct_comparison_zero_once_then_actor_return": -11.51210313537948,
+      "correct_comparison_abs_error": 5.79363971451156
+    },
+    {
+      "decision_index": 5,
+      "q_zero_predicted": -5.813993453979492,
+      "wrong_comparison_zero_forever_return": -11.784356503929263,
+      "wrong_comparison_abs_error": 5.970363049949771,
+      "correct_comparison_zero_once_then_actor_return": -11.5805967643412,
+      "correct_comparison_abs_error": 5.766603310361708
+    },
+    {
+      "decision_index": 6,
+      "q_zero_predicted": -5.944089412689209,
+      "wrong_comparison_zero_forever_return": -12.470773703580996,
+      "wrong_comparison_abs_error": 6.526684290891787,
+      "correct_comparison_zero_once_then_actor_return": -11.424604421520684,
+      "correct_comparison_abs_error": 5.480515008831475
+    },
+    {
+      "decision_index": 7,
+      "q_zero_predicted": -6.065547943115234,
+      "wrong_comparison_zero_forever_return": -12.64960418557122,
+      "wrong_comparison_abs_error": 6.584056242455986,
+      "correct_comparison_zero_once_then_actor_return": -11.214061905260124,
+      "correct_comparison_abs_error": 5.148513962144889
+    },
+    {
+      "decision_index": 8,
+      "q_zero_predicted": -6.1331939697265625,
+      "wrong_comparison_zero_forever_return": -12.449627512567426,
+      "wrong_comparison_abs_error": 6.316433542840864,
+      "correct_comparison_zero_once_then_actor_return": -10.941358129556217,
+      "correct_comparison_abs_error": 4.808164159829655
+    },
+    {
+      "decision_index": 9,
+      "q_zero_predicted": -6.142289638519287,
+      "wrong_comparison_zero_forever_return": -11.927735474327731,
+      "wrong_comparison_abs_error": 5.785445835808444,
+      "correct_comparison_zero_once_then_actor_return": -10.62612282382492,
+      "correct_comparison_abs_error": 4.483833185305633
+    }
+  ]
+}

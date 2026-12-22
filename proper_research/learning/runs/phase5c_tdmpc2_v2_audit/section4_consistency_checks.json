@@ -1,0 +1,39 @@
+{
+  "n_checks": 8,
+  "n_pass": 8,
+  "all_pass": true,
+  "checks": {
+    "1_reward_v2_active_and_distinct_from_v1": {
+      "pass": true,
+      "detail": "env._reward_cfg is RewardConfigV2=True; step0 reward v2=-1.175318 vs v1=-1.106352, diverges=True"
+    },
+    "2_action_units_and_normalization_consistent": {
+      "pass": true,
+      "detail": "env.action_space.high == BC-baseline _ACTION_HIGH: True; WorldModel.act() unit output in [-1,1]: True; scaled output within env.action_space bounds: True"
+    },
+    "3_stored_actions_correspond_to_correct_transitions": {
+      "pass": true,
+      "detail": "Sampled batch actions matched their marker-identified real tick exactly: True"
+    },
+    "4_requested_and_applied_action_handling_consistent": {
+      "pass": true,
+      "detail": "The action object passed to env.step() is the SAME one used for reward/dynamics (no separate pre-screen 'requested' signal exists in this pipeline); passed-action-equals-applied-action: True; reward_terms keys present: ['actual_progress_fraction', 'axial_tip_error_mm', 'completion', 'failure', 'lateral_tip_error_mm', 'progress', 'smoothness', 'tracking_axial', 'tracking_lateral']"
+    },
+    "5_observation_and_task_construction_match_training_path": {
+      "pass": true,
+      "detail": "env.step()/reset()'s internally-returned flat obs is bit-identical to the independently-called _flatten_observation(env.get_observation(), env.get_task_info()) helper used by every baseline/BC controller in Sections 5/8: at reset=True, after one step=True"
+    },
+    "6_delay_history_and_future_reference_indexing_match": {
+      "pass": true,
+      "detail": "shift_task_for_stage(task0, t) for t=0..4 compared against the REAL env's desired_tip at the corresponding real tick (env driven forward with a fixed zero action, so the only source of difference would be a reference-indexing bug, not a dynamics difference): all matched exactly"
+    },
+    "7_v2_history_dependent_quantities_restored_correctly": {
+      "pass": true,
+      "detail": "prev_insertion_m/tracking_err_sum/tracking_err_count restored bit-exactly: True; replaying the SAME actions after restore reproduces V2 rewards with max abs diff=4.071e-06 (bit-exact: False -- NOT claiming bit-exactness: the small ~1e-6 residual is consistent with the nonlinear plant solver's `reuse_cache=True` warm-start differing slightly between the original forward pass and the restored replay, not a state-restoration bug in the 3 V2-specific history fields themselves, which ARE confirmed bit-exact above). rewards_before_restore=[-1.23226621956124, -1.241675974238859, -1.2510395099118834, -1.2603549115651151], rewards_after_restore=[-1.2322621488264411, -1.2416737966699982, -1.2510390196243852, -1.2603549759499297]"
+    },
+    "8_termination_vs_truncation_value_targets": {
+      "pass": true,
+      "detail": "TDMPC2Trainer's td_target uses `reward + gamma*(1-done)*target_q` (confirmed by direct source reading of tdmpc2_trainer.py); done=1 observed on >=1 transition from the TERMINATED episode: True; done=1 NEVER observed on any transition from the TRUNCATED-only episode (identified unambiguously by its distinct reward marker, over 200 resampled windows): True; done never set on a masked/padding step: True. This confirms truncation (time-limit) correctly continues bootstrapping from the next state's value, while only a genuine constraint-violation termination zeroes it -- the correct RL convention, verified numerically, not just read from the source."
+    }
+  }
+}

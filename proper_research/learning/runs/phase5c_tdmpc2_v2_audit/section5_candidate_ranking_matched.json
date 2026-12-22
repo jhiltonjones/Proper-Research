@@ -1,0 +1,885 @@
+{
+  "summary": {
+    "n_decision_points": 14,
+    "decision_ticks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "finite_horizon_return_correlation": {
+      "mean": 0.12437056501556949,
+      "90pct_bootstrap_ci_over_points": [
+        0.043151747369395865,
+        0.20805445263754968
+      ],
+      "n_points_individually_significant_at_p<0.05": 2,
+      "n_points_total": 14
+    },
+    "immediate_reward_correlation": {
+      "mean": 0.21761376132982974,
+      "90pct_bootstrap_ci_over_points": [
+        0.1401015199046153,
+        0.2888883744081864
+      ],
+      "n_points_individually_significant_at_p<0.05": 4,
+      "n_points_total": 14
+    },
+    "mean_selection_regret": 0.27827203866470723,
+    "mean_best_improvement_over_holding": 0.030422265583089088,
+    "fraction_selections_changed_by_terminal_value": 0.14285714285714285,
+    "fraction_selected_candidate_feasible": 0.35714285714285715
+  },
+  "per_decision": [
+    {
+      "tick": 0,
+      "n_candidates": 42,
+      "n_oracle_feasible": 30,
+      "oracle_finite_horizon_return_range": [
+        -6.170155578175417,
+        -5.317587982854655
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.2870804071426392,
+          -1.2463184595108032
+        ],
+        "measured_range": [
+          -1.3228177901279463,
+          -1.1753182786827825
+        ],
+        "mean_abs_error": 0.0210343257352313,
+        "spearman_corr": 0.16133214488291064,
+        "p_value": 0.30742506351679166,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.17457054432567098,
+          "tracking_lateral": -0.9946255710769735,
+          "progress": 0.0,
+          "smoothness": -0.8233427850508919,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 0.8818851558780594,
+          "lateral_tip_error_mm": 14.791398266370358,
+          "actual_progress_fraction": 0.3898735948815011
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": -0.04529616724738676,
+        "p_value": 0.7757715015651234,
+        "selected_idx_by_finite_only": 18,
+        "selected_label": "random_18"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": false,
+        "selected_idx_with_terminal": 18,
+        "selected_label_with_terminal": "random_18",
+        "spearman_corr_full_vs_measured_finite": -0.011263268778867191,
+        "p_value_full": 0.9435631461791589,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": -0.20978850984523137,
+          "p_value": 0.18244065047212077,
+          "mean_abs_error": 3.7874389324846995,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.0,
+      "selected_candidate_true_return": -5.828372822270736,
+      "selection_regret": 0.5107848394160808,
+      "selected_candidate_feasible": false,
+      "best_candidate_label": "zero",
+      "teacher_candidate_measured_finite_return": -5.592044792924505,
+      "zero_candidate_measured_finite_return": -5.317587982854655
+    },
+    {
+      "tick": 1,
+      "n_candidates": 42,
+      "n_oracle_feasible": 31,
+      "oracle_finite_horizon_return_range": [
+        -6.020160275314091,
+        -5.276641132716565
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.2852935791015625,
+          -1.2213419675827026
+        ],
+        "measured_range": [
+          -1.386651100517412,
+          -1.1822411929825445
+        ],
+        "mean_abs_error": 0.04013286574407821,
+        "spearman_corr": 0.19649947330038087,
+        "p_value": 0.21236031250234833,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.12380311697942771,
+          "tracking_lateral": -0.9946249939510554,
+          "progress": 0.0,
+          "smoothness": -1.0529652613296583,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 0.6222075857279519,
+          "lateral_tip_error_mm": 14.79112909824959,
+          "actual_progress_fraction": 0.38883479694835843
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": -0.026497042379061666,
+        "p_value": 0.8677132309829907,
+        "selected_idx_by_finite_only": 6,
+        "selected_label": "random_6"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": false,
+        "selected_idx_with_terminal": 6,
+        "selected_label_with_terminal": "random_6",
+        "spearman_corr_full_vs_measured_finite": -0.06701239769872783,
+        "p_value_full": 0.6732817060051275,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": -0.3363584798638684,
+          "p_value": 0.02951951693394217,
+          "mean_abs_error": 3.2411820786401684,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.0,
+      "selected_candidate_true_return": -5.595341278293457,
+      "selection_regret": 0.31870014557689164,
+      "selected_candidate_feasible": false,
+      "best_candidate_label": "zero",
+      "teacher_candidate_measured_finite_return": -5.429879924153804,
+      "zero_candidate_measured_finite_return": -5.276641132716565
+    },
+    {
+      "tick": 2,
+      "n_candidates": 42,
+      "n_oracle_feasible": 30,
+      "oracle_finite_horizon_return_range": [
+        -5.479119883410077,
+        -4.982341765840751
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.2139291763305664,
+          -1.1451321840286255
+        ],
+        "measured_range": [
+          -1.3117094198302899,
+          -1.1608360073600514
+        ],
+        "mean_abs_error": 0.03984889457231258,
+        "spearman_corr": 0.11919617535045784,
+        "p_value": 0.45215548878935263,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.08373579744980826,
+          "tracking_lateral": -0.9929382517581643,
+          "progress": 0.0,
+          "smoothness": -0.873951843665958,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 0.4196616729632563,
+          "lateral_tip_error_mm": 14.106681724999476,
+          "actual_progress_fraction": 0.3880336034204811
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": 0.05242686978364801,
+        "p_value": 0.7416032771590437,
+        "selected_idx_by_finite_only": 0,
+        "selected_label": "random_0"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": true,
+        "selected_idx_with_terminal": 38,
+        "selected_label_with_terminal": "random_38",
+        "spearman_corr_full_vs_measured_finite": 0.12503038651648976,
+        "p_value_full": 0.4301654539398143,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": 0.08321853982659429,
+          "p_value": 0.6003212077552667,
+          "mean_abs_error": 2.6960141836956155,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.0,
+      "selected_candidate_true_return": -5.187369302201269,
+      "selection_regret": 0.20502753636051807,
+      "selected_candidate_feasible": true,
+      "best_candidate_label": "zero",
+      "teacher_candidate_measured_finite_return": -5.09647664226145,
+      "zero_candidate_measured_finite_return": -4.982341765840751
+    },
+    {
+      "tick": 3,
+      "n_candidates": 42,
+      "n_oracle_feasible": 31,
+      "oracle_finite_horizon_return_range": [
+        -5.6733070640557655,
+        -5.217334543085566
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.1475468873977661,
+          -1.1159515380859375
+        ],
+        "measured_range": [
+          -1.2797158343763022,
+          -1.0773178748247687
+        ],
+        "mean_abs_error": 0.049722337047812794,
+        "spearman_corr": 0.32922777732760716,
+        "p_value": 0.03336500628783612,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.06617115666764649,
+          "tracking_lateral": -0.9892032022818615,
+          "progress": 0.000648220349103168,
+          "smoothness": -2.0160606758414015,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 0.33133995344269973,
+          "lateral_tip_error_mm": 13.04059963522495,
+          "actual_progress_fraction": 0.3883391032088548
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": 0.263592901709748,
+        "p_value": 0.09174999851783161,
+        "selected_idx_by_finite_only": 41,
+        "selected_label": "teacher"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": false,
+        "selected_idx_with_terminal": 41,
+        "selected_label_with_terminal": "teacher",
+        "spearman_corr_full_vs_measured_finite": 0.27218215703751725,
+        "p_value_full": 0.08128761161376885,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": 0.4295437970991006,
+          "p_value": 0.004603267577705239,
+          "mean_abs_error": 3.8634160807978515,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.0,
+      "selected_candidate_true_return": -5.478483129088927,
+      "selection_regret": 0.2611485860033609,
+      "selected_candidate_feasible": true,
+      "best_candidate_label": "zero",
+      "teacher_candidate_measured_finite_return": -5.478483129088927,
+      "zero_candidate_measured_finite_return": -5.217334543085566
+    },
+    {
+      "tick": 4,
+      "n_candidates": 42,
+      "n_oracle_feasible": 27,
+      "oracle_finite_horizon_return_range": [
+        -6.482739359363923,
+        -5.862120152455624
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.257633924484253,
+          -1.2112171649932861
+        ],
+        "measured_range": [
+          -1.2589079751062873,
+          -1.191609371922776
+        ],
+        "mean_abs_error": 0.02995548575080719,
+        "spearman_corr": -0.07219836317964509,
+        "p_value": 0.6495689181429554,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.13565615069522144,
+          "tracking_lateral": -0.9858789540973592,
+          "progress": 0.0,
+          "smoothness": -0.9591253149134269,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 0.6824880146247825,
+          "lateral_tip_error_mm": 12.365376478505604,
+          "actual_progress_fraction": 0.3861280648045242
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": 0.3556437889960295,
+        "p_value": 0.02091864587699188,
+        "selected_idx_by_finite_only": 41,
+        "selected_label": "teacher"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": false,
+        "selected_idx_with_terminal": 41,
+        "selected_label_with_terminal": "teacher",
+        "spearman_corr_full_vs_measured_finite": 0.35467142046835753,
+        "p_value_full": 0.021295115158052713,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": 0.584474515841504,
+          "p_value": 5.481678543994839e-05,
+          "mean_abs_error": 5.209457854684233,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.0,
+      "selected_candidate_true_return": -6.128982409872865,
+      "selection_regret": 0.266862257417241,
+      "selected_candidate_feasible": true,
+      "best_candidate_label": "zero",
+      "teacher_candidate_measured_finite_return": -6.128982409872865,
+      "zero_candidate_measured_finite_return": -5.862120152455624
+    },
+    {
+      "tick": 5,
+      "n_candidates": 42,
+      "n_oracle_feasible": 27,
+      "oracle_finite_horizon_return_range": [
+        -7.087141059604701,
+        -6.508710860940089
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.420366644859314,
+          -1.3743655681610107
+        ],
+        "measured_range": [
+          -1.4184274917306356,
+          -1.3553488571138297
+        ],
+        "mean_abs_error": 0.032179292584090774,
+        "spearman_corr": 0.1820760068065797,
+        "p_value": 0.24851802302633996,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.25989543875980425,
+          "tracking_lateral": -0.9855745947674354,
+          "progress": 0.0,
+          "smoothness": -1.3028310812178703,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 1.3299813405027727,
+          "lateral_tip_error_mm": 12.311681788129196,
+          "actual_progress_fraction": 0.38612768721417523
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": 0.48140345190827327,
+        "p_value": 0.0012917663509492971,
+        "selected_idx_by_finite_only": 26,
+        "selected_label": "random_26"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": true,
+        "selected_idx_with_terminal": 16,
+        "selected_label_with_terminal": "random_16",
+        "spearman_corr_full_vs_measured_finite": 0.5254841584960701,
+        "p_value_full": 0.0003745756001172218,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": 0.6314723280123167,
+          "p_value": 9.183577643234742e-06,
+          "mean_abs_error": 6.185427623264657,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.02863022822887995,
+      "selected_candidate_true_return": -6.744361002338945,
+      "selection_regret": 0.23565014139885587,
+      "selected_candidate_feasible": true,
+      "best_candidate_label": "random_36",
+      "teacher_candidate_measured_finite_return": -6.776972771664562,
+      "zero_candidate_measured_finite_return": -6.537341089168969
+    },
+    {
+      "tick": 6,
+      "n_candidates": 42,
+      "n_oracle_feasible": 27,
+      "oracle_finite_horizon_return_range": [
+        -7.4327971402348085,
+        -7.044368855738319
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.5268046855926514,
+          -1.4718098640441895
+        ],
+        "measured_range": [
+          -1.5662787926734683,
+          -1.495116247434959
+        ],
+        "mean_abs_error": 0.010831472972681368,
+        "spearman_corr": -0.18920670934284098,
+        "p_value": 0.2301559978781098,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.4038528512727336,
+          "tracking_lateral": -0.9871744362350031,
+          "progress": 0.0001317988382652513,
+          "smoothness": -1.3832421460563895,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 2.1412206046939053,
+          "lateral_tip_error_mm": 12.60757169766974,
+          "actual_progress_fraction": 0.3856534747732803
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": -0.12276152661858845,
+        "p_value": 0.43864524764228996,
+        "selected_idx_by_finite_only": 37,
+        "selected_label": "random_37"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": false,
+        "selected_idx_with_terminal": 37,
+        "selected_label_with_terminal": "random_37",
+        "spearman_corr_full_vs_measured_finite": -0.09375253220970747,
+        "p_value_full": 0.5548311928572138,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": -0.04027226318774816,
+          "p_value": 0.8001021177520913,
+          "mean_abs_error": 6.744412742853522,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.0,
+      "selected_candidate_true_return": -7.361024489995883,
+      "selection_regret": 0.3166556342575646,
+      "selected_candidate_feasible": false,
+      "best_candidate_label": "zero",
+      "teacher_candidate_measured_finite_return": -7.17414001193601,
+      "zero_candidate_measured_finite_return": -7.044368855738319
+    },
+    {
+      "tick": 7,
+      "n_candidates": 42,
+      "n_oracle_feasible": 32,
+      "oracle_finite_horizon_return_range": [
+        -7.756733914076893,
+        -7.28342325280141
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.6154959201812744,
+          -1.5833603143692017
+        ],
+        "measured_range": [
+          -1.6458387478375778,
+          -1.5876683591671412
+        ],
+        "mean_abs_error": 0.008479822323884719,
+        "spearman_corr": 0.28498500931853177,
+        "p_value": 0.06745169861625144,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.5224547154735517,
+          "tracking_lateral": -0.9888489681344319,
+          "progress": 0.0,
+          "smoothness": -0.9704221415448883,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 2.8985506587042575,
+          "lateral_tip_error_mm": 12.959448261955318,
+          "actual_progress_fraction": 0.3850317550683394
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": -0.1381573616400616,
+        "p_value": 0.3829377720511844,
+        "selected_idx_by_finite_only": 15,
+        "selected_label": "random_15"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": false,
+        "selected_idx_with_terminal": 15,
+        "selected_label_with_terminal": "random_15",
+        "spearman_corr_full_vs_measured_finite": -0.13102665910380035,
+        "p_value_full": 0.4082010853176361,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": -0.18466898954703834,
+          "p_value": 0.24173014906699453,
+          "mean_abs_error": 6.888543636093451,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.0,
+      "selected_candidate_true_return": -7.610816451796761,
+      "selection_regret": 0.3273931989953507,
+      "selected_candidate_feasible": false,
+      "best_candidate_label": "zero",
+      "teacher_candidate_measured_finite_return": -7.419442624073257,
+      "zero_candidate_measured_finite_return": -7.28342325280141
+    },
+    {
+      "tick": 8,
+      "n_candidates": 42,
+      "n_oracle_feasible": 29,
+      "oracle_finite_horizon_return_range": [
+        -7.741314341464504,
+        -7.20982193648721
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.7082350254058838,
+          -1.662300944328308
+        ],
+        "measured_range": [
+          -1.7492642817194561,
+          -1.6150734374969207
+        ],
+        "mean_abs_error": 0.050778306964846545,
+        "spearman_corr": 0.2929260189611863,
+        "p_value": 0.05985516876712671,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.5293827979976519,
+          "tracking_lateral": -0.9898254670446507,
+          "progress": 0.0008000000000000229,
+          "smoothness": -0.9746517245461802,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 2.9464362600772898,
+          "lateral_tip_error_mm": 13.189785949471366,
+          "actual_progress_fraction": 0.38649735247641803
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": 0.22810145044972044,
+        "p_value": 0.14632272907752775,
+        "selected_idx_by_finite_only": 32,
+        "selected_label": "random_32"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": false,
+        "selected_idx_with_terminal": 32,
+        "selected_label_with_terminal": "random_32",
+        "spearman_corr_full_vs_measured_finite": 0.25970342759906007,
+        "p_value_full": 0.09681767127963048,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": -0.21124706263673934,
+          "p_value": 0.17935027509638246,
+          "mean_abs_error": 6.480920914613186,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.07877039929818341,
+      "selected_candidate_true_return": -7.365140076637722,
+      "selection_regret": 0.15531814015051193,
+      "selected_candidate_feasible": false,
+      "best_candidate_label": "random_27",
+      "teacher_candidate_measured_finite_return": -7.444107163276109,
+      "zero_candidate_measured_finite_return": -7.288592335785394
+    },
+    {
+      "tick": 9,
+      "n_candidates": 42,
+      "n_oracle_feasible": 29,
+      "oracle_finite_horizon_return_range": [
+        -7.61420103241544,
+        -7.104842696769854
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.765021562576294,
+          -1.7269381284713745
+        ],
+        "measured_range": [
+          -1.7677498446480675,
+          -1.615324007251378
+        ],
+        "mean_abs_error": 0.07225440978093646,
+        "spearman_corr": 0.3627744915322908,
+        "p_value": 0.018325160558759324,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.5657466660710875,
+          "tracking_lateral": -0.9897715866768348,
+          "progress": 0.0,
+          "smoothness": -1.5273379363870547,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 3.2062250239613954,
+          "lateral_tip_error_mm": 13.17651415751743,
+          "actual_progress_fraction": 0.3860222197463736
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": 0.24414553115630824,
+        "p_value": 0.11926844376511325,
+        "selected_idx_by_finite_only": 12,
+        "selected_label": "random_12"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": false,
+        "selected_idx_with_terminal": 12,
+        "selected_label_with_terminal": "random_12",
+        "spearman_corr_full_vs_measured_finite": 0.28449882505469576,
+        "p_value_full": 0.06794053586001336,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": -0.34673041082570294,
+          "p_value": 0.02458791618056999,
+          "mean_abs_error": 5.989295822865115,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.0,
+      "selected_candidate_true_return": -7.328308910903102,
+      "selection_regret": 0.2234662141332482,
+      "selected_candidate_feasible": false,
+      "best_candidate_label": "zero",
+      "teacher_candidate_measured_finite_return": -7.276392843352842,
+      "zero_candidate_measured_finite_return": -7.104842696769854
+    },
+    {
+      "tick": 10,
+      "n_candidates": 42,
+      "n_oracle_feasible": 33,
+      "oracle_finite_horizon_return_range": [
+        -7.17894099390719,
+        -6.661331780306656
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.7726762294769287,
+          -1.7359578609466553
+        ],
+        "measured_range": [
+          -1.7324588891086632,
+          -1.5642910197691717
+        ],
+        "mean_abs_error": 0.1273160742746924,
+        "spearman_corr": 0.4629284498825055,
+        "p_value": 0.0020758597610455176,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.5224725081623148,
+          "tracking_lateral": -0.9888679485548225,
+          "progress": 0.0,
+          "smoothness": -1.484926628030441,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 2.8986730239803915,
+          "lateral_tip_error_mm": 12.963731051867168,
+          "actual_progress_fraction": 0.3868205178854987
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": 0.29957053723361154,
+        "p_value": 0.05403850564319823,
+        "selected_idx_by_finite_only": 27,
+        "selected_label": "random_27"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": false,
+        "selected_idx_with_terminal": 27,
+        "selected_label_with_terminal": "random_27",
+        "spearman_corr_full_vs_measured_finite": 0.32371768900413256,
+        "p_value_full": 0.03661176051986437,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": -0.3742808524430759,
+          "p_value": 0.014713889537796065,
+          "mean_abs_error": 5.2261982745471744,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.0929176021269491,
+      "selected_candidate_true_return": -7.004541128679033,
+      "selection_regret": 0.34320934837237704,
+      "selected_candidate_feasible": false,
+      "best_candidate_label": "random_22",
+      "teacher_candidate_measured_finite_return": -6.9525201516837205,
+      "zero_candidate_measured_finite_return": -6.754249382433605
+    },
+    {
+      "tick": 11,
+      "n_candidates": 42,
+      "n_oracle_feasible": 28,
+      "oracle_finite_horizon_return_range": [
+        -6.8331815382595416,
+        -6.216998484016009
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.738736629486084,
+          -1.7010388374328613
+        ],
+        "measured_range": [
+          -1.6688147057039726,
+          -1.4908831949454822
+        ],
+        "mean_abs_error": 0.16041330232711948,
+        "spearman_corr": 0.40442427680090753,
+        "p_value": 0.007987576919206596,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.43734092604210295,
+          "tracking_lateral": -0.9871911332629683,
+          "progress": 5.6841818150132895e-05,
+          "smoothness": -1.261227365028379,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 2.3446905353937675,
+          "lateral_tip_error_mm": 12.610849462159187,
+          "actual_progress_fraction": 0.387794031992089
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": -0.0666882748561705,
+        "p_value": 0.6747744829956241,
+        "selected_idx_by_finite_only": 0,
+        "selected_label": "random_0"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": false,
+        "selected_idx_with_terminal": 0,
+        "selected_label_with_terminal": "random_0",
+        "spearman_corr_full_vs_measured_finite": -0.06279880074548254,
+        "p_value_full": 0.6927824750357523,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": -0.35272668341301355,
+          "p_value": 0.022065143018628497,
+          "mean_abs_error": 4.346990308792804,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.06580710594595907,
+      "selected_candidate_true_return": -6.42406494012163,
+      "selection_regret": 0.20706645610562102,
+      "selected_candidate_feasible": false,
+      "best_candidate_label": "teacher",
+      "teacher_candidate_measured_finite_return": -6.216998484016009,
+      "zero_candidate_measured_finite_return": -6.282805589961968
+    },
+    {
+      "tick": 12,
+      "n_candidates": 42,
+      "n_oracle_feasible": 30,
+      "oracle_finite_horizon_return_range": [
+        -6.247489723316894,
+        -5.6671624653237345
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.67960786819458,
+          -1.650054931640625
+        ],
+        "measured_range": [
+          -1.56504392426714,
+          -1.3919235165046433
+        ],
+        "mean_abs_error": 0.20802009183943568,
+        "spearman_corr": 0.2619722874969614,
+        "p_value": 0.0938359773500832,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.3568899720707014,
+          "tracking_lateral": -0.9848860356237059,
+          "progress": 0.0,
+          "smoothness": -1.8359218305836478,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 1.8665868716798428,
+          "lateral_tip_error_mm": 12.194244172734647,
+          "actual_progress_fraction": 0.38791437694802877
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": 0.03087270075358561,
+        "p_value": 0.8461116718813684,
+        "selected_idx_by_finite_only": 11,
+        "selected_label": "random_11"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": false,
+        "selected_idx_with_terminal": 11,
+        "selected_label_with_terminal": "random_11",
+        "spearman_corr_full_vs_measured_finite": 0.09326634794587149,
+        "p_value_full": 0.5568945282750768,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": -0.16457337330848396,
+          "p_value": 0.29767895285547086,
+          "mean_abs_error": 3.4010003478781208,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.07972728344535973,
+      "selected_candidate_true_return": -5.960446718088119,
+      "selection_regret": 0.2932842527643844,
+      "selected_candidate_feasible": true,
+      "best_candidate_label": "teacher",
+      "teacher_candidate_measured_finite_return": -5.6671624653237345,
+      "zero_candidate_measured_finite_return": -5.746889748769094
+    },
+    {
+      "tick": 13,
+      "n_candidates": 42,
+      "n_oracle_feasible": 28,
+      "oracle_finite_horizon_return_range": [
+        -5.771795043657337,
+        -5.134434534341501
+      ],
+      "comparison_a_immediate_reward": {
+        "predicted_range": [
+          -1.622403860092163,
+          -1.5795009136199951
+        ],
+        "measured_range": [
+          -1.4435252311337505,
+          -1.2549754490532108
+        ],
+        "mean_abs_error": 0.2851371138967695,
+        "spearman_corr": 0.24965561947978288,
+        "p_value": 0.11090724431158128,
+        "first_step_reward_term_breakdown_example": {
+          "tracking_axial": -0.22674342080110477,
+          "tracking_lateral": -0.9826271816499829,
+          "progress": 0.0,
+          "smoothness": -1.53053776358781,
+          "completion": 0.0,
+          "failure": 0.0,
+          "axial_tip_error_mm": 1.1537684795299707,
+          "lateral_tip_error_mm": 11.843178206573562,
+          "actual_progress_fraction": 0.3888674708176404
+        }
+      },
+      "comparison_b_finite_horizon_return_no_terminal": {
+        "spearman_corr": 0.184831050968317,
+        "p_value": 0.24131011965520743,
+        "selected_idx_by_finite_only": 16,
+        "selected_label": "random_16"
+      },
+      "comparison_c_terminal_value": {
+        "selection_changed_by_adding_terminal_value": false,
+        "selected_idx_with_terminal": 16,
+        "selected_label_with_terminal": "random_16",
+        "spearman_corr_full_vs_measured_finite": 0.19001701644923427,
+        "p_value_full": 0.22812981160291823,
+        "terminal_value_accuracy_vs_common_zero_continuation": {
+          "common_continuation_policy": "zero action, repeated for 10 ticks beyond the horizon",
+          "spearman_corr": -0.018069848472571107,
+          "p_value": 0.9095717297116723,
+          "mean_abs_error": 2.6330011726695743,
+          "n_candidates_with_valid_continuation": 42
+        }
+      },
+      "best_candidate_improvement_over_holding": 0.08005909911791598,
+      "selected_candidate_true_return": -5.3656763246953965,
+      "selection_regret": 0.23124179035389503,
+      "selected_candidate_feasible": false,
+      "best_candidate_label": "random_36",
+      "teacher_candidate_measured_finite_return": -5.376994294874474,
+      "zero_candidate_measured_finite_return": -5.214493633459417
+    }
+  ]
+}

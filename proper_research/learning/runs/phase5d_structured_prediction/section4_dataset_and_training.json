@@ -1,0 +1,357 @@
+{
+  "data_generation_budget": {
+    "n_episodes_requested": 60,
+    "ticks_per_episode": 35,
+    "n_episodes_kept": 45,
+    "n_total_transitions": 1464
+  },
+  "measured_vs_true_tip_max_abs_diff_m": 0.0,
+  "coverage": {
+    "n_transitions": 1464,
+    "n_episodes": 45,
+    "insertion_mm_range": [
+      24.927124361846623,
+      89.20242633726875
+    ],
+    "fraction_in_25_90mm_target_band": 0.9972677595628415,
+    "magnet_pos_base_mm_range": {
+      "min": [
+        -469.370531877015,
+        -491.90006748320735,
+        -673.7104966953661
+      ],
+      "max": [
+        235.3107672802005,
+        386.9529565876532,
+        260.185112930153
+      ]
+    },
+    "dipole_dir_component_range": {
+      "min": [
+        0.449041482007009,
+        -0.7726429716917373,
+        -0.6153643413451572
+      ],
+      "max": [
+        0.9996635790208113,
+        0.47032975097035645,
+        0.5124400295900441
+      ]
+    },
+    "tip_displacement_mm_norm_range": [
+      0.0026849639073375626,
+      4.924662891817612
+    ],
+    "tip_displacement_mm_norm_mean": 0.4257225178958707,
+    "action_joint_magnitude_rad_s_range": [
+      0.00423172219900406,
+      0.15444074202519956
+    ],
+    "mechanical_param_variation": "NONE -- ENVIRONMENT_A_NOMINAL (stiffness_scale=1.0, magnetic_coupling_scale=1.0) fixed throughout, per Section 2 audit \u00a72.9; not varied in this phase"
+  },
+  "episode_split_ids": {
+    "train_episode_ids": [
+      3,
+      48,
+      6,
+      26,
+      31,
+      46,
+      14,
+      2,
+      30,
+      27,
+      29,
+      36,
+      57,
+      13,
+      5,
+      53,
+      24,
+      42,
+      28,
+      37,
+      11,
+      49,
+      58,
+      25,
+      0,
+      32,
+      34,
+      55,
+      35,
+      54,
+      12
+    ],
+    "val_episode_ids": [
+      8,
+      51,
+      52,
+      16,
+      15,
+      9
+    ],
+    "test_episode_ids": [
+      59,
+      7,
+      18,
+      40,
+      56,
+      47,
+      22,
+      44
+    ]
+  },
+  "training_budget": {
+    "max_epochs": 300,
+    "early_stop_patience": 20,
+    "hidden_dim": 64,
+    "architecture": "2-hidden-layer tanh MLP, same family as existing BeamShapeModel/M3",
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "anchored_seed_results": [
+    {
+      "seed": 0,
+      "variant": "anchored",
+      "n_epochs_trained": 33,
+      "best_val_loss_normalized": 0.4478864073753357,
+      "test_one_step_mm": {
+        "mean_abs_error_mm": 0.27597561478614807,
+        "median_mm": 0.19133144617080688,
+        "p95_mm": 0.8883281350135803,
+        "max_mm": 1.4380499124526978,
+        "baseline_predict_zero_displacement_mean_error_mm": 0.26686224341392517
+      }
+    },
+    {
+      "seed": 1,
+      "variant": "anchored",
+      "n_epochs_trained": 61,
+      "best_val_loss_normalized": 0.4490785300731659,
+      "test_one_step_mm": {
+        "mean_abs_error_mm": 0.27526038885116577,
+        "median_mm": 0.19487141072750092,
+        "p95_mm": 0.8968568444252014,
+        "max_mm": 1.502874493598938,
+        "baseline_predict_zero_displacement_mean_error_mm": 0.26686224341392517
+      }
+    },
+    {
+      "seed": 2,
+      "variant": "anchored",
+      "n_epochs_trained": 38,
+      "best_val_loss_normalized": 0.44966840744018555,
+      "test_one_step_mm": {
+        "mean_abs_error_mm": 0.2786884307861328,
+        "median_mm": 0.19115960597991943,
+        "p95_mm": 0.868082582950592,
+        "max_mm": 1.4583854675292969,
+        "baseline_predict_zero_displacement_mean_error_mm": 0.26686224341392517
+      }
+    }
+  ],
+  "ablation_no_anchor": {
+    "n_epochs_trained": 30,
+    "best_val_loss_normalized": 0.4507544934749603,
+    "test_one_step_mm": {
+      "mean_abs_error_mm": 0.2769409418106079,
+      "median_mm": 0.1861596405506134,
+      "p95_mm": 0.9018287658691406,
+      "max_mm": 1.4744436740875244,
+      "baseline_predict_zero_displacement_mean_error_mm": 0.26686224341392517
+    }
+  },
+  "multistep_open_loop_evaluation": {
+    "structured_model": {
+      "1": {
+        "mean_mm": 0.08971585355800994,
+        "n": 8
+      },
+      "2": {
+        "mean_mm": 0.13909631640811548,
+        "n": 8
+      },
+      "3": {
+        "mean_mm": 0.44509502658088607,
+        "n": 8
+      },
+      "4": {
+        "mean_mm": 0.6892078299824724,
+        "n": 8
+      },
+      "5": {
+        "mean_mm": 0.7297909053619623,
+        "n": 8
+      },
+      "6": {
+        "mean_mm": 1.0024307422167555,
+        "n": 8
+      },
+      "7": {
+        "mean_mm": 1.1411257926714686,
+        "n": 8
+      },
+      "8": {
+        "mean_mm": 1.3152281015406717,
+        "n": 8
+      },
+      "9": {
+        "mean_mm": 1.3583639398212939,
+        "n": 8
+      },
+      "10": {
+        "mean_mm": 1.4181448016165596,
+        "n": 8
+      },
+      "11": {
+        "mean_mm": 1.5083733386342084,
+        "n": 8
+      },
+      "12": {
+        "mean_mm": 1.5561263074139764,
+        "n": 8
+      },
+      "13": {
+        "mean_mm": 1.7962962353998702,
+        "n": 8
+      },
+      "14": {
+        "mean_mm": 1.82647640394367,
+        "n": 8
+      },
+      "15": {
+        "mean_mm": 1.7000096674507414,
+        "n": 8
+      }
+    },
+    "analytical_jacobian": {
+      "1": {
+        "mean_mm": 0.0003454730557538681,
+        "n": 8
+      },
+      "2": {
+        "mean_mm": 0.0006495997892547276,
+        "n": 8
+      },
+      "3": {
+        "mean_mm": 0.01027128211804193,
+        "n": 8
+      },
+      "4": {
+        "mean_mm": 0.028375781502494788,
+        "n": 8
+      },
+      "5": {
+        "mean_mm": 0.037513086071553806,
+        "n": 8
+      },
+      "6": {
+        "mean_mm": 0.0564224153022684,
+        "n": 8
+      },
+      "7": {
+        "mean_mm": 0.07796816041534854,
+        "n": 8
+      },
+      "8": {
+        "mean_mm": 0.0971430799571073,
+        "n": 8
+      },
+      "9": {
+        "mean_mm": 0.12521919518763847,
+        "n": 8
+      },
+      "10": {
+        "mean_mm": 0.10561366127100605,
+        "n": 8
+      },
+      "11": {
+        "mean_mm": 0.11308511471810091,
+        "n": 8
+      },
+      "12": {
+        "mean_mm": 0.11420594218273683,
+        "n": 8
+      },
+      "13": {
+        "mean_mm": 0.1504954996088583,
+        "n": 8
+      },
+      "14": {
+        "mean_mm": 0.1963654115894311,
+        "n": 8
+      },
+      "15": {
+        "mean_mm": 0.16752283375860802,
+        "n": 8
+      }
+    },
+    "hold_baseline": {
+      "1": {
+        "mean_mm": 0.06243265039421928,
+        "n": 8
+      },
+      "2": {
+        "mean_mm": 0.0581874406329625,
+        "n": 8
+      },
+      "3": {
+        "mean_mm": 0.4132067693161227,
+        "n": 8
+      },
+      "4": {
+        "mean_mm": 0.6928503817285673,
+        "n": 8
+      },
+      "5": {
+        "mean_mm": 0.6726144198101194,
+        "n": 8
+      },
+      "6": {
+        "mean_mm": 0.9396381709357468,
+        "n": 8
+      },
+      "7": {
+        "mean_mm": 1.0598767098140147,
+        "n": 8
+      },
+      "8": {
+        "mean_mm": 1.2111179891532156,
+        "n": 8
+      },
+      "9": {
+        "mean_mm": 1.2492326460061922,
+        "n": 8
+      },
+      "10": {
+        "mean_mm": 1.3625039667324614,
+        "n": 8
+      },
+      "11": {
+        "mean_mm": 1.4018933864125227,
+        "n": 8
+      },
+      "12": {
+        "mean_mm": 1.404192107837255,
+        "n": 8
+      },
+      "13": {
+        "mean_mm": 1.622151618602931,
+        "n": 8
+      },
+      "14": {
+        "mean_mm": 1.6475290431331866,
+        "n": 8
+      },
+      "15": {
+        "mean_mm": 1.5343492457203913,
+        "n": 8
+      }
+    }
+  },
+  "multistep_training_note": "Trained on a ONE-STEP loss only, per the directive's explicit instruction ('Do not assume multi-step training will help; earlier phases found otherwise') -- multi-step behaviour below is evaluated free-running/open-loop, never trained on a multi-step objective. NOTE: Phase 4D Section 6.1 found the OPPOSITE for its own BP/DP models (recurrent, persistent-state models trained end-to-end over many steps): one-step-only training was catastrophic for them (val h15 error >3000mm) and a full curriculum was required. That finding is for a materially different model class (internal recurrent state carried across steps); this phase's predictor is memoryless and externally FK-anchored every step (never carries its own hidden state across ticks beyond the fed-back tip estimate), closer in spirit to Phase 4D's memoryless model_B, which the SAME section found to *beat* both curriculum-trained persistent models on nominal accuracy. Both prior findings are reported; this phase follows the directive's explicit instruction rather than Phase 4D's BP/DP-specific one."
+}

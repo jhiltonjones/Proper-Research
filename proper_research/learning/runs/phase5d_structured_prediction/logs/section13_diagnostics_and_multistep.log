@@ -1,0 +1,561 @@
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][08:35:29.936][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][08:35:29.936][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][08:35:29.937][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][08:35:29.939][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][08:35:29.939][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][08:35:32.791][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][08:35:32.791][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][08:35:32.792][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][08:35:32.794][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][08:35:32.794][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+Regenerating the bounded dataset fresh (same documented recipe as Section 4)...
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][08:35:34.449][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][08:35:34.450][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][08:35:34.450][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][08:35:34.452][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][08:35:34.452][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+  ...generated 10/60 episodes (252 transitions so far)
+  ...generated 30/60 episodes (705 transitions so far)
+  ...generated 50/60 episodes (1167 transitions so far)
+  ...generated 60/60 episodes (1464 transitions so far)
+measured_vs_true_tip_max_abs_diff (nominal, no-noise config): 0.000e+00 m (equal, as expected under ENVIRONMENT_A_NOMINAL)
+[INIT] start_point (magnet in R) = [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[INIT] pivot_point  (beam base)  = [ 0.670575   -0.719727   -0.039627    3.14159265  0.          0.        ]
+[INIT] L0=0.0250, dt=0.0100
+L_ins=0.025 -> L_model=0.025, wire_len=0.000, tip_len=0.025
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.34415727 0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.01720786351705147 A m^2
+[UR-IK DEBUG][08:37:11.438][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][08:37:11.438][CUSTOM IK] target pose [m, rotvec rad]: [ 0.390575   -0.719727   -0.039627   -3.07793295  0.5753727   0.04503358]
+[UR-IK DEBUG][08:37:11.439][CUSTOM IK] iteration=0 position_error=66.160873 mm orientation_error=0.000000 deg scaled_cost=6.616087e-02 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][08:37:11.440][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=3 position_error=0.000007 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][08:37:11.441][CUSTOM IK] solution q [rad]: [-0.85328198 -1.87444702 -1.73188623 -1.13449395  1.56258198 -2.05351987]
+Small-dataset overfitting check...
+{
+  "n_small": 16,
+  "initial_loss_normalized": 1.0515419244766235,
+  "final_loss_normalized": 0.001902502030134201,
+  "final_train_mae_mm": 0.006920648738741875,
+  "n_epochs": 3000,
+  "passed_can_overfit": true
+}
+Training one-step model (seed 0, same as Section 4) for the sensitivity check and comparison baseline...
+Displacement-sensitivity check (on the one-step-trained model)...
+{
+  "eps": 1.0,
+  "sensitivity_by_input_group": {
+    "present_tip_mm": {
+      "mean_abs_output_change_mm_per_unit_perturbation": 0.0017019140844543774,
+      "per_dim": [
+        0.0011757742613554,
+        0.0016460984479635954,
+        0.002283869544044137
+      ]
+    },
+    "magnet_pos0_mm": {
+      "mean_abs_output_change_mm_per_unit_perturbation": 0.00014499111421173438,
+      "per_dim": [
+        0.00014207193453330547,
+        0.00019230345787946135,
+        0.00010059795022243634
+      ]
+    },
+    "dipole0": {
+      "mean_abs_output_change_mm_per_unit_perturbation": 0.0566668709119161,
+      "per_dim": [
+        0.0657280758023262,
+        0.06654190272092819,
+        0.037730634212493896
+      ]
+    },
+    "L0_mm": {
+      "mean_abs_output_change_mm_per_unit_perturbation": 0.0014200275763869286,
+      "per_dim": [
+        0.0014200275763869286
+      ]
+    },
+    "magnet_pos1_mm": {
+      "mean_abs_output_change_mm_per_unit_perturbation": 0.00010568036668701097,
+      "per_dim": [
+        0.0001255947136087343,
+        7.78982721385546e-05,
+        0.00011354811431374401
+      ]
+    },
+    "dipole1": {
+      "mean_abs_output_change_mm_per_unit_perturbation": 0.10846042136351268,
+      "per_dim": [
+        0.21764348447322845,
+        0.04754052683711052,
+        0.06019725278019905
+      ]
+    },
+    "L1_mm": {
+      "mean_abs_output_change_mm_per_unit_perturbation": 0.000972389301750809,
+      "per_dim": [
+        0.000972389301750809
+      ]
+    }
+  },
+  "output_std_across_batch_mm": 0.010171144269406796,
+  "passed_not_degenerate_constant": true
+}
+Training multi-step curriculum model (K=1,3,5,10,15), same architecture, same data...
+  curriculum K=1: n_windows=1002 final_loss=0.5736
+  curriculum K=3: n_windows=940 final_loss=1.2353
+  curriculum K=5: n_windows=878 final_loss=1.6657
+  curriculum K=10: n_windows=723 final_loss=2.3131
+  curriculum K=15: n_windows=568 final_loss=2.0884
+Evaluating one-step metric for BOTH models on the held-out test set...
+Evaluating multi-step open-loop metric for BOTH models on the held-out test set...
+{
+  "small_dataset_fit_check": {
+    "n_small": 16,
+    "initial_loss_normalized": 1.0515419244766235,
+    "final_loss_normalized": 0.001902502030134201,
+    "final_train_mae_mm": 0.006920648738741875,
+    "n_epochs": 3000,
+    "passed_can_overfit": true
+  },
+  "displacement_sensitivity_check": {
+    "eps": 1.0,
+    "sensitivity_by_input_group": {
+      "present_tip_mm": {
+        "mean_abs_output_change_mm_per_unit_perturbation": 0.0017019140844543774,
+        "per_dim": [
+          0.0011757742613554,
+          0.0016460984479635954,
+          0.002283869544044137
+        ]
+      },
+      "magnet_pos0_mm": {
+        "mean_abs_output_change_mm_per_unit_perturbation": 0.00014499111421173438,
+        "per_dim": [
+          0.00014207193453330547,
+          0.00019230345787946135,
+          0.00010059795022243634
+        ]
+      },
+      "dipole0": {
+        "mean_abs_output_change_mm_per_unit_perturbation": 0.0566668709119161,
+        "per_dim": [
+          0.0657280758023262,
+          0.06654190272092819,
+          0.037730634212493896
+        ]
+      },
+      "L0_mm": {
+        "mean_abs_output_change_mm_per_unit_perturbation": 0.0014200275763869286,
+        "per_dim": [
+          0.0014200275763869286
+        ]
+      },
+      "magnet_pos1_mm": {
+        "mean_abs_output_change_mm_per_unit_perturbation": 0.00010568036668701097,
+        "per_dim": [
+          0.0001255947136087343,
+          7.78982721385546e-05,
+          0.00011354811431374401
+        ]
+      },
+      "dipole1": {
+        "mean_abs_output_change_mm_per_unit_perturbation": 0.10846042136351268,
+        "per_dim": [
+          0.21764348447322845,
+          0.04754052683711052,
+          0.06019725278019905
+        ]
+      },
+      "L1_mm": {
+        "mean_abs_output_change_mm_per_unit_perturbation": 0.000972389301750809,
+        "per_dim": [
+          0.000972389301750809
+        ]
+      }
+    },
+    "output_std_across_batch_mm": 0.010171144269406796,
+    "passed_not_degenerate_constant": true
+  },
+  "multistep_training_history": [
+    {
+      "K": 1,
+      "n_windows": 1002,
+      "final_train_loss_mm2": 0.5736120939254761
+    },
+    {
+      "K": 3,
+      "n_windows": 940,
+      "final_train_loss_mm2": 1.2353301048278809
+    },
+    {
+      "K": 5,
+      "n_windows": 878,
+      "final_train_loss_mm2": 1.6656520366668701
+    },
+    {
+      "K": 10,
+      "n_windows": 723,
+      "final_train_loss_mm2": 2.3130767345428467
+    },
+    {
+      "K": 15,
+      "n_windows": 568,
+      "final_train_loss_mm2": 2.088362693786621
+    }
+  ],
+  "one_step_trained_model": {
+    "best_val_loss_normalized": 0.4478864073753357,
+    "one_step_test_mm": {
+      "mean_abs_error_mm": 0.27597561478614807,
+      "median_mm": 0.19133144617080688,
+      "p95_mm": 0.8883281350135803,
+      "max_mm": 1.4380499124526978,
+      "baseline_predict_zero_displacement_mean_error_mm": 0.26686224341392517
+    },
+    "multistep_open_loop_mm": {
+      "1": {
+        "mean_mm": 0.08971585355800994,
+        "n": 8
+      },
+      "2": {
+        "mean_mm": 0.13909631640811548,
+        "n": 8
+      },
+      "3": {
+        "mean_mm": 0.44509502658088607,
+        "n": 8
+      },
+      "4": {
+        "mean_mm": 0.6892078299824724,
+        "n": 8
+      },
+      "5": {
+        "mean_mm": 0.7297909053619623,
+        "n": 8
+      },
+      "6": {
+        "mean_mm": 1.0024307422167555,
+        "n": 8
+      },
+      "7": {
+        "mean_mm": 1.1411257926714686,
+        "n": 8
+      },
+      "8": {
+        "mean_mm": 1.3152281015406717,
+        "n": 8
+      },
+      "9": {
+        "mean_mm": 1.3583639398212939,
+        "n": 8
+      },
+      "10": {
+        "mean_mm": 1.4181448016165596,
+        "n": 8
+      },
+      "11": {
+        "mean_mm": 1.5083733386342084,
+        "n": 8
+      },
+      "12": {
+        "mean_mm": 1.5561263074139764,
+        "n": 8
+      },
+      "13": {
+        "mean_mm": 1.7962962353998702,
+        "n": 8
+      },
+      "14": {
+        "mean_mm": 1.82647640394367,
+        "n": 8
+      },
+      "15": {
+        "mean_mm": 1.7000096674507414,
+        "n": 8
+      }
+    }
+  },
+  "multistep_trained_model": {
+    "one_step_test_mm": {
+      "mean_abs_error_mm": 2.6440036296844482,
+      "median_mm": 2.597602367401123,
+      "p95_mm": 4.558867931365967,
+      "max_mm": 5.232736110687256,
+      "baseline_predict_zero_displacement_mean_error_mm": 0.26686224341392517
+    },
+    "multistep_open_loop_mm": {
+      "1": {
+        "mean_mm": 2.6114300306446654,
+        "n": 8
+      },
+      "2": {
+        "mean_mm": 4.924170285459549,
+        "n": 8
+      },
+      "3": {
+        "mean_mm": 7.278212550569879,
+        "n": 8
+      },
+      "4": {
+        "mean_mm": 9.228790925976785,
+        "n": 8
+      },
+      "5": {
+        "mean_mm": 10.871161856886165,
+        "n": 8
+      },
+      "6": {
+        "mean_mm": 12.504054886638485,
+        "n": 8
+      },
+      "7": {
+        "mean_mm": 14.101615818261672,
+        "n": 8
+      },
+      "8": {
+        "mean_mm": 15.730437550134209,
+        "n": 8
+      },
+      "9": {
+        "mean_mm": 17.038045711709035,
+        "n": 8
+      },
+      "10": {
+        "mean_mm": 18.178451677617083,
+        "n": 8
+      },
+      "11": {
+        "mean_mm": 19.432326016991397,
+        "n": 8
+      },
+      "12": {
+        "mean_mm": 20.597902515859584,
+        "n": 8
+      },
+      "13": {
+        "mean_mm": 21.685323754943095,
+        "n": 8
+      },
+      "14": {
+        "mean_mm": 22.73031801894801,
+        "n": 8
+      },
+      "15": {
+        "mean_mm": 23.651230508075965,
+        "n": 8
+      }
+    }
+  },
+  "analytical_jacobian_reference": {
+    "1": {
+      "mean_mm": 0.0003454730557538681,
+      "n": 8
+    },
+    "2": {
+      "mean_mm": 0.0006495997892547276,
+      "n": 8
+    },
+    "3": {
+      "mean_mm": 0.01027128211804193,
+      "n": 8
+    },
+    "4": {
+      "mean_mm": 0.028375781502494788,
+      "n": 8
+    },
+    "5": {
+      "mean_mm": 0.037513086071553806,
+      "n": 8
+    },
+    "6": {
+      "mean_mm": 0.0564224153022684,
+      "n": 8
+    },
+    "7": {
+      "mean_mm": 0.07796816041534854,
+      "n": 8
+    },
+    "8": {
+      "mean_mm": 0.0971430799571073,
+      "n": 8
+    },
+    "9": {
+      "mean_mm": 0.12521919518763847,
+      "n": 8
+    },
+    "10": {
+      "mean_mm": 0.10561366127100605,
+      "n": 8
+    },
+    "11": {
+      "mean_mm": 0.11308511471810091,
+      "n": 8
+    },
+    "12": {
+      "mean_mm": 0.11420594218273683,
+      "n": 8
+    },
+    "13": {
+      "mean_mm": 0.1504954996088583,
+      "n": 8
+    },
+    "14": {
+      "mean_mm": 0.1963654115894311,
+      "n": 8
+    },
+    "15": {
+      "mean_mm": 0.16752283375860802,
+      "n": 8
+    }
+  },
+  "hold_baseline_reference": {
+    "1": {
+      "mean_mm": 0.06243265039421928,
+      "n": 8
+    },
+    "2": {
+      "mean_mm": 0.0581874406329625,
+      "n": 8
+    },
+    "3": {
+      "mean_mm": 0.4132067693161227,
+      "n": 8
+    },
+    "4": {
+      "mean_mm": 0.6928503817285673,
+      "n": 8
+    },
+    "5": {
+      "mean_mm": 0.6726144198101194,
+      "n": 8
+    },
+    "6": {
+      "mean_mm": 0.9396381709357468,
+      "n": 8
+    },
+    "7": {
+      "mean_mm": 1.0598767098140147,
+      "n": 8
+    },
+    "8": {
+      "mean_mm": 1.2111179891532156,
+      "n": 8
+    },
+    "9": {
+      "mean_mm": 1.2492326460061922,
+      "n": 8
+    },
+    "10": {
+      "mean_mm": 1.3625039667324614,
+      "n": 8
+    },
+    "11": {
+      "mean_mm": 1.4018933864125227,
+      "n": 8
+    },
+    "12": {
+      "mean_mm": 1.404192107837255,
+      "n": 8
+    },
+    "13": {
+      "mean_mm": 1.622151618602931,
+      "n": 8
+    },
+    "14": {
+      "mean_mm": 1.6475290431331866,
+      "n": 8
+    },
+    "15": {
+      "mean_mm": 1.5343492457203913,
+      "n": 8
+    }
+  },
+  "split_ids": {
+    "train_episode_ids": [
+      3,
+      48,
+      6,
+      26,
+      31,
+      46,
+      14,
+      2,
+      30,
+      27,
+      29,
+      36,
+      57,
+      13,
+      5,
+      53,
+      24,
+      42,
+      28,
+      37,
+      11,
+      49,
+      58,
+      25,
+      0,
+      32,
+      34,
+      55,
+      35,
+      54,
+      12
+    ],
+    "val_episode_ids": [
+      8,
+      51,
+      52,
+      16,
+      15,
+      9
+    ],
+    "test_episode_ids": [
+      59,
+      7,
+      18,
+      40,
+      56,
+      47,
+      22,
+      44
+    ]
+  }
+}
+Saved proper_research/learning/runs/phase5d_structured_prediction/section13_diagnostics_and_multistep.json

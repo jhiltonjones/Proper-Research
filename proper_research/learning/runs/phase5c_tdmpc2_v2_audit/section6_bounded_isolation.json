@@ -1,0 +1,56 @@
+{
+  "6a_reward_head_overfit": {
+    "n_fixed_dataset_transitions": 108,
+    "measured_reward_mean": -1.9233976602554321,
+    "measured_reward_std": 3.0901029109954834,
+    "scaling_check_fraction_of_rewards_within_bin_range_[-20,20]": 1.0,
+    "two_hot_encode_bins_to_value_roundtrip_max_abs_error": 1.5497207641601562e-06,
+    "fit_using_learned_z_from_trained_encoder": {
+      "initial_loss": 3.931825637817383,
+      "final_loss": 0.5255032181739807,
+      "final_pred_vs_measured_correlation": 0.9999915741632136,
+      "final_mean_abs_error": 0.011989081278443336
+    },
+    "fit_using_privileged_true_tip_upper_bound_input_sufficiency_check": {
+      "initial_loss": 3.931825637817383,
+      "final_loss": 0.5313810706138611,
+      "final_pred_vs_measured_correlation": 0.9999148969886621,
+      "final_mean_abs_error": 0.030677927657961845
+    },
+    "interpretation": "If fit_using_learned_z reaches a low loss / high correlation, the reward head's ARCHITECTURE and TRAINING PROCEDURE are capable of fitting real reward targets given the existing z representation and this dataset's scale -- any online-RL-time failure is then NOT explained by basic capacity/scaling/precision limits of the reward head itself. If fit_using_privileged_true_tip fits substantially better than fit_using_learned_z (lower loss, higher correlation) on the SAME architecture/data/targets, that specifically implicates the ENCODER's z representation as insufficiently informative, not the reward head's own capacity -- the two numbers are reported side by side specifically to let this comparison be read directly, not asserted."
+  },
+  "6b_actor_objective_isolation": {
+    "batch_size": 54,
+    "critic_and_all_non_pi_params_frozen_confirmed": true,
+    "pi_loss_before_any_update": 4.398693561553955,
+    "pi_loss_after_1_update": 4.393622398376465,
+    "pi_loss_after_20_updates": 4.382767200469971,
+    "decreased_after_1_update": true,
+    "decreased_after_20_updates": true,
+    "fraction_of_consecutive_steps_that_decreased": 0.95,
+    "full_loss_trace": [
+      4.398693561553955,
+      4.393622398376465,
+      4.393944263458252,
+      4.392335891723633,
+      4.390564918518066,
+      4.389748573303223,
+      4.38945198059082,
+      4.389074325561523,
+      4.388423442840576,
+      4.387617111206055,
+      4.386871814727783,
+      4.386353969573975,
+      4.386059761047363,
+      4.385801315307617,
+      4.385382175445557,
+      4.38480281829834,
+      4.384226322174072,
+      4.383778095245361,
+      4.38344669342041,
+      4.38313627243042,
+      4.382767200469971
+    ],
+    "interpretation": "With the critic (and every other world-model component) explicitly frozen (requires_grad=False, confirmed directly), on a FIXED real batch, gradient descent on pi_loss alone should straightforwardly decrease it if the actor's own optimization mechanics are sound. A consistent decrease here would indicate the basic actor-gradient computation and update are correct in isolation, making a MOVING, concurrently-trained critic (not a broken actor-update mechanism) the more likely contributor to Section 4's observed pi_loss instability in the full, interleaved training loop -- consistent with, and a direct follow-up to, Section 4's audit correction (4.7) that flagged critic drift as an unruled-out explanation."
+  }
+}

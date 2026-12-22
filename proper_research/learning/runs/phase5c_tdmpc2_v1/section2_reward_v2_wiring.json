@@ -1,0 +1,112 @@
+{
+  "part_a_runtime_instrumentation": {
+    "v1_rewards_sample": [
+      -0.08560948335764869,
+      -0.13395294553845888,
+      -0.1711700613635659,
+      -0.18360412573604407,
+      -0.2000440194151355
+    ],
+    "v2_rewards_sample": [
+      -0.0948308063542433,
+      -0.1430678356640917,
+      -0.18033294379875417,
+      -0.19264033707864764,
+      -0.20947798167928644
+    ],
+    "rewards_differ": true,
+    "reward_reaches_replay_buffer_unaltered": true,
+    "trainer_losses": {
+      "total_loss": 1.836737871170044,
+      "consistency": 0.012881392613053322,
+      "reward_loss": 7.617912292480469,
+      "value_loss": 7.716977119445801,
+      "decoder_loss": 0.04562114551663399,
+      "pi_loss": 0.18609251081943512,
+      "wm_grad_norm": 3.702528476715088,
+      "pi_grad_norm": 1.8978605270385742
+    },
+    "trainer_losses_all_finite": true,
+    "v2_reward_terms_example": {
+      "tracking_axial": -0.7318356223540579,
+      "tracking_lateral": -0.04272651237865751,
+      "progress": 0.0002276818733662478,
+      "smoothness": -0.9166097412915687,
+      "completion": 8.36704504138529,
+      "failure": 0.0,
+      "axial_tip_error_mm": 4.663342591105679,
+      "lateral_tip_error_mm": 0.2137627037923043,
+      "actual_progress_fraction": 0.30065045502678917
+    }
+  },
+  "part_b_discount_report": {
+    "gamma": 0.95,
+    "discount_factor_at_tick": {
+      "early(t=2)": 0.9025,
+      "middle(t=100)": 0.0059205292203339975,
+      "late(t=190)": 5.8544352204855315e-05
+    },
+    "discounted_contribution_of_a_unit_reward": {
+      "early(t=2)": 0.9025,
+      "middle(t=100)": 0.0059205292203339975,
+      "late(t=190)": 5.8544352204855315e-05
+    },
+    "note": "A late-tick (t=190) reward of any fixed magnitude contributes ~7e-5 x as much to the episode-return SUM as the same reward at t=2 -- this is why Section 5's V1 audit found a flat terminal completion bonus numerically indistinguishable from a flat terminal failure penalty once discounted that far. V2 addresses this not by fighting the discount (explicitly disallowed) but by making the per-tick PROGRESS term itself carry the real signal throughout the episode, so the episode-return metric is not solely dependent on a single late event's discounted weight. See Section 5's own numbers, cited directly in the Section 2 write-up: disc(V1) late-failure=0.188 vs perfect-completion=0.189 (indistinguishable); disc(V2) for the same two scenarios differs by a much larger margin because the completion bonus is accuracy-conditioned and the failure penalty is progress-forfeiture-scaled, not flat."
+  },
+  "part_c_six_real_trajectories": {
+    "successful_tracking": {
+      "n_ticks": 60,
+      "raw_v1": -66.4796953241456,
+      "disc_v1": -27.51912864400979,
+      "raw_v2": -76.3925084289593,
+      "disc_v2": -28.409185872839206,
+      "terminated": false,
+      "truncated": true
+    },
+    "slow_but_successful": {
+      "n_ticks": 60,
+      "raw_v1": -55.2435315789439,
+      "disc_v1": -21.044161920986994,
+      "raw_v2": -66.76251892071608,
+      "disc_v2": -22.012109806905553,
+      "terminated": false,
+      "truncated": true
+    },
+    "zero_action": {
+      "n_ticks": 60,
+      "raw_v1": -62.75551078245038,
+      "disc_v1": -22.649614422675697,
+      "raw_v2": -74.27449812422248,
+      "disc_v2": -23.617562308594263,
+      "terminated": false,
+      "truncated": true
+    },
+    "random_feasible": {
+      "n_ticks": 60,
+      "raw_v1": -77.22082210141508,
+      "disc_v1": -27.268163664428975,
+      "raw_v2": -88.59780289400295,
+      "disc_v2": -28.228919878956518,
+      "terminated": false,
+      "truncated": true
+    },
+    "early_violation": {
+      "n_ticks": 53,
+      "raw_v1": -10117.738502900904,
+      "disc_v1": -10045.50664715903,
+      "raw_v2": -10123.47147505281,
+      "disc_v2": -10046.260510602822,
+      "terminated": true,
+      "truncated": false
+    },
+    "late_violation": {
+      "n_ticks": 63,
+      "raw_v1": -10092.426588714454,
+      "disc_v1": -6010.466650849261,
+      "raw_v2": -10099.512128337085,
+      "disc_v2": -6010.903398710084,
+      "terminated": true,
+      "truncated": false
+    }
+  }
+}

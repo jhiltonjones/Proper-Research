@@ -1,0 +1,36 @@
+{
+  "instrumentation_equivalence_check": {
+    "n_points_checked": 20,
+    "n_mismatches_above_1e-5": 0,
+    "max_abs_diff_overall": 0.0,
+    "mean_abs_diff_overall": 0.0,
+    "mismatches": []
+  },
+  "real_controller_timing": {
+    "n_decisions": 1200,
+    "planner_plan_ms": {
+      "median": 104.88716646796092,
+      "p95": 110.44636699953116,
+      "p99": 125.83457489847206,
+      "max": 265.7202499685809,
+      "miss_at_70ms": 1.0,
+      "miss_at_100ms": 0.9983333333333333
+    },
+    "plant_env_step_ms": {
+      "median": 47.805979498662055,
+      "p95": 65.20477474550717,
+      "p99": 71.34227450122125,
+      "max": 83.04995903745294,
+      "miss_at_70ms": 0.025,
+      "miss_at_100ms": 0.0
+    },
+    "total_per_tick_ms_approx": {
+      "median": 153.70677108876407,
+      "p95": 174.80784539948218,
+      "p99": 187.98012554529123,
+      "max": 321.9292500289157,
+      "miss_at_70ms": 1.0,
+      "miss_at_100ms": 1.0
+    }
+  }
+}

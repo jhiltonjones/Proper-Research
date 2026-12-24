@@ -70,9 +70,18 @@ model predicts.
 | 27mm | 24 | 7.44 / 13.28 |
 | 39.6mm | 24 | 13.97 / 28.78 |
 
-15mm is limited by speed. 19mm is not: it takes the tip across the
-straight-beam position (deflection starts at -17.4mm), where the jump
-above is the likely limit. That cause has not been isolated.
+15mm is limited by speed. A square above 17.4mm also takes the tip across
+the straight-beam position (deflection starts at -17.4mm), where it can
+respond very weakly. In an 18mm run with 48 steps, one step could move it
+sideways by about 1mm there, while the path needs about 2mm. This is not
+the jump described above: the beam stays far from a snap (stiffness ratio
+about 0.8 or more). With 96 steps, 18mm tracks to within 0.42mm. These
+18mm runs used the analytic model; `DUAL_CATHETER_JACOBIAN_DERIVATION.md`
+has its results for other sizes. Why 22mm fails has not been isolated.
+
+The 27.2mm reach that set the 9.5mm square is not the true maximum. The
+search stops after 12 iterations, and changing the start state by about
+1e-6 moves its answer anywhere between 25 and 60mm.
 
 The simulated plant is the controller's own model, so none of this tests
 robustness to model error.

@@ -30,6 +30,7 @@ from proper_research.planning.planning_context import make_inverse_config
 from proper_research.planning.vessel_context import build_vessel_planning_context
 from proper_research.rig_calibration import TCP_TO_MAGNET_POSE6, beam_base_pose6
 from proper_research.studies.magnet_y_constraint.layer1_magnet_xy_box_constraint import (
+    _CompositeExclusionConstraintWithXYBox as BoxConstraint,
     magnet_xy_box_constrained_solve,
 )
 
@@ -75,6 +76,27 @@ def trimmed_path(centreline: np.ndarray, s_start: float, s_end: float) -> np.nda
     path = oic.CentrelinePath(centreline)
     inside = path.s[(path.s > s_start + 1.0e-6) & (path.s < s_end - 1.0e-6)]
     return np.array([path.position(s) for s in (s_start, *inside, s_end)])
+
+
+@contextlib.contextmanager
+def accept_against_true_limits(solver_margin_m: float):
+    """Judge nodes on the true limits while SLSQP aims solver_margin_m inside them.
+
+    SLSQP often stops a few micrometres past an active limit, which would
+    otherwise discard a good solution.
+    """
+    original = BoxConstraint.physical_metrics
+
+    def physical_metrics(self, state):
+        distance, margin, segment, _ = original(self, state)
+        margin += solver_margin_m
+        return distance, margin, segment, margin >= -CONSTRAINT_TOLERANCE_M
+
+    BoxConstraint.physical_metrics = physical_metrics
+    try:
+        yield
+    finally:
+        BoxConstraint.physical_metrics = original
 
 
 def xy_jacobian_error(adapter, state: np.ndarray) -> float:
@@ -142,6 +164,9 @@ def main() -> None:
     p.add_argument("--path-step-mm", type=float, default=0.6)
     p.add_argument("--max-iterations", type=int, default=15)
     p.add_argument("--multistart", type=int, default=2)
+    p.add_argument("--solver-margin-um", type=float, default=0.0,
+                   help="aim the optimiser this far inside every limit; acceptance still uses "
+                        "the true limits")
     p.add_argument("--node-timeout-s", type=float, default=0.0)
     p.add_argument("--time-budget-s", type=float, default=0.0,
                    help="stop cleanly after this long (0 = run to the end)")
@@ -223,6 +248,7 @@ def main() -> None:
     values = {f.name: getattr(planner, f.name) for f in fields(oic.InverseConfigurationPlannerConfig)
               if hasattr(planner, f.name)}
     step = args.path_step_mm * 1.0e-3
+    inset = args.solver_margin_um * 1.0e-6
     values.update(
         position_tolerance_m=problem["position_tolerance_m"],
         tangent_tolerance_rad=math.radians(179.9),
@@ -238,7 +264,7 @@ def main() -> None:
         # Relative to each solve's own start state, so a resumed solve would
         # ratchet the floor up; the absolute floor below replaces it.
         enforce_magnet_z_no_decrease=False,
-        magnet_beam_base_exclusion_radius_m=limits["base_exclusion_m"],
+        magnet_beam_base_exclusion_radius_m=limits["base_exclusion_m"] + inset,
         finite_difference_validation_at_start=False,
     )
     config = oic.InverseConfigurationPlannerConfig(**values)
@@ -291,11 +317,13 @@ def main() -> None:
     oic._print_node = record
     constrained = magnet_xy_box_constrained_solve(
         adapter=adapter, state_min=pack["p_min"], state_max=pack["p_max"], config=config,
-        absolute_z_floor_m=limits["z_floor_m"],
-        **({} if box is None else dict(x_min_m=box[0], x_max_m=box[1], y_min_m=box[2], y_max_m=box[3])),
+        absolute_z_floor_m=limits["z_floor_m"] + inset,
+        **({} if box is None else dict(x_min_m=box[0] + inset, x_max_m=box[1] - inset,
+                                       y_min_m=box[2] + inset, y_max_m=box[3] - inset)),
     )
     try:
-        with constrained, contextlib.suppress(_TimeBudgetReached):
+        with (constrained, accept_against_true_limits(inset),
+              contextlib.suppress(_TimeBudgetReached)):
             result = oic.solve_offline_inverse_configuration(
                 adapter=adapter, initial_state=state0, state_min=pack["p_min"],
                 state_max=pack["p_max"], lumen_C=trimmed_path(centreline, s_start, s_end),

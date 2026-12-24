@@ -1,0 +1,85 @@
+L_ins=0.050 -> L_model=0.050, wire_len=0.010, tip_len=0.040
+
+[COMPOSITE BEAM MAGNETISATION]
+  moment_per_length: 0.6883145406820589 A m
+  profile shape: (3, 5)
+  profile norms: [0.         0.68831454 0.68831454 0.68831454 0.68831454]
+  approximate total moment: 0.03441572703410294 A m^2
+[UR-IK DEBUG][21:17:05.477][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][21:17:05.477][CUSTOM IK] target pose [m, rotvec rad]: [ 0.4927536  -0.76971073  0.0691455   3.08704219  0.0451967   0.1115748 ]
+[UR-IK DEBUG][21:17:05.478][CUSTOM IK] iteration=0 position_error=202.317896 mm orientation_error=23.837868 deg scaled_cost=2.065514e-01 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][21:17:05.481][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=6 position_error=0.000000 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][21:17:05.481][CUSTOM IK] solution q [rad]: [-0.82165414 -1.8753735  -1.55561471 -1.19373812  1.59118533 -2.42022092]
+[UR-IK DEBUG][21:17:08.713][CUSTOM IK] seed q [rad]: [-0.85634357 -1.94584002 -1.76176286 -1.0331945   1.56234264 -2.05640871]
+[UR-IK DEBUG][21:17:08.713][CUSTOM IK] target pose [m, rotvec rad]: [ 0.4927536  -0.76971073  0.0691455   3.08704219  0.0451967   0.1115748 ]
+[UR-IK DEBUG][21:17:08.714][CUSTOM IK] iteration=0 position_error=202.317896 mm orientation_error=23.837868 deg scaled_cost=2.065514e-01 m condition=2.918207e+01 damping=1.000000e-04
+[UR-IK DEBUG][21:17:08.718][CUSTOM IK] finished converged=True reason=pose_tolerance iterations=6 position_error=0.000000 mm orientation_error=0.000000 deg
+[UR-IK DEBUG][21:17:08.718][CUSTOM IK] solution q [rad]: [-0.82165414 -1.8753735  -1.55561471 -1.19373812  1.59118533 -2.42022092]
+[vessel-context] insertion_max_m overridden to 210.0 mm (library default 50.0 mm) -- controller_pack rebuilt with the real lumen wired in (jacobian_mode='accurate').
+[vessel-context] real lumen wired into bundle.models['contact'] (60 samples, radius 5.73-8.04 mm). plant model = 'contact', jacobian model = 'contact' (both see the real wall iff they are 'contact').
+[extended2] resuming after node 180 at s=157.34mm
+[extended2] s 157.34 -> 192.62mm, start margins (mm): {'base_exclusion': 25.404, 'z_floor': 0.022, 'x_min': 51.465, 'x_max': 187.74, 'y_min': 0.021, 'y_max': 92.197}
+[INVERSE PATH] initial projection s=0.000000 m distance=6.0947 mm
+[extended2] node=180 s=157.34mm L=154.23mm err_xy=1.231mm magnet=[482.8, -811.0, 69.2] worst=y_min:0.0214mm rank=5 wall_gap=0.032mm beam_converged=True ok=True evals=1 tries=1 25.8s
+[extended2] node=181 s=157.94mm L=154.80mm err_xy=1.239mm magnet=[483.9, -811.0, 69.2] worst=z_floor:0.0216mm rank=5 wall_gap=0.032mm beam_converged=True ok=True evals=42 tries=1 96.4s
+[extended2] node=182 s=158.54mm L=155.38mm err_xy=1.246mm magnet=[484.3, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.031mm beam_converged=True ok=True evals=31 tries=1 88.5s
+[extended2] node=183 s=159.14mm L=155.96mm err_xy=1.253mm magnet=[484.6, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.031mm beam_converged=True ok=True evals=41 tries=1 106.8s
+[extended2] node=184 s=159.74mm L=156.54mm err_xy=1.257mm magnet=[484.8, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.031mm beam_converged=True ok=True evals=27 tries=1 84.7s
+[extended2] node=185 s=160.34mm L=157.12mm err_xy=1.259mm magnet=[485.2, -811.0, 69.2] worst=z_floor:0.0197mm rank=5 wall_gap=0.031mm beam_converged=True ok=True evals=49 tries=1 95.3s
+[extended2] node=186 s=160.94mm L=157.70mm err_xy=1.263mm magnet=[485.3, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.031mm beam_converged=True ok=True evals=36 tries=1 81.2s
+[extended2] node=187 s=161.54mm L=158.29mm err_xy=1.266mm magnet=[485.6, -811.0, 69.2] worst=z_floor:0.0203mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=34 tries=1 87.4s
+[extended2] node=188 s=162.14mm L=158.87mm err_xy=1.266mm magnet=[485.9, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=34 tries=1 85.2s
+[extended2] node=189 s=162.74mm L=159.46mm err_xy=1.265mm magnet=[486.4, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=28 tries=1 90.3s
+[extended2] node=190 s=163.34mm L=160.05mm err_xy=1.261mm magnet=[486.3, -811.0, 69.2] worst=z_floor:0.0192mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=52 tries=1 93.7s
+[extended2] node=191 s=163.94mm L=160.64mm err_xy=1.257mm magnet=[486.5, -811.0, 69.2] worst=z_floor:0.0204mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=35 tries=1 88.5s
+[extended2] node=192 s=164.54mm L=161.22mm err_xy=1.259mm magnet=[486.7, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=35 tries=1 78.9s
+[extended2] node=193 s=165.14mm L=161.81mm err_xy=1.260mm magnet=[486.9, -811.0, 69.2] worst=z_floor:0.0202mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=29 tries=1 78.2s
+[extended2] node=194 s=165.74mm L=162.39mm err_xy=1.262mm magnet=[487.0, -811.0, 69.2] worst=y_min:0.0207mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=30 tries=1 72.9s
+[extended2] node=195 s=166.34mm L=162.98mm err_xy=1.264mm magnet=[487.1, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=30 tries=1 75.7s
+[extended2] node=196 s=166.94mm L=163.56mm err_xy=1.266mm magnet=[487.1, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=44 tries=1 88.4s
+[extended2] node=197 s=167.54mm L=164.15mm err_xy=1.264mm magnet=[486.8, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=51 tries=1 93.1s
+[extended2] node=198 s=168.14mm L=164.73mm err_xy=1.270mm magnet=[486.9, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=37 tries=1 86.2s
+[extended2] node=199 s=168.74mm L=165.32mm err_xy=1.271mm magnet=[487.0, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=47 tries=1 94.3s
+[extended2] node=200 s=169.34mm L=165.91mm err_xy=1.275mm magnet=[487.0, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=45 tries=1 88.7s
+[extended2] node=201 s=169.94mm L=166.50mm err_xy=1.277mm magnet=[487.1, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=31 tries=1 75.9s
+[extended2] node=202 s=170.54mm L=167.09mm err_xy=1.280mm magnet=[486.9, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=30 tries=1 66.9s
+[extended2] node=203 s=171.14mm L=167.68mm err_xy=1.283mm magnet=[486.2, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=30 tries=1 68.5s
+[extended2] node=204 s=171.74mm L=168.26mm err_xy=1.287mm magnet=[485.6, -811.0, 69.2] worst=z_floor:0.0199mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=42 tries=1 106.3s
+[extended2] node=205 s=172.34mm L=168.85mm err_xy=1.295mm magnet=[485.5, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=33 tries=1 64.4s
+[extended2] node=206 s=172.94mm L=169.45mm err_xy=1.301mm magnet=[485.4, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=23 tries=1 73.1s
+[extended2] node=207 s=173.54mm L=170.04mm err_xy=1.308mm magnet=[485.3, -811.0, 69.2] worst=z_floor:0.0203mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=35 tries=1 72.2s
+[extended2] node=208 s=174.14mm L=170.64mm err_xy=1.313mm magnet=[485.2, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=28 tries=1 53.4s
+[extended2] node=209 s=174.74mm L=171.24mm err_xy=1.315mm magnet=[485.2, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=34 tries=1 60.4s
+[extended2] node=210 s=175.34mm L=171.84mm err_xy=1.314mm magnet=[483.9, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=28 tries=1 80.3s
+[extended2] node=211 s=175.94mm L=172.44mm err_xy=1.312mm magnet=[482.4, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=25 tries=1 87.7s
+[extended2] node=212 s=176.54mm L=173.04mm err_xy=1.316mm magnet=[484.1, -810.8, 69.2] worst=z_floor:0.0214mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=27 tries=1 119.7s
+[extended2] node=213 s=177.14mm L=173.64mm err_xy=1.316mm magnet=[482.8, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=40 tries=1 71.5s
+[extended2] node=214 s=177.74mm L=174.23mm err_xy=1.332mm magnet=[483.0, -811.0, 69.2] worst=z_floor:0.0354mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=31 tries=1 86.8s
+[extended2] node=215 s=178.34mm L=174.83mm err_xy=1.330mm magnet=[482.0, -811.0, 69.2] worst=z_floor:0.0201mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=41 tries=1 83.0s
+[extended2] node=216 s=178.94mm L=175.43mm err_xy=1.327mm magnet=[481.7, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=29 tries=1 70.1s
+[extended2] node=217 s=179.54mm L=176.03mm err_xy=1.318mm magnet=[480.6, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.029mm beam_converged=True ok=True evals=33 tries=1 74.2s
+[extended2] node=218 s=180.14mm L=176.63mm err_xy=1.308mm magnet=[479.0, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=34 tries=1 74.3s
+[extended2] node=219 s=180.74mm L=177.22mm err_xy=1.308mm magnet=[478.0, -811.0, 69.2] worst=z_floor:0.0205mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=39 tries=1 76.6s
+[extended2] node=220 s=181.34mm L=177.81mm err_xy=1.301mm magnet=[477.3, -811.0, 69.2] worst=y_min:0.0203mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=31 tries=1 57.3s
+[extended2] node=221 s=181.94mm L=178.40mm err_xy=1.300mm magnet=[476.6, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=30 tries=1 59.4s
+[extended2] node=222 s=182.54mm L=178.99mm err_xy=1.301mm magnet=[476.0, -811.0, 69.2] worst=y_min:0.0206mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=33 tries=1 64.3s
+[extended2] node=223 s=183.14mm L=179.60mm err_xy=1.282mm magnet=[474.9, -811.0, 69.2] worst=z_floor:0.0205mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=29 tries=1 61.8s
+[extended2] node=224 s=183.74mm L=180.18mm err_xy=1.284mm magnet=[474.3, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=35 tries=1 63.9s
+[extended2] node=225 s=184.34mm L=180.76mm err_xy=1.273mm magnet=[472.4, -811.0, 69.2] worst=z_floor:0.0195mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=50 tries=1 108.6s
+[extended2] node=226 s=184.94mm L=181.33mm err_xy=1.271mm magnet=[470.7, -811.0, 69.2] worst=y_min:0.0202mm rank=5 wall_gap=0.031mm beam_converged=True ok=True evals=31 tries=1 69.8s
+[extended2] node=227 s=185.54mm L=181.92mm err_xy=1.263mm magnet=[471.6, -809.7, 69.2] worst=z_floor:0.0203mm rank=5 wall_gap=0.030mm beam_converged=True ok=True evals=58 tries=1 98.2s
+[extended2] node=228 s=186.14mm L=182.48mm err_xy=1.261mm magnet=[468.5, -811.0, 69.2] worst=z_floor:0.0199mm rank=5 wall_gap=0.031mm beam_converged=True ok=True evals=47 tries=1 94.9s
+[extended2] node=229 s=186.74mm L=183.06mm err_xy=1.264mm magnet=[467.4, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.031mm beam_converged=True ok=True evals=44 tries=1 73.5s
+[extended2] node=230 s=187.34mm L=183.63mm err_xy=1.266mm magnet=[466.2, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.032mm beam_converged=True ok=True evals=24 tries=1 59.2s
+[extended2] node=231 s=187.94mm L=184.20mm err_xy=1.271mm magnet=[465.0, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.032mm beam_converged=True ok=True evals=41 tries=1 78.0s
+[extended2] node=232 s=188.54mm L=184.77mm err_xy=1.263mm magnet=[463.3, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.032mm beam_converged=True ok=True evals=43 tries=1 85.0s
+[extended2] node=233 s=189.14mm L=185.33mm err_xy=1.260mm magnet=[461.3, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.033mm beam_converged=True ok=True evals=37 tries=1 93.1s
+[extended2] node=234 s=189.74mm L=185.90mm err_xy=1.259mm magnet=[459.9, -811.0, 69.2] worst=z_floor:0.0205mm rank=5 wall_gap=0.033mm beam_converged=True ok=True evals=28 tries=1 63.6s
+[extended2] node=235 s=190.34mm L=186.46mm err_xy=1.258mm magnet=[458.3, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.033mm beam_converged=True ok=True evals=46 tries=1 75.1s
+[extended2] node=236 s=190.94mm L=187.02mm err_xy=1.262mm magnet=[456.6, -811.0, 69.2] worst=y_min:0.0200mm rank=5 wall_gap=0.034mm beam_converged=True ok=True evals=40 tries=1 79.2s
+[extended2] node=237 s=191.54mm L=187.59mm err_xy=1.265mm magnet=[455.0, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.034mm beam_converged=True ok=True evals=28 tries=1 68.1s
+[extended2] node=238 s=192.14mm L=188.15mm err_xy=1.268mm magnet=[453.4, -811.0, 69.2] worst=z_floor:0.0200mm rank=5 wall_gap=0.034mm beam_converged=True ok=True evals=43 tries=1 73.4s
+[extended2] node=239 s=192.62mm L=188.68mm err_xy=1.193mm magnet=[452.1, -811.0, 69.2] worst=z_floor:0.0204mm rank=5 wall_gap=0.034mm beam_converged=True ok=True evals=38 tries=1 63.6s
+[extended2] solver finished: path_end_reached
+[extended2] nodes whose beam solve did not converge: none
+[extended2] 240 accepted nodes, reached s=192.62 of 192.62mm, max XY error 1.354mm, constraint violations: none

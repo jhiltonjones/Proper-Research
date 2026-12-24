@@ -1,0 +1,28 @@
+{
+  "lumen_file": "vessel_lumen_robot_frame_extended2_2026-12-16.json",
+  "end_node": 43,
+  "s_end_m": 0.192617086055316,
+  "contact_model": true,
+  "track_xy_only": true,
+  "limits": {
+    "beam_base_m": [
+      0.670575,
+      -0.719727,
+      -0.039627
+    ],
+    "base_exclusion_m": 0.21,
+    "z_floor_m": 0.06914549585107627,
+    "box_m": null
+  },
+  "position_tolerance_m": 0.0035,
+  "insertion_max_m": 0.21,
+  "start_joints_rad": [
+    -0.8216541449176233,
+    -1.8753735027708949,
+    -1.555614709854126,
+    -1.193738119011261,
+    1.5911853313446045,
+    -2.420220915471212
+  ],
+  "start_insertion_m": 0.05
+}

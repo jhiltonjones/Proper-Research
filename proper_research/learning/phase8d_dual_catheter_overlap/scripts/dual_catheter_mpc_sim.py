@@ -172,14 +172,11 @@ def q_to_output(q: np.ndarray, L_inner: float, L_outer: float, *, p0, q0_body, u
 
 
 # ---------------------------------------------------------------------------
-# Reference path: ONE single geometric path -- a square traced out in the
-# tip x-y plane -- that BOTH catheter tips are costed against (not a
-# separate inner-path / outer-path pair). The inner and outer tips are
-# mechanically coupled (the outer tip always trails the inner tip along
-# the same beam by the current L_inner - L_outer arclength), so they
-# physically cannot both sit exactly on the reference at the same
-# instant; the MPC is left to find the least-squares-optimal compromise
-# for both against this one shared target, which is the point of this run.
+# Reference path: ONE square in the tip x-y plane. The delivered (inner) tip
+# tracks it, and all 8 variables -- six joints and BOTH insertion lengths --
+# are solved for to do so. The outer tip has no target of its own: it sits
+# L_inner - L_outer behind the inner tip on the same beam, so costing both
+# tips against the same point is infeasible (see W_TRACK_OUTER).
 #
 # Time-parameterised with a TRAPEZOIDAL velocity profile (ramp up, cruise,
 # ramp down, zero velocity at both ends) along the square's own arc
@@ -187,20 +184,23 @@ def q_to_output(q: np.ndarray, L_inner: float, L_outer: float, *, p0, q0_body, u
 # left smoothly rather than at a constant, corner-ignorant pace.
 # ---------------------------------------------------------------------------
 N_PATH = 24
-# p_forward raised from 60mm to 80mm alongside the longer initial beam
-# length below: at 60mm + 70mm beam the coupled-pair equilibrium solve
-# diverges (the same near-field instability documented for very close EPM
-# poses in demo_dual_catheter_sweep.py); 80mm converges cleanly (verified).
-P_FORWARD_M = 0.080
+# p_forward raised to 200mm so the magnet starts comfortably beyond the
+# 150mm keep-out radius below (R_KEEPOUT_M), with a margin similar in
+# proportion to the first version's 80mm-start/50mm-floor pairing.
+# Verified to converge (IK + coupled-pair equilibrium) at 70mm/60mm beam.
+P_FORWARD_M = 0.200
 P_LATERAL_M = 0.0
 ALPHA_INIT_DEG = 20.0
-L_INNER_INIT_M = 0.070          # longer initial beam -> more deflection authority -> bigger reachable square
-L_OUTER_INIT_M = 0.060
+L_INNER_INIT_M = 0.100          # raised again for the 200mm/150mm-keepout geometry: a probe of
+L_OUTER_INIT_M = 0.075
+                                 # d(tip_y)/dq found 70mm beam deflection authority nearly vanished
+                                 # at 200mm standoff (the dipole field falls off as 1/r^3), while
+                                 # 100mm restored it strongly -- see DUAL_CATHETER_MPC_GUIDE.md.
 # The square's side is NOT picked by hand: it's set to a fraction of the
 # achievable +y tip displacement found by maximize_output_component() in
 # run_simulation(), below -- a safety margin since the square's diagonal
 # corner-to-corner motion is harder than a pure +y probe.
-SQUARE_SIDE_SAFETY_FRACTION = 0.7
+SQUARE_SIDE_SAFETY_FRACTION = 0.35  # ~9.5mm here; larger squares track progressively worse
 TRAPEZOID_ACCEL_FRACTION = 0.25  # fraction of total time spent accelerating (= decelerating)
 
 
@@ -315,12 +315,18 @@ def linearize(z: np.ndarray, *, p0, q0_body, u0=None,
 
 
 def maximize_output_component(z0: np.ndarray, *, p0, q0_body, output_idx: int, sign: float,
-                               z_bounds: list[tuple[float, float]], maxiter: int = 12):
+                               z_bounds: list[tuple[float, float]], maxiter: int = 12,
+                               keepout_radius_m: float | None = None, keepout_penalty_weight: float = 1.0e8):
     """Find, by actual constrained optimisation (not a guess), the largest
     achievable value of `sign * (output[output_idx] - output0[output_idx])`
     reachable from z0 within z_bounds -- used to size the square reference
     to something the MPC can genuinely track, rather than picking a size by
     hand and discovering by trial and error whether it's reachable.
+
+    If `keepout_radius_m` is given, a quadratic penalty for violating the
+    SAME magnet-to-insertion-point keep-out radius the MPC itself enforces
+    (`keepout_constraint_terms`/`R_KEEPOUT_M`) is added to the objective.
+    Without it the result could rely on magnet poses the MPC may not use.
 
     Uses scipy.optimize.minimize (L-BFGS-B, since it supports box bounds)
     with the EXACT gradient from linearize()'s own analytic/finite-difference
@@ -335,10 +341,28 @@ def maximize_output_component(z0: np.ndarray, *, p0, q0_body, output_idx: int, s
     state = {"u0": u0_last}
 
     def objective_and_grad(z):
+        # L-BFGS-B's bounds are independent per-component boxes, so the
+        # line search can wander into L_inner <= L_outer + L_GAP_MIN (which
+        # solve_coupled_equilibrium rejects outright) even though both
+        # components are individually within z_bounds. Guard with a steep
+        # penalty + a gradient that pushes the gap back open, instead of
+        # calling linearize() (and crashing) on an invalid state.
+        gap = z[6] - z[7]
+        if gap < L_GAP_MIN:
+            grad = np.zeros_like(z)
+            grad[6] = -1.0e6 * (L_GAP_MIN - gap)
+            grad[7] = 1.0e6 * (L_GAP_MIN - gap)
+            return 1.0e6 * (L_GAP_MIN - gap) ** 2, grad
         p_nom, J, u_nom = linearize(z, p0=p0, q0_body=q0_body, u0=state["u0"])
         state["u0"] = u_nom
         val = -sign * (p_nom[output_idx] - target0)
         grad = -sign * J[output_idx, :]
+        if keepout_radius_m is not None:
+            c_row, d_nom = keepout_constraint_terms(z[:6], p0)
+            violation = keepout_radius_m - d_nom
+            if violation > 0.0:
+                val += keepout_penalty_weight * violation ** 2
+                grad[:6] += -2.0 * keepout_penalty_weight * violation * c_row
         return val, grad
 
     lb = np.array([b[0] for b in z_bounds])
@@ -352,16 +376,27 @@ def maximize_output_component(z0: np.ndarray, *, p0, q0_body, output_idx: int, s
 # ---------------------------------------------------------------------------
 # Linear MPC (OSQP), frozen Jacobian across the horizon.
 # ---------------------------------------------------------------------------
-HORIZON = 4
-W_TRACK = 4.0e6        # on (m) position error -> errors of a few mm dominate
+HORIZON = 6
+W_TRACK_INNER = 4.0e6   # on (m) position error -> errors of a few mm dominate
+W_TRACK_OUTER = 0.0     # non-zero asks both tips to occupy the same point. That error can
+                        # never reach zero, so the QP keeps extending L_outer and
+                        # saturating the joints to chase it: the cause of the overshoot.
 W_INPUT = 1.0
 W_RATE = 4.0
-V_JOINT_MAX = 0.05      # rad per MPC step
+V_JOINT_MAX = 0.02      # rad per MPC step (six joints together can move the magnet ~30mm)
 V_LENGTH_MAX = 0.003    # m per MPC step
+# Trust region: the tip response is only locally linear, so a QP step is
+# accepted only if the nonlinear model agrees with the linear prediction to
+# within TRUST_REL_ERR of the predicted motion (or TRUST_ABS_ERR_M);
+# otherwise the rate box is shrunk and the QP re-solved.
+USE_TRUST_REGION = True
+TRUST_REL_ERR = 0.25
+TRUST_ABS_ERR_M = 1.0e-4
+TRUST_SHRINK, TRUST_GROW, TRUST_MIN = 0.5, 1.5, 0.02
 Q_LIMIT = 2.5           # rad, symmetric box around 0 for simplicity (generous)
-L_INNER_BOUNDS = (0.020, 0.100)
-L_OUTER_BOUNDS = (0.015, 0.090)
-L_GAP_MIN = 0.003        # L_inner - L_outer must stay >= this
+L_INNER_BOUNDS = (0.040, 0.150)
+L_OUTER_BOUNDS = (0.030, 0.135)
+L_GAP_MIN = 0.0005       # only enforces the model's strict L_outer < L_inner; not a tuning limit
 
 # Magnet-exclusion / keep-out-radius constraint, carried over from the real
 # framework (delay_aware_mpc.py's _configure_magnet_exclusion): the EXTERNAL
@@ -373,12 +408,10 @@ L_GAP_MIN = 0.003        # L_inner - L_outer must stay >= this
 # the CURRENT state every solve, one frozen normal/Jacobian per horizon
 # the same way the rest of this file's QP is frozen-Jacobian). The real
 # system's own default (--beam-base-exclusion-floor-mm) is ~210mm, calibrated
-# to its own full-scale geometry (EPM nominally ~210-235mm from the patient);
-# this demo's EPM starts only P_FORWARD_M away from the beam base, so 210mm
-# would be violated at t=0 -- R_KEEPOUT_M is rescaled to THIS geometry
-# (comfortably inside the ~80mm nominal start distance, so it is slack at
-# t=0 but can genuinely bind during the square traversal).
-R_KEEPOUT_M = 0.050
+# to its own full-scale geometry (EPM nominally ~210-235mm from the patient).
+# Set to 150mm here, matching that same real-system order of magnitude,
+# with P_FORWARD_M (200mm) raised to start comfortably beyond it.
+R_KEEPOUT_M = 0.150
 
 
 def keepout_constraint_terms(q: np.ndarray, p0: np.ndarray) -> tuple[np.ndarray, float]:
@@ -400,8 +433,10 @@ def keepout_constraint_terms(q: np.ndarray, p0: np.ndarray) -> tuple[np.ndarray,
 
 def build_and_solve_qp(z_nom: np.ndarray, J: np.ndarray, p_nom: np.ndarray,
                         p_ref_horizon: np.ndarray, v_prev: np.ndarray,
-                        keepout_c_row: np.ndarray, keepout_d_nom: float) -> np.ndarray:
-    """p_ref_horizon: (HORIZON, 6). Returns v0 (8,), the step to apply now."""
+                        keepout_c_row: np.ndarray, keepout_d_nom: float,
+                        rate_scale: float = 1.0) -> np.ndarray:
+    """p_ref_horizon: (HORIZON, 6). Returns v0 (8,), the step to apply now.
+    rate_scale in (0, 1] shrinks the per-step rate box (the trust region)."""
     N, nz, ny = HORIZON, NZ, NY
 
     L = np.zeros((N * nz, N * nz))
@@ -416,7 +451,7 @@ def build_and_solve_qp(z_nom: np.ndarray, J: np.ndarray, p_nom: np.ndarray,
 
     C = np.concatenate([p_nom - p_ref_horizon[j] for j in range(N)])   # (N*ny,)
 
-    Qbar = np.eye(N * ny) * W_TRACK
+    Qbar = np.diag(np.tile([W_TRACK_INNER] * 3 + [W_TRACK_OUTER] * 3, N))
     P_track = 2.0 * G.T @ Qbar @ G
     q_track = 2.0 * G.T @ Qbar @ C
 
@@ -442,8 +477,8 @@ def build_and_solve_qp(z_nom: np.ndarray, J: np.ndarray, p_nom: np.ndarray,
     A_rows.append(np.eye(N * nz))
     v_min = np.array([-V_JOINT_MAX] * 6 + [-V_LENGTH_MAX, -V_LENGTH_MAX])
     v_max = np.array([V_JOINT_MAX] * 6 + [V_LENGTH_MAX, V_LENGTH_MAX])
-    l_rows.append(np.tile(v_min, N))
-    u_rows.append(np.tile(v_max, N))
+    l_rows.append(np.tile(rate_scale * v_min, N))
+    u_rows.append(np.tile(rate_scale * v_max, N))
 
     # (b) absolute state box on cumulative state, via L
     z_min = np.array([-Q_LIMIT] * 6 + [L_INNER_BOUNDS[0], L_OUTER_BOUNDS[0]])
@@ -458,7 +493,7 @@ def build_and_solve_qp(z_nom: np.ndarray, J: np.ndarray, p_nom: np.ndarray,
     for j in range(N):
         A_gap[j, j * nz:(j + 1) * nz] = gap_sel
     gap_nom = z_nom[6] - z_nom[7]
-    A_rows.append(A_gap)
+    A_rows.append(A_gap @ L)
     l_rows.append(np.full(N, L_GAP_MIN - gap_nom))
     u_rows.append(np.full(N, np.inf))
 
@@ -470,7 +505,7 @@ def build_and_solve_qp(z_nom: np.ndarray, J: np.ndarray, p_nom: np.ndarray,
     A_keepout = np.zeros((N, N * nz))
     for j in range(N):
         A_keepout[j, j * nz:(j + 1) * nz] = keepout_sel
-    A_rows.append(A_keepout)
+    A_rows.append(A_keepout @ L)
     l_rows.append(np.full(N, R_KEEPOUT_M - keepout_d_nom))
     u_rows.append(np.full(N, np.inf))
 
@@ -522,10 +557,12 @@ def run_simulation():
 
     print("Computing the achievable +y tip displacement by constrained optimisation "
           "(scipy.optimize.minimize, L-BFGS-B) -- not assumed -- to size the square "
-          "to something the MPC can actually track...")
+          "to something the MPC can actually track, subject to the SAME keep-out "
+          "radius constraint the MPC itself enforces...")
     z_bounds = [(-Q_LIMIT, Q_LIMIT)] * 6 + [L_INNER_BOUNDS, L_OUTER_BOUNDS]
     max_dy_m, z_at_max_dy = maximize_output_component(
-        z, p0=p0, q0_body=q0_body, output_idx=1, sign=+1.0, z_bounds=z_bounds)
+        z, p0=p0, q0_body=q0_body, output_idx=1, sign=+1.0, z_bounds=z_bounds,
+        keepout_radius_m=R_KEEPOUT_M)
     print(f"  achievable +y displacement of the inner tip: {max_dy_m*1000:.2f}mm "
           f"(at z = {np.rad2deg(z_at_max_dy[:6])} deg, L_in={z_at_max_dy[6]*1000:.2f}mm, "
           f"L_out={z_at_max_dy[7]*1000:.2f}mm)")
@@ -545,8 +582,9 @@ def run_simulation():
 
     v_prev = np.zeros(NZ)
     u0 = res0.u_flat
+    trust = 1.0
     history = {"z": [z.copy()], "p_inner": [], "p_outer": [], "track_err_inner_mm": [], "track_err_outer_mm": [],
-               "magnet_dist_mm": []}
+               "magnet_dist_mm": [], "trust": [], "linear_model_err_mm": []}
 
     for k in range(N_PATH):
         p_nom, J, u0 = linearize(z, p0=p0, q0_body=q0_body, u0=u0)
@@ -564,11 +602,26 @@ def run_simulation():
               f"L_in={z[6]*1000:.2f}mm L_out={z[7]*1000:.2f}mm magnet_dist={keepout_d_nom*1000:.1f}mm "
               f"(keepout={R_KEEPOUT_M*1000:.0f}mm)")
 
-        horizon_idx = [min(k + j, N_PATH - 1) for j in range(HORIZON)]
+        # Stage j is the state AFTER j+1 increments, i.e. the one scored against ref[k+1+j].
+        horizon_idx = [min(k + 1 + j, N_PATH - 1) for j in range(HORIZON)]
         p_ref_horizon = np.concatenate([p_ref_square[horizon_idx], p_ref_square[horizon_idx]], axis=1)
 
-        v0 = build_and_solve_qp(z, J, p_nom, p_ref_horizon, v_prev, keepout_c_row, keepout_d_nom)
-        z = z + v0
+        while True:
+            v0 = build_and_solve_qp(z, J, p_nom, p_ref_horizon, v_prev, keepout_c_row, keepout_d_nom,
+                                    rate_scale=trust)
+            z_try = z + v0
+            p_in_try, p_out_try, res_try = q_to_output(z_try[:6], z_try[6], z_try[7], p0=p0, q0_body=q0_body, u0=u0)
+            dp_lin = J @ v0
+            model_err = np.linalg.norm(np.concatenate([p_in_try, p_out_try]) - p_nom - dp_lin)
+            trusted = res_try.converged and model_err <= max(TRUST_REL_ERR * np.linalg.norm(dp_lin), TRUST_ABS_ERR_M)
+            if trusted or not USE_TRUST_REGION or trust <= TRUST_MIN:
+                break
+            trust = max(TRUST_SHRINK * trust, TRUST_MIN)
+        history["trust"].append(trust)
+        history["linear_model_err_mm"].append(model_err * 1000.0)
+        if USE_TRUST_REGION and trusted:
+            trust = min(1.0, TRUST_GROW * trust)
+        z = z_try
         v_prev = v0
         history["z"].append(z.copy())
 
@@ -599,17 +652,18 @@ def plot_results(history, p_ref_square, out_dir: Path) -> None:
     fig, axes = plt.subplots(2, 3, figsize=(19, 11))
 
     ax = axes[0, 0]
-    ax.plot(ref_mm[:, 0], ref_mm[:, 1], "o--", color="black", alpha=0.5, label="shared square reference")
+    ax.plot(ref_mm[:, 0], ref_mm[:, 1], "o--", color="black", alpha=0.5, label="square reference (inner tip)")
     ax.plot(p_inner[:, 0], p_inner[:, 1], "-", color="tab:blue", linewidth=2, label="inner tip (MPC)")
-    ax.plot(p_outer[:, 0], p_outer[:, 1], "-", color="tab:orange", linewidth=2, label="outer tip (MPC)")
+    ax.plot(p_outer[:, 0], p_outer[:, 1], "-", color="tab:orange", linewidth=2, label="outer tip (not tracked)")
     ax.set_xlabel("x (mm)"); ax.set_ylabel("y (mm)"); ax.set_title("Path tracking (x-y)")
     ax.set_aspect("equal"); ax.legend(fontsize=8)
 
     ax = axes[0, 1]
     steps = np.arange(len(history["track_err_inner_mm"]))
     ax.plot(steps, history["track_err_inner_mm"], "-o", color="tab:blue", label="inner tip error")
-    ax.plot(steps, history["track_err_outer_mm"], "-o", color="tab:orange", label="outer tip error")
-    ax.set_xlabel("MPC step"); ax.set_ylabel("tracking error (mm)"); ax.set_title("Tracking error vs step")
+    if W_TRACK_OUTER > 0.0:
+        ax.plot(steps, history["track_err_outer_mm"], "-o", color="tab:orange", label="outer tip error")
+    ax.set_xlabel("MPC step"); ax.set_ylabel("tracking error (mm)"); ax.set_title("Tracking error")
     ax.legend(fontsize=8); ax.grid(alpha=0.3)
 
     ax = axes[1, 0]
@@ -628,10 +682,13 @@ def plot_results(history, p_ref_square, out_dir: Path) -> None:
     dist_steps = np.arange(len(history["magnet_dist_mm"]))
     ax.plot(dist_steps, history["magnet_dist_mm"], "-o", color="tab:purple", label="magnet-to-insertion-point distance")
     ax.axhline(R_KEEPOUT_M * 1000.0, color="red", linestyle="--", label=f"keep-out floor ({R_KEEPOUT_M*1000:.0f}mm)")
-    ax.set_xlabel("MPC step"); ax.set_ylabel("distance (mm)"); ax.set_title("Magnet keep-out radius constraint")
+    ax.set_xlabel("MPC step"); ax.set_ylabel("distance (mm)"); ax.set_title("Magnet keep-out")
     ax.legend(fontsize=8); ax.grid(alpha=0.3)
 
-    axes[1, 2].axis("off")
+    ax = axes[1, 2]
+    ax.plot(history["linear_model_err_mm"], "-o", color="tab:green")
+    ax.set_xlabel("MPC step"); ax.set_ylabel("|actual - predicted| (mm)"); ax.set_title("Prediction error per step")
+    ax.grid(alpha=0.3)
 
     fig.tight_layout()
     fig.savefig(out_dir / "mpc_path_tracking.png", dpi=150)
@@ -651,6 +708,8 @@ def main() -> None:
         "track_err_outer_mm": history["track_err_outer_mm"],
         "magnet_dist_mm": history["magnet_dist_mm"],
         "keepout_radius_mm": R_KEEPOUT_M * 1000.0,
+        "linear_model_err_mm": history["linear_model_err_mm"],
+        "trust": history["trust"],
     }
     with open(OUT_DIR / "mpc_sim_results.json", "w") as f:
         json.dump(serializable, f, indent=2)

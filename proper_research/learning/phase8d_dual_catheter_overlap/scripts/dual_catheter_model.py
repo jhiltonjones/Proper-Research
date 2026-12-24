@@ -69,6 +69,9 @@ from instrument_spec_dual import INNER_SHAFT, OUTER_SHAFT, INNER_MAGNET, OUTER_M
 N_SEG_OVERLAP = 14
 N_SEG_INNER_ONLY = 10
 E1 = torch.tensor([-1.0, 0.0, 0.0], dtype=torch.float64)
+# Energies here are ~1e-8 J, so gradients are tiny in absolute terms: an
+# UNSOLVED straight beam already has |grad| ~ 1.6e-7. Solved states reach ~1e-13.
+GRAD_NORM_TOL = 1e-11
 
 
 def _combined_K(spec_a, spec_b) -> torch.Tensor:
@@ -244,7 +247,7 @@ def solve_coupled_equilibrium(
         outer_measured_tip=outer_tip.numpy().copy(),
         inner_node=p_tip.numpy().copy(), inner_magnet_centre=inner_centre.numpy().copy(),
         inner_measured_tip=inner_tip.numpy().copy(),
-        energy=float(E_final), grad_norm=grad_norm, converged=grad_norm < 1e-6,
+        energy=float(E_final), grad_norm=grad_norm, converged=grad_norm < GRAD_NORM_TOL,
     )
 
 

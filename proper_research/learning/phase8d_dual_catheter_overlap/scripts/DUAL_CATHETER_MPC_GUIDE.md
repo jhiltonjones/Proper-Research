@@ -3,7 +3,79 @@
 Extends the dual-catheter work in this folder with an MPC whose
 configuration is **8-dimensional**: the UR robot's 6 joint angles plus
 the two catheters' insertion lengths (`L_inner`, `L_outer`), driving
-**both** catheter tips (inner + outer) along a prescribed path.
+the inner (delivered) tip along a prescribed path.
+
+**Current behaviour is in "Current version" directly below.** The later
+"Result of the test run" and "Update" sections are a history of earlier
+versions and their numbers.
+
+## Current version: overshoot diagnosed and fixed
+
+9.5mm square, 24 steps, 100mm/75mm initial beam, 200mm initial standoff,
+150mm keep-out. Inner-tip error: 0.07mm mean, 0.29mm max. Minimum magnet
+distance 185.6mm, so the keep-out never binds on this path.
+
+### What was wrong
+
+1. **Both tips were costed against the same point (the main cause).** The
+   outer tip sits `L_inner - L_outer` behind the inner tip on the same
+   beam, so that error can never reach zero. The QP kept extending
+   `L_outer` to close the gap and saturated the joints chasing it. Now
+   `W_TRACK_OUTER = 0`; both lengths are still solved for.
+2. **Steps were far larger than the linear model's valid range.** `J` is
+   correct (0.4-2.3% from direct finite differences), but 0.02 rad on six
+   joints moved the magnet up to 33mm, and the prediction only held for
+   about the first 10-25% of those steps. A trust region now shrinks the
+   step until the nonlinear and linear predictions agree within 25%.
+3. **Gap and keep-out rows were not cumulative.** They constrained each
+   stage's own increment instead of the summed state, so they were right
+   only for stage 0. Fixed with `A @ L`.
+4. **The reference was one step late** (`ref[k+j]`, now `ref[k+1+j]`).
+5. **`converged` could not fail in practice.** The threshold was 1e-6, but
+   an unsolved straight beam has a gradient norm of 1.6e-7. It is now
+   1e-11 (`GRAD_NORM_TOL`); solved states reach about 1e-13. "Converged"
+   results reported before this change were not really tested by the flag.
+
+Same square, same start:
+
+| Variant | Inner error mean / max (mm) | Joint saturation |
+|---|---|---|
+| Fixes 3-4 only | 11.66 / 33.08 | 72% |
+| Fixes 3-4 + trust region | 2.75 / 6.02 | 3% |
+| Fixes 3-4 + inner-tip cost | 0.07 / 0.29 | 0% |
+| All | 0.07 / 0.29 | 0% |
+
+### Extending the outer tube reduces deflection
+
+At all 8 states tested, increasing `L_outer` reduced |deflection|, as
+expected from the added stiffness. (`dy/dL_outer` is positive when the
+beam is bent toward -y, which is straightening, not extra bending.)
+
+### The beam is bistable
+
+With these opposed tip magnets, the same input can have two stable shapes:
+at one tested input, -18.0mm and +16.5mm of deflection, depending on the
+direction of approach. Crossing between them is a jump that no linear
+model predicts.
+
+### How large the square can be
+
+| Side | Steps | Inner error mean / max (mm) |
+|---|---|---|
+| 9.5mm | 24 | 0.07 / 0.29 |
+| 15mm | 24 | 0.85 / 4.57 |
+| 15mm | 48 | 0.08 / 0.50 |
+| 19mm | 24 | 2.28 / 9.26 |
+| 19mm | 48 | 2.22 / 11.15 |
+| 27mm | 24 | 7.44 / 13.28 |
+| 39.6mm | 24 | 13.97 / 28.78 |
+
+15mm is limited by speed. 19mm is not: it takes the tip across the
+straight-beam position (deflection starts at -17.4mm), where the jump
+above is the likely limit. That cause has not been isolated.
+
+The simulated plant is the controller's own model, so none of this tests
+robustness to model error.
 
 ## Why this is a new, separate file -- not a subclass of your existing
 ## `proper_research/controllers/mpc_delay_aware/` framework
@@ -79,7 +151,7 @@ replacement:
   convergence tolerance. ~9 beam-equilibrium solves per re-
   linearisation (~2.5-3s), fine for an offline demo, far too slow for a
   70ms real-time loop.
-- The horizon (`HORIZON=4`) uses **one frozen Jacobian**, re-linearised
+- The horizon (`HORIZON=6`) uses **one frozen Jacobian**, re-linearised
   once per actual MPC step and held constant across the horizon stages
   -- simpler than the real framework's per-stage schedule of distinct
   (pre-computed) Jacobians, but standard and well-justified for a short
@@ -89,13 +161,10 @@ replacement:
   engine to simulate against here. This tests the *controller's logic*
   (does the QP correctly drive the 8-dim state to track a path within
   its own model), not robustness to controller/plant model mismatch.
-- The EPM's magnetisation axis is **assumed** aligned with the magnet
-  frame's local +Z axis (`_M_BODY_AXIS_LOCAL` in the code) -- not read
-  from real hardware calibration (that lives in config this pass didn't
-  read), flagged explicitly as an assumption, the same way
-  `instrument_spec_dual.py` already flags its own assumed values.
+- The EPM's magnetisation axis (`_M_BODY_AXIS_LOCAL`, local -X) is derived
+  from the project's reduced parameterisation, not from hardware calibration.
 
-## Reference path
+## Reference path (first version; now a square, see above)
 
 Generated by smoothly sweeping `dual_catheter_model.py`'s own reduced
 actuation parameterisation (`p_forward`, `p_lateral`, `alpha`,
@@ -118,14 +187,14 @@ just a sequence of MPC steps). `z_cum_j = z_now + sum_{i<=j} v_i`
 (built via a block lower-triangular cumulative-sum matrix `L`).
 Predicted output: `p_hat_j = p_nom + J @ (z_cum_j - z_now)` (frozen `J`
 from the current re-linearisation). Cost: squared tracking error
-against the reference path (weight `W_TRACK`), squared input magnitude
+against the reference path (`W_TRACK_INNER`, `W_TRACK_OUTER`), squared input magnitude
 (`W_INPUT`), squared input RATE against the previous step's applied
 increment (`W_RATE`). Constraints: per-step rate box
 (`V_JOINT_MAX`/`V_LENGTH_MAX`), absolute joint/length box, and
 `L_inner - L_outer >= L_GAP_MIN` (both as linear inequalities on the
 cumulative state). Solved with OSQP.
 
-## Result of the test run
+## History: result of the first test run
 
 16 MPC steps, all converged (both the beam equilibria and the QP).
 Tracking error starts at 9.7mm (inner) / 0.9mm (outer) and ends at
@@ -139,7 +208,7 @@ increase smoothly and monotonically throughout (`L_inner`: 22mm ->
 36.5mm, `L_outer`: 14mm -> 25mm); joint trajectories stay smooth and
 well within the generous box limits used here.
 
-## Update: single shared square reference, trapezoidal timing, a real bug
+## History: single shared square reference, trapezoidal timing, a real bug
 ## fix, a longer beam, optimization-sized reference, and a keep-out radius
 
 The simulation was substantially revised after the first version above:
@@ -215,7 +284,9 @@ Tracking error is under a few mm for most of the run, settling to 0.85mm
 ~17mm) that occur AT EXACTLY the two steps where the magnet-to-insertion-
 point distance is driven down to the 50mm floor -- the controller is
 genuinely trading tracking accuracy for the safety constraint at those
-points, not ignoring either term. The constraint is never violated
+points, not ignoring either term. (Later finding: this version also had
+the overshoot problem described at the top, so the keep-out may not be the
+only cause of those excursions.) The constraint is never violated
 (minimum distance across the whole run: 50.0mm, i.e. zero margin, never
 negative).
 
@@ -227,11 +298,8 @@ python3 proper_research/learning/phase8d_dual_catheter_overlap/scripts/dual_cath
 ```
 
 Outputs land in `proper_research/learning/runs/phase8d_dual_catheter_overlap/mpc_sim/`:
-- `mpc_path_tracking.png` -- 4 panels: x-y path tracking (both tips vs
-  reference), tracking error vs step, joint trajectories, insertion
-  lengths vs step.
+- `mpc_path_tracking.png` -- 6 panels: x-y path, tracking error, magnet
+  keep-out distance, joints, insertion lengths, prediction error per step.
 - `mpc_sim_results.json` -- the full state/output/error trajectory.
 
-Expect a one-time ~2-3s pause before each of the 16 steps prints (the
-finite-difference relinearisation's 9 beam-equilibrium solves), total
-runtime a couple of minutes.
+Total runtime is a few minutes.

@@ -11,18 +11,23 @@
     lengths (L_outer held fixed) -- 9 x 3 = 27 total.
 
 **The straight-line distance from the EPM to the catheter base is held
-at EXACTLY 180mm for all 27**, per the explicit instruction -- this is
-ABOVE the HVS-MRC paper's own stated EPM effective range (20-100mm,
-Table III), so field strength here is well outside what that paper's
-own hardware was characterised for; flagged, not silently exceeded.
-Deflections are consequently small (sanity-checked: a few mm of lateral
-tip deflection on a 45mm free length at alpha=45deg, not literally zero).
+EXACTLY FIXED for all 27** (default 180mm; pass a different value in mm
+as the one CLI argument, e.g. ``python3 magnet_pose_length_sweep.py
+110`` for 110mm, per the explicit instruction to re-run it at 110mm).
+180mm is ABOVE the HVS-MRC paper's own stated EPM effective range
+(20-100mm, Table III); 110mm is just above it too (by 10mm) -- so field
+strength at either is at or beyond what that paper's own hardware was
+characterised for; flagged, not silently exceeded, at whichever distance
+is run. Deflections are consequently small (sanity-checked: a few mm of
+lateral tip deflection on a 45mm free length at alpha=45deg, not
+literally zero).
 
-Run: python3 magnet_pose_length_sweep.py
-Outputs land in runs/phase8d_dual_catheter_overlap/pose_length_sweep/ --
-one PNG per lateral position (9 panels: alpha rows x L_inner columns),
-so 3 files x 9 panels = 27 plotted configurations, plus one combined
-JSON of all 27 results.
+Run: python3 magnet_pose_length_sweep.py [distance_mm]
+Outputs land in runs/phase8d_dual_catheter_overlap/pose_length_sweep_<N>mm/
+(one such directory per distance run, so re-running at a different
+distance never overwrites an earlier one) -- one PNG per lateral
+position (9 panels: alpha rows x L_inner columns), so 3 files x 9 panels
+= 27 plotted configurations, plus one combined JSON of all 27 results.
 """
 from __future__ import annotations
 
@@ -47,10 +52,12 @@ import matplotlib.pyplot as plt
 from proper_research.learning.phase8_freespace_surrogate.scripts.common import build_plant, planar_frame
 from dual_catheter_model import DualConfig, solve_dual, epm_m0_fixed
 
-OUT_DIR = _ORIGINAL_REPO_ROOT / "proper_research/learning/runs/phase8d_dual_catheter_overlap/pose_length_sweep"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+TOTAL_DISTANCE_MM = float(sys.argv[1]) if len(sys.argv) > 1 else 180.0
+TOTAL_DISTANCE_M = TOTAL_DISTANCE_MM / 1000.0   # exact EPM-to-base-insertion-point distance for every config
 
-TOTAL_DISTANCE_M = 0.180   # exact EPM-to-base-insertion-point distance for every config
+OUT_DIR = (_ORIGINAL_REPO_ROOT / "proper_research/learning/runs/phase8d_dual_catheter_overlap"
+           / f"pose_length_sweep_{TOTAL_DISTANCE_MM:.0f}mm")
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 Y_LATERAL_MM = [-40.0, 0.0, 40.0]       # negative / same-y-plane / positive
 ALPHA_DEG = [0.0, 45.0, 90.0]            # dipole rotation about its own z axis (= e_normal)
 L_INNER_MM = [25.0, 35.0, 45.0]          # increasing inner-catheter length

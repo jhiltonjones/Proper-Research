@@ -1,7 +1,7 @@
 """Phase 8D: a joint-space MPC over the mechanically coupled dual-catheter
 pair -- an 8-dimensional configuration z = [q1..q6 (rad, UR robot joints
 carrying the external magnet), L_inner (m), L_outer (m)] -- that drives
-BOTH catheter tips (inner + outer) along a prescribed path.
+the inner (delivered) catheter tip along a prescribed path.
 
 WHY THIS IS A NEW, SEPARATE MODULE AND NOT A SUBCLASS OF THE EXISTING
 proper_research/controllers/mpc_delay_aware/delay_aware_mpc.py FRAMEWORK

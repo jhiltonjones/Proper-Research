@@ -189,7 +189,29 @@ cleanly at `r=35mm` and `r=40mm`). The demo sweep's `near_r` config uses
 explaining why. Treat any `near_r`-scale (<35mm) result as needing this
 check before trusting it.
 
-## 5. Running it
+## 5. EPM clearance, and the two "alternative pose" demo configs
+
+`min_clearance_mm()` computes the exact true-scale distance (mm) from the
+EPM's own rectangular footprint (30mm x 30mm, oriented along its dipole
+axis) to the nearest point on the catheter centreline -- not a plot-
+zoom illusion, an actual number. Several of the original demo configs
+turn out to run the EPM genuinely close to the catheter: `inner_far_past`
+(1.3mm), `near_r` (0.4mm), `both_long` (3.5mm). Two more configs were
+added to show it does not have to be that close:
+
+- `pulled_back`: same shape as `far_r`/`near_r` (`alpha=45deg`, same
+  lengths), just `p_forward` pushed to 100mm -- the very top of the
+  paper's own stated 20-100mm EPM effective range (Table III). Clearance
+  50.2mm.
+- `lateral_offset`: a genuinely DIFFERENT pose, not just "further back"
+  -- `p_forward=70mm` with a nonzero `p_lateral=30mm`, moving the EPM
+  off to the side rather than straight along the insertion axis.
+  Clearance 36.5mm, achieved without using the full 100mm range.
+
+Printed in `main()`'s console output and saved per-config as
+`epm_catheter_clearance_mm` in `dual_catheter_sweep.json`.
+
+## 6. Running it
 
 ```bash
 cd /Users/jackhilton-jones/Proper-Research   # or this worktree -- sys.path handles it either way

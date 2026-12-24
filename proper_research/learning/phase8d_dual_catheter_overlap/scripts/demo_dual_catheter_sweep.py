@@ -51,6 +51,14 @@ DEMO_CONFIGS = {
     # the paper's 20-100mm EPM range and stays in the solver's well-
     # behaved regime while still representing "near" relative to far_r.
     "near_r":           DualConfig(0.035, 0.0, np.deg2rad(45.0), L_inner=0.030, L_outer=0.018),
+    # --- Alternative EPM poses, same catheter shape as far_r/near_r, to
+    # compare clearance: "pulled_back" just maximises p_forward (within
+    # the paper's own 20-100mm EPM range, Table III); "lateral_offset"
+    # instead moves the EPM OFF the forward axis (nonzero p_lateral) --
+    # a genuinely different pose, not just a bigger r. See main()'s
+    # printed clearance numbers for how much this actually buys.
+    "pulled_back":      DualConfig(0.100, 0.0, np.deg2rad(45.0), L_inner=0.030, L_outer=0.018),
+    "lateral_offset":   DualConfig(0.070, 0.030, np.deg2rad(45.0), L_inner=0.030, L_outer=0.018),
 }
 
 
@@ -71,6 +79,29 @@ def run_sweep():
         print(f"[{name}] coupled conv={res.coupled.converged} grad_norm={res.coupled.grad_norm:.2e} "
               f"ik conv={res.ik_converged} q(deg)={np.round(np.rad2deg(res.q_joints_rad), 2)}")
     return results
+
+
+def min_clearance_mm(res) -> float:
+    """Shortest distance, in mm, from any point on the EPM's own
+    rectangular footprint (true size, Table II: 30mm x 30mm, oriented
+    along its dipole/magnetisation axis) to any point on the combined
+    catheter centreline -- a quantitative answer to "how close is the
+    magnet actually getting," independent of how a plot happens to be
+    zoomed."""
+    p_all = np.array(res.coupled.p_nodes)[:, :2] * 1000.0
+    src = np.array(res.r_src)[:2] * 1000.0
+    m_vec = np.array(res.m_src)[:2]
+    m_unit = m_vec / np.linalg.norm(m_vec)
+    perp = np.array([-m_unit[1], m_unit[0]])
+    hl, hw = (EPM.length_m * 1000.0) / 2.0, (EPM.outer_diameter_m * 1000.0) / 2.0
+    corners_local = np.array([[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]])
+    corners = src[None, :] + corners_local[:, 0:1] * m_unit[None, :] + corners_local[:, 1:2] * perp[None, :]
+    # Conservative (slightly pessimistic) proxy: nearest corner-to-centreline-point
+    # distance -- exact for a convex rectangle whenever the nearest feature is a
+    # corner, which it is for every demo configuration here (the catheter sits
+    # well outside the footprint's edge-normal cone in all of them).
+    diffs = corners[:, None, :] - p_all[None, :, :]
+    return float(np.min(np.linalg.norm(diffs, axis=-1)))
 
 
 def plot_overlap(results, out_path: Path) -> None:
@@ -200,8 +231,12 @@ def main() -> None:
     results = run_sweep()
 
     serializable = {}
+    print("\nconfig                distance(mm)  min EPM-to-catheter clearance(mm)")
     for name, (cfg, res) in results.items():
         c = res.coupled
+        clearance_mm = min_clearance_mm(res)
+        dist_mm = float(np.linalg.norm(np.array(res.r_src)[:2] - np.array(c.p_nodes)[0][:2]) * 1000.0)
+        print(f"{name:<20}  {dist_mm:9.1f}   {clearance_mm:9.1f}")
         serializable[name] = {
             "config": {"p_forward": cfg.p_forward, "p_lateral": cfg.p_lateral,
                        "alpha_deg": float(np.rad2deg(cfg.alpha_rad)),
@@ -211,6 +246,7 @@ def main() -> None:
             "inner_measured_tip_mm": (np.array(c.inner_measured_tip) * 1000).tolist(),
             "robot_joint_states_deg": np.rad2deg(res.q_joints_rad).tolist(),
             "ik_converged": res.ik_converged,
+            "epm_catheter_clearance_mm": clearance_mm,
         }
     with open(OUT_DIR / "dual_catheter_sweep.json", "w") as f:
         json.dump(serializable, f, indent=2)

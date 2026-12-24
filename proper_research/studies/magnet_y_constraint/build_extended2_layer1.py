@@ -19,7 +19,7 @@ import math
 import os
 import subprocess
 import time
-from dataclasses import fields
+from dataclasses import fields, replace
 from pathlib import Path
 
 import numpy as np
@@ -121,19 +121,22 @@ def xy_jacobian_error(adapter, state: np.ndarray) -> float:
 
 
 def wall_gap_m(adapter, path: oic.CentrelinePath, radii: np.ndarray, q: np.ndarray,
-               insertion_m: float) -> float:
-    """Smallest beam-surface to lumen-wall gap along the whole beam (~0 = touching).
+               insertion_m: float) -> tuple[float, bool]:
+    """Smallest beam-surface to lumen-wall gap along the whole beam (~0 = touching),
+    and whether that beam solve converged.
 
     This adapter reports no contact flag, so InverseNodeResult.contact_active
     is always False here and says nothing about contact.
     """
     T = magnet_pose_from_joints(q)
     p7 = np.concatenate([T[:3, 3], urik.T_to_pose6(T)[3:], [insertion_m]])
-    points = np.asarray(adapter.model.solve(p7, commit=False, reuse_cache=False).p, dtype=float).T
+    solved = adapter.model.solve(p7, commit=False, reuse_cache=False)
+    points = np.asarray(solved.p, dtype=float).T
     projected = [path.project(point) for point in points]
     s = np.array([item[0] for item in projected])
     distance = np.array([item[2] for item in projected])
-    return float(np.min(np.interp(s, path.s, radii) - distance) - adapter.model.contact_cfg.params.r_beam)
+    gap = np.min(np.interp(s, path.s, radii) - distance) - adapter.model.contact_cfg.params.r_beam
+    return float(gap), bool(solved.success)
 
 
 def read_checkpoint(path: Path) -> list[dict]:
@@ -167,6 +170,11 @@ def main() -> None:
     p.add_argument("--solver-margin-um", type=float, default=0.0,
                    help="aim the optimiser this far inside every limit; acceptance still uses "
                         "the true limits")
+    p.add_argument("--beam-max-iterations", type=int, default=1500,
+                   help="beam equilibrium iteration cap; the rig default of 100 stops short of "
+                        "convergence once ~120 mm is inserted along the wall")
+    p.add_argument("--beam-ftol", type=float, default=1.0e-10,
+                   help="beam equilibrium relative energy tolerance")
     p.add_argument("--node-timeout-s", type=float, default=0.0)
     p.add_argument("--time-budget-s", type=float, default=0.0,
                    help="stop cleanly after this long (0 = run to the end)")
@@ -188,6 +196,8 @@ def main() -> None:
         initial_poses=(base_pose, start_pose6, START_INSERTION_M, 0.01), plant_contact=True,
     )
     adapter = pack["plant_diagnostic_joint_adapter"]
+    adapter.model.beam = replace(adapter.model.beam, maxiter=args.beam_max_iterations,
+                                 optimizer_ftol=args.beam_ftol)
     full_path = oic.CentrelinePath(centreline)
     s_end = float(full_path.s[args.end_node])
 
@@ -209,6 +219,7 @@ def main() -> None:
         "contact_model": True, "track_xy_only": True, "limits": limits,
         "position_tolerance_m": args.position_tolerance_mm * 1.0e-3,
         "insertion_max_m": args.insertion_max_mm * 1.0e-3,
+        "beam_max_iterations": args.beam_max_iterations, "beam_ftol": args.beam_ftol,
         "start_joints_rad": START_JOINTS_RAD.tolist(), "start_insertion_m": START_INSERTION_M,
     }
     problem_path = out / "problem.json"
@@ -285,11 +296,12 @@ def main() -> None:
         margins = constraint_margins_mm(magnet, limits)
         worst = min(margins, key=margins.get)
         s_global = s_start + node.s_m
-        gap = wall_gap_m(adapter, full_path, radii, node.q_rad, node.insertion_m)
+        gap, converged = wall_gap_m(adapter, full_path, radii, node.q_rad, node.insertion_m)
         print(f"[extended2] node={first_index + node.node_index} s={1e3 * s_global:.2f}mm "
               f"L={1e3 * node.insertion_m:.2f}mm err_xy={1e3 * node.position_error_m:.3f}mm "
               f"magnet={np.round(1e3 * magnet, 1).tolist()} worst={worst}:{margins[worst]:.4f}mm "
               f"rank={node.jacobian_effective_rank} wall_gap={1e3 * gap:.3f}mm "
+              f"beam_converged={converged} "
               f"ok={node.feasible} evals={node.function_evaluations} tries={node.attempt_count} "
               f"{now - last:.1f}s", flush=True)
         if node.feasible and not (resuming and node.node_index == 0):
@@ -299,6 +311,7 @@ def main() -> None:
                 "position_error_m": node.position_error_m, "tangent_error_rad": node.tangent_error_rad,
                 "tip_position_m": node.tip_position_m.tolist(), "magnet_xyz_m": magnet.tolist(),
                 "margins_mm": margins, "wall_gap_m": gap,
+                "beam_converged": converged,
                 "jacobian_effective_rank": node.jacobian_effective_rank,
                 "solver_success": node.solver_success, "termination_reason": node.termination_reason,
                 "function_evaluations": node.function_evaluations, "wall_s": now - last,
@@ -340,6 +353,8 @@ def main() -> None:
         return
     violations = [r["node_index"] for r in rows
                   if min(r["margins_mm"].values()) < -1.0e3 * CONSTRAINT_TOLERANCE_M]
+    unconverged = [r["node_index"] for r in rows if not r.get("beam_converged", True)]
+    print(f"[extended2] nodes whose beam solve did not converge: {unconverged or 'none'}")
     print(f"[extended2] {len(rows)} accepted nodes, reached s={1e3 * rows[-1]['s_m']:.2f} of "
           f"{1e3 * s_end:.2f}mm, max XY error {1e3 * max(r['position_error_m'] for r in rows):.3f}mm, "
           f"constraint violations: {violations or 'none'}")

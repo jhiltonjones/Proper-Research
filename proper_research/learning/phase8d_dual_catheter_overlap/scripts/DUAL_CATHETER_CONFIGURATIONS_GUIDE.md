@@ -67,8 +67,8 @@ catheter. Of 578 magnet positions outside the 150 mm keep-out, 84 configurations
 - **The inner magnet decides stability.** It removes 0.89 of the ratio at the current start; the outer
   one changes it by at most 0.05 in these four poses.
 - **The poses are connected.** The magnet can go from the current start to the attracting pose with the
-  tip held still, inside the joint limits, and never softer than at the start. This route takes about
-  175 MPC steps at the present joint speed limit.
+  tip held still, inside the joint limits, and never softer than at the start. With the rig's calibrated tool
+  this takes about 130 MPC steps at the present joint speed limit.
 
 ## 3. The preference term
 
@@ -105,35 +105,44 @@ steadier than before (0.010 N/m).
 A 12 mm square in 48 steps, then 12 steps holding still. Limits, tracking weight, keep-out and trust
 region are those of `dual_catheter_mpc_sim.py`.
 
-| Start | Prefers | Tip error mean / max, mm | Tip stiffness start → end (lowest), N/m |
-|---|---|---|---|
-| current | nothing | 0.02 / 0.17 | 0.008 → 0.011 (0.008) |
-| current | attraction | 0.06 / 0.59 | 0.008 → 0.109 (0.008) |
-| current | repulsion | snaps at step 26 | 0.008 → 0.0001 |
-| current | stability | 0.07 / 0.44 | 0.008 → 0.184 (0.008) |
-| attract | attraction | 0.01 / 0.10 | 0.355 → 0.129 (0.055) |
-| attract | stability | 0.01 / 0.15 | 0.355 → 0.536 (0.263) |
-| repel | repulsion | snaps at step 49, once the lap is over | 0.014 → 0.0001 |
-| attract | stability, 3D loop | 0.01 / 0.15 | 0.355 → 0.537 (0.316) |
+**These runs also use the tool of that file, a placeholder that puts the magnet 44 mm behind the flange. On the
+rig it hangs 430 mm in front of it.** The poses in section 2 do not depend on the tool, but the joint motions do.
+The last column has the same runs with the rig's tool from `proper_research/rig_calibration.py`.
 
-- From the current start, the MPC can move from the repelled to the attracted side while it tracks.
+| Start | Prefers | Tip error mean / max, mm | Tip stiffness start → end (lowest), N/m | With the rig's tool: error; stiffness |
+|---|---|---|---|---|
+| current | nothing | 0.02 / 0.17 | 0.008 → 0.011 (0.008) | **snaps at step 29** |
+| current | attraction | 0.06 / 0.59 | 0.008 → 0.109 (0.008) | 0.06 / 0.29; 0.008 → 0.107 (0.008) |
+| current | repulsion | snaps at step 26 | 0.008 → 0.0001 | loses the path at step 30 |
+| current | stability | 0.07 / 0.44 | 0.008 → 0.184 (0.008) | **loses the path at step 30** |
+| attract | attraction | 0.01 / 0.10 | 0.355 → 0.129 (0.055) | 0.01 / 0.09; 0.355 → 0.282 (0.072) |
+| attract | stability | 0.01 / 0.15 | 0.355 → 0.536 (0.263) | 0.01 / 0.15; 0.355 → 0.535 (0.264) |
+| repel | repulsion | snaps at step 49, once the lap is over | 0.014 → 0.0001 | snaps at step 47 |
+| attract | stability, 3D loop | 0.01 / 0.15 | 0.355 → 0.537 (0.316) | 0.01 / 0.15; 0.355 → 0.536 (0.316) |
+
+- From the current start, the MPC can move from the repelled to the attracted side while it tracks. With the
+  rig's tool only the preference for attraction does this. The other three runs from there fail.
 - Preferring attraction gives a softer tip than preferring stability, because alignment says nothing
   about how strong the field is.
-- Repulsion snaps from both starts.
+- Repulsion fails from both starts.
 - The 3D loop follows six edges of an 8 mm cube, so the tip moves 8 mm out of the plane.
 
 ## 5. What this means for SQP and multi-branch MPC
 
-1. Compare branches by tip stiffness, computed in 3D. A lower limit on it is the natural constraint
-   against snapping.
-2. Seed the branches with poses from `dual_catheter_configurations.py`. The best pose is at least
-   130 steps away and the horizon is 6 steps, so the MPC cannot see it. It climbs towards it and reaches 0.18 N/m
-   in 60 steps; a run that starts there stays above 0.26 N/m.
+`dual_catheter_multibranch_mpc.py` now does this, around a patient's head: see `DUAL_CATHETER_MULTIBRANCH_GUIDE.md`.
+
+1. Compare branches by tip stiffness, computed in 3D. As a limit against snapping it is not enough: with the
+   two tips 2 to 3 mm apart, the tube between them can fold over while the tip stiffness hardly changes. The
+   stiffness ratio shows that, so it is the one to limit.
+2. Seed the branches with poses from `dual_catheter_configurations.py`. The best pose is about 130 steps away and
+   the horizon is 6 steps, so the MPC cannot see it. With the rig's tool, the run that prefers stability loses the
+   path on the way there; a run that starts there stays above 0.26 N/m.
 3. Useful branches are attract first and torque as the fallback when the attracting side is blocked.
-   Repulsion should need a stiffness limit before it is used at all.
+   Repulsion should need a stiffness limit before it is used at all. (Around the head, torque turned out not to be a
+   solution of its own, and repulsion with that limit is the fallback.)
 4. One linearisation per step limits how hard the stability term can pull. From a weight of about 0.005
-   the magnet starts to zigzag, and at one setting (0.05) the tip fell 2.8 mm behind. Re-linearising
-   inside each step, as SQP does, should help; this has not been tested.
+   the magnet starts to zigzag, and at one setting (0.05) the tip fell 2.8 mm behind. The multi-branch MPC
+   linearises again after every step and only accepts a step if the real cost falls.
 
 ## 6. Speed
 

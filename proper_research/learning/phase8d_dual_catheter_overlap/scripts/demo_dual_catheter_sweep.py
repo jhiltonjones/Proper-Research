@@ -27,7 +27,7 @@ import matplotlib.pyplot as plt
 
 from proper_research.learning.phase8_freespace_surrogate.scripts.common import build_plant, planar_frame
 from dual_catheter_model import DualConfig, solve_dual, epm_m0_fixed
-from instrument_spec_dual import EPM_R_MIN_M, EPM_R_MAX_M
+from instrument_spec_dual import EPM_R_MIN_M, EPM_R_MAX_M, EPM
 
 OUT_DIR = _ORIGINAL_REPO_ROOT / "proper_research/learning/runs/phase8d_dual_catheter_overlap"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -134,6 +134,67 @@ def plot_overlap(results, out_path: Path) -> None:
     plt.close(fig)
 
 
+def plot_magnet_scene(results, out_path: Path) -> None:
+    """TRUE SCALE (unlike plot_overlap): shows the EPM's actual position
+    relative to the catheter base, and its dipole moment direction as an
+    arrow through its own drawn footprint (OD x length, Table II: 30mm x
+    30mm), oriented along m_src (the moment vector IS the cylinder's own
+    magnetisation axis, so this is also the EPM's physical orientation,
+    not just an abstract direction). The catheter itself is necessarily
+    tiny at this scale (a few mm-cm vs. the EPM sitting 20-100mm away) --
+    for the catheter's own shape in readable detail, see
+    dual_catheter_overlap.png instead; this plot is for the magnet."""
+    n = len(results)
+    ncols = 3
+    nrows = int(np.ceil(n / ncols))
+    fig, axes = plt.subplots(nrows, ncols, figsize=(6.0 * ncols, 5.5 * nrows))
+    axes = np.atleast_1d(axes).ravel()
+
+    epm_od_mm = EPM.outer_diameter_m * 1000.0
+    epm_len_mm = EPM.length_m * 1000.0
+
+    for ax, (name, (cfg, res)) in zip(axes, results.items()):
+        c = res.coupled
+        p_all = np.array(c.p_nodes)[:, :2] * 1000.0   # planar model: z is constant, drop it
+        base = p_all[0]
+        src = np.array(res.r_src)[:2] * 1000.0
+        m_vec = np.array(res.m_src)[:2]
+        m_unit = m_vec / np.linalg.norm(m_vec)
+        perp = np.array([-m_unit[1], m_unit[0]])
+
+        ax.plot(p_all[:, 0], p_all[:, 1], "-", color="tab:blue", linewidth=2.5, label="catheter (true scale)")
+        ax.scatter([base[0]], [base[1]], color="black", marker="o", s=40, zorder=5, label="catheter base")
+
+        hl, hw = epm_len_mm / 2.0, epm_od_mm / 2.0
+        corners_local = np.array([[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw], [-hl, -hw]])
+        corners = src[None, :] + corners_local[:, 0:1] * m_unit[None, :] + corners_local[:, 1:2] * perp[None, :]
+        ax.plot(corners[:, 0], corners[:, 1], "-", color="tab:red", linewidth=1.5)
+        ax.fill(corners[:-1, 0], corners[:-1, 1], color="tab:red", alpha=0.15, label="EPM (30mm x 30mm)")
+
+        arrow_half = 0.42 * epm_len_mm
+        ax.annotate("", xy=(src[0] + arrow_half * m_unit[0], src[1] + arrow_half * m_unit[1]),
+                    xytext=(src[0] - arrow_half * m_unit[0], src[1] - arrow_half * m_unit[1]),
+                    arrowprops=dict(arrowstyle="-|>", color="black", lw=2.0, mutation_scale=18))
+        ax.text(src[0], src[1] - hw - 0.08 * epm_len_mm, "EPM dipole\n(S->N)", fontsize=6.5, ha="center", va="top")
+
+        dist_mm = float(np.linalg.norm(src - base))
+        ax.set_title(f"{name}\nr={dist_mm:.0f}mm alpha={np.rad2deg(cfg.alpha_rad):.0f}deg", fontsize=9)
+        ax.set_xlabel("x (mm)")
+        ax.set_ylabel("y (mm)")
+        ax.set_aspect("equal")
+        all_pts = np.vstack([p_all, corners])
+        margin = 0.15 * max(np.ptp(all_pts[:, 0]), np.ptp(all_pts[:, 1]))
+        ax.set_xlim(all_pts[:, 0].min() - margin, all_pts[:, 0].max() + margin)
+        ax.set_ylim(all_pts[:, 1].min() - margin, all_pts[:, 1].max() + margin)
+        ax.legend(fontsize=6, loc="upper right")
+
+    for ax in axes[len(results):]:
+        ax.axis("off")
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
 def main() -> None:
     print(f"EPM effective range: {EPM_R_MIN_M*1000:.0f}-{EPM_R_MAX_M*1000:.0f}mm (Table III)")
     results = run_sweep()
@@ -155,7 +216,8 @@ def main() -> None:
         json.dump(serializable, f, indent=2)
 
     plot_overlap(results, OUT_DIR / "dual_catheter_overlap.png")
-    print(f"\nWrote results + plot to {OUT_DIR}")
+    plot_magnet_scene(results, OUT_DIR / "dual_catheter_magnet_scene.png")
+    print(f"\nWrote results + plots to {OUT_DIR}")
 
 
 if __name__ == "__main__":

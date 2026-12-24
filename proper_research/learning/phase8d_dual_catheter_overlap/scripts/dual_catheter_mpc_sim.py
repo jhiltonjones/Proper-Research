@@ -602,7 +602,7 @@ def plot_results(history, p_ref_square, out_dir: Path) -> None:
     ax.plot(ref_mm[:, 0], ref_mm[:, 1], "o--", color="black", alpha=0.5, label="shared square reference")
     ax.plot(p_inner[:, 0], p_inner[:, 1], "-", color="tab:blue", linewidth=2, label="inner tip (MPC)")
     ax.plot(p_outer[:, 0], p_outer[:, 1], "-", color="tab:orange", linewidth=2, label="outer tip (MPC)")
-    ax.set_xlabel("x (mm)"); ax.set_ylabel("y (mm)"); ax.set_title("Path tracking (x-y): one shared square reference")
+    ax.set_xlabel("x (mm)"); ax.set_ylabel("y (mm)"); ax.set_title("Path tracking (x-y)")
     ax.set_aspect("equal"); ax.legend(fontsize=8)
 
     ax = axes[0, 1]

@@ -139,6 +139,86 @@ increase smoothly and monotonically throughout (`L_inner`: 22mm ->
 36.5mm, `L_outer`: 14mm -> 25mm); joint trajectories stay smooth and
 well within the generous box limits used here.
 
+## Update: single shared square reference, trapezoidal timing, a real bug
+## fix, a longer beam, optimization-sized reference, and a keep-out radius
+
+The simulation was substantially revised after the first version above:
+
+- **One shared reference, not two.** Both tips now track the SAME
+  reference path (a square, swept with a trapezoidal velocity profile --
+  ease in, cruise, ease out, zero velocity at both ends) instead of each
+  tracking its own physics-derived path. Since the inner and outer tips
+  are mechanically coupled (the outer always trails the inner by the
+  current `L_inner - L_outer` arclength), they cannot both sit exactly on
+  the shared target at the same instant; the MPC finds the least-squares
+  compromise for both, which is the point of the exercise.
+
+- **A real bug, found by a user sanity check and fixed.** The EPM's
+  dipole moment was assumed aligned with its magnet frame's local +Z
+  axis (`_M_BODY_AXIS_LOCAL`). A direct check showed this was wrong: the
+  magnet's POSITION stayed exactly in the beam's own z-plane under joint
+  motion (correct), but the wrongly-assumed moment axis happened to be
+  invariant under that same joint rotation (a fixed point of it), so the
+  field barely responded to q and the beam spuriously bent out of plane.
+  Comparing against the project's own validated reduced-parameterisation
+  (`dual_catheter_model.a_to_rsrc_msrc_torch`) at the bootstrap
+  configuration recovered the correct local axis: **-X**, not +Z. After
+  the fix, z stays exactly fixed (to the solver's own tolerance) under
+  arbitrary joint motion, confirming the beam now bends purely in its
+  intended plane, as physics requires when both the source position and
+  its moment stay in that plane.
+
+- **Longer initial beam (70mm inner / 60mm outer)**, which gives more
+  deflection authority for a bigger reachable square. This required
+  raising the external magnet's standoff from 60mm to 80mm -- 60mm with a
+  70mm beam reproduces the same close-range equilibrium-solver divergence
+  documented in `STAGE2D_DUAL_CATHETER_GUIDE.md`; 80mm converges cleanly.
+
+- **The square's size is computed, not guessed.** `maximize_output_
+  component()` runs a real constrained optimisation (`scipy.optimize.
+  minimize`, L-BFGS-B, box-bounded by the same joint/length limits the
+  MPC itself uses) to find the actual maximum achievable +y tip
+  displacement from the bootstrap state, reusing `linearize()`'s own
+  Jacobian as the exact gradient (so each optimizer iteration costs
+  exactly one MPC-style linearisation). The square's side is set to 70%
+  of that result -- a margin because the square's diagonal, corner-to-
+  corner motion is harder than a pure +y probe.
+
+- **A magnet keep-out-radius constraint**, mirroring your production
+  `proper_research/controllers/mpc_delay_aware/delay_aware_mpc.py`'s
+  `_configure_magnet_exclusion` mechanism: the external magnet must stay
+  >= `R_KEEPOUT_M` from the catheter's insertion/base point. Same
+  linearized-inequality formulation (a frozen normal-vector/Jacobian
+  product re-anchored every solve, independent of insertion length since
+  "the magnet is rigidly on the end effector" -- that file's own words,
+  equally true here), added as another QP row per horizon stage via
+  `keepout_constraint_terms()`/the `(d)` block in `build_and_solve_qp()`.
+  The real system's own default radius (~210mm) is calibrated to its
+  full-scale geometry; this demo's magnet starts only 80mm from the base,
+  so the radius is rescaled to 50mm here -- still genuinely binding
+  during the square traversal, not just a slack formality: the logged run
+  below hits exactly 50.0mm (zero margin) at two points along the path.
+
+### Result of the updated run
+
+24 steps, 70mm/60mm initial beam, 80mm magnet standoff, 5.4mm square side
+(70% of the optimizer's 7.75mm achievable-+y result), 50mm keep-out
+radius. All steps converged (OSQP needed a looser-tolerance retry at a
+few steps once the keep-out term was active -- its scale, tens of mm,
+differs from the tracking term's by orders of magnitude, which can make
+the default tight tolerance unreachable within the iteration budget even
+though the problem itself is well-posed; `build_and_solve_qp` now retries
+once with relaxed tolerances and no polish before giving up).
+
+Tracking error is under a few mm for most of the run, settling to 0.85mm
+(inner) / 3.35mm (outer) at the end, with two sharp excursions (up to
+~17mm) that occur AT EXACTLY the two steps where the magnet-to-insertion-
+point distance is driven down to the 50mm floor -- the controller is
+genuinely trading tracking accuracy for the safety constraint at those
+points, not ignoring either term. The constraint is never violated
+(minimum distance across the whole run: 50.0mm, i.e. zero margin, never
+negative).
+
 ## Running it
 
 ```bash

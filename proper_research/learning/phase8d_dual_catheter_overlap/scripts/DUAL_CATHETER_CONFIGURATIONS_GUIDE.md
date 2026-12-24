@@ -67,8 +67,8 @@ catheter. Of 578 magnet positions outside the 150 mm keep-out, 84 configurations
 - **The inner magnet decides stability.** It removes 0.89 of the ratio at the current start; the outer
   one changes it by at most 0.05 in these four poses.
 - **The poses are connected.** The magnet can go from the current start to the attracting pose with the
-  tip held still, inside the joint limits, and never softer than at the start. This takes about 220 MPC
-  steps at the present joint speed limit.
+  tip held still, inside the joint limits, and never softer than at the start. This route takes about
+  175 MPC steps at the present joint speed limit.
 
 ## 3. The preference term
 
@@ -126,8 +126,8 @@ region are those of `dual_catheter_mpc_sim.py`.
 
 1. Compare branches by tip stiffness, computed in 3D. A lower limit on it is the natural constraint
    against snapping.
-2. Seed the branches with poses from `dual_catheter_configurations.py`. The best pose is about 220 steps
-   away and the horizon is 6 steps, so the MPC cannot see it. It climbs towards it and reaches 0.18 N/m
+2. Seed the branches with poses from `dual_catheter_configurations.py`. The best pose is at least
+   130 steps away and the horizon is 6 steps, so the MPC cannot see it. It climbs towards it and reaches 0.18 N/m
    in 60 steps; a run that starts there stays above 0.26 N/m.
 3. Useful branches are attract first and torque as the fallback when the attracting side is blocked.
    Repulsion should need a stiffness limit before it is used at all.

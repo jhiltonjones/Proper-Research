@@ -228,6 +228,9 @@ def main() -> None:
         tangent_tolerance_rad=math.radians(179.9),
         track_xy_only=True, require_contact_model=True,
         initial_path_step_m=step, maximum_path_step_m=step, minimum_path_step_m=step / 8.0,
+        # make_inverse_config() disables regrowth (999), so a few rejected nodes
+        # would leave the step stuck small and then end the solve.
+        grow_step_after_successes=3, step_growth_factor=2.0,
         maximum_function_evaluations=args.max_iterations,
         maximum_multistart_attempts=args.multistart, node_timeout_s=args.node_timeout_s,
         start_at_initial_tip_projection=False, solve_initial_node=not resuming,

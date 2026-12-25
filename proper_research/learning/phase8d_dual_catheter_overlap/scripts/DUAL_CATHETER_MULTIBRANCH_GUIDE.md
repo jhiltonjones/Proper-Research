@@ -21,8 +21,8 @@ existing script or result was changed.
 
 **Which outer ring.** The numbers in this guide are for the ring magnet of the paper on both catheters. That ring
 does not fit over the inner catheter, so the scripts now use a wider one (3.5/2.5 mm, 1 mm long; see
-`instrument_spec_dual.py`) and write to `runs/phase8d_dual_catheter_overlap_wide_ring`. Section 8 has preliminary
-numbers with it. `DUAL_CATHETER_RING=paper` repeats the old ones.
+`instrument_spec_dual.py`) and write to `runs/phase8d_dual_catheter_overlap_wide_ring`. Section 8 has the numbers
+with it. `DUAL_CATHETER_RING=paper` repeats the old ones.
 
 ## 1. Results
 
@@ -199,23 +199,25 @@ Limits:
 
 ## 8. With the outer ring that fits
 
-**Preliminary.** These numbers are from before the last correction of the QP solver. The runs are to be repeated.
-
 | Tip stiffness at the end (lowest on the way), N/m | repel, same side | attract, other side |
 |---|---|---|
 | with the head | 0.019 (0.019) | **0.051** (0.029) |
-| without a head | 0.028 (0.028) | **0.514** (0.026) |
+| without a head | 0.028 (0.028) | **0.514** (0.025) |
 
 Cost of the best plan with the head:
 
 | Steps for the tip to arrive | 48 | 64 | 80 | 96 | 112 | 128 | 160 | 192 |
 |---|---|---|---|---|---|---|---|---|
-| repel | **3.42** | 3.80 | 4.29 | 4.58 | 4.98 | 5.36 | 6.12 | 6.88 |
-| attract | not possible | **3.60** | **3.63** | **3.73** | **3.89** | **4.08** | **4.51** | **5.01** |
+| repel | **3.44** | 3.82 | 4.20 | 4.59 | 4.98 | 5.36 | 6.11 | 6.88 |
+| attract | not possible | **3.60** | **3.62** | **3.73** | **3.88** | **4.07** | **4.51** | **5.02** |
 
-- The end poses are the same as before, to 5 mm in the place of the magnet, and all runs stay within 0.05 mm of the path.
+- **The choice is the same:** attraction with and without the head, and repulsion only if the tip has to arrive in 48 steps. The end
+  poses are the same too, to 5 mm in the place of the magnet. This MPC stays within 0.01 mm of the path and keeps all limits.
 - **The tube between the tips no longer folds.** The push of a ring this wide straightens it. The lowest stiffness ratio of the MPC's
   run around the head is 0.57 instead of 0.43.
-- **The two tips can come closer**, because the inner magnet fits into the ring. Four of the seven runs bring them to 0.5 mm. The beam
-  stays stable on the way there (`check_tip_magnets.py`). The plain MPC without a head stays there until the end: with both tubes up
-  to the tip, it is stiffer (0.054 N/m).
+- **The two tips can come closer**, because the inner magnet fits into the ring: down to 0.5 mm for a few steps, in the repelling run without
+  the head. The beam stays stable on the way there (`check_tip_magnets.py`).
+- **The plain MPC now fails with the head.** It looks only 6 steps ahead, and pushes the outer catheter up to 1.2 mm from the inner tip. There the
+  tube can hardly bend, so the tip falls behind its path. The MPC then lets the magnet break the limit, for which this version pays only a
+  fixed price. It stops with the magnet 9 mm under the skin of the head and the tip 8.6 mm off its path. The MPC in
+  `DUAL_CATHETER_MULTISOLUTION_GUIDE.md` raises that price until the limit is kept.

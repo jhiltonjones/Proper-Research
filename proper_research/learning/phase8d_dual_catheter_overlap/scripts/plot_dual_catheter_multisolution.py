@@ -806,14 +806,14 @@ def plot_wall_script() -> Path:
     ax.set_title("d  Two catheters: the spacing matters, the law of the wall hardly", fontsize=14)
 
     ax = axes["push"]
-    for known, color, label in ((SURE, "#0B5FA5", "beam and magnet known exactly"), (UNSURE, "#D55E00", "beam 10 % stiffer, magnet 10 % weaker, with friction")):
+    for known, color, label in ((SURE, "#0B5FA5", "beam and magnet known exactly"), (UNSURE, "#D55E00", "beam 10 % stiffer, magnet 10 % weaker,\nwith friction")):
         true, read = np.array([(r["true_mN"], r["read_mN"]) for r in data["measured"] if (r["camera"], r["known"]) == ("from above", known)]).T
         ax.plot(true, read, "o", color=color, ms=8, mec="white", mew=0.7, alpha=0.85, zorder=3,
                 label=f"{label}: {100 * np.median(abs(read / true - 1)):.0f} % off (median)")
     end = 1.08 * max(max(r["true_mN"], r["read_mN"]) for r in data["measured"])
     ax.plot([0, end], [0, end], color=INK, lw=1.4, zorder=2)
     ax.set(xlim=(0, end), ylim=(0, end), xlabel="true push of the wall on the beam (mN)", ylabel="push read from\nthe image (mN)")
-    ax.legend(loc="upper left", fontsize=12)
+    ax.legend(loc="lower right", fontsize=12)
     ax.set_title("e  Measuring: the push read from the shape of the beam in the image", fontsize=14)
     for key in ("nodes", "rigid"):
         axes[key].grid(axis="y", visible=False)
@@ -865,7 +865,7 @@ def plot_contact() -> Path:
     poses = [p for d in json.loads((FOLDER / "contact_slopes.json").read_text()) for p in d["poses"]]
     fig, axes = plt.subplot_mosaic([["see0", "see1"], ["time0", "time1"], ["all", "ahead"]], figsize=(18, 19), height_ratios=(1.35, 0.75, 1), layout="constrained")
     levels, thick = ("none", "offset", "parameters + offset"), 1e3 * TUBE_RADII_M[0]
-    for n, (name, across, x, y) in enumerate((("down", 2, (86, 122), (-22, 8)), ("S-bend", 1, (68, 128), (-29, 21)))):
+    for n, (name, across, x, y) in enumerate((("side branch", 1, (62, 122), (-38, 12)), ("S-bend", 1, (68, 128), (-29, 21)))):
         ax, below = axes[f"see{n}"], axes[f"time{n}"]
         mine = {d["level"]: d["run"] for d in runs if (d["path"], d["truth_name"], d["vessel_known"]) == (name, "all errors", True)}
         path, run = tip_paths()[name], mine["parameters + offset"]

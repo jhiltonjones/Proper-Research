@@ -378,7 +378,7 @@ def plot_choice(data) -> Path:
         ax.plot(px, py, color="white", lw=5.5, zorder=3)
         ax.plot(px, py, color=MODE_COLOR[mode], lw=3, zorder=4)
         ax.plot(px[-1], py[-1], "o", color=MODE_COLOR[mode], ms=12, mec="white", mew=2, zorder=5, clip_on=False)
-        ax.annotate(mode, (px[-1] + (6 if mode == "repel" else -6), py[-1] - 9), ha="left" if mode == "repel" else "right",
+        ax.annotate(mode, (px[-1] + (6 if mode == "repel" else -6), py[-1] - (2 if mode == "repel" else 9)), ha="left" if mode == "repel" else "right",
                     **boxed(fontsize=11, fontweight="bold"))
     ax.plot(px[0], py[0], "o", color=INK, ms=10, mec="white", mew=2, zorder=6, clip_on=False)
     ax.annotate("start", (px[0] + 6, py[0] + 7), **boxed(fontsize=11))
@@ -416,7 +416,8 @@ def plot_choice(data) -> Path:
     for value, text in ((runs["Head, plain MPC"]["k"][-1], "6 steps ahead, head" + lost("Head, plain MPC")),
                         (runs["No head, plain MPC"]["k"][-1], "6 steps ahead, no head" + lost("No head, plain MPC")),
                         (data["cases"][True, "attract"]["k"][-1], "with branches, head"), (data["cases"][False, "attract"]["k"][-1], "with branches, no head")):
-        ax.annotate(text, (238, value * 1.1), ha="right", va="bottom", **boxed(fontsize=10.5))
+        under = text.startswith("6 steps ahead, head")                     # the line of the MPC with branches is close above it
+        ax.annotate(text, (238, value / 1.1 if under else value * 1.1), ha="right", va="top" if under else "bottom", **boxed(fontsize=10.5))
     ax.set_yscale("log")
     ax.set_yticks([0.01, 0.02, 0.05, 0.1, 0.2, 0.5], ["0.01", "0.02", "0.05", "0.1", "0.2", "0.5"])
     ax.minorticks_off()

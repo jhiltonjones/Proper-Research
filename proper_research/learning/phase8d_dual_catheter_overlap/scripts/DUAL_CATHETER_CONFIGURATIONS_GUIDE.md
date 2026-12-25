@@ -180,9 +180,7 @@ Limits:
 
 ## 8. With the outer ring that fits
 
-**Preliminary.** These numbers are from before the last correction of the QP solver. The runs are to be repeated.
-
-81 configurations hold the tip instead of 84. The stiffest of each kind, and the current start:
+80 configurations hold the tip instead of 84. The stiffest of each kind, and the current start:
 
 | | current start | attract | torque | repel |
 |---|---|---|---|---|
@@ -200,7 +198,7 @@ The MPC runs of section 4, with the tool of the MPC script:
 |---|---|---|---|
 | current | nothing | 0.02 / 0.16 | 0.008 → 0.009 (0.008) |
 | current | attraction | 0.07 / 0.65 | 0.008 → 0.109 (0.008) |
-| current | repulsion | fails | 0.008 → below 0.0001 |
+| current | repulsion | loses the path at step 20 | 0.008 → below 0.0001 |
 | current | stability | 0.07 / 0.45 | 0.008 → 0.186 (0.008) |
 | attract | attraction | 0.01 / 0.08 | 0.342 → 0.138 (0.057) |
 | attract | stability | 0.01 / 0.18 | 0.342 → 0.538 (0.262) |

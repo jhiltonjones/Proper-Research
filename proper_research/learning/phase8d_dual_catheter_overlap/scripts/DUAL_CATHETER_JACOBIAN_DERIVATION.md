@@ -408,7 +408,7 @@ N = \sum_i \psi'(\varphi_i), \quad \frac{dN}{d\theta} = \sum_i \psi''(\varphi_i)
 
 ($x'_i$ is zero for $r_s$ and $m_s$.) Eq. 13 turns this into derivatives with
 respect to the joints and the two lengths, so an MPC can limit the push on the
-vessel just as it limits speeds. With springs, both Jacobians jump where another
+vessel (`MOST_PUSH` in `dual_catheter_multisolution_mpc.py`, off by default). With springs, both Jacobians jump where another
 point begins to touch: there they hold for the side on which the beam is. The
 smooth $\tilde\varphi$ of `contact.py` spreads the jump over about
 $\epsilon$ = 0.01 mm.
@@ -449,12 +449,14 @@ for the exposed segments.) Two more things save time:
   moved or turned. This makes the slopes that the adaptive controller needs for
   its beam parameters exact too, instead of eight extra solves.
 
-| Median time | Before | Now |
+| Median time along closed loops | Before | Now |
 |---|---|---|
-| Shape in contact | 0.52 ms | 0.11 ms |
-| $J$, $dN/d\theta$ and the slopes of the stability measures, in contact | 0.40 ms | 0.11 ms |
-| Shape, free | 0.09 ms | 0.05 ms |
-| $J$ and the slopes of the stability measures, free | 0.31 ms | 0.07 ms |
+| Shape in contact | 0.42 ms | 0.20 ms |
+| $J$ and the slopes of the stability measures, in contact | 0.35 ms | 0.10 ms, with $dN/d\theta$ |
+| Shape, free | 0.20 ms | 0.16 ms |
+| $J$ and the slopes of the stability measures, free | 0.28 ms | 0.08 ms |
+
+"Before" had two dipoles in place of the up to 960 pairs of charges, and no $dN/d\theta$.
 
 **For the single catheter.** `simulation/magnetic_beam/sensitivity_optimized.py`
 gets $H$ and $G_\theta$ with contact from finite differences. Eq. 16 with the
@@ -474,7 +476,7 @@ not changed.
 | In a vessel, 100 poses pushed with 0.2 to 2 mN, finite differences: $J_\theta$ | 1e-6 relative |
 | The same: $dN/d\theta$ | 1e-3 relative |
 | The same: change of the tip with stiffness and start of the beam | 6e-6 relative |
-| Along closed-loop runs in vessels, 518 poses pushed with up to 19 mN: $J_\theta$ and $dN/d\theta$ | 9e-7 and 4e-4 relative |
+| Along closed-loop runs in vessels, 517 poses pushed with up to 19 mN: $J_\theta$ and $dN/d\theta$ | 6e-7 and 5e-4 relative |
 | Exact tip magnets, 60 poses for each gap: inner tip | 0.16 mm, from a gap of 2 mm on 0.007 mm |
 | External magnet in the plane of the beam, 4700 poses: tip out of that plane | 1e-9 mm |
 
@@ -532,7 +534,8 @@ the magnet-to-magnet term is dropped, and the model matches
   catheter up to 2 mm longer. If the lengths differ by 4 mm or more, the gap is
   then at most 0.6 mm larger than the model has it. If they differ by 0.5 mm, it is really
   2 to 2.6 mm, and the inner magnet does not get into the ring. So results with
-  gaps below about 3 mm are for tubes that are stiff lengthwise.
+  gaps below about 3 mm are for tubes that are stiff lengthwise. Section 7 of
+  `DUAL_CATHETER_MULTISOLUTION_GUIDE.md` has test runs with tubes that stretch.
 - **Contact between the inner magnet and the ring** once it is inside. There is
   0.25 mm of room all round.
 - **The external magnet's body.** Nothing stops the tip from entering it. The

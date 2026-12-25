@@ -113,7 +113,8 @@ def comparison() -> None:
         gaps = np.concatenate([np.array(r["z"])[:, 6] - np.array(r["z"])[:, 7] for r in some.values()])
         seconds = np.concatenate([r["seconds_per_step"]["main"] for r in some.values()])
         print(f"  {c:20s} lost or snapped {sum(map(lost, some.values())):2d} (snapped {sum(map(snapped, some.values()))}; "
-              f"from repulsion {sum(lost(some[n]) for n in repelled)}) | within 10 % of the firmest {sum(share(n, r) >= 0.9 for n, r in some.items()):2d} | "
+              f"from repulsion {sum(lost(some[n]) for n in repelled)}) | within 10 % of the firmest {sum(share(n, r) >= 0.9 for n, r in some.items()):2d} "
+              f"(from repulsion {sum(share(n, some[n]) >= 0.9 for n in repelled)}) | "
               f"repulsion to attraction {sum(some[n]['alignment'][-1] > 0.5 for n in repelled):2d} | "
               f"tips closer than 3 mm {100 * np.mean(gaps < CLOSE_M):.1f} % of the time | step {spread(1e3 * seconds)} ms")
         stuck = [r for r in some.values() if closed_up(r)]

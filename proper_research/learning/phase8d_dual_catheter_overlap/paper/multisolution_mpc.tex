@@ -861,17 +861,17 @@ below use the same mesh.
 \caption{Five Controllers, 100 Runs Each}
 \label{tab:controllers}
 \centering\footnotesize
-\setlength{\tabcolsep}{2.7pt}
-\begin{tabular}{@{}lccccc@{}}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
- & \multicolumn{2}{c}{Lost} & Firm at & Repulsion to & Cost$^{*}$ \\
- & of 100 & of 41$^{\dagger}$ & the end & attraction$^{\dagger}$ & \\
+ & \multicolumn{2}{c}{Lost} & \multicolumn{2}{c}{Firm at the end} & Repulsion to & Cost$^{*}$ \\
+ & of 100 & of 41$^{\dagger}$ & of 100 & of 41$^{\dagger}$ & attraction$^{\dagger}$ & \\
 \midrule
-Inverse Jacobian & 30 & 23 & 1 & 13 & 10.6 \\
-Linear MPC & 27 & 20 & 0 & 10 & 10.1 \\
-Linear MPC with stability & 7 & 4 & 64 & 22 & 9.1 \\
-Nonlinear MPC, one solution & 7 & 3 & 80 & 30 & 4.5 \\
-\textbf{Multi-solution MPC} & \textbf{0} & \textbf{0} & \textbf{98} & \textbf{41} & \textbf{4.3} \\
+Inverse Jacobian & 30 & 23 & 1 & 0 & 13 & 10.6 \\
+Linear MPC & 27 & 20 & 0 & 0 & 10 & 10.1 \\
+Linear MPC, stability & 7 & 4 & 64 & 14 & 22 & 9.1 \\
+NMPC, one solution & 7 & 3 & 80 & 28 & 30 & 4.5 \\
+\textbf{Multi-solution MPC} & \textbf{0} & \textbf{0} & \textbf{98} & \textbf{39} & \textbf{41} & \textbf{4.3} \\
 \bottomrule
 \end{tabular}
 \vspace{2pt}
@@ -907,9 +907,10 @@ rest: no run is lost, and the way out of repulsion is found every time.
 
 The tip error of our controller stays below 0.1\,mm in 99 runs. It is 0.64\,mm in the other, whose
 start has no route on the map. Compared run by run with the nonlinear MPC with one solution, our
-controller ends over 10\,\% firmer in 20 runs, and in none over 10\,\% softer. Five of the seven
-runs that the one-solution MPC loses are of one kind: it feeds the outer catheter right up to the
-inner tip, where the beam can hardly bend, and stays in this local solution.
+controller ends over 10\,\% firmer in 20 runs, and in none over 10\,\% softer. Most of the gain
+comes from the 41 starts in repulsion. Five of the seven runs that the one-solution MPC loses are of
+one kind: it feeds the outer catheter right up to the inner tip, where the beam can hardly bend, and
+stays in this local solution.
 
 The exact test for pairs \cite{mcnemar1947note} gives $p<10^{-7}$ for the runs lost with the first
 two controllers and $p=0.016$ for the next two. But starts on the same path are related. Counted by
@@ -1061,15 +1062,15 @@ depends on poses that the robot has not visited, and only corrections that hold 
 \emph{What the model leaves out.} The weight of the two rings is the most important gap. In blood it
 is 0.25 and 0.30\,mN, while the external magnet pulls or pushes the inner ring with 0.1 to 1.2\,mN.
 In short tests with a smaller map of the designed paths, weight leaves 851 of 5759 poses, 599 of
-them on \emph{down}, and only 7 of the 1273 that repel the tip. Many of our starts in repulsion
-would then not exist. From the attracting starts that we tried with weight, the inverse Jacobian
-still ends softly (10\mNm on \emph{side branch}), but the linear MPC with stability ends as firmly
-as our controller (46\mNm on \emph{down}, 66 and 67\mNm on \emph{side branch}). What the choice
-between solutions is worth with weight is therefore open, and all numbers of Section~\ref{sec:study}
-have to be obtained again. The moment and the weight of a ring both grow with its volume, so only a
-stronger external magnet makes weight matter less: with one of 50\,$\times$\,50\,mm, 36\,mm from the
-head, 4511 poses remain. The tubes of the model do not stretch, which matters at $L_e$ below about
-3\,mm, and they always bend together, although the inner one has 0.35\,mm of play on each side.
+them on \emph{down}, and only 7 of the 1273 that repel the tip. Our controller gains most from
+starts in repulsion, and with weight these hardly exist. The moment and the weight of a ring both
+grow with its volume, so only a stronger external magnet makes weight matter less: with one of
+50\,$\times$\,50\,mm, 4511 poses remain. We tried 30 of the starts that remain, five with the
+present magnet and 25 with the larger one. From all of them, the linear MPC with stability and the
+plan with one solution end as firmly as the best of several plans. What the choice between solutions
+is worth with weight is therefore open, and all numbers of Section~\ref{sec:study} have to be
+obtained again. The tubes of the model do not stretch, which matters at $L_e$ below about 3\,mm, and
+they always bend together, although the inner one has 0.35\,mm of play on each side.
 
 \emph{What the simulations leave out.} There are no experiments yet. The delay of the arm is not
 simulated. The controller needs the tip in 3D, which takes two views. The vessels are made up, wide
@@ -1267,7 +1268,7 @@ the energy and with the project's code. Delete this page before submission.
 
 \subsection*{Must be done before submission}
 \begin{enumerate}
-\item \textbf{Weight of the two ring magnets: the main claim depends on it.} It is as large as the magnetic forces and is not in the model. Add it as one more load, and repeat every study (about 90 minutes of computing). Expect the 41 starts in repulsion, Table~\ref{tab:controllers}, Fig.~\ref{fig:teaser} (pose~C) and Fig.~\ref{fig:snap} to change. In short tests with weight, choosing between solutions brought nothing: from five starts on \emph{down} and one on \emph{side branch}, the linear MPC with stability ended as firmly as our controller. A stronger external magnet may be the way out. With one of 50\,$\times$\,50\,mm (113\,A\,m$^2$), a small map has 4511 poses with weight, instead of 851.
+\item \textbf{Weight of the two ring magnets: the main claim depends on it.} It is as large as the magnetic forces and is not in the model. Add it as one more load, and repeat every study (about 90 minutes of computing). Expect the 41 starts in repulsion, Table~\ref{tab:controllers}, Fig.~\ref{fig:teaser} (pose~C) and Fig.~\ref{fig:snap} to change. In short tests with the small version of the code, choosing between solutions paid off only from starts that repel the tip strongly ($a<-0.5$): without weight, the linear MPC with stability ended over 10\,\% softer in 5 of 10 of them, and in none of 17 others. With weight, no such start has a way to the end of its path. From the 30 starts tried with weight (five with the present magnet, 25 with one of 50\,$\times$\,50\,mm), this MPC ended as firmly as the best of several plans every time. So a stronger magnet brings back the poses, but not this gain. What may remain is the smaller gain from the other 59 starts (Table~\ref{tab:controllers}), which these tests do not show. If the full study with weight does not show it either, the paper needs a task in which the choice still matters (for example, a room that blocks the short way round the head), or it has to lead with the model and the adaptation.
 \item \textbf{Mesh.} Let each segment bend in its middle instead of its end. The tip error of the mesh then falls from up to 4.9\,mm to 0.14\,mm or less in the four poses tested, at no cost. Do this together with the weight.
 \item \textbf{Vessels.} Round off the sharp edges between the arms of the vessels before the pushes on the wall are published, and run the other controllers in the vessels, too.
 \item \textbf{Experiments.} Tip positions on a grid of magnet poses, and the pose at which the tip snaps (model). A head-shaped shell with the magnet starting above it, all controllers (choice). A bend with wrong parameters on purpose (adaptation).

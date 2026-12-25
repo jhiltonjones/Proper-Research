@@ -1617,9 +1617,18 @@ A higher weight mostly changes *which* starts succeed, not how many. The control
 | All five controllers in vessels | Only ours was tested there | |
 | Experiments | None yet with two catheters | Everything |
 
-**The weight** was found while these guides were written, with the small program and its small map. Hanging two magnets of 30 and 35 mg on the beam lowers the tip by 7 mm at the start pose. Many poses that hold the tip without weight do not exist with it: over 90 % of them vanish on three of the four designed paths, and nearly all in which the magnet repels. The 41 starts in repulsion are the core of the comparison, and most of them would not be possible. From the starts in attraction that were tried with weight, the inverse Jacobian still ends softly (10 mN/m on *side branch*), but the linear MPC that knows about stability ends as firmly as the multi-solution MPC (66 and 67 mN/m there, 46 and 46 from five starts on *down*). So with weight and this magnet, choosing between solutions may bring little.
+**The weight** was found while these guides were written, with the small program and its small map. Hanging two magnets of 30 and 35 mg on the beam lowers the tip by 7 mm at the start pose. Many poses that hold the tip without weight do not exist with it: over 90 % of them vanish on three of the four designed paths, and nearly all in which the magnet repels. Most of the 41 starts in repulsion would not be possible, and most of the gain of the multi-solution MPC comes from them.
 
-There is a way out. The moment and the weight of a ring both grow with its volume, so a bigger ring does not change their ratio. A stronger external magnet does: with one of 50 × 50 mm instead of 30 × 30 mm, 4511 poses hold the tip on a small map of the same kind, instead of 851. Either way, the studies have to be repeated with weight before anything is published. The implementation guide shows how to add it, under "Changing things".
+The moment and the weight of a ring both grow with its volume, so a bigger ring does not change their ratio. A stronger external magnet does: with one of 50 × 50 mm instead of 30 × 30 mm, 4511 poses hold the tip on a small map of the same kind, instead of 851. But the gain did not come back with the poses:
+
+| Short tests with the small program | Starts | Linear MPC with stability ends over 10 % softer than the best plan |
+|---|---|---|
+| Without weight, strongly repelling starts ($a$ < −0.5) | 10 | 5 |
+| Without weight, all other starts | 17 | 0 |
+| With weight, magnet of 30 × 30 mm, *down* | 5 | 0 |
+| With weight, magnet of 50 × 50 mm, all four paths | 25 | 0 |
+
+With weight, no strongly repelling start has a way to the end of its path, so none is in the table. The plan with one solution was as good as the best of several in all 30 starts with weight, too. Only the inverse Jacobian still ends softly (10 mN/m instead of 67 on *side branch*). So with weight, choosing between solutions may bring little on these paths. The studies have to be repeated with weight before anything is published. The implementation guide shows how to add it, under "Changing things".
 
 It is also a good lesson. The model agrees with a second program to 14 digits, all slopes are right to eight, and still it leaves out a force of the same size as those it contains. *Checks of the mathematics say nothing about what was never written down.* An estimate on the back of an envelope does.
 

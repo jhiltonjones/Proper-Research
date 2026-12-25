@@ -103,20 +103,21 @@ All have the same robot limits. The model is perfect in this comparison.
 controllers keep the limits of the robot in all runs. `tracking.png` shows four of the starts in repulsion: the real tip of every
 controller on top of its reference path.
 
-| | snapped or lost the tip (> 1 mm) | ended within 10 % of the firmest pose found |
-|---|---|---|
-| Inverse Jacobian | 30 | 1 |
-| Linear MPC | 27 | 0 |
-| Linear MPC with stability | 7 | 64 |
-| Nonlinear, one solution | 7 | 80 |
-| **Nonlinear, several solutions** | **0** | **98** |
+| | snapped or lost the tip (> 1 mm) | ended within 10 % of the firmest pose found | the same, of the 41 starts in repulsion |
+|---|---|---|---|
+| Inverse Jacobian | 30 | 1 | 0 |
+| Linear MPC | 27 | 0 | 0 |
+| Linear MPC with stability | 7 | 64 | 14 |
+| Nonlinear, one solution | 7 | 80 | 28 |
+| **Nonlinear, several solutions** | **0** | **98** | **39** |
 
 - **The start pose decides.** From the 59 starts in attraction, no controller loses the tip more than 7 times. From the
   41 starts in repulsion, the inverse Jacobian loses it in 23 and the linear MPC in 20.
 - **Only this MPC always gets out of repulsion.** It takes the magnet round to attraction in all 41 of these runs, the
   one-solution MPC in 30, the linear MPC in 22 with stability and in 10 without, and the inverse Jacobian in 13.
 - **That pays off.** Compared run by run with the one-solution MPC, the tip is held over 10 % more firmly at the end in 20 of
-  the 100 runs, and in none over 10 % less.
+  the 100 runs, and in none over 10 % less. Most of this gain comes from the 41 starts in repulsion. From the other 59 starts, 59 runs end
+  firmly, against 52 with one solution and 50 with the linear MPC with stability.
 - **The tip error stays below 0.1 mm** in 99 of the 100 runs of this MPC. The largest is 0.64 mm, in a run whose start has no route on the map.
 - **There is a new way to fail with this ring.** Nothing keeps the two tips apart any more, because the inner magnet fits into the ring. In
   6 of its lost runs the inverse Jacobian feeds the outer catheter right up to the inner tip, where the beam can hardly bend, and in 5 of them the tip is
@@ -295,11 +296,13 @@ MPC's model, and 20 have one that is. In 32 of the 40 cases with a vessel the be
 - **The weight of the two tip magnets is missing, and it is not small.** It is 0.25 and 0.30 mN in blood, while the external magnet pulls or pushes the
   inner one with 0.1 to 1.2 mN. In the start pose of *side branch* it lowers the tip by 7 mm. In the small map of `../from_scratch` it leaves 599 of 814
   poses for *down*, but only 85 of 1973, 68 of 1429 and 99 of 1543 for *side branch*, *S-bend* and *loop*, and only 7 of the 1273 poses that
-  repel the tip. So most of the 41 starts in repulsion (section 3) would not exist. **And from the attracting starts tried so far, choosing between
-  solutions brought nothing with weight:** the inverse Jacobian still ends softly (10 mN/m on *side branch*, after coming close to a snap), but the linear MPC
-  with stability ends as firmly as this MPC (66 and 67 mN/m on *side branch*, 46 and 46 on *down*, five starts). A bigger ring does not help, because its
-  moment and its weight both grow with its volume. A stronger external magnet does: with one of 50 × 50 mm instead of 30 × 30 mm, a small map of the same kind
-  has 4511 poses instead of 851. **All studies have to be repeated with the weight before they are published**, and probably with a stronger magnet.
+  repel the tip. So most of the 41 starts in repulsion (section 3) would not exist. A bigger ring does not help, because its moment and its weight both grow with its
+  volume. A stronger external magnet brings the poses back: with one of 50 × 50 mm instead of 30 × 30 mm, a small map of the same kind has 4511 instead
+  of 851. **But choosing between solutions brought nothing in the 30 starts tried with weight**, five on *down* with the present magnet and 25 on all four paths
+  with the larger one. The linear MPC with stability and the plan with one solution ended as firmly as the best of several plans (within 3 %). Only the inverse
+  Jacobian still ends softly (10 mN/m instead of 67 on *side branch*, after coming close to a snap). In the same test without weight, the linear MPC with stability
+  ended over 10 % softer in 5 of 10 strongly repelling starts, and in none of 17 others. With weight, no strongly repelling start has a way to the end of
+  its path. **So all studies have to be repeated with the weight before they are published.**
 - **The tubes do not stretch in the model.** Real ones of plain PDMS do. In test runs the simulated tubes stretched and the MPC did not know it. With
   10 cm of such tube the tip was at most 0.6 mm off without learning and 0.3 mm with it, and with a whole metre, down to the groin, 2.1 and 1.0 mm. No
   beam snapped, and the tip was held as firmly at the end. But tips that the model has closer together than about 3 mm would not come that close.

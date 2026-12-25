@@ -4234,6 +4234,8 @@ The moment and the weight of a ring both grow with its volume, so bigger or smal
 
 With weight, the map then has 655 poses for *down*, 1267 for *side branch*, 1258 for *S-bend* and 1331 for *loop*. With the present magnet these were 599, 85, 68 and 99.
 
+Do not expect the choice between solutions to pay off again, though. From 25 starts on the four paths, the linear MPC with stability (step 15) and the plan from the local start alone (step 18) ended as firmly as the best of several plans. Without weight, the choice paid off from starts that repel the tip strongly. With weight there are a few of these again (6 on *S-bend*, 5 on *loop*), but none has a way to the end of its path.
+
 ### A better rule for the segments
 
 Step 3 noted that each segment runs straight and bends at its end, and that a quarter circle then ends 2.6 mm off. The cure costs nothing: let each segment bend in its *middle*. All formulas stay, with the middle of the segment in place of $p_{j+1}$ as the point about which everything turns:

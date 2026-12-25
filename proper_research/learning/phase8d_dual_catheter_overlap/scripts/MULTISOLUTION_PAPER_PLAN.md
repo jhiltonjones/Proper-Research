@@ -94,13 +94,13 @@ step but not the ones after it.
 | 1 | The idea: one tip position, several magnet poses, their energy wells | panels a and d of `predictions_down.png` | redraw as one simple sketch |
 | 2 | Model: two catheters, opposite magnets, Jacobian; check against the rig | – | open |
 | 3 | **Predictions of several solutions**, with cost, tip stiffness and energy | `predictions_down.png` | done |
-| 4 | What the five controllers do on one path | `driven_down_4_0.png` | done |
+| 4 | What the five controllers do on one path; the real tip on its reference path | `driven_down_4_0.png`, `tracking.png` | done |
 | 5 | **How a snap happens**: stable shape and ridge meet, the barrier vanishes | `snaps.png` | done |
 | 6 | 100 runs, five controllers | `controllers.png` | done |
 | 7 | Adaptation: tip error, prediction ahead, stiffness of poses never visited | `adaptation.png` | done |
 | 8 | Rig | – | open |
 
-All are in `runs/phase8d_dual_catheter_overlap/multisolution/`; `paths.png` shows the 20 paths, for a supplement.
+All are in `runs/phase8d_dual_catheter_overlap/multisolution/`; `paths.png` and `paths_random.png` show the 20 paths, for a supplement.
 
 ## 4. Outline
 
@@ -167,7 +167,7 @@ already stands for planning over uncertain futures.
 
 | Question | Answer today | To do |
 |---|---|---|
-| Can this catheter be built? | **Not as specified.** The magnet ring on the outer catheter has a bore of 1.2 mm, and the inner catheter is 1.8 mm thick | choose a wider ring, then repeat the simulations |
+| Can this catheter be built? | **Not as specified** (`catheters.png`): the ring magnet on the outer catheter has a hole of 1.2 mm, and the inner catheter is 1.8 mm thick. A ring of 3.5 × 2.5 × 1 mm fits. In 28 test runs with it, no tip is lost and all 12 starts in repulsion end in attraction, as before. Twice as long, it is too strong: the tip is lost in 2 of 28 | choose the ring, then repeat the simulations |
 | Can the rig see the tip move down? | No. One camera from above sees only one plane | second camera |
 | Would random restarts do as well as the map? | Almost. With 20 random first guesses instead of the map, the best plan is over 10 % more expensive in 5 of 100 starts and cheaper in 4. So claim the *choice* between solutions, not the map | use both |
 | Does the choice depend on the weight of stability in the cost? | Little: with a quarter or four times of it, 34 and 37 of 40 first plans from repulsion still end in attraction (37 with the usual one). But in the main example, a quarter of it gives 15 instead of 30 mN/m | report this test in the paper |
@@ -179,7 +179,9 @@ already stands for planning over uncertain futures.
 
 ## 7. Next steps
 
-1. **Fix the catheter**: ring magnets and tubes that fit into each other, in `instrument_spec_dual.py`; run the studies again (about 70 min).
+1. **Fix the catheter**: choose a ring for the outer catheter that lets the inner one through, for example 3.5 × 2.5 × 1 mm, and put it into
+   `instrument_spec_dual.py`. Use the formula for rings instead of point magnets for the push between the two tips, and raise the price of feeding, which
+   calms the outer catheter (guide, section 5). Then run the studies again (about 70 min).
 2. **Add the second camera**, then scenario G. It is the cheapest rig test and carries the whole paper.
 3. **Close the simulation gaps** in section 6: the delay of the arm, and the force on the vessel.
 4. Scenario H, then I.

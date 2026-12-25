@@ -21,7 +21,8 @@ python3 dual_catheter_equilibria.py 6
 python3 plot_dual_catheter_multisolution.py
 ```
 
-Results and figures go to `runs/phase8d_dual_catheter_overlap/multisolution/`. Nothing that existed before was changed.
+Results and figures go to `runs/phase8d_dual_catheter_overlap/multisolution/`. Of the files that existed before, only
+`dual_catheter_multibranch_mpc.py` was changed: its QP solver could stop a run in rare cases. No result here depends on that.
 
 Two measures of stability are used throughout:
 
@@ -66,9 +67,10 @@ the same for all controllers. The limit $\rho\ge0.3$ on the beam has a fixed pri
 
 ## 2. Paths and controllers
 
-`paths.png` shows the 20 tip paths. Four are designed: *down* (the tip dips 15 mm towards the table while the magnet
-starts above the head), *side branch*, *S-bend* and *loop*. The other 16 are random curves of 44 to 58 mm. All take
-19.2 s, with the same trapezoidal timing, and the tip is then held for 4.8 s.
+There are 20 tip paths. Four are designed (`paths.png` shows each in 3D, from the side and from above): *down* (the tip dips
+15 mm towards the table while the magnet starts above the head), *side branch* (46 mm), *S-bend* (63 mm) and *loop* (79 mm). The other
+16 are random curves of 44 to 58 mm (`paths_random.png`). All have trapezoidal timing and take 19.2 s, the loop 25.6 s. The tip is
+then held for 4.8 s.
 
 | Controller | How it looks ahead |
 |---|---|
@@ -83,7 +85,8 @@ All have the same robot limits. The model is perfect in this comparison.
 ## 3. What the controllers do on the same paths
 
 100 runs: every path from its stiffest start pose and from start poses drawn at random (`controllers.png`). All
-controllers keep the limits of the robot in all runs.
+controllers keep the limits of the robot in all runs. `tracking.png` shows four of the starts in repulsion: the real tip of every
+controller on top of its reference path.
 
 | | snapped or lost the tip (> 1 mm) | ended within 10 % of the stiffest pose found |
 |---|---|---|
@@ -234,6 +237,9 @@ MPC's model, and 20 have one that is. Of the 20 vessels, 16 touch the beam, for 
   vessel. The simulated wall touches the beam only at single points, so a real, rounded edge may well be easier. And in 6 of 20 runs
   with the vessel in the model, the outer catheter does not come to rest: while the tip is held, it travels 22 to 37 mm back and forth in 4.8 s.
   The tip hardly notices (0.2 mm rms at most). A slower offset, a more cautious fit, and a beam without slack or friction did not change that.
+  One cause is the cost function: at full speed, feeding a catheter costs 44 times less than turning a joint, so the MPC feeds for the smallest
+  gain. In nine test runs with 400 times that price, the travel fell from 25 to 7 mm (median) with the same tip error. It did not stop in all of
+  them, and an even higher price did not help further. The results in this guide are without that price.
 
 ## 6. Checks
 
@@ -256,8 +262,8 @@ MPC's model, and 20 have one that is. Of the 20 vessels, 16 touch the beam, for 
 ## 7. Limits
 
 - **Simulation only.** The delay of the robot arm is not simulated.
-- **This catheter cannot be built as specified.** The magnet ring has a bore of 1.2 mm and is used for both catheters, but the
-  inner catheter is 1.8 mm thick. The outer one needs a wider ring, and that changes the numbers.
+- **The catheter cannot be built as specified**: the inner one does not fit through the ring magnet of the outer one. A wider ring fits, and
+  the results hold with it; see the end of this section.
 - **The MPC needs the tip in 3D.** The one camera of the rig sees a single plane.
 - **It does not limit the force on the vessel wall**, it only reports it. In the simulation the walls are springs of 60 N/m per point.
 - **The tip has to stay on the centre line** of the vessel, so tight bends need a wide vessel (up to 23.5 mm in radius, for *random 3*).
@@ -267,3 +273,23 @@ MPC's model, and 20 have one that is. Of the 20 vessels, 16 touch the beam, for 
 - **Speed.** 3 % of the steps take longer than the 100 ms of the rig. With a vessel in the model a step takes 73 ms (median) and 280 ms (95 %),
   so that is not ready for the rig. Two things cost time. The plan is followed from the present shape at every step, which takes 40 to 60 ms on
   the designed paths. And a wall often keeps the tip a little off its path; the MPC then makes up to 18 more attempts to improve the plan.
+
+**The ring magnet of the outer catheter** (`catheters.png`, to scale). The specification has one ring size for both catheters: 2.0 mm outside, with
+a hole of 1.2 mm. That suits the inner catheter. But the ring of the outer one has to let the inner one through, and that is 1.8 mm thick, with
+a 2.0 mm magnet at its tip. The ring is also smaller than the bore of the outer tube (2.5 mm), so there is nothing to fix it to.
+
+A ring as wide as the outer tube fits: 3.5 mm outside, with a hole of 2.5 mm. That leaves 0.25 mm all round the inner magnet. Its length sets how strong it
+is. The comparison was repeated with two lengths, on the four designed paths with 28 starts each. The numbers are for the five controllers
+in the order of section 3, with this MPC last:
+
+| Outer ring magnet | strength | tip lost or beam snapped, of 28 runs | from repulsion to attraction |
+|---|---|---|---|
+| 2.0 × 1.2 mm, 2 mm long (used in this guide) | 1 | 7, 7, 1, 1, **0** | 3, 3, 5, 9, **12** of 12 |
+| 3.5 × 2.5 mm, 1 mm long | 1.17 | 8, 8, 1, 2, **0** | 3, 3, 6, 7, **12** of 12 |
+| 3.5 × 2.5 mm, 2 mm long | 2.34 | 9, 8, 11, 4, **2** | 4, 6, 8, 9, **11** of 13 |
+
+With the ring of 1 mm the results hold, and the firmest end poses change by 1 % at most. The ring of 2 mm is too strong: this MPC loses the tip in two runs on
+the *loop*, both times with the two tips only 1 to 4 mm apart.
+
+The model then needs one change. At close range a wide ring pushes less on the inner magnet than a point magnet of the same strength: 16 % less with
+8 mm between the centres, 36 % less with 5 mm. So the present model is on the cautious side there, and the two are that close in only 4 % of the steps.

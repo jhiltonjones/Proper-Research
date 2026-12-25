@@ -232,9 +232,10 @@ def evaluate(job) -> Stage | None:
 # ---------------------------------------------------------------------------
 # QP solver
 # ---------------------------------------------------------------------------
-def solve_qp(H, c, A, low, high, soft=None, band=3 * mpc.NZ - 1, iterations=60) -> np.ndarray | None:
+def solve_qp(H, c, A, low, high, soft=None, band=3 * mpc.NZ - 1, iterations=60, plain=0) -> np.ndarray | None:
     """min 1/2 x'Hx + c'x with low <= Ax <= high, by a primal-dual interior-point method (Mehrotra's).
-    Rows marked `soft` may be broken, at a cost of 1 per unit, so there is always a solution.
+    Rows marked `soft` may be broken, at a cost of 1 per unit, so there is always a solution. Very rarely the
+    method goes round in circles close to it; up to `plain` simpler steps then lead there.
 
     A stage of a plan only touches its neighbours, so every linear system is banded and takes well under 1 ms.
     OSQP needs over 10,000 iterations on these problems, because holding the tip weighs so much more than the rest."""
@@ -257,7 +258,7 @@ def solve_qp(H, c, A, low, high, soft=None, band=3 * mpc.NZ - 1, iterations=60) 
         # Gx + s - t = h: slack s with multiplier y; for soft rows also the amount broken t, with multiplier w = 1 - y.
         s, y = np.maximum(gap, 0.01), 1.0 - 0.5 * soft
         t, w = np.maximum(-gap, 0.01) * soft, 1.0 - 0.5 * soft
-        for _ in range(iterations):
+        for n in range(iterations + plain):
             dual, primal, mu = H @ x + c + Gt @ y, G @ x + s - t - h, (s @ y + t @ w) / count
             if np.abs(dual).max() < 1e-9 * scale and np.abs(primal).max() < 1e-9 and mu < 1e-11 * scale:
                 return x
@@ -273,8 +274,8 @@ def solve_qp(H, c, A, low, high, soft=None, band=3 * mpc.NZ - 1, iterations=60) 
 
             (_, ds, dy, dt, dw), size = direction(s * y, t * w)
             ahead = ((s + size * ds) @ (y + size * dy) + (t + size * dt) @ (w + size * dw)) / count
-            centre = (ahead / mu) ** 3 * mu
-            change, size = direction(s * y + ds * dy - centre, (t * w + dt * dw - centre) * soft)
+            centre, bend = ((ahead / mu) ** 3 * mu, 1.0) if n < iterations else (0.2 * mu, 0.0)
+            change, size = direction(s * y + bend * ds * dy - centre, (t * w + bend * dt * dw - centre) * soft)
             x, s, y, t, w = (v + size * dv for v, dv in zip((x, s, y, t, w), change))
     except (LinAlgError, ValueError):
         pass
@@ -585,7 +586,7 @@ def within_speed(Z, z0, dt):
     M, n = Z.shape
     back = sp.kron(sp.diags([np.ones(M), -np.ones(M - 1)], [0, -1]), sp.eye(n))
     first, limit = np.r_[z0 / STEP_LIMIT, np.zeros((M - 1) * n)], 0.98 * np.repeat(dt, n)
-    return solve_qp(sp.eye(M * n), -(Z / STEP_LIMIT).reshape(-1), back, first - limit, first + limit).reshape(M, n) * STEP_LIMIT
+    return solve_qp(sp.eye(M * n), -(Z / STEP_LIMIT).reshape(-1), back, first - limit, first + limit, plain=30).reshape(M, n) * STEP_LIMIT
 
 
 def make_branch(mode, routes, route, now, z0, v_prev, task, iterations, run=map) -> Branch | None:

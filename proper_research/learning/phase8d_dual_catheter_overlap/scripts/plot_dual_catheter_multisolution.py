@@ -101,35 +101,183 @@ def minus(text) -> str:
 # ---------------------------------------------------------------------------
 # 0. The paths of the inner tip
 # ---------------------------------------------------------------------------
-def plot_paths() -> Path:
-    """All tip paths: in the head, and close up from the side and from above."""
+PATH_COLORS = {"down": "#0B5FA5", "side branch": "#D55E00", "S-bend": "#00795A", "loop": "#C65B9B"}
+PATH_NOTES = {"down": "dips towards the table", "side branch": "turns off to one side", "S-bend": "one side, then the other", "loop": "up, back and down again"}
+BOX = np.array([(70, 120), (-32, 30), (-20, 30)], float)                   # forward, lateral, up (mm): all tip paths are in there
+AXIS_NAME = ("forward (mm)", "lateral (mm)", "up (mm)")
+BAND, FEED = "#C9C9C9", "#8A8A8A"
+
+
+def tip_paths() -> dict:
     import dual_catheter_multisolution_study as study
-    colors = dict(zip([p.name for p in study.paths.DESIGNED], ("#0B5FA5", "#D55E00", "#00795A", "#C65B9B")))
-    lines = {p.name: np.vstack([[0, 0, 0], 1e3 * p.point(np.linspace(0.0, p.length, 200))]) for p in study.PATHS.values()}
-    fig = plt.figure(figsize=(18, 6.6))
-    scene_ax = scene(fig, [-0.02, 0.05, 0.38, 0.93], zoom=1.15, label_x=0.035)
-    flat = [fig.add_axes([0.42 + 0.29 * n, 0.17, 0.25, 0.72]) for n in range(2)]
-    for name, line in lines.items():
-        color = colors.get(name)
-        style = dict(color=color or "#A8A8A8", lw=3.0 if color else 1.3, zorder=5 if color else 3)
-        scene_ax.plot(*line.T, **{**style, "lw": 2.4 if color else 0.9})
-        for ax, across in zip(flat, (2, 1)):
-            ax.plot(line[:, 0], line[:, across], **style)
-            if color:
-                ax.plot(line[-1, 0], line[-1, across], "o", color=color, ms=10, mec="white", mew=1.4, zorder=6)
-    for ax, across, label, title in zip(flat, (2, 1), ("up (mm)", "lateral (mm)"), ("b  From the side", "c  From above")):
-        ends = [lines[n][-1, across] for n in colors]
-        for name, end, level in zip(colors, ends, spread(ends, 4.5)) if ax is flat[-1] else ():
-            x = lines[name][-1, 0]
-            ax.plot([x, 121, 123], [end, level, level], color=colors[name], lw=1.2, clip_on=False, zorder=4)
-            ax.annotate(name, (124, level), va="center", fontsize=12, annotation_clip=False)
-        ax.set_aspect("equal")
-        ax.set(xlabel="forward (mm)", ylabel=label, xlim=(62, 122), ylim=(-32, 30))
-        ax.set_title(title, fontsize=13)
-    scene_ax.text2D(0.08, 0.93, "a  In the head", transform=scene_ax.transAxes, fontsize=13, fontweight="bold")
-    fig.legend(handles=[*(Line2D([], [], color=c, lw=3, label=n) for n, c in colors.items()), Line2D([], [], color="#A8A8A8", lw=1.3, label="16 random paths"),
-                        Line2D([], [], color=INK, marker="s", ls="", ms=8, label="insertion point")], loc="lower center", ncol=6, fontsize=12)
+    return study.PATHS
+
+
+def path_points(path) -> tuple[np.ndarray, np.ndarray]:
+    """The whole path, and where the tip is every 2 s (mm)."""
+    return 1e3 * path.point(np.linspace(0.0, path.length, 400)), 1e3 * path.point(path.travelled[:path.steps + 1:20])
+
+
+def close_up(fig, where, path, color, zoom=1.0, size=1.0):
+    """One path in 3D in the common box, with its shadow on the floor and on the wall behind."""
+    ax = fig.add_axes(where, projection="3d", computed_zorder=False)
+    ax.patch.set_visible(False)                                            # so that it does not cover the numbers of the panel beside it
+    line, dots = path_points(path)
+    feed = np.vstack([[BOX[0, 0], 0, 0], line[0]])
+    for part, width in ((feed, 1.2), (line, 2.4)):                         # the shadows
+        ax.plot(part[:, 0], part[:, 1], BOX[2, 0], color=BAND, lw=width * size, zorder=2)
+        ax.plot(part[:, 0], np.full(len(part), BOX[1, 1]), part[:, 2], color=BAND, lw=width * size, zorder=2)
+    for p in dots[::2]:
+        ax.plot([p[0]] * 2, [p[1]] * 2, [BOX[2, 0], p[2]], color=BAND, lw=0.8, zorder=2)
+    ax.plot(*feed.T, color=FEED, lw=2.4 * size, zorder=4)
+    ax.plot(*line.T, color=color, lw=4.0 * size, zorder=5, solid_capstyle="round")
+    ax.scatter(*dots[1:-1].T, s=20 * size ** 2, color="white", edgecolor=color, linewidth=1.1, zorder=6, depthshade=False)
+    ax.scatter(*line[0], s=90 * size ** 2, color="white", edgecolor=color, linewidth=2.2, zorder=7, depthshade=False)
+    ax.scatter(*line[-1], s=110 * size ** 2, color=color, edgecolor="white", linewidth=1.2, zorder=7, depthshade=False)
+    ax.set(xlim=BOX[0], ylim=BOX[1], zlim=BOX[2])
+    ax.set_xticks([80, 100, 120])
+    ax.set_yticks([-20, 0, 20])
+    ax.set_zticks([-20, 0, 20])
+    ax.set(xlabel="forward", ylabel="lateral")
+    ax.text(BOX[0, 1], BOX[1, 1], BOX[2, 1] + 2.5, "up", ha="center", fontsize=11)
+    ax.set_box_aspect(np.ptp(BOX, axis=1), zoom=zoom)
+    ax.view_init(20, -62)
+    return ax
+
+
+def flat_view(ax, across, top=None) -> None:
+    """Axes for a view from the side (across = 2) or from above (across = 1), at the same scale in both directions."""
+    ax.set_aspect("equal")
+    ax.set(xlim=BOX[0], ylim=(BOX[across, 0], top or BOX[across, 1]), xlabel=AXIS_NAME[0], ylabel=AXIS_NAME[across])
+    ax.set_xticks(np.arange(70, 121, 10))
+    ax.set_yticks(np.arange(-30 if across == 1 else -20, 31, 10))
+
+
+def plot_paths() -> Path:
+    """The designed tip paths, one in each column: in 3D, from the side and from above."""
+    every = tip_paths()
+    fig = plt.figure(figsize=(18, 16.8))
+    for n, (name, color) in enumerate(PATH_COLORS.items()):
+        path, left = every[name], 0.055 + 0.238 * n
+        line, dots = path_points(path)
+        close_up(fig, [left - 0.045, 0.61, 0.265, 0.325], path, color, zoom=1.0)
+        fig.text(left + 0.095, 0.965, name, ha="center", fontsize=17, fontweight="bold", color=INK)
+        fig.text(left + 0.095, 0.955, f"{PATH_NOTES[name]}\n{1e3 * path.length:.0f} mm in {0.1 * path.steps:.0f} s", ha="center", va="top", fontsize=12.5, color=MUTED, linespacing=1.4)
+        for across, bottom, height in ((2, 0.368, 0.2196), (1, 0.05, 0.2724)):     # 1 mm is as long in both
+            ax = fig.add_axes([left, bottom, 0.205, height])
+            ax.plot([BOX[0, 0], line[0, 0]], [0, 0], color=FEED, lw=2.4, zorder=3)
+            ax.plot(line[:, 0], line[:, across], color=color, lw=4.5, zorder=4, solid_capstyle="round")
+            ax.plot(dots[1:-1, 0], dots[1:-1, across], "o", color="white", mec=color, mew=1.3, ms=5.5, zorder=5)
+            ax.plot(*line[0, [0, across]], "o", color="white", mec=color, mew=2.6, ms=11, zorder=6)
+            ax.plot(*line[-1, [0, across]], "o", color=color, mec="white", mew=1.4, ms=13, zorder=6)
+            flat_view(ax, across)
+            ax.set_ylabel(AXIS_NAME[across] if n == 0 else "")
+            ax.set_xlabel(AXIS_NAME[0] if across == 1 else "")
+    for y, text in ((0.77, "in 3D"), (0.478, "from the side"), (0.186, "from above")):
+        fig.text(0.0, y, text, rotation=90, va="center", ha="right", fontsize=15, fontweight="bold")
+    fig.legend(handles=[Line2D([], [], color=INK, lw=4, label="reference path of the inner tip"),
+                        Line2D([], [], color=INK, marker="o", mfc="white", mew=2.6, ms=11, ls="", label="start"), Line2D([], [], color=INK, marker="o", ms=11, ls="", label="end, then held for 5 s"),
+                        Line2D([], [], color=INK, marker="o", mfc="white", mew=1.3, ms=5.5, ls="", label="every 2 s"),
+                        Line2D([], [], color=FEED, lw=2.4, label="catheter, straight from the insertion point"), Line2D([], [], color=BAND, lw=2.4, label="shadow")],
+               loc="lower center", bbox_to_anchor=(0.5, -0.025), ncol=6, fontsize=12.5)
     return save(fig, "paths")
+
+
+def plot_random_paths() -> Path:
+    """The 16 random tip paths in the same box."""
+    fig = plt.figure(figsize=(18, 18.6))
+    names = [n for n in tip_paths() if n not in PATH_COLORS]
+    for n, name in enumerate(names):
+        path = tip_paths()[name]
+        ax = close_up(fig, [0.245 * (n % 4), 0.765 - 0.245 * (n // 4), 0.255, 0.235], path, "#0B5FA5", zoom=1.02, size=0.85)
+        ax.text2D(0.06, 0.93, name, transform=ax.transAxes, fontsize=13.5, fontweight="bold")
+        ax.text2D(0.06, 0.865, f"{1e3 * path.length:.0f} mm", transform=ax.transAxes, fontsize=11.5, color=MUTED)
+    fig.legend(handles=[Line2D([], [], color="#0B5FA5", lw=4, label="reference path of the inner tip"),
+                        Line2D([], [], color="#0B5FA5", marker="o", mfc="white", mew=2.2, ms=9, ls="", label="start"), Line2D([], [], color="#0B5FA5", marker="o", ms=9, ls="", label="end"),
+                        Line2D([], [], color=FEED, lw=2.4, label="catheter, straight from the insertion point"), Line2D([], [], color=BAND, lw=2.4, label="shadow on the floor and on the wall")],
+               loc="lower center", bbox_to_anchor=(0.5, -0.035), ncol=5, fontsize=12.5)
+    return save(fig, "paths_random")
+
+
+def plot_catheters() -> Path:
+    """The two catheters to scale, cut open along their length and across the outer magnet: as specified, and with a ring magnet that fits."""
+    from matplotlib.patches import Circle, Rectangle
+    import instrument_spec_dual as spec
+    mm = lambda part: (1e3 * part.outer_diameter_m, 1e3 * part.inner_diameter_m)
+    inner, outer, small, wide = mm(spec.INNER_SHAFT), mm(spec.OUTER_SHAFT), mm(spec.INNER_MAGNET), mm(spec.OUTER_SHAFT)
+    end_outer, end_inner, length, bad = 9.0, 19.0, 1e3 * spec.INNER_MAGNET.length_m, "#CC1F1A"
+    fig = plt.figure(figsize=(18, 9.4))
+    for row, (ring, long, title) in enumerate(((mm(spec.OUTER_MAGNET), 1e3 * spec.OUTER_MAGNET.length_m, "a  As specified: the inner catheter does not fit through the outer ring magnet"),
+                                               (wide, 1.0, "b  With a ring as wide as the outer catheter: it fits"))):
+        side, cut = fig.add_axes([0.02, 0.555 - 0.48 * row, 0.70, 0.40]), fig.add_axes([0.75, 0.555 - 0.48 * row, 0.24, 0.40])
+        for sign in (-1, 1):
+            for (wide_mm, bore), start, stop, color, alpha in ((outer, 0, end_outer, OUTER, 0.75), (inner, 0, end_inner, INNER, 0.75), (small, end_inner, end_inner + length, INK, 1.0), (ring, end_outer, end_outer + long, INK, 1.0)):
+                low = bore / 2 if sign > 0 else -wide_mm / 2
+                side.add_patch(Rectangle((start, low), stop - start, (wide_mm - bore) / 2, fc=color, ec="white", lw=1.0, alpha=alpha, zorder=3))
+            if ring[1] < inner[0]:
+                side.add_patch(Rectangle((end_outer, ring[1] / 2 if sign > 0 else -inner[0] / 2), long, (inner[0] - ring[1]) / 2, fc=bad, ec="none", zorder=5))
+        for place, way in ((end_inner + length / 2, 1), (end_outer + long / 2, -1)):   # the tip magnets face opposite ways
+            side.annotate("", (place + 0.9 * way, -2.35), (place - 0.9 * way, -2.35), arrowprops=dict(arrowstyle="-|>", color=INK, lw=2.4))
+        side.set(xlim=(-0.3, 23.2), ylim=(-3.3, 3.3), aspect="equal")
+        side.set_title(title, fontsize=15)
+        side.annotate(f"outer catheter\n{outer[0]:g} mm outside, {outer[1]:g} mm inside", (3.4, outer[0] / 2), xytext=(3.4, 2.15), ha="center", va="bottom", fontsize=12.5)
+        side.annotate(f"inner catheter\n{inner[0]:g} mm outside, {inner[1]:g} mm inside", (15.6, inner[0] / 2), xytext=(15.6, 1.15), ha="center", va="bottom", fontsize=12.5)
+        side.annotate(f"inner ring magnet\n{small[0]:g} mm outside, {small[1]:g} mm hole, {length:g} mm long", (end_inner + length / 2, small[0] / 2), xytext=(end_inner + 1.9, 1.95), ha="center", va="bottom", fontsize=12.5,
+                      arrowprops=dict(arrowstyle="-", color=INK, lw=1.0))
+        side.annotate(f"outer ring magnet\n{ring[0]:g} mm outside, {ring[1]:g} mm hole, {long:g} mm long", (end_outer + long / 2, ring[0] / 2), xytext=(end_outer + 1.4, 2.15), ha="center", va="bottom", fontsize=12.5,
+                      arrowprops=dict(arrowstyle="-", color=INK, lw=1.0))
+        cut.add_patch(Circle((0, 0), ring[0] / 2, fc=INK, ec="none"))
+        cut.add_patch(Circle((0, 0), ring[1] / 2, fc="white", ec="none"))
+        cut.add_patch(Circle((0, 0), inner[0] / 2, fc=bad if ring[1] < inner[0] else INNER, ec="none", alpha=1.0 if ring[1] < inner[0] else 0.75))
+        if ring[1] < inner[0]:
+            cut.add_patch(Circle((0, 0), ring[1] / 2, fc="white", ec="none"))
+        cut.add_patch(Circle((0, 0), inner[1] / 2, fc="white", ec=INNER, lw=1.2))
+        cut.add_patch(Circle((0, 0), outer[0] / 2, fc="none", ec=OUTER, lw=2.0, ls=(0, (4, 3))))
+        cut.set(xlim=(-2.6, 2.6), ylim=(-2.6, 2.6), aspect="equal")
+        room = (ring[1] - max(small[0], inner[0])) / 2                     # the tip magnet of the inner catheter has to pass as well
+        cut.set_title("across the outer magnet\n" + (f"{room:g} mm of room around the inner magnet" if room > 0 else f"the hole is {inner[0] - ring[1]:.1f} mm too narrow"), fontsize=13)
+        for ax in (side, cut):
+            ax.axis("off")
+        side.plot([0, 2], [-3.0, -3.0], color=INK, lw=2.4)
+        side.annotate("2 mm", (1.0, -2.9), ha="center", va="bottom", fontsize=11.5)
+    fig.legend(handles=[Line2D([], [], color=OUTER, lw=9, alpha=0.75, label="outer catheter"), Line2D([], [], color=INNER, lw=9, alpha=0.75, label="inner catheter"),
+                        Line2D([], [], color=INK, lw=9, label="ring magnets; arrow: the way they face"), Line2D([], [], color=bad, lw=9, label="where both would have to be"),
+                        Line2D([], [], color=OUTER, lw=2, ls=(0, (4, 3)), label="outside of the outer catheter")], loc="lower center", bbox_to_anchor=(0.5, -0.02), ncol=5, fontsize=12.5)
+    return save(fig, "catheters")
+
+
+def plot_tracking() -> Path:
+    """Four starts in repulsion: where each controller really takes the tip, on top of its reference path."""
+    rows = (("down 4 0", 2), ("side branch 3 0", 1), ("S-bend 3 0", 1), ("loop 3 0", 2))
+    fig, axes = plt.subplots(len(rows), len(CONTROLLERS), figsize=(18, 17), layout="constrained")
+    for i, (name, across) in enumerate(rows):
+        data = json.loads((FOLDER / "compare" / f"{name}.json").read_text())
+        line, _ = path_points(tip_paths()[data["path"]])
+        for ax, (c, color) in zip(axes[i], CONTROLLERS.items()):
+            run = data["runs"][c]
+            tip, end = np.array(run["tip_mm"]), outcome(run)
+            ax.plot([BOX[0, 0], line[0, 0]], [0, 0], color=FEED, lw=1.6, zorder=2)
+            ax.plot(line[:, 0], line[:, across], color=BAND, lw=11, zorder=2, solid_capstyle="round")
+            ax.plot(tip[:, 0], tip[:, across], color=color, lw=1.8, zorder=4)
+            landed = tip[[s["step"] + 1 for s in run["snaps"]]]
+            if len(landed):
+                ax.plot(landed[:, 0], landed[:, across], "x", color=color, ms=8, mew=2.0, zorder=5)
+            ax.plot(*tip[-1, [0, across]], "o", color=color, mec="white", mew=1.4, ms=12, zorder=6)
+            what = "follows" if not end["lost"] else "1 snap" if end["snaps"] == 1 else f"{end['snaps']} snaps" if end["snaps"] else "loses the path"
+            ax.annotate(f"{what}\nends at {end['k']:.{0 if end['k'] >= 9.5 else 1}f} mN/m", (0.04, 0.04), xycoords="axes fraction", fontsize=13, linespacing=1.4,
+                        fontweight="bold" if end["lost"] or c == "multi-solution MPC" else "normal")
+            flat_view(ax, across, top=34)
+            ax.set_xlabel(AXIS_NAME[0] if i == len(rows) - 1 else "")
+            if ax is not axes[i, 0]:
+                ax.set_ylabel("")
+            if i == 0:
+                ax.set_title(CONTROLLER_NAME[c].replace(", ", ",\n").replace(" with", "\nwith").replace("-Jacobian ", "-Jacobian\n"), fontsize=14, loc="center")
+        axes[i, 0].set_ylabel(f"{AXIS_NAME[across]}, seen {'from the side' if across == 2 else 'from above'}")
+        axes[i, 0].annotate(data["path"], (-0.34, 0.5), xycoords="axes fraction", rotation=90, ha="right", va="center", fontsize=16, fontweight="bold")
+    fig.legend(handles=[Line2D([], [], color=BAND, lw=11, label="reference path of the inner tip"), Line2D([], [], color=INK, lw=1.8, label="where the tip really goes"),
+                        Line2D([], [], color=INK, marker="x", ls="", ms=8, mew=2.0, label="where it lands after a snap"),
+                        Line2D([], [], color=INK, marker="o", ls="", ms=12, label="where it ends")], loc="outside lower center", ncol=4, fontsize=13)
+    return save(fig, "tracking")
 
 
 # ---------------------------------------------------------------------------
@@ -150,7 +298,10 @@ def plot_predictions(path_name="down") -> Path:
     ax.text(*(start - [0, 6, 14]), "start", fontsize=12, ha="right", zorder=9, bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.8))
     tip = np.array(data[0]["tip_mm"])
     ax.plot(*np.vstack([[0, 0, 0], tip[:1]]).T, color=INNER, lw=2.4, alpha=0.35, zorder=3)
-    ax.plot(*tip.T, color=INK, lw=2.2, zorder=6)
+    ax.plot(*tip.T, color=INK, lw=3.2, zorder=6)
+    place, side = (tip[-1] - [0, 0, 9], "center") if path_name == "down" else (tip[0] - [0, 0, 5], "left")   # clear of the magnet's paths
+    ax.text(*place, "reference path\nof the tip", fontsize=11, ha=side, va="top", zorder=9, linespacing=1.15,
+            bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.8))
     ax.text2D(0.02, 0.965, "a  Where the magnet could go", transform=ax.transAxes, fontsize=15, fontweight="bold")
 
     ax = fig.add_axes([0.575, 0.755, 0.40, 0.195])
@@ -244,8 +395,8 @@ def solution_names(plans) -> list[str]:
 def plot_driven(name="side branch 3 0") -> Path:
     data = json.loads((FOLDER / "compare" / f"{name}.json").read_text())
     runs = {c: r for c, r in data["runs"].items() if "failed" not in r}
-    fig = plt.figure(figsize=(18, 10.2))
-    ax = scene(fig, [-0.01, 0.03, 0.52, 0.94])
+    fig = plt.figure(figsize=(18, 14.6))
+    ax = scene(fig, [-0.01, 0.365, 0.52, 0.64])
     order = [c for c in CONTROLLERS if c in runs]
     for c in order:
         magnet, last = np.array(runs[c]["magnet_mm"]), c == "multi-solution MPC"
@@ -258,14 +409,27 @@ def plot_driven(name="side branch 3 0") -> Path:
     ax.text(*(start + [0, 10, 5]), "start", fontsize=12, zorder=9, bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.8))
     beam3d(ax, best["beam_mm"][0], 0.35)
     beam3d(ax, best["beam_mm"][-1])
-    ax.plot(*np.array(best["tip_mm"]).T, color=INK, lw=2.0, zorder=6)
+    line, _ = path_points(tip_paths()[data["path"]])
+    ax.plot(*line.T, color=INK, lw=3.0, zorder=6)
     ax.text2D(0.03, 0.93, "a  Path of the external magnet around the head", transform=ax.transAxes, fontsize=13, fontweight="bold")
 
-    panels = (("error_mm", 1.0, "b  Tip error (mm)", (0.001, 60)), ("k", 1e3, "c  Stiffness of the tip (mN/m)", (0.3, 200)),
-              ("stiffness_ratio", 1.0, "d  Stiffness ratio: 1 without magnets, 0 at a snap", (0, 1)))
+    for across, left, title in ((2, 0.045, "b  Reference and tip, from the side"), (1, 0.305, "c  The same from above")):
+        ax = fig.add_axes([left, 0.055, 0.21, 0.262], anchor="SW")
+        ax.plot([BOX[0, 0], line[0, 0]], [0, 0], color=FEED, lw=1.6, zorder=2)
+        ax.plot(line[:, 0], line[:, across], color=BAND, lw=13, zorder=2, solid_capstyle="round")
+        for c in order:
+            tip = np.array(runs[c]["tip_mm"])
+            landed = tip[[s["step"] + 1 for s in runs[c]["snaps"]]].reshape(-1, 3)
+            ax.plot(tip[:, 0], tip[:, across], color=CONTROLLERS[c], lw=2.6 if c == "multi-solution MPC" else 1.5, zorder=4 if c == "multi-solution MPC" else 3)
+            ax.plot(landed[:, 0], landed[:, across], "x", color=CONTROLLERS[c], ms=8, mew=2.0, zorder=5)
+        flat_view(ax, across, top=34)
+        ax.set_title(title, fontsize=13)
+
+    panels = (("error_mm", 1.0, "d  Tip error (mm)", (0.001, 60)), ("k", 1e3, "e  Stiffness of the tip (mN/m)", (0.3, 200)),
+              ("stiffness_ratio", 1.0, "f  Stiffness ratio: 1 without magnets, 0 at a snap", (0, 1)))
     end = len(best["k"]) - 1
     for i, (key, scale, title, limits) in enumerate(panels):
-        ax = fig.add_axes([0.575, 0.70 - 0.315 * i, 0.31, 0.225])
+        ax = fig.add_axes([0.585, 0.715 - 0.33 * i, 0.31, 0.245])
         last = []
         for c in order:
             y = np.maximum(scale * np.array(runs[c][key], float), limits[0])
@@ -293,8 +457,9 @@ def plot_driven(name="side branch 3 0") -> Path:
             ax.annotate("limit in the MPCs", (0.99 * end, MIN_RATIO - 0.02), ha="right", va="top", fontsize=10, color=MUTED)
             ax.set_xlabel("time (s); the tip holds still after the dotted line")
     handles = [Line2D([], [], color=CONTROLLERS[c], lw=3, label=CONTROLLER_NAME[c]) for c in order]
-    handles += [Line2D([], [], color=MUTED, marker="x", ls="", ms=8, mew=2, label="the beam snaps")]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.055), ncol=6, fontsize=12)
+    handles += [Line2D([], [], color=MUTED, marker="x", ls="", ms=8, mew=2, label="the beam snaps"), Line2D([], [], color=INK, lw=3, label="reference path of the tip, in a"),
+                Line2D([], [], color=BAND, lw=11, label="reference path of the tip, in b and c")]
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.47, -0.055), ncol=4, fontsize=12)
     return save(fig, f"driven_{name.replace(' ', '_')}")
 
 
@@ -490,7 +655,8 @@ def plot_adaptation() -> Path:
     return save(fig, "adaptation")
 
 
-FIGURES = {"paths": [plot_paths], "predictions": [partial(plot_predictions, p) for p in ("down", "side branch")],
+FIGURES = {"paths": [plot_paths, plot_random_paths], "tracking": [plot_tracking], "catheters": [plot_catheters],
+           "predictions": [partial(plot_predictions, p) for p in ("down", "side branch")],
            "driven": [partial(plot_driven, r) for r in ("down 4 0", "side branch 3 0", "S-bend 3 0")], "snaps": [plot_snaps],
            "controllers": [plot_controllers], "adaptation": [plot_adaptation]}
 

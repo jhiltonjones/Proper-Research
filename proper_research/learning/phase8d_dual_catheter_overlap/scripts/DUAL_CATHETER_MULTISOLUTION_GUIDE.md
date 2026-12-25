@@ -13,11 +13,15 @@ for the paper is in `MULTISOLUTION_PAPER_PLAN.md`.
 | `dual_catheter_adaptive.py` | a real beam that differs from the model, and what the MPC learns about it |
 | `dual_catheter_multisolution_study.py` | the studies: controllers (16 min on 10 workers), random restarts (11 min), weight of stability (about 6 min), learning (about 35 min) |
 | `dual_catheter_equilibria.py` | energies, stable shapes and snaps (2 min) |
+| `dual_catheter_lumen_contact.py` | the learning runs again, with the project's own `contact.py` as the real wall (20 min on 8 workers) |
+| `check_lumen_contact.py` | tests of `contact.py` (3 min) |
 | `plot_dual_catheter_multisolution.py` | the figures (1 min) |
 
 ```
 python3 dual_catheter_multisolution_study.py compare restarts weights adapt 10
 python3 dual_catheter_equilibria.py 6
+python3 dual_catheter_lumen_contact.py 8
+python3 check_lumen_contact.py 5
 python3 plot_dual_catheter_multisolution.py
 ```
 
@@ -265,8 +269,11 @@ MPC's model, and 20 have one that is. Of the 20 vessels, 16 touch the beam, for 
 - **The catheter cannot be built as specified**: the inner one does not fit through the ring magnet of the outer one. A wider ring fits, and
   the results hold with it; see the end of this section.
 - **The MPC needs the tip in 3D.** The one camera of the rig sees a single plane.
-- **It does not limit the force on the vessel wall**, it only reports it. In the simulation the walls are springs of 60 N/m per point.
+- **It does not limit the force on the vessel wall**, it only reports it. The walls are springs of 60 N/m per point;
+  section 8 repeats the runs with another wall.
 - **The tip has to stay on the centre line** of the vessel, so tight bends need a wide vessel (up to 23.5 mm in radius, for *random 3*).
+- **The beam has 24 straight pieces.** Its tip is 0.6 mm (median, 1.4 at most) from that of a beam with 96. So on the rig its stiffness has to be fitted with the same 24.
+  Pieces that bend as arcs would about halve that error, by a first estimate.
 - **The map is coarse** and covers only magnet poses close to the head. Where it has no way out, there is only the plan of an
   ordinary MPC. It also gives just one route to each kind of end pose, so it can miss a better one round the other side of the
   head, as in *down* (cost 6.5 instead of 7.4). A few random guesses beside the map would help with both.
@@ -293,3 +300,66 @@ the *loop*, both times with the two tips only 1 to 4 mm apart.
 
 The model then needs one change. At close range a wide ring pushes less on the inner magnet than a point magnet of the same strength: 16 % less with
 8 mm between the centres, 36 % less with 5 mm. So the present model is on the cautious side there, and the two are that close in only 4 % of the steps.
+
+## 8. Contact with the vessel wall
+
+In section 5 the walls are simple springs. Here the real beam meets the project's own contact model instead,
+`simulation/magnetic_beam/contact.py`, without any change to it. It is a smooth penalty along the whole beam, $\tfrac12k\varphi_+^2$ per length, with
+$k=10^8$ N/m² and $\varphi_+$ the depth in the wall. The controller stays as it is. If it knows the vessel, it still takes the walls for springs,
+where the image shows them.
+
+**The MPC still follows its path, if it learns** (`contact.png`; 20 runs per number, errors as in section 5):
+
+| What the MPC learns | vessel not in the model: tip lost | tip error, mm | vessel in the model: tip lost | tip error, mm |
+|---|---|---|---|---|
+| nothing | 16 | 5.02 | 12 | 4.02 |
+| offset | 1 | 0.28 | 2 | 0.25 |
+| offset and Jacobian | 1 | 0.18 | 3 | 0.26 |
+| **parameters and offset** | **0** | **0.26** | **0** | **0.14** |
+
+- **The other wall changes little.** Run by run, the tip error differs from the one in section 5 by 0.01 mm (median).
+- **The vessel in the model helps where the beam touches it.** With parameters and offset, the tip error during contact is then 0.22 instead
+  of 0.57 mm (smaller in 12 of 15 runs, p = 0.02). And the beam is never held by the wall alone; without the vessel that happens in 4 of 20 runs.
+- **Two weak points stay.** In *S-bend* the tip is up to 3.1 mm off. In *random 7* the outer catheter feeds on while the tip is held, and
+  presses on the wall with up to 21 mN for 6 s. Nothing in the MPC limits that force.
+
+**Contact belongs in the Jacobian.** At 496 poses of these runs that touch the wall, the controller's model was compared with a beam that differs from it
+only in the wall. The offset is taken off, as in the controller:
+
+| What the model knows of the vessel | Jacobian off by | predicted tip off after 0.1 s | after 1.6 s |
+|---|---|---|---|
+| nothing | 105 % | 0.21 mm | 1.5 mm |
+| what the image shows (about 0.5 mm wrong) | 9 % | 0.02 mm | 0.10 mm |
+| the true vessel | 5 % | 0.01 mm | 0.04 mm |
+
+(Medians.) So an offset hides the missing wall for one step, but not over the horizon. The equations hardly change, and `dual_catheter_fast.c` has them already. With
+$\mathbf F_i$ the force of the wall on point $\mathbf x_i$ of the beam, $\mathbf u$ the strains, $\mathbf z$ the inputs, and $\mathbf g_0$, $\mathbf H_0$ the
+gradient and the Hessian of the energy without the wall:
+
+```math
+\mathbf g=\mathbf g_0-\sum_i\Bigl(\frac{\partial\mathbf x_i}{\partial\mathbf u}\Bigr)^{\!\top}\mathbf F_i,\qquad
+\mathbf H=\mathbf H_0-\sum_i\frac{\partial}{\partial\mathbf u}\Bigl[\Bigl(\frac{\partial\mathbf x_i}{\partial\mathbf u}\Bigr)^{\!\top}\mathbf F_i\Bigr],\qquad
+\mathbf J=\frac{\partial\mathbf p}{\partial\mathbf z}-\frac{\partial\mathbf p}{\partial\mathbf u}\,\mathbf H^{-1}\frac{\partial\mathbf g}{\partial\mathbf z} .
+```
+
+Friction is better left to the offset. With a coefficient of 0.2, the tip is 0.3 mm (median) apart between feeding forward and back. That is half a pixel of the
+rig's camera, too little to fit a coefficient to.
+
+**Is `contact.py` right?** (`wall_script.png`)
+
+- **On its own, yes.** It finds the same nearest points as a search over the whole centre line, and its force is the slope of its energy to $10^{-7}$. Only exactly
+  at a kink of the centre line of a narrowing vessel is the force 1 % off.
+- **The law of the wall hardly matters.** At 40 poses in contact the tip is 0.10 mm (median, 0.20 at most) from where a perfectly rigid wall would hold it. With the
+  springs of the MPC it is 0.03 mm.
+- **How often the wall is checked does matter.** With a point every 0.8 mm along the beam the tip is 0.10 mm off, with one every 6.5 mm 0.48 mm (7.3 at most).
+- **The plans for one catheter check it too rarely**, only at their 10 nodes, which are 3 to 13 mm apart. At 12 poses of the plans of 24 and 25 November the beam goes up to 1.6 mm
+  through the wall between two nodes, and the tip is 1.1 mm (median) from that of a beam with 73 nodes. Without the wall it is 3.0 mm. A new fit of the
+  stiffness at 25 to 50 mm of insertion does not repair that. With 19 nodes the tip is 0.4 mm off, with 37 nodes 0.1 mm.
+- **In a vessel, a solve has to start from the shape before.** From a straight beam, one and the same pose gave tips more than 1 mm apart at 3 of the 12 poses. The
+  plans do start from the shape before, and their tips come back within 0.02 mm.
+- **The plans do not say where the beam touches.** Their columns `contact_active` and `minimum_clearance_m` are 0 and empty on every row, even where the wall pushes with 14 mN:
+  `_contact_diagnostics` in `planning/offline_inverse_configuration.py` looks for names that the model does not use.
+
+**Measuring contact.** The gap to the wall does not tell the force: between a light and a hard push it changes by hundredths of a millimetre only. The shape of the beam does tell it: look for the
+pushes, at the points near the wall, that explain best what the camera sees. In simulation, seen from above with 0.25 mm of noise, this finds the total push to 2 % (median)
+if beam and magnet are known exactly. With a beam that is 10 % stiffer, a magnet that is 10 % weaker, and friction, it is 19 % off.

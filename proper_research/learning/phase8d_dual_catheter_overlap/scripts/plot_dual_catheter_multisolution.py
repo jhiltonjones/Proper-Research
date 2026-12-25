@@ -5,6 +5,7 @@ Run: python3 plot_dual_catheter_multisolution.py [names of figures]
 from __future__ import annotations
 
 import json
+import pickle
 import sys
 from functools import partial
 from pathlib import Path
@@ -15,6 +16,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap, PowerNorm
 from matplotlib.lines import Line2D
+from scipy.spatial import cKDTree
 
 import dual_catheter_multisolution_mpc as ms
 from plot_dual_catheter_modes import GRID, INK, INNER, MUTED, N_OVERLAP, OUTER, RUNS_DIR
@@ -655,10 +657,220 @@ def plot_adaptation() -> Path:
     return save(fig, "adaptation")
 
 
+# ---------------------------------------------------------------------------
+# 5. Contact with the vessel wall: is the model of the wall right, and what does contact do to the closed loop?
+# ---------------------------------------------------------------------------
+NODE_COLOR, PUSH, TUBE = {10: "#D55E00", 73: "#0B5FA5"}, "#C2185B", "#A9AEB5"
+
+
+def outline(line, radius) -> tuple[np.ndarray, np.ndarray]:
+    """The two sides of a tube of this radius around a line in the plane."""
+    t, radius = np.gradient(line, axis=0), np.broadcast_to(radius, len(line))
+    normal = np.column_stack([-t[:, 1], t[:, 0]]) / np.linalg.norm(t, axis=1)[:, None]
+    sides = line + radius[:, None] * normal, line - radius[:, None] * normal
+    inside = lambda side: np.any(np.linalg.norm(side[:, None] - line, axis=2) < 0.995 * radius, axis=1)        # little loops at the kinks of the line
+    return tuple(side[~inside(side)] for side in sides)
+
+
+def dots(ax, y, values, color, height=0.13, low=0.0) -> None:
+    """One mark per value along a row, and a line at the median."""
+    values = np.maximum(np.asarray(values, float), low)
+    ax.plot(values, y + np.linspace(-0.6, 0.6, len(values)) * height, "o", color=color, ms=7, mec="white", mew=0.7, alpha=0.8, zorder=3)
+    ax.plot([np.median(values)] * 2, [y - 1.6 * height, y + 1.6 * height], color=INK, lw=2.4, zorder=4)
+
+
+def plot_wall_script() -> Path:
+    """The tests of simulation/magnetic_beam/contact.py from check_lumen_contact.py."""
+    from check_lumen_contact import LAWS, NODES, SPACING, SURE, UNSURE, stored
+    data = pickle.loads((FOLDER / "wall_script.pkl").read_bytes())
+    fig, axes = plt.subplot_mosaic([[[["whole"], ["near"], ["push"]], [["nodes"], ["rigid"]]]], figsize=(18, 16), layout="constrained")
+
+    shown = next(r for r in data["single"] if r["wall"] and (r["plan"], r["pose"]) == ("24 November", 138))
+    _, _, C, R = stored(shown["plan"])
+    few, many = shown["beams"][NODES[0]], shown["beams"][NODES[-1]]
+    flat = lambda x: 1e3 * np.column_stack([few["nodes"][0, 0] - x[:, 0], x[:, 1] - few["nodes"][0, 1]])        # forward and lateral, mm
+    fine = np.linspace(0, len(C) - 1, 40 * len(C))
+    centre, radius = np.column_stack([np.interp(fine, range(len(C)), c) for c in flat(C).T]), 1e3 * np.interp(fine, range(len(C)), R)
+    walls, line = outline(centre, radius), flat(few["line"])
+    away = np.linalg.norm(line[:, None] - centre, axis=2)
+    depth = away.min(axis=1) - radius[away.argmin(axis=1)] + 1.0           # of the surface of the beam in the wall
+    worst = line[depth.argmax()]
+    for ax in (axes["whole"], axes["near"]):
+        ax.fill(*np.vstack([walls[0], walls[1][::-1]]).T, color="#EDF1F5", zorder=1)
+        for side in walls:
+            ax.plot(*side.T, color=INK, lw=2.2, zorder=6)
+        for n, beam in ((NODES[-1], many), (NODES[0], few)):
+            a, b = outline(flat(beam["line"]), 1.0)
+            ax.fill(*np.vstack([a, b[::-1]]).T, color=NODE_COLOR[n], lw=0, zorder=4 if beam is many else 5, label=f"{n} nodes" + (", as in the plans" if beam is few else ""))
+        ax.plot(*flat(few["nodes"]).T, "o", color="white", mec=NODE_COLOR[NODES[0]], mew=2.2, ms=9, zorder=7, label="the wall is felt only here")
+        ax.set_aspect("equal")
+        ax.set(xlabel="forward (mm)", ylabel="lateral (mm)")
+        ax.grid(False)
+    axes["whole"].set(xlim=(-4, 128), ylim=(-20, 82))
+    axes["whole"].legend(loc="center right", fontsize=13)
+    axes["near"].set(xlim=worst[0] + np.array([-17, 17]), ylim=worst[1] + np.array([-10, 10]))
+    axes["near"].annotate(f"{depth.max():.1f} mm through the wall", worst, (0.05, 0.9), textcoords="axes fraction", fontsize=14, fontweight="bold",
+                          arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.6), zorder=8)
+    axes["whole"].set_title(f"a  One catheter in the vessel of 24 November, {shown['length_mm']:.0f} mm inserted", fontsize=14)
+    axes["near"].set_title("b  Close up: between two nodes, the beam goes through the wall", fontsize=14)
+
+    ax, off = axes["nodes"], lambda r, n: 1e3 * np.linalg.norm(r["beams"][n]["tip"] - r["beams"][NODES[-1]]["tip"])
+    for i, n in enumerate(NODES[:-1]):
+        for wall, color in ((True, "#0B5FA5"), (False, "#E69F00")):
+            values, y = [off(r, n) for r in data["single"] if r["wall"] == wall], i + (-0.2 if wall else 0.2)
+            dots(ax, y, values, color, height=0.07)
+            ax.annotate(f"{np.median(values):#.2g} mm", (1.01, y), xycoords=("axes fraction", "data"), va="center", fontsize=12)
+    ax.set_yticks(range(len(NODES) - 1), [f"{n} nodes" + ("\n(the plans)" if n == NODES[0] else "") for n in NODES[:-1]])
+    ax.legend(handles=[Line2D([], [], color=c, marker="o", ls="", ms=8, label=w) for w, c in (("with the wall", "#0B5FA5"), ("without the wall", "#E69F00"))],
+              loc="lower right", fontsize=12)
+    ax.set(xlim=(0, None), ylim=(len(NODES) - 1.5, -0.5), xlabel=f"tip off by (mm), against {NODES[-1]} nodes; one mark per pose, line and number: median")
+    ax.set_title(f"c  One catheter: {NODES[0]} nodes are too few for a long beam", fontsize=14)
+
+    ax, point = axes["rigid"], np.mean([r["point_mm"] for r in data["rigid"]])
+    rows = [("contact.py: wall checked\nevery %.1f mm" % point, 1, "#0B5FA5"), *((f"every {n * point:.1f} mm", n, "#0B5FA5") for n in SPACING if n > 1),
+            ("sharper: smooth_eps = 1 µm", list(LAWS)[1], "#00795A"), ("springs, 60 N/m (the MPC)", list(LAWS)[2], "#00795A"), ("springs, 600 N/m", list(LAWS)[3], "#00795A")]
+    for y, (_, key, color) in enumerate(rows):
+        values = [r[key] for r in data["rigid"] if np.isfinite(r[key])]
+        dots(ax, y, values, color, low=1e-3)
+        ax.annotate(f"{np.median(values):#.2g} mm", (1.01, y), xycoords=("axes fraction", "data"), va="center", fontsize=12)
+    ax.set_yticks(range(len(rows)), [label for label, *_ in rows])
+    ax.axhline(len(SPACING) - 0.5, color=GRID, lw=1.2)
+    ax.set(xscale="log", xlim=(8e-4, 12), ylim=(len(rows) - 0.5, -0.5), xlabel="tip off by (mm), against a perfectly rigid wall; line and number: median")
+    ax.set_xticks([1e-3, 1e-2, 0.1, 1, 10], ["≤ 0.001", "0.01", "0.1", "1", "10"])
+    ax.minorticks_off()
+    ax.set_title("d  Two catheters: the spacing matters, the law of the wall hardly", fontsize=14)
+
+    ax = axes["push"]
+    for known, color, label in ((SURE, "#0B5FA5", "beam and magnet known exactly"), (UNSURE, "#D55E00", "beam 10 % stiffer, magnet 10 % weaker, with friction")):
+        true, read = np.array([(r["true_mN"], r["read_mN"]) for r in data["measured"] if (r["camera"], r["known"]) == ("from above", known)]).T
+        ax.plot(true, read, "o", color=color, ms=8, mec="white", mew=0.7, alpha=0.85, zorder=3,
+                label=f"{label}: {100 * np.median(abs(read / true - 1)):.0f} % off (median)")
+    end = 1.08 * max(max(r["true_mN"], r["read_mN"]) for r in data["measured"])
+    ax.plot([0, end], [0, end], color=INK, lw=1.4, zorder=2)
+    ax.set(xlim=(0, end), ylim=(0, end), xlabel="true push of the wall on the beam (mN)", ylabel="push read from\nthe image (mN)")
+    ax.legend(loc="upper left", fontsize=12)
+    ax.set_title("e  Measuring: the push read from the shape of the beam in the image", fontsize=14)
+    for key in ("nodes", "rigid"):
+        axes[key].grid(axis="y", visible=False)
+    return save(fig, "wall_script")
+
+
+def hardest_push(run, path) -> tuple[np.ndarray, np.ndarray, int]:
+    """Points of the beam (mm) and the force of the wall on each (mN), at the stored shape with the hardest push; and which shape that is."""
+    from dual_catheter_adaptive import PART, POINT_NODE
+    from dual_catheter_analytic import OUTER as OUTER_MAGNET
+    from dual_catheter_head_map import AXES, to_world
+    from dual_catheter_lumen_contact import LumenWalls
+    walls, found = LumenWalls(1e-3 * real_vessel(run, path), 1e-3 * run["truth"]["wall_mm"]), []
+    for i, beam in enumerate(1e-3 * np.array(run["beam_mm"])):
+        step = np.vstack([np.diff(beam, axis=0), np.zeros(3)])
+        points = beam[POINT_NODE] + PART[:, None] * step[POINT_NODE]
+        ahead = step[OUTER_MAGNET.node] / np.linalg.norm(step[OUTER_MAGNET.node])
+        points[-2:] = beam[OUTER_MAGNET.node] + OUTER_MAGNET.length_m * ahead, 1e-3 * np.array(run["tip_mm"][48 * i])
+        s = np.r_[0.0, np.cumsum(np.linalg.norm(step, axis=1))]
+        along = s[POINT_NODE] + PART * np.diff(s)[POINT_NODE]
+        along[-2:] = s[OUTER_MAGNET.node] + OUTER_MAGNET.length_m, s[-1] + np.linalg.norm(points[-1] - beam[-1])
+        found.append((1e3 * points, 1e3 * walls.push(to_world(points), along)[1] @ np.asarray(AXES).T, i))
+    return max(found, key=lambda f: np.linalg.norm(f[1], axis=1).sum())
+
+
+def real_vessel(run, path) -> np.ndarray:
+    """Centre line of the vessel in which the beam really is, mm."""
+    from dual_catheter_adaptive import vessel
+    return 1e3 * vessel(path) + np.r_[0.0, run["truth"]["wall_shift_mm"]]
+
+
+def cut_vessel(ax, line, radius, across, level) -> None:
+    """The vessel within the limits of the axes, cut at one height (or one lateral place) `level`."""
+    x, y = (np.linspace(*limits(), 400) for limits in (ax.get_xlim, ax.get_ylim))
+    points = np.full((400, 400, 3), float(level))
+    points[..., 0], points[..., across] = np.meshgrid(x, y)
+    part = np.arange(0, len(line) - 1, 0.05)
+    fine = np.column_stack([np.interp(part, range(len(line)), c) for c in line.T])
+    distance = cKDTree(fine).query(points)[0]
+    ax.contourf(x, y, distance, levels=[0.0, radius], colors=["#EDF1F5"], zorder=1)
+    ax.contour(x, y, distance, levels=[radius], colors=[INK], linewidths=2.2, zorder=3)
+
+
+def plot_contact() -> Path:
+    """The closed loops of dual_catheter_lumen_contact.py, in walls that push back as in simulation/magnetic_beam/contact.py."""
+    from dual_catheter_fast import TUBE_RADII_M
+    from dual_catheter_lumen_contact import AHEAD, LEVELS as LEARNT
+    runs = [json.loads(f.read_text()) for f in sorted((FOLDER / "contact").glob("*.json"))]
+    poses = [p for d in json.loads((FOLDER / "contact_slopes.json").read_text()) for p in d["poses"]]
+    fig, axes = plt.subplot_mosaic([["see0", "see1"], ["time0", "time1"], ["all", "ahead"]], figsize=(18, 19), height_ratios=(1.35, 0.75, 1), layout="constrained")
+    levels, thick = ("none", "offset", "parameters + offset"), 1e3 * TUBE_RADII_M[0]
+    for n, (name, across, x, y) in enumerate((("down", 2, (86, 122), (-22, 8)), ("S-bend", 1, (68, 128), (-29, 21)))):
+        ax, below = axes[f"see{n}"], axes[f"time{n}"]
+        mine = {d["level"]: d["run"] for d in runs if (d["path"], d["truth_name"], d["vessel_known"]) == (name, "all errors", True)}
+        path, run = tip_paths()[name], mine["parameters + offset"]
+        line, _ = path_points(path)
+        view = lambda points: np.asarray(points)[..., [0, across]]
+        points, push, i = hardest_push(run, path)
+        size = np.linalg.norm(push, axis=1)
+        ax.set_aspect("equal")
+        ax.set(xlim=x, ylim=y, xlabel=AXIS_NAME[0], ylabel=f"{AXIS_NAME[across]}, seen {'from the side' if across == 2 else 'from above'}")
+        cut_vessel(ax, real_vessel(run, path), run["truth"]["wall_mm"], across, points[size.argmax()][3 - across])
+        sides = outline(view(np.vstack([run["beam_mm"][i], run["tip_mm"][48 * i]])), thick)
+        ax.fill(*np.vstack([sides[0], sides[1][::-1]]).T, color=TUBE, lw=0, zorder=2)
+        ax.plot(line[:, 0], line[:, across], color=BAND, lw=15, zorder=4, solid_capstyle="round")
+        for level in levels:
+            ax.plot(*view(mine[level]["tip_mm"]).T, color=LEVELS[level], lw=2.4, zorder=6)
+            below.plot(mine[level]["error_mm"], color=LEVELS[level], lw=2.0, zorder=4)
+        for point, force in zip(points[size > 0.02], push[size > 0.02]):
+            way = view(force) / np.linalg.norm(view(force))
+            ax.annotate("", view(point) - thick * way, view(point) - (thick + 0.12 * (x[1] - x[0])) * way,
+                        arrowprops=dict(arrowstyle="-|>,head_width=0.45,head_length=0.8", color=PUSH, lw=3.2, shrinkA=0, shrinkB=0), zorder=8)
+        ax.grid(False)
+        ax.set_title(f"{'ab'[n]}  {name}: the real tip on its reference path; the wall pushes with {size.sum():.1f} mN", fontsize=14)
+        touching = np.array(run["wall_mN"]) > 0.05
+        below.fill_between(range(len(touching)), 0, 1, where=touching, transform=below.get_xaxis_transform(), color="#F9E6EE", lw=0, zorder=1)
+        below.set(yscale="log", ylim=(0.02, 30), ylabel="tip error (mm)", xlabel="time (s)")
+        below.set_yticks([0.1, 1, 10], ["0.1", "1", "10"])
+        seconds(below, len(touching) - 1)
+        below.set_title(f"{'cd'[n]}  Tip error in {name}; shaded: the beam of the blue run touches the wall", fontsize=14)
+
+    ax = axes["all"]
+    for i, known in enumerate((False, True)):
+        for j, level in enumerate(sorted(LEARNT, key=list(LEVELS).index)):
+            values = [rms(d["run"]) for d in runs if d["level"] == level and d["vessel_known"] == known]
+            y = i + 0.21 * (j - 1.5)
+            dots(ax, y, np.nan_to_num(values, nan=LOST), LEVELS[level], height=0.05, low=0.06)
+            ax.annotate(f"{np.nanmedian(values):.2f} mm", (1.01, y), xycoords=("axes fraction", "data"), va="center", fontsize=12)
+    ax.set_yticks((0, 1), ["vessel not in\nthe model", "vessel in\nthe model"])
+    ax.set(xscale="log", xlim=(0.05, 40), ylim=(1.5, -0.5), xlabel="tip error while moving (mm, rms); one mark per path, line and number: median")
+    ax.set_xticks([0.1, 0.3, 1, 3, 10], ["0.1", "0.3", "1", "3", "10"])
+    ax.minorticks_off()
+    ax.axhline(0.5, color=GRID, lw=1.2)
+    ax.grid(axis="y", visible=False)
+    ax.set_title("e  All 20 paths with contact.py as the wall", fontsize=14)
+
+    ax = axes["ahead"]
+    for (what, label), color in zip((("no vessel", "no contact in the equations"), ("vessel of the image", "contact, with the vessel as on the image"),
+                                     ("true vessel", "contact, with the true vessel")), ("#D55E00", "#0B5FA5", "#00795A")):
+        here = [p[what] for p in poses if what in p]
+        ahead = np.array([h["ahead_mm"] for h in here], float)
+        ax.fill_between(AHEAD, *np.nanquantile(ahead, (0.25, 0.75), axis=0), color=color, alpha=0.15, lw=0)
+        ax.plot(AHEAD, np.nanmedian(ahead, axis=0), "o-", color=color, lw=2.4, ms=8, mec="white",
+                label=f"{label}: Jacobian {100 * np.median([h['jacobian'] for h in here]):.0f} % off")
+    ax.set(xscale="log", yscale="log", ylim=(0.005, 5), xlabel="seconds ahead", ylabel="error of the predicted tip (mm), with an offset")
+    ax.set_xticks(AHEAD, [f"{0.1 * n:.1f}" for n in AHEAD])
+    ax.set_yticks([0.01, 0.1, 1], ["0.01", "0.1", "1"])
+    ax.minorticks_off()
+    ax.legend(loc="upper left", fontsize=12)
+    ax.set_title(f"f  Predicting the tip in contact ({len(poses)} poses; median and middle half)", fontsize=14)
+    handles = [Line2D([], [], color=BAND, lw=13, label="reference path of the tip"), *(Line2D([], [], color=LEVELS[k], lw=2.6, label=f"real tip, {LEVEL_NAME[k]}") for k in levels),
+               Line2D([], [], color=LEVELS["offset + dJ"], marker="o", ls="", ms=8, label=LEVEL_NAME["offset + dJ"] + " (only in e)"),
+               Line2D([], [], color=TUBE, lw=9, label="inner catheter at the hardest push"),
+               Line2D([], [], color=PUSH, marker=r"$\rightarrow$", ls="", ms=22, label="where the wall pushes")]
+    fig.legend(handles=handles, loc="outside lower center", ncol=4, fontsize=13)
+    return save(fig, "contact")
+
+
 FIGURES = {"paths": [plot_paths, plot_random_paths], "tracking": [plot_tracking], "catheters": [plot_catheters],
            "predictions": [partial(plot_predictions, p) for p in ("down", "side branch")],
            "driven": [partial(plot_driven, r) for r in ("down 4 0", "side branch 3 0", "S-bend 3 0")], "snaps": [plot_snaps],
-           "controllers": [plot_controllers], "adaptation": [plot_adaptation]}
+           "controllers": [plot_controllers], "adaptation": [plot_adaptation], "wall_script": [plot_wall_script], "contact": [plot_contact]}
 
 
 def main() -> None:

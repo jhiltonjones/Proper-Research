@@ -83,7 +83,11 @@ step but not the ones after it.
   error of the tip stiffness falls from 12 to 4 % without a vessel; with one, the gain is not certain.
 - **The robot stays within its limits in all 300 runs**, however wrong the model is: the distance to the head, the keep-out around the insertion
   point, and the speeds. The last check of each command does not use the beam model at all.
-- **The vessel belongs in the model.** Without it, the MPC leans on walls that it does not know: in 4 of 20 runs, only the wall holds the beam for a while.
+- **The vessel belongs in the model and in the Jacobian** (`contact.png`). Without it, the MPC leans on walls that it does not know: in 4 of 20 runs, only the wall
+  holds the beam for a while. At 496 poses in contact, the Jacobian without the wall is 105 % off, and with the wall as the image shows it 9 %. An offset hides that
+  for one step, but 1.6 s ahead the predicted tip is 1.5 instead of 0.1 mm off.
+- **The result does not depend on how the wall is simulated.** With the project's own `contact.py` as the real wall, the proposed level again loses none of 40 runs, an
+  offset alone 3, and no learning 28.
 - **A point worth its own paragraph in the paper:** in a vessel the beam can have several stable shapes at one and the same magnet pose. A plan has
   to follow the beam from shape to shape. When ours did not, the tip was up to 5.7 mm off with a *perfect* model; now it is 0.01 mm.
 
@@ -98,9 +102,11 @@ step but not the ones after it.
 | 5 | **How a snap happens**: stable shape and ridge meet, the barrier vanishes | `snaps.png` | done |
 | 6 | 100 runs, five controllers | `controllers.png` | done |
 | 7 | Adaptation: tip error, prediction ahead, stiffness of poses never visited | `adaptation.png` | done |
-| 8 | Rig | – | open |
+| 8 | Contact: closed loops against the wall, Jacobian with and without it | `contact.png` | done |
+| 9 | Rig | – | open |
 
-All are in `runs/phase8d_dual_catheter_overlap/multisolution/`; `paths.png` and `paths_random.png` show the 20 paths, for a supplement.
+All are in `runs/phase8d_dual_catheter_overlap/multisolution/`; `paths.png` and `paths_random.png` show the 20 paths, and
+`wall_script.png` the tests of the wall model, for a supplement.
 
 ## 4. Outline
 
@@ -109,8 +115,8 @@ All are in `runs/phase8d_dual_catheter_overlap/multisolution/`; `paths.png` and 
 3. Solutions: attraction, repulsion and torque; when the beam snaps (figures 1, 2, 5).
 4. Controller: map, routes, SQP plans, choice (figure 3); cost and limits.
 5. Adaptation: physical quantities, offset, Jacobian correction, safety margin.
-6. Simulations: scenarios C, D, F (figures 4, 6, 7).
-7. Rig: scenarios G, H, I (figure 8).
+6. Simulations: scenarios C, D, F (figures 4, 6, 7, 8).
+7. Rig: scenarios G, H, I (figure 9).
 8. Discussion and limits.
 
 ## 5. Related work
@@ -174,7 +180,9 @@ already stands for planning over uncertain futures.
 | What about the delay of the arm? | not simulated | use the delay-aware loop of the first paper |
 | Is it fast enough? | Without a vessel in the model: 37 ms per step (median), 86 ms (95 %). With one: 73 ms and 280 ms, so not yet. The first plans take 39 s before the start, 123 s at most | speed up or allow 300 ms |
 | What if there is no other way? | 12 of 100 starts; then it is an ordinary MPC | let it refuse to start if no plan keeps the limits |
-| How hard does it press on the vessel? | below 2.1 mN for 95 % of the time in simulation, 9 mN at most; but it is not limited, and the rig cannot measure it | limit the predicted wall force |
+| How hard does it press on the vessel? | usually below 2 mN in simulation, but in one run up to 21 mN for 6 s, because nothing limits it | limit the predicted wall force; on the rig, read the push from the shape of the beam (guide, section 8) and check it with a force sensor under the vessel |
+| Is the wall modelled well enough? | the tip is 0.1 mm from where a perfectly rigid wall would hold it, if the wall is checked about every millimetre along the beam | – |
+| Do the other controllers fail in a vessel too? | not tested: the comparison of the five has no vessel | repeat it in the vessels of scenario F |
 | Do real vessels fit? | only partly: the paths need vessels of 6.5 to 23.5 mm radius, since the tip stays on the centre line | let the tip leave the centre line |
 
 ## 7. Next steps

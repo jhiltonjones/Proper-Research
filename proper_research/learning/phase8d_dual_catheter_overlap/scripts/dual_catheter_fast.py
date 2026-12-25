@@ -30,6 +30,7 @@ FLAGS = ("-O3", "-march=native", "-ffast-math", "-fno-finite-math-only", "-fPIC"
 TUBE_RADII_M = (0.9e-3, 1.75e-3)                         # inner and outer catheter
 WALL_STIFFNESS = 60.0                                    # N/m at each point: 100 to 1000 times stiffer than the tip
 WALL_SAMPLE_M = 1e-3
+HELD_BY_WALL = 1e-6                                      # N/m, the tip stiffness where nothing but the walls keeps the beam in its shape
 _double3 = ctypes.c_double * 3
 _row = ctypes.c_double * 8
 
@@ -79,7 +80,8 @@ class _Shape(ctypes.Structure):
 
 class Shape:
     """A stable shape: tips (2, 3), nodes, energy (J), tip_stiffness (N/m), alignment, wall_force (N), ratios (2,), weakest (3,); and once
-    `add_slopes` has run d_tips (2, 3, 8), d_log_k, d_ratios, d_alignment in theta = [r, m, L_inner, L_outer]."""
+    `add_slopes` has run d_tips (2, 3, 8), d_log_k, d_ratios, d_alignment in theta = [r, m, L_inner, L_outer]. The tip stiffness and the
+    ratios are those that tube and magnets give without the stiffness of the walls."""
 
     def __init__(self, model, theta, u, raw, iterations):
         self.model, self.theta, self.u, self._raw, self.iterations = model, theta, u, raw, iterations

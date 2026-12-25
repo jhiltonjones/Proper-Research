@@ -4,6 +4,8 @@
 
    Vessel walls can be added: they push on every point of the beam that is outside the free radius around the vessel's centre
    line, like springs. That is one more force on the beam, F, that changes with the position of its point, T = dF/dc.
+   The measures of stability do not count on T: they say how firmly tube and magnets hold the beam while the walls push
+   with their present force. Otherwise leaning on a wall, which is far stiffer than the beam, would look like a firm hold.
 
    theta = [magnet position (3), magnet moment (3), L_inner, L_outer]. Matrices are stored by rows. */
 #include <math.h>
@@ -250,7 +252,7 @@ static void lever(const Beam *b, const double *x, int first, int node, double C[
     }
 }
 
-static void hessian_of(Beam *b, double H[NU][NU]) {                                                       /* Eq. 7 */
+static void hessian_of(Beam *b, int firm, double H[NU][NU]) {        /* Eq. 7; `firm`: with the stiffness of the walls */
     memset(H, 0, sizeof(double) * NU * NU);
     for (int l = 0; l < 3; l++) {
         Load *q = &b->load[l];
@@ -279,7 +281,7 @@ static void hessian_of(Beam *b, double H[NU][NU]) {                             
         for (int j = 0; j < 3 * q->node; j++) {
             double w[3] = COLUMN(b->W[j / 3], j % 3), c[3] = COLUMN(C, j), x[3], y[3];
             apply(q->T, c, x); cross(q->F, w, y);
-            for (int k = 0; k < 3; k++) { const double qk = x[k] + y[k]; for (int i = j - j % 3; i < 3 * q->node; i++) H[j][i] -= C[k][i] * qk; }
+            for (int k = 0; k < 3; k++) { const double qk = firm * x[k] + y[k]; for (int i = j - j % 3; i < 3 * q->node; i++) H[j][i] -= C[k][i] * qk; }
         }
     }
     for (int j = 0; j < N; j++) {
@@ -353,7 +355,7 @@ int solve(const Model *model, const double *theta, double *u, double tol, double
     for (int iteration = 1; iteration <= max_iter; iteration++) {
         double e = energy_of(&b), size = 0.0, slope = 0.0, fraction = 1.0;
         gradient_of(&b, g);
-        hessian_of(&b, H);
+        hessian_of(&b, 1, H);
         rescale(H, scale);
         double L[NU][NU];
         memcpy(L, H, sizeof L);
@@ -509,24 +511,31 @@ static void parameter_slopes(const Model *model, Beam *b, Slopes *d) {
 
 /* Values at a stable shape and, depending on `slopes`, their derivatives in theta along the equilibrium: 1 for the tips
    only (Eq. 12), 2 also for ln(tip stiffness), the two lowest stiffness ratios, and the alignment. The derivative along the
-   magnet's own moment is left at zero for the stability terms: a robot can turn a magnet, not strengthen it.
+   magnet's own moment is left at zero for the stability terms: a robot can turn a magnet, not strengthen it. Where only the
+   walls keep the beam in its shape, the tip stiffness is set to a very small one, and the ratio is negative.
    Returns 0 if the shape is not stable. */
+static const double HELD_BY_WALL = 1e-6;                                                            /* N/m */
 int describe(const Model *model, const double *theta, const double *u, int slopes, Shape *out) {
     Beam b;
-    double H[NU][NU], L[NU][NU], scale[NU], shapes[2][NU];
+    double H[NU][NU], L[NU][NU], scale[NU], shapes[2][NU], alone[NU][NU], copy[NU][NU];
     build(model, theta, u, &b);
     scaling(&b, scale);
-    hessian_of(&b, H);
+    hessian_of(&b, 1, H);
     memcpy(L, H, sizeof L);
     rescale(L, scale);
-    double copy[NU][NU];
-    memcpy(copy, L, sizeof copy);
+    memcpy(alone, L, sizeof alone);
     if (!cholesky(L)) return 0;
+    if (b.touching) {
+        hessian_of(&b, 0, alone);
+        rescale(alone, scale);
+    }
+    memcpy(copy, alone, sizeof copy);
+    int held = cholesky(alone);
     memcpy(out->tips, b.tip, sizeof b.tip);
     memcpy(out->nodes, b.p, sizeof b.p);
     out->energy = energy_of(&b);
     out->wall_force = b.wall_force;
-    double softness = weakest(&b, L, scale, out->weakest);
+    double softness = held ? weakest(&b, alone, scale, out->weakest) : 1.0 / HELD_BY_WALL;
     out->tip_stiffness = 1.0 / softness;
     const Load *q = &b.load[0];
     double size_M = sqrt(dot(b.M[INNER], b.M[INNER])), size_B = sqrt(dot(q->B, q->B));
@@ -572,7 +581,7 @@ int describe(const Model *model, const double *theta, const double *u, int slope
         out->d_alignment[k] = dot(MxB, phi) + dot(across, dB) / size_B;
     }
 
-    /* stability: one-sided differences of the exact Hessian along the equilibrium */
+    /* stability: one-sided differences of the exact Hessian along the equilibrium, over shorter steps where stiff walls push */
     double m[3] = {theta[3], theta[4], theta[5]}, strength = sqrt(dot(m, m)), turns[2][3];
     int small = fabs(m[0]) <= fabs(m[1]) && fabs(m[0]) <= fabs(m[2]) ? 0 : fabs(m[1]) <= fabs(m[2]) ? 1 : 2;
     cross(m, ((double[3]){small == 0, small == 1, small == 2}), turns[0]);
@@ -583,7 +592,7 @@ int describe(const Model *model, const double *theta, const double *u, int slope
     memset(out->d_log_k, 0, sizeof out->d_log_k);
     memset(out->d_ratios, 0, sizeof out->d_ratios);
     for (int way = 0; way < 7; way++) {
-        double along[NP] = {0}, step = way < 3 ? 1e-5 : way < 5 ? 1e-4 * strength : 1e-6, moved[NP], bent[NU], bend[NU] = {0}, x[NU], P[3][NU] = {{0}};
+        double along[NP] = {0}, step = (b.touching ? 0.01 : 1.0) * (way < 3 ? 1e-5 : way < 5 ? 1e-4 * strength : 1e-6), moved[NP], bent[NU], bend[NU] = {0}, x[NU], P[3][NU] = {{0}};
         if (way < 3) along[way] = 1.0;
         else if (way < 5) memcpy(along + 3, turns[way - 3], 3 * sizeof(double));
         else along[way + 1] = 1.0;
@@ -597,15 +606,18 @@ int describe(const Model *model, const double *theta, const double *u, int slope
         double scale2[NU], H2[NU][NU], L2[NU][NU], softer = 0.0;
         build(model, moved, bent, &near);
         scaling(&near, scale2);
-        hessian_of(&near, H2);
-        memcpy(L2, H2, sizeof L2);
-        rescale(L2, scale2);
-        if (!cholesky(L2)) return 0;
-        lever(&near, near.tip[INNER], 0, N, P);
-        for (int i = 0; i < 3; i++) for (int j = 0; j < NU; j++) bend[j] += out->weakest[i] * P[i][j];
-        solve_with(L2, scale2, bend, x);
-        for (int j = 0; j < NU; j++) softer += bend[j] * x[j];
-        double change[3] = {-log(softer / softness) / step, 0, 0};
+        hessian_of(&near, 0, H2);
+        double change[3] = {0, 0, 0};
+        if (held) {
+            memcpy(L2, H2, sizeof L2);
+            rescale(L2, scale2);
+            if (!cholesky(L2)) return 0;
+            lever(&near, near.tip[INNER], 0, N, P);
+            for (int i = 0; i < 3; i++) for (int j = 0; j < NU; j++) bend[j] += out->weakest[i] * P[i][j];
+            solve_with(L2, scale2, bend, x);
+            for (int j = 0; j < NU; j++) softer += bend[j] * x[j];
+            change[0] = -log(softer / softness) / step;
+        }
         for (int s = 0; s < 2; s++) change[1 + s] = (ratio_along(&near, H2, shapes[s]) - out->ratios[s]) / step;
         for (int k = 0; k < NP; k++) {
             out->d_log_k[k] += change[0] * along[k];

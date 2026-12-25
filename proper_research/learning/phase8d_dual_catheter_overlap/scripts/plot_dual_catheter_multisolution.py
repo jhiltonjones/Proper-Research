@@ -15,9 +15,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap, PowerNorm
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
 
-import dual_catheter_fast as fast
 import dual_catheter_multisolution_mpc as ms
 from plot_dual_catheter_modes import GRID, INK, INNER, MUTED, N_OVERLAP, OUTER, RUNS_DIR
 from plot_dual_catheter_multibranch import SKIN, cylinder, spread
@@ -61,20 +59,8 @@ def outcome(run) -> dict:
     """End stiffness (mN/m), largest tip error after the start (mm), and what went wrong."""
     if "failed" in run:
         return {"k": np.nan, "error": np.inf, "snaps": np.nan, "lost": True, "snapped": True}
-    error = max(run["error_mm"][8:])
+    error = max(run["error_mm"][ms.SETTLED:])
     return {"k": 1e3 * run["k"][-1], "error": error, "snaps": len(run["snaps"]), "lost": error > LOST_MM, "snapped": len(run["snaps"]) > 0}
-
-
-def beyond_limits(run) -> float:
-    """How far (mm) the magnet or its tool went past a limit after the start: too close to the head or the insertion point, or below the table."""
-    worst = 0.0
-    for z in run["z"][8:]:
-        T, _, axis, _ = ms.magnet(np.array(z[:6]))
-        from_base = T[:3, 3] - ms.SCENE.p0
-        points = (from_base - ms.ALONG_TOOL[:, None] * axis) @ ms.AXES.T
-        room = [fast.head_distance(ms.CENTRE, ms.SEMI_AXES, p)[0] - ms.HEAD.clearance for p in points]
-        worst = min(worst, *room, np.linalg.norm(from_base) - ms.mpc.R_KEEPOUT_M, points[0, 2] - ms.LOWEST_M)
-    return -1e3 * worst
 
 
 def draw_head(ax):
@@ -88,7 +74,7 @@ def draw_head(ax):
         ax.plot(*[np.r_[s[:, column], s[::-1, column + 36]] for s in skin], color="#A98467", lw=0.9, alpha=0.8, zorder=2)
 
 
-def scene(fig, where, view=(24, 28), zoom=1.2):
+def scene(fig, where, view=(24, 28), zoom=1.2, label_x=0.0):
     ax = fig.add_axes(where, projection="3d", computed_zorder=False)
     draw_head(ax)
     ax.scatter(0, 0, 0, marker="s", color=INK, s=30, zorder=4)
@@ -98,7 +84,7 @@ def scene(fig, where, view=(24, 28), zoom=1.2):
     ax.set_zticks([-50, 0, 50, 100])
     ax.set_box_aspect((240, 240, 190), zoom=zoom)
     ax.view_init(*view)
-    ax.text2D(0.0, 0.40, "up (mm)", transform=ax.transAxes, rotation=90, va="center")
+    ax.text2D(label_x, 0.40, "up (mm)", transform=ax.transAxes, rotation=90, va="center")
     return ax
 
 
@@ -121,7 +107,7 @@ def plot_paths() -> Path:
     colors = dict(zip([p.name for p in study.paths.DESIGNED], ("#0B5FA5", "#D55E00", "#00795A", "#C65B9B")))
     lines = {p.name: np.vstack([[0, 0, 0], 1e3 * p.point(np.linspace(0.0, p.length, 200))]) for p in study.PATHS.values()}
     fig = plt.figure(figsize=(18, 6.6))
-    scene_ax = scene(fig, [-0.02, 0.05, 0.38, 0.93], zoom=1.15)
+    scene_ax = scene(fig, [-0.02, 0.05, 0.38, 0.93], zoom=1.15, label_x=0.035)
     flat = [fig.add_axes([0.42 + 0.29 * n, 0.17, 0.25, 0.72]) for n in range(2)]
     for name, line in lines.items():
         color = colors.get(name)
@@ -175,7 +161,7 @@ def plot_predictions(path_name="down") -> Path:
             ax.barh(n, p["parts"][k], left=left, height=0.62, color=color, edgecolor="white", linewidth=1.5, label=label if n == 0 else None)
             left += p["parts"][k]
         ax.annotate(f"{p['cost']:.2f}", (left, n), xytext=(6, 0), textcoords="offset points", va="center", fontweight="bold" if n == 0 else "normal")
-    ax.set_yticks(range(len(data)), [f"{'ABCDEFG'[n]}  {solution_name(p)}" for n, p in enumerate(data)])
+    ax.set_yticks(range(len(data)), [f"{'ABCDEFG'[n]}  {name}" for n, name in enumerate(solution_names(data))])
     ax.invert_yaxis()
     ax.set_xlim(0, 1.12 * max(p["cost"] for p in data))
     ax.grid(axis="y", visible=False)
@@ -225,7 +211,7 @@ def plot_predictions(path_name="down") -> Path:
         ax.clabel(lines, fmt=lambda v: f"{v:.0f} µJ", fontsize=9)
         ax.axhline(0, color=INK, lw=1.4)
         ax.grid(False)
-        ax.set_title(f"{'ABCDEFG'[n]}  {solution_name(p)}", fontsize=12)
+        ax.set_title(f"{'ABCDEFG'[n]}  {holds(p)}", fontsize=12)
         ax.set_xlabel("time ahead (s)")
         ax.set_yticks([-20, 0, 20], ["−20", "0", "20"] if n == 0 else [])
         if n == 0:
@@ -235,11 +221,21 @@ def plot_predictions(path_name="down") -> Path:
     return save(fig, f"predictions_{path_name.replace(' ', '_')}")
 
 
-def solution_name(p) -> str:
-    """Where a plan really ends, whatever it is called."""
-    end, a = np.array(p["magnet_mm"][-1]), p["alignment"][-1]
-    where = "above" if end[2] > 60 else ("+ side" if end[1] > 0 else "− side") if abs(end[1]) > 40 else "beyond the crown"
-    return f"{where}, {'attracts' if a >= 0.5 else 'repels' if a <= -0.5 else 'turns the tip'}"
+def holds(p) -> str:
+    """What the magnet does to the tip at the end of a plan."""
+    a = p["alignment"][-1]
+    return "attracts" if a >= 0.5 else "repels" if a <= -0.5 else "turns the tip"
+
+
+def solution_names(plans) -> list[str]:
+    """Where the plans really end, whatever they are called; and how they get there, where two of them end alike."""
+    names = []
+    for p in plans:
+        end = p["magnet_mm"][-1]
+        where = "above" if end[2] > 60 else ("+ side" if end[1] > 0 else "− side") if abs(end[1]) > 40 else "beyond the crown"
+        names.append(f"{where}, {holds(p)}")
+    way = ["round the side" if np.abs(np.array(p["magnet_mm"])[:, 1]).max() > 50 else "straight over" for p in plans]
+    return [f"{name}\n({w})" if names.count(name) > 1 else name for name, w in zip(names, way)]
 
 
 # ---------------------------------------------------------------------------
@@ -318,7 +314,7 @@ def plot_snaps() -> Path:
     left.set(xlabel="time (s)", ylabel="lateral position (mm)")
     left.set_title("a  The inner tip along the whole path", fontsize=13)
     left.legend(handles=[Line2D([], [], color=dark, lw=1.8, label=f"{CONTROLLER_NAME['inverse Jacobian']}: {len(snapped['snaps'])} snaps"),
-                         Line2D([], [], color=blue, lw=3.0, label=f"{CONTROLLER_NAME['multi-solution MPC']}: none")], loc="upper right", fontsize=11)
+                         Line2D([], [], color=blue, lw=3.0, label=f"{CONTROLLER_NAME['multi-solution MPC']}: none")], loc="lower left", fontsize=11)
 
     near = [e for e in snapped["places"] if first - 10 <= e["step"] <= first]
     low = lambda e: [s for s in e["saddles"] if s["energy_uJ"] < 5.0]      # not the beam folded back on itself
@@ -359,7 +355,7 @@ def plot_controllers() -> Path:
     names = list(dict.fromkeys(d["path"] for d in data))
     results = {c: [(d, outcome(d["runs"][c])) for d in data] for c in CONTROLLERS}
     best = {name: max(o["k"] for c in CONTROLLERS for d, o in results[c] if d["path"] == name and not o["lost"]) for name in names}
-    fig, (left, right) = plt.subplots(1, 2, figsize=(17, 5.6), width_ratios=[2.1, 1], layout="constrained")
+    fig, (left, *bars) = plt.subplots(1, 3, figsize=(18, 5.6), width_ratios=[2.6, 1, 1], layout="constrained")
     rng = np.random.default_rng(0)
     for n, c in enumerate(CONTROLLERS):
         good = [o["k"] / best[d["path"]] for d, o in results[c] if not (o["lost"] or o["snapped"])]
@@ -369,7 +365,7 @@ def plot_controllers() -> Path:
         middle = 100 * np.median(good + bad)
         left.plot([middle, middle], [n - 0.4, n + 0.4], color=INK, lw=2.4)
     left.set_yticks(range(len(CONTROLLERS)), CONTROLLER_NAME.values())
-    left.invert_yaxis()
+    left.set_ylim(len(CONTROLLERS) - 0.4, -0.6)
     left.set_xlim(-2, 103)
     left.set_xlabel("stiffness of the tip at the end, % of the best found on the same path")
     left.grid(axis="y", visible=False)
@@ -377,20 +373,20 @@ def plot_controllers() -> Path:
     left.legend(handles=[Line2D([], [], color=MUTED, marker="o", ls="", ms=7, label="tip held all the way"),
                          Line2D([], [], color=MUTED, marker="x", ls="", ms=7, mew=1.8, label="tip snapped, or was more than 1 mm off"),
                          Line2D([], [], color=INK, lw=2.4, label="median")], loc="upper left", bbox_to_anchor=(0.0, -0.14), ncol=3, fontsize=11)
-    for n, c in enumerate(CONTROLLERS):
-        lost = 100 * np.mean([o["lost"] or o["snapped"] for _, o in results[c]])
-        broke = 100 * np.mean([not (o["lost"] or o["snapped"]) and beyond_limits(d["runs"][c]) > LOST_MM for d, o in results[c]])
-        right.barh(n, lost, height=0.6, color=CONTROLLERS[c], edgecolor="white", linewidth=1.5)
-        right.barh(n, broke, left=lost, height=0.6, color=CONTROLLERS[c], alpha=0.45, edgecolor="white", linewidth=1.5)
-        right.annotate(f"{lost:.0f} + {broke:.0f}", (lost + broke, n), xytext=(6, 0), textcoords="offset points", va="center")
-    right.set_yticks(range(len(CONTROLLERS)), [])
-    right.invert_yaxis()
-    right.set_xlim(0, 36)
-    right.grid(axis="y", visible=False)
-    right.set_xlabel("% of runs")
-    right.set_title("b  Runs that failed", fontsize=13)
-    right.legend(handles=[Patch(color=MUTED, label="snap, or tip lost"), Patch(color=MUTED, alpha=0.45, label="tip held, but a limit broken by over 1 mm")],
-                 loc="upper left", bbox_to_anchor=(-0.02, -0.14), ncol=2, fontsize=11, handlelength=1.0)
+    repelled = [d for d in data if "repel" in d["kind"]]
+    counts = [[sum(o["lost"] or o["snapped"] for _, o in results[c]) for c in CONTROLLERS],
+              [sum("failed" not in d["runs"][c] and d["runs"][c]["alignment"][-1] >= 0.5 for d in repelled) for c in CONTROLLERS]]
+    titles = "b  Tip snapped or lost", "c  From repulsion to attraction"
+    for ax, values, title, of in zip(bars, counts, titles, (f"of all {len(data)} runs", f"of the {len(repelled)} runs that start in repulsion")):
+        ax.barh(range(len(CONTROLLERS)), values, height=0.6, color=list(CONTROLLERS.values()))
+        for n, value in enumerate(values):
+            ax.annotate(str(value), (value, n), xytext=(6, 0), textcoords="offset points", va="center")
+        ax.set_yticks(range(len(CONTROLLERS)), [])
+        ax.set_ylim(left.get_ylim())
+        ax.set_xlim(0, 1.15 * max(values))
+        ax.grid(axis="y", visible=False)
+        ax.set_xlabel(of)
+        ax.set_title(title, fontsize=13)
     return save(fig, "controllers")
 
 
@@ -402,10 +398,10 @@ def adapt_runs(group) -> list[dict]:
 
 
 def rms(run) -> float:
-    """Tip error (mm) while the tip moves, without the first 0.8 s in which the controller learns the offset."""
+    """Tip error (mm) while the tip moves, without the first 1.6 s in which the robot brings the tip to its path."""
     if "failed" in run:
         return np.nan
-    e = np.array(run["error_mm"][8:run["path_steps"]])
+    e = np.array(run["error_mm"][ms.SETTLED:run["path_steps"]])
     return float(np.sqrt(np.mean(e**2)))
 
 

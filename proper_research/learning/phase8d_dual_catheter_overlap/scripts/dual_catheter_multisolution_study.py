@@ -4,6 +4,7 @@ compare   The five controllers of dual_catheter_multisolution_mpc.py, with a per
           the stiffest pose that holds the tip at the start, and from poses drawn at random: two of every kind on the
           designed paths, two of any kind on the random ones. Every start that is drawn is run and reported.
 restarts  From the same starts, plans from random first guesses instead of the map: 20 for each start, with the same SQP.
+weights   From the starts in repulsion, the first plans when stability counts four times less or more than usual.
 adapt     The multi-solution MPC on beams that are not the one in its model, with the five levels of learning of
           dual_catheter_adaptive.py, with and without the vessel walls in its model:
               designed    four paths, with each kind of error alone and all together;
@@ -11,7 +12,7 @@ adapt     The multi-solution MPC on beams that are not the one in its model, wit
               softer      a real beam 20 % softer than the model, starting in repulsion, where a snap is near.
           Every level is also replayed on one and the same run, to compare how well each predicts.
 
-Run: python3 dual_catheter_multisolution_study.py compare restarts adapt [workers]
+Run: python3 dual_catheter_multisolution_study.py compare restarts weights adapt [workers]
 Every run is stored as soon as it is done, and is not repeated: a study that was stopped goes on where it was. Delete the
 folder runs/.../multisolution/<study> to start again.
 """
@@ -42,8 +43,10 @@ from dual_catheter_configurations import OUT_DIR
 FOLDER = OUT_DIR.parent / "multisolution"
 RANDOM_PATHS = 16
 PATHS = {p.name: p for p in (*paths.DESIGNED, *(paths.random_path(i) for i in range(RANDOM_PATHS)))}
-RADII_MM = (22.0, 18.0, 15.0, 12.0, 10.0, 8.5, 7.0, 6.0, 5.0)             # of the vessels: each path gets the narrowest one that the catheters can follow
+RADII_MM = (22.0, 18.0, 15.0, 12.0, 10.0, 8.5, 7.0, 6.0, 5.0)             # of the vessels: each path gets the narrowest one that the catheters can follow,
+WALL_MARGIN_MM = 1.5                                     # and this much more, because the image can be wrong by about as much
 LEVELS = tuple(ad.ADAPTATIONS)
+USUAL_WEIGHT = ms.STABILITY_WEIGHT
 TIPS_APART_M = 0.015                                     # at the start of the runs with an unknown beam, whose groin may lose 5 mm of feed
 
 
@@ -130,8 +133,8 @@ def first_plans(name, start):
 
 
 def vessel_plans(name, start):
-    """Radius (mm) of the narrowest vessel in which there is a plan along this path from this start, and the plans inside it. The vessel closes
-    in steps around the plans; where that fails, it closes at once around those made without walls."""
+    """Radius (mm) of the vessel for this path and this start, and the plans inside it: WALL_MARGIN_MM wider than the narrowest one in which there
+    is a plan. The vessel closes in steps around the plans; where that fails, it closes at once around those made without walls."""
     path, _, _, task = problem(name)
 
     def make():
@@ -141,10 +144,11 @@ def vessel_plans(name, start):
             plans = ad.in_vessel(plans, path, radius, z0, task) or ad.in_vessel(free, path, radius, z0, task)
             if not plans:
                 break
-            found = radius, [pack(b) for b in plans]
-        return found
+            found = radius + WALL_MARGIN_MM, plans
+        radius, plans = found
+        return radius, [pack(b) for b in ad.in_vessel(plans, path, radius, z0, task) or ad.in_vessel(free, path, radius, z0, task)]
 
-    return _cached(f"vessel {name} {start} {PLAN_VERSION}", make)
+    return _cached(f"vessel {name} {start} {WALL_MARGIN_MM} {PLAN_VERSION}", make)
 
 
 def describe_start(name, start) -> dict:
@@ -158,8 +162,8 @@ def describe_start(name, start) -> dict:
 # ---------------------------------------------------------------------------
 # The runs
 # ---------------------------------------------------------------------------
-KEEP = ("z", "tip_mm", "error_mm", "k", "stiffness_ratio", "alignment", "magnet_mm", "dipole", "snaps", "events", "history", "path_steps",
-        "seconds_per_step", "belief", "estimates", "truth")
+KEEP = ("z", "tip_mm", "error_mm", "k", "stiffness_ratio", "alignment", "wall_mN", "magnet_mm", "dipole", "snaps", "events", "history", "cut",
+        "path_steps", "seconds_per_step", "belief", "estimates", "truth")
 
 
 def kept(log) -> dict:
@@ -262,10 +266,40 @@ def restarts(job) -> str:
     return f"{file.stem}: map {plans[0].cost:.2f}, local {usual:.2f}, best restart {min(f['cost'] for f in found):.2f}"
 
 
+WEIGHTS = (0.25, 4.0)                                    # of stability in the cost, times the usual one
+
+
+def set_stability_weight(factor) -> None:
+    for module in (paths.hm, ms.mb, ms):
+        module.STABILITY_WEIGHT = factor * USUAL_WEIGHT
+    problem.cache_clear()                                                  # the routes contain it too
+
+
+def weights(job) -> str:
+    name, start, factor = job
+    file = FOLDER / "weights" / f"{label(name, start, factor)}.json"
+    if file.exists():
+        return f"{file.stem}: there already"
+    i = start_pose(name, start)
+    if i is None or "repel" not in paths.KINDS[problem(name)[1].kind[i]]:
+        return f"{file.stem}: no start in repulsion"
+    usual = first_plans(name, start)[2][0]
+    set_stability_weight(factor)
+    try:
+        _, routes, values, task = problem(name)
+        z0, u0 = ms.start_state(routes, i)
+        new = ms.first_plans(routes, values, z0, u0, task)[0][0]
+    finally:
+        set_stability_weight(1.0)
+    ends = {which: {"k": np.exp(b.stages[-1].log_k), "alignment": b.stages[-1].a, "usable": ms.usable(b), "name": b.name} for which, b in (("usual", usual), ("new", new))}
+    save(file, {**describe_start(name, start), "factor": factor, **ends, "same": ms.same_solution(usual, new)})
+    return f"{file.stem}: tip held with {1e3 * ends['new']['k']:.0f} instead of {1e3 * ends['usual']['k']:.0f} mN/m at the end"
+
+
 def one_line(run) -> str:
     if "failed" in run:
         return "failed"
-    return f"{1e3 * run['k'][-1]:.0f} mN/m, {max(run['error_mm'][8:]):.2f} mm, {len(run['snaps'])} snaps"
+    return f"{1e3 * run['k'][-1]:.0f} mN/m, {max(run['error_mm'][ms.SETTLED:]):.2f} mm, {len(run['snaps'])} snaps"
 
 
 def random_truth(n) -> ad.Truth:
@@ -354,7 +388,7 @@ def prepare(job) -> str:
 
 # ---------------------------------------------------------------------------
 def main() -> None:
-    chosen = [a for a in sys.argv[1:] if not a.isdigit()] or ["compare", "restarts", "adapt"]
+    chosen = [a for a in sys.argv[1:] if not a.isdigit()] or ["compare", "restarts", "weights", "adapt"]
     workers = next((int(a) for a in sys.argv[1:] if a.isdigit()), max(1, (os.cpu_count() or 2) - 2))
     clock = time.time()
 
@@ -370,6 +404,8 @@ def main() -> None:
         run(compare, jobs)
     if "restarts" in chosen:
         run(restarts, jobs)
+    if "weights" in chosen:
+        run(weights, [(*job, factor) for job in jobs for factor in WEIGHTS])
     if "adapt" in chosen:
         cases = adapt_cases()
         run(prepare, sorted({(name, start, truth != "softer") for _, name, start, truth, _ in cases}, key=str))

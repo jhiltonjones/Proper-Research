@@ -148,7 +148,7 @@ def predict(job):
         found = ms.look_up(routes, values, 0, z0, ms.solve_stage((z0, u0, task.head, None)).a)
         if kind not in found:
             return None
-        branch = ms.make_branch(paths.KINDS[kind], routes, found[kind][1], 0, z0, u0, np.zeros(8), task, 2 * ms.PLAN_ITERATIONS)
+        branch = ms.make_branch(paths.KINDS[kind], routes, found[kind][1], 0, z0, u0, np.zeros(8), task, ms.PLAN_ITERATIONS)
     if branch is None or not ms.usable(branch):
         return None
     return {"path": name, "start": start, **ms.summary(branch), "z": [s.z for s in branch.stages], "u": [s.u for s in branch.stages]}

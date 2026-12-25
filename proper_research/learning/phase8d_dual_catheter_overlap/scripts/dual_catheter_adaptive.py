@@ -109,8 +109,14 @@ class ContactShape(an.Configuration):
     def gradient(self):
         return super().gradient() + (self.h[:, None] * (self.K - an.K_SEG) * self.u).reshape(-1)
 
-    def hessian(self):
-        return super().hessian() + np.diag((self.h[:, None] * (self.K - an.K_SEG)).reshape(-1))
+    def hessian(self, firm=True):
+        """With `firm` False, walls and friction push with their present force but add no stiffness, as for the stability in dual_catheter_fast.c."""
+        loads = self.loads
+        if not firm:
+            self.loads = self.magnets + [SimpleNamespace(**{**vars(ld), "T": np.zeros((3, 3))}) for ld in loads[len(self.magnets):]]
+        H = super().hessian() + np.diag((self.h[:, None] * (self.K - an.K_SEG)).reshape(-1))
+        self.loads = loads
+        return H
 
 
 class Walls:
@@ -149,7 +155,7 @@ def vessel(path) -> np.ndarray:
 
 
 def relax(build, u, tol=1e-6, max_step=10.0, max_iter=200):
-    """The stable shape that `build(u)` slides into, as dual_catheter_analytic.solve; (shape, lowest stiffness ratio) or None."""
+    """The stable shape that `build(u)` slides into, as dual_catheter_analytic.solve; None if there is none."""
     cfg = build(u)
     scale = 1.0 / np.sqrt((cfg.h[:, None] * cfg.K).reshape(-1))
     for _ in range(max_iter):
@@ -158,7 +164,7 @@ def relax(build, u, tol=1e-6, max_step=10.0, max_iter=200):
         step = -scale * (V @ ((V.T @ (scale * g)) / np.maximum(np.abs(lam), 1e-6)))
         size, here = np.max(np.abs(step)), cfg.u.reshape(-1)
         if size < tol:
-            return (build(here + step), float(lam[0])) if lam[0] > 0 else None
+            return build(here + step) if lam[0] > 0 else None
         step *= min(1.0, max_step / size)
         fraction = 1.0
         while True:
@@ -210,15 +216,15 @@ class RealBeam:
             return shape
         for size in (0.0, 1e-3, 1e-2, 0.1, 1.0, 3.0, 10.0):
             start = u + size * rng.normal(size=np.shape(u))
-            found = relax(lambda s: ContactShape(s, self.truth, theta, self.start, self.walls, self.before), start)
-            if found is not None:
-                cfg, ratio = found
-                S = cfg.tip_strain_jacobian()[:3]
-                k = 1.0 / np.linalg.eigvalsh(S @ np.linalg.solve(cfg.hessian(), S.T))[-1]
+            cfg = relax(lambda s: ContactShape(s, self.truth, theta, self.start, self.walls, self.before), start)
+            if cfg is not None:
+                S, H, scale = cfg.tip_strain_jacobian()[:3], cfg.hessian(firm=False), 1.0 / np.sqrt((cfg.h[:, None] * cfg.K).reshape(-1))
+                ratio = float(np.linalg.eigvalsh(scale[:, None] * H * scale)[0])
+                k = 1.0 / np.linalg.eigvalsh(S @ np.linalg.solve(H, S.T))[-1] if ratio > 0.0 else fast.HELD_BY_WALL
                 self.before = cfg
                 return SimpleNamespace(u=cfg.u.reshape(-1).copy(), tips=cfg.tips, nodes=cfg.p, energy=cfg.energy(), tip_stiffness=float(k),
                                        alignment=float(ms.mb.conf.alignment(cfg.magnets[0])), ratios=np.array([ratio, ratio]),
-                                       touching=int(np.sum(cfg.pushed_by > 0)), wall_force=float(cfg.pushed_by.sum()))
+                                       wall_force=float(cfg.pushed_by.sum()))
         raise RuntimeError("the beam has no stable shape")
 
     def move(self, z_new, now) -> None:

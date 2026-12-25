@@ -8,7 +8,9 @@ The multi-solution MPC
     3. at every step applies the first motion of the cheapest branch and improves it again from where the robot now is. The
        others are kept up to date every few steps, and the look-up is repeated, so it can still change its mind.
 The objective is that of dual_catheter_multibranch_mpc.py: tracking + effort + smoothness + stability 0.002 (ln k)^2, with k the
-tip stiffness in N/m, and limits on speed, joints, distance to the head, table, insertion point and stiffness ratio.
+tip stiffness in N/m, and limits on speed, joints, distance to the head, table, insertion point and stiffness ratio. Two things differ,
+because a real beam can be several mm away from its path: a tip error beyond 0.5 mm counts in proportion and not with its square, and no tip
+error is worth breaking a limit of the robot. As a last check, `allowed` bends or cuts every command that would break one all the same.
 
 The controllers it is compared with see the same beam, limits and path, and start in the same pose:
     inverse Jacobian    one step ahead: the least motion that puts the tip on the next point of the path, as a QP;
@@ -31,6 +33,7 @@ from dataclasses import dataclass, field, replace
 
 import numpy as np
 import scipy.sparse as sp
+from scipy.spatial.transform import Rotation
 
 import dual_catheter_analytic as an
 import dual_catheter_fast as fast
@@ -38,7 +41,7 @@ with contextlib.redirect_stdout(io.StringIO()):
     import dual_catheter_multibranch_mpc as mb
 import dual_catheter_paths as paths
 from dual_catheter_head_map import AXES, HEAD, SCENE, STABILITY_WEIGHT, to_local, to_world
-from dual_catheter_multibranch_mpc import STEP_LIMIT, TWIST_LIMIT, Z_MAX, Z_MIN, Branch, Task, mpc
+from dual_catheter_multibranch_mpc import STEP_LIMIT, TWIST_LIMIT, Z_MAX, Z_MIN, Task, mpc
 from dual_catheter_paths import HOLD, LOWEST_M, MIN_RATIO, TOOL_POINTS_M, TipPath
 
 DH, TOOL = fast.arm_parameters()
@@ -46,7 +49,12 @@ DIPOLE_AXIS = mb._DIPOLE_AXIS
 CENTRE, SEMI_AXES = np.array(HEAD.centre), np.array(HEAD.semi_axes)
 ALONG_TOOL = np.r_[0.0, TOOL_POINTS_M]
 MM5 = mb.MM5                                             # distances to a limit are counted in units of 5 mm,
-RATIO_UNIT = 0.01                                        # and in units of this for the stiffness ratio; to break a limit costs 1 per unit and stage
+RATIO_UNIT = 0.01                                        # and in units of this for the stiffness ratio
+LIMIT_PRICES = (1.0, 10.0, 100.0, 1000.0)                # cost of breaking a limit of the robot, per unit and stage (speeds: unit = the limit per
+KEPT = 0.05                                              # step). The lowest price is used at which a plan breaks them by less than this in all
+RATIO_PRICE = 1.0                                        # the same for the stiffness ratio
+KNEE_M = 5e-4                                            # up to here the tip error counts with its square, beyond in proportion. Not at the lowest
+                                                         # price when a plan is made: a rough first guess has large errors, and they have to pull
 
 LINEAR_HORIZON = 15
 BRANCHES = 4                                             # solutions kept alive at most
@@ -60,6 +68,7 @@ HOPELESS = 4.0                                           # stop improving a firs
 MOST_ITERATIONS = 50                                     # of the beam solver at one stage; it needs 3-10 unless there is no stable shape near
 SUB_STEPS = 5                                            # the beam is followed through this many steps between two control steps
 SNAP_M = 0.001                                           # tip motion within a sub-step of a sub-step that counts as a snap
+SETTLED = 16                                             # steps until the tip has to be on its path: a real beam does not start where its model says
 
 
 # ---------------------------------------------------------------------------
@@ -117,6 +126,21 @@ def worst_ratios(ratios, apart) -> tuple[np.ndarray, float]:
     return 1.0 - BELIEF.softer * (1.0 - ratios + fold * (near**-4 - apart**-4)), 4.0 * BELIEF.softer * fold * (near**-5 - apart**-5)
 
 
+def robot_margins(r, axis) -> tuple[np.ndarray, np.ndarray]:
+    """How far the magnet and its tool stay clear of the insertion point, the head and the table, beyond what is required, in units of 5 mm; and
+    the direction away from the head at each point of the tool."""
+    points = (r - SCENE.p0 - ALONG_TOOL[:, None] * axis) @ AXES.T
+    skin = [fast.head_distance(CENTRE, SEMI_AXES, p) for p in points]
+    return np.r_[np.linalg.norm(r - SCENE.p0) - mpc.R_KEEPOUT_M, np.array([d for d, _ in skin]) - HEAD.clearance,
+                 points[0, 2] - LOWEST_M] * MM5, np.array([n for _, n in skin]) @ AXES
+
+
+def robot_slopes(r, axis, normals, J) -> np.ndarray:
+    """How `robot_margins` change with the six joint angles."""
+    head = [normal @ J[:3] + along * np.cross(normal, axis) @ J[3:] for along, normal in zip(ALONG_TOOL, normals)]
+    return np.vstack([(r - SCENE.p0) / np.linalg.norm(r - SCENE.p0) @ J[:3], *head, SCENE.normal @ J[:3]]) * MM5
+
+
 def solve_stage(job) -> Stage | None:
     """The beam and the distance to every limit; None if the beam has no stable shape there."""
     z, u, head, mode = job
@@ -128,15 +152,12 @@ def solve_stage(job) -> Stage | None:
     shape = fast.solve(BELIEF.model, theta_of(z, r, m), u, max_iter=MOST_ITERATIONS)
     if shape is None:
         return None
-    from_base = r - SCENE.p0
-    points = (from_base - ALONG_TOOL[:, None] * axis) @ AXES.T
-    skin = [fast.head_distance(CENTRE, SEMI_AXES, p) for p in points]
-    margins = np.r_[(np.linalg.norm(from_base) - mpc.R_KEEPOUT_M - mb.LIMIT_MARGIN_M) * MM5, (free - mpc.L_GAP_MIN) * MM5,
-                    (worst_ratios(shape.ratios, free)[0] - MIN_RATIO) / RATIO_UNIT,
-                    (np.array([d for d, _ in skin]) - HEAD.clearance - mb.LIMIT_MARGIN_M) * MM5, (points[0, 2] - LOWEST_M) * MM5]
+    robot, normals = robot_margins(r, axis)
+    robot[:-1] -= mb.LIMIT_MARGIN_M * MM5
+    margins = np.r_[robot[0], (free - mpc.L_GAP_MIN) * MM5, (worst_ratios(shape.ratios, free)[0] - MIN_RATIO) / RATIO_UNIT, robot[1:]]
     log_k = min(0.0, float(np.log(shape.tip_stiffness)))                    # above 1 N/m, which takes a wall, more is not better
     return Stage(z, shape.u, shape, shape.tips[0] + BELIEF.correction(z)[0], log_k, shape.alignment, T, margins, head, mode, arm_slope=J, dipole=m,
-                 normals=np.array([n for _, n in skin]) @ AXES)
+                 normals=normals)
 
 
 def add_slopes(stage: Stage | None, stability=True) -> Stage | None:
@@ -147,13 +168,10 @@ def add_slopes(stage: Stage | None, stability=True) -> Stage | None:
     axis = (s.pose[:3, :3] @ np.linalg.inv(TOOL[:3, :3]))[:, 2]
     rows = an.to_joint_space(np.vstack([s.cfg.d_tips[0], s.cfg.d_log_k, s.cfg.d_ratios]), J, s.dipole)
     slopes = np.zeros((4 + len(ALONG_TOOL) + 1, 8))
-    slopes[0, :6] = (r - SCENE.p0) / np.linalg.norm(r - SCENE.p0) @ J[:3] * MM5
+    slopes[~np.isin(np.arange(len(slopes)), (1, 2, 3)), :6] = robot_slopes(r, axis, s.normals, J)
     slopes[1, 6:] = MM5, -MM5
     slopes[2:4] = BELIEF.softer * rows[4:6] / RATIO_UNIT
     slopes[2:4, 6:] += np.array([1.0, -1.0]) * worst_ratios(s.cfg.ratios, s.z[6] - s.z[7] + BELIEF.feed[0] - BELIEF.feed[1])[1] / RATIO_UNIT
-    for i, (along, normal) in enumerate(zip(ALONG_TOOL, s.normals)):
-        slopes[4 + i, :6] = (normal @ J[:3] + along * np.cross(normal, axis) @ J[3:]) * MM5
-    slopes[-1, :6] = SCENE.normal @ J[:3] * MM5
     return replace(s, tip_slope=rows[:3] + BELIEF.correction(s.z)[1], log_k_slope=rows[3] * (s.log_k < 0.0), pose_slope=np.hstack([J, np.zeros((6, 2))]),
                    margin_slopes=slopes)
 
@@ -162,7 +180,129 @@ def evaluate(job) -> Stage | None:
     return add_slopes(solve_stage(job))
 
 
+PRICE, KNEE = LIMIT_PRICES[0], KNEE_M                    # those in use
+IS_RATIO = np.isin(np.arange(4 + len(ALONG_TOOL) + 1), (2, 3))             # which margins of a stage are stiffness ratios
+
+
+@dataclass
+class Branch(mb.Branch):
+    price: float = LIMIT_PRICES[0]                       # to begin with next time
+    hard: float = 0.0                                    # tracking cost that was left after the last extra effort
+
+
+def pull_of(miss) -> np.ndarray:
+    """Weight of the squared tip error, for tip errors `miss` (n, 3): 1 up to the knee, and smaller beyond, so that the cost grows in proportion."""
+    return np.minimum(1.0, KNEE / np.maximum(np.linalg.norm(miss, axis=1), 1e-12))
+
+
+def cost_of(stages, times, now, z0, v_prev, task) -> tuple[float, dict]:
+    if any(s is None for s in stages):
+        return np.inf, {}
+    dt = np.diff(np.r_[now, times]).astype(float)
+    weight = dt + mb.END_WEIGHT * (np.arange(len(dt)) == len(dt) - 1)
+    v = np.diff(np.array([z0] + [s.z for s in stages]), axis=0) / dt[:, None]
+    miss = np.linalg.norm(np.array([s.tip for s in stages]) - task.reference(times), axis=1)
+    small = np.minimum(miss, KNEE)
+    broken = np.maximum(-np.array([s.margins for s in stages]), 0.0).sum(axis=0)
+    robot = float(broken[~IS_RATIO].sum() + np.maximum(np.abs(mb.magnet_moves(stages, z0)) - dt[:, None], 0.0).sum())
+    parts = {"tracking": mpc.W_TRACK_INNER * weight @ (small * (2.0 * miss - small)),
+             "stability": STABILITY_WEIGHT * weight @ np.array([s.log_k**2 for s in stages]),
+             "effort": mpc.W_INPUT * dt @ np.sum(v**2, axis=1),
+             "smoothness": mpc.W_RATE * np.sum(np.diff(np.vstack([v_prev, v]), axis=0) ** 2),
+             "limits": RATIO_PRICE * broken[IS_RATIO].sum() + PRICE * robot}
+    return float(sum(parts.values())), {**{k: float(x) for k, x in parts.items()}, "broken": float(broken[IS_RATIO].sum()) + robot, "robot": robot}
+
+
+def qp_step(stages, times, now, z0, v_prev, task, trust, tried=None):
+    """As in dual_catheter_multibranch_mpc, with the prices of the limits and the weight of large tip errors that `cost_of` has."""
+    M, n, prices = len(stages), mpc.NZ, np.where(IS_RATIO, RATIO_PRICE, PRICE)
+    dt = np.diff(np.r_[now, times]).astype(float)
+    weight = dt + mb.END_WEIGHT * (np.arange(M) == M - 1)
+    Z, tips = np.array([s.z for s in stages]), np.array([s.tip for s in stages])
+    v = np.diff(np.vstack([z0, Z]), axis=0) / dt[:, None]
+    back = sp.diags([np.ones(M), -np.ones(M - 1)], [0, -1])
+    at_stage = lambda rows, stage: sp.csr_matrix(                          # rows of 8 numbers, put in the columns of their stage
+        (rows.ravel(), (n * stage[:, None] + np.arange(n)).ravel(), n * np.arange(len(rows) + 1)), shape=(len(rows), M * n))
+    V = sp.kron(sp.diags(1.0 / dt) @ back, sp.diags(STEP_LIMIT))           # speeds from the scaled changes
+    A = sp.kron(back, sp.eye(n)) @ V                                       # and changes of speed
+    effort = mpc.W_INPUT * V.T @ sp.diags(np.repeat(dt, n))
+    q = effort @ v.reshape(-1) + mpc.W_RATE * A.T @ (v - np.vstack([v_prev, v[:-1]])).reshape(-1)
+    miss = tips - task.reference(times)
+    pull, blocks, rows, low = mpc.W_TRACK_INNER * weight * pull_of(miss), [], [], []
+    bent = (lambda value, slope, j: 0.0) if tried is None else (
+        lambda value, slope, j: getattr(tried[1][j], value) - getattr(stages[j], value) - getattr(stages[j], slope) @ tried[0][j])
+    for j, s in enumerate(stages):
+        J, g = s.tip_slope * STEP_LIMIT, s.log_k_slope * STEP_LIMIT
+        if s.curvature is None:
+            B = STABILITY_WEIGHT * np.outer(g, g)
+        else:
+            values, vectors = np.linalg.eigh(s.curvature)
+            B = 0.5 * (vectors * np.maximum(values, 0.0)) @ vectors.T
+        blocks.append(pull[j] * J.T @ J + weight[j] * B)
+        q[j * n:j * n + n] += pull[j] * J.T @ (miss[j] + bent("tip", "tip_slope", j)) + weight[j] * STABILITY_WEIGHT * s.log_k * g
+        slopes, margins = s.margin_slopes * STEP_LIMIT, s.margins + bent("margins", "margin_slopes", j)
+        near = margins < trust * np.abs(slopes).sum(axis=1)                # the limits this step could break
+        rows.append(prices[near, None] * slopes[near])
+        low.append(-prices[near] * margins[near])
+    P = sp.csr_matrix(effort @ V + mpc.W_RATE * A.T @ A + at_stage(np.concatenate(blocks), np.repeat(np.arange(M), n)))
+    P = P + 1e-11 * P.diagonal().max() * sp.eye(M * n)                     # keeps P convex to rounding when a stage is close to a snap
+    limit, moved = np.repeat(dt, n), (v / STEP_LIMIT * dt[:, None]).reshape(-1)
+    room = lambda bound: ((bound - Z) / STEP_LIMIT).reshape(-1)
+    twist = np.concatenate([s.pose_slope * STEP_LIMIT / TWIST_LIMIT[:, None] for s in stages])
+    travel = sp.kron(back, sp.eye(6)) @ at_stage(twist, np.repeat(np.arange(M), 6))
+    gone, far, near = mb.magnet_moves(stages, z0).reshape(-1), np.repeat(dt, 6), np.concatenate(low)   # the magnet's own speed
+    if tried is not None:
+        gone = mb.magnet_moves(tried[1], z0).reshape(-1) - travel @ (tried[0] / STEP_LIMIT).reshape(-1)
+    hard = sp.vstack([sp.kron(back, sp.eye(n)), sp.eye(M * n)])
+    soft = sp.vstack([PRICE * travel, at_stage(np.concatenate(rows), np.repeat(np.arange(M), [len(r) for r in rows]))]).tocsr()
+    floor, ceiling = np.r_[PRICE * (-far - gone), near], np.r_[PRICE * (far - gone), np.full(len(near), np.inf)]
+    x = mb.solve_qp(2.0 * P, 2.0 * q, sp.vstack([hard, soft]), np.r_[-limit - moved, np.maximum(-trust, room(Z_MIN)), floor],
+                    np.r_[limit - moved, np.minimum(trust, room(Z_MAX)), ceiling], np.r_[np.zeros(2 * M * n), np.ones(len(floor))])
+    if x is None:
+        return None, 0.0
+    broken = lambda rows: np.sum(np.maximum(floor - rows, 0.0) + np.maximum(rows - ceiling, 0.0))
+    return x.reshape(M, n) * STEP_LIMIT, float(broken(np.zeros(len(floor))) - broken(soft @ x) - x @ (P @ x) - 2.0 * q @ x)
+
+
+def learn_curvature(old, new, pull, trusted, _learn=mb.learn_curvature):
+    """As in dual_catheter_multibranch_mpc, for a tip error that pulls no harder than at the knee."""
+    return _learn(old, new, pull * min(1.0, 2.0 * mpc.W_TRACK_INNER * KNEE / max(np.linalg.norm(pull), 1e-12)), trusted)
+
+
 mb.solve_stage, mb.add_slopes, mb.evaluate = solve_stage, add_slopes, evaluate
+mb.cost_of, mb.qp_step, mb.learn_curvature = cost_of, qp_step, learn_curvature
+
+
+@contextlib.contextmanager
+def priced(price, knee=KNEE_M):
+    """Inside, breaking a limit of the robot costs `price` in `cost_of` and `qp_step`."""
+    global PRICE, KNEE
+    PRICE, KNEE = price, knee
+    try:
+        yield
+    finally:
+        PRICE, KNEE = LIMIT_PRICES[0], KNEE_M
+
+
+def judged(branch: Branch, now, z, v_prev, task) -> Branch:
+    """The plan with the cost by which plans are compared: at the lowest price if it keeps the limits of the robot, at the highest if not."""
+    branch.cost, branch.parts = cost_of(branch.stages, branch.times, now, z, v_prev, task)
+    if branch.parts and branch.parts["robot"] >= KEPT:
+        branch.cost += (LIMIT_PRICES[-1] - LIMIT_PRICES[0]) * branch.parts["robot"]
+    return branch
+
+
+def improve(branch: Branch, now, z, v_prev, task, iterations=1, attempts=6) -> Branch:
+    """SQP iterations (dual_catheter_multibranch_mpc.improve) at the lowest price that keeps the limits of the robot. The highest one from the start
+    would keep them too, but SQP then creeps along them and often ends at a worse plan."""
+    first = LIMIT_PRICES.index(branch.price)
+    for level in range(first, len(LIMIT_PRICES)):
+        with priced(LIMIT_PRICES[level]):
+            branch = mb.improve(branch, now, z, v_prev, task, iterations, attempts)
+        if not branch.parts or branch.parts["robot"] < KEPT:
+            break
+    branch.price = LIMIT_PRICES[max(0, level - (level == first))]
+    return judged(branch, now, z, v_prev, task)
 
 
 def joints_near(q, position, dipole, tolerance=1e-8, max_iter=100):
@@ -220,21 +360,28 @@ def make_branch(name, routes, route, now, z, u, v_prev, task, iterations, best=n
 
 def settle(branch: Branch, now, z, v_prev, task, iterations, best=np.inf) -> Branch:
     """SQP until 8 iterations gain less than 0.2 %, with stages added on the way wherever they are needed; or until it is clear that the
-    plan will not come near one that costs `best`."""
-    for n in range(max(1, iterations // 8)):
-        before = branch.cost
-        branch = mb.improve(mb.add_stages(branch, task), now, z, v_prev, task, 8)
-        if not branch.cost < 0.998 * before or (n and branch.cost > HOPELESS * best):
-            break
-    if np.isfinite(branch.cost) and mb.wide_gaps(branch).any():            # something in between that was never solved
+    plan will not come near one that costs `best`. If it then breaks a limit of the robot, once more at the next higher price."""
+    for price in LIMIT_PRICES:
         branch.cost = np.inf
+        with priced(price, np.inf if price == LIMIT_PRICES[0] else KNEE_M):
+            for n in range(max(1, iterations // 8)):
+                before = branch.cost
+                branch = mb.improve(mb.add_stages(branch, task), now, z, v_prev, task, 8)
+                if not branch.cost < 0.998 * before or (n and branch.cost > HOPELESS * best):
+                    break
+        if not np.isfinite(branch.cost) or branch.parts["robot"] < KEPT or branch.cost > HOPELESS * best:
+            break
+    if np.isfinite(branch.cost):
+        branch = judged(branch, now, z, v_prev, task)
+        if mb.wide_gaps(branch).any():                                     # something in between that was never solved
+            branch.cost = np.inf
     return branch
 
 
 def usable(branch: Branch, other: Branch | None = None) -> bool:
     """Whether a plan keeps the limits, or at least breaks them no more than `other`: if the robot is already beyond one, all plans are."""
-    allowed = max(0.05, 1.02 * other.parts.get("limits", 0.0)) if other is not None and np.isfinite(other.cost) else 0.05
-    return bool(np.isfinite(branch.cost)) and branch.parts.get("limits", 1.0) < allowed
+    most = max(KEPT, 1.02 * other.parts.get("broken", 0.0)) if other is not None and np.isfinite(other.cost) else KEPT
+    return bool(np.isfinite(branch.cost)) and branch.parts.get("broken", 1.0) < most
 
 
 def same_solution(a: Branch, b: Branch) -> bool:
@@ -279,9 +426,9 @@ class LinearController:
         goals, N, n = self.task.reference(now + 1 + np.arange(self.horizon)), self.horizon, 8
         back = sp.diags([np.ones(N), -np.ones(N - 1)], [0, -1]) if N > 1 else sp.eye(1)
         V = sp.kron(back, sp.diags(STEP_LIMIT)).tocsr()                    # speeds, for z changes in units of STEP_LIMIT
-        J, W = stage.tip_slope * STEP_LIMIT, mpc.W_TRACK_INNER
-        P = sp.kron(sp.eye(N), W * J.T @ J) + mpc.W_INPUT * V.T @ V
-        q = (W * (stage.tip - goals) @ J).reshape(-1)
+        J, W = stage.tip_slope * STEP_LIMIT, mpc.W_TRACK_INNER * pull_of(stage.tip - goals)
+        P = sp.kron(sp.diags(W), J.T @ J) + mpc.W_INPUT * V.T @ V
+        q = (W[:, None] * (stage.tip - goals) @ J).reshape(-1)
         if self.smooth:
             A = sp.kron(back, sp.eye(n)) @ V
             first = np.r_[-self.v_prev, np.zeros((N - 1) * n)]
@@ -292,13 +439,15 @@ class LinearController:
             P, q = P + sp.kron(sp.eye(N), STABILITY_WEIGHT * np.outer(g, g)), q + np.tile(STABILITY_WEIGHT * stage.log_k * g, N)
         else:
             keep[2:4] = False                                              # it does not know the stiffness ratio
-        slopes, margins = stage.margin_slopes[keep] * STEP_LIMIT, stage.margins[keep]
+        prices = np.where(IS_RATIO, RATIO_PRICE, LIMIT_PRICES[-1])[keep]
+        slopes, margins = prices[:, None] * stage.margin_slopes[keep] * STEP_LIMIT, prices * stage.margins[keep]
         hard = sp.vstack([sp.kron(back, sp.eye(n)), sp.eye(N * n), sp.kron(sp.eye(N), sp.csr_matrix(stage.margin_slopes[1:2] * STEP_LIMIT))])
-        soft = sp.vstack([sp.kron(back, sp.csr_matrix(stage.pose_slope * STEP_LIMIT / TWIST_LIMIT[:, None])), sp.kron(sp.eye(N), sp.csr_matrix(slopes))])
-        one, room = np.ones(N * n), lambda bound: np.tile((bound - z) / STEP_LIMIT, N)
+        soft = sp.vstack([sp.kron(back, sp.csr_matrix(LIMIT_PRICES[-1] * stage.pose_slope * STEP_LIMIT / TWIST_LIMIT[:, None])),
+                          sp.kron(sp.eye(N), sp.csr_matrix(slopes))])
+        one, turn, room = np.ones(N * n), np.full(6 * N, LIMIT_PRICES[-1]), lambda bound: np.tile((bound - z) / STEP_LIMIT, N)
         x = mb.solve_qp(sp.csr_matrix(2.0 * P), 2.0 * q, sp.vstack([hard, soft]).tocsr(),
-                        np.r_[-one, room(Z_MIN), np.full(N, min(0.0, -stage.margins[1])), -np.ones(6 * N), np.tile(-margins, N)],
-                        np.r_[one, room(Z_MAX), np.full(N, np.inf), np.ones(6 * N), np.full(N * len(margins), np.inf)],
+                        np.r_[-one, room(Z_MIN), np.full(N, min(0.0, -stage.margins[1])), -turn, np.tile(-margins, N)],
+                        np.r_[one, room(Z_MAX), np.full(N, np.inf), turn, np.full(N * len(margins), np.inf)],
                         np.r_[np.zeros(2 * N * n + N), np.ones(6 * N + N * len(margins))], band=3 * n - 1)
         self.v_prev = np.zeros(8) if x is None else np.clip(x[:8], -1.0, 1.0) * STEP_LIMIT
         return self.v_prev
@@ -358,9 +507,10 @@ class NonlinearController:
         name = branch.name
         branch = self.refresh(branch, now, z)
         if branch.stages and not (np.isinf(branch.cost) and now):
-            branch = mb.improve(branch, now, z, self.v_prev, self.task, iterations, attempts)
-            if branch.parts and branch.parts["tracking"] > 0.05:           # the tip is hard to hold here: try harder
-                branch = mb.improve(branch, now, z, self.v_prev, self.task, 3)
+            branch = improve(branch, now, z, self.v_prev, self.task, iterations, attempts)
+            if branch.parts and branch.parts["tracking"] > max(0.05, 1.2 * branch.hard):    # the tip has become harder to hold: try harder
+                branch = improve(branch, now, z, self.v_prev, self.task, 3)
+                branch.hard = branch.parts.get("tracking", 0.0)
         branch.name = name
         return branch
 
@@ -434,7 +584,7 @@ def start_state(routes: paths.RouteMap, start: int) -> tuple[np.ndarray, np.ndar
     return np.r_[q, routes.L_inner[start], routes.L_outer[start]], routes.u[start].copy()
 
 
-PLANS, PLAN_ITERATIONS = 4, 96                           # routes made into plans at the start, and most SQP iterations for each
+PLANS, PLAN_ITERATIONS = 4, 400                          # routes made into plans at the start, and most SQP iterations for each at one price
 
 
 def local_plan(z0, u0, task) -> Branch:
@@ -516,17 +666,51 @@ def record(log, beam: Beam, goal) -> None:
     T, m, _, _ = magnet(beam.z[:6])
     s = beam.shape
     values = {"z": beam.z, "u": beam.u, "tip_mm": 1e3 * to_local(s.tips[0]), "beam_mm": 1e3 * to_local(s.nodes), "error_mm": 1e3 * np.linalg.norm(s.tips[0] - goal),
-              "k": s.tip_stiffness, "stiffness_ratio": s.ratios[0], "alignment": s.alignment, "total_uJ": 1e6 * s.energy,
+              "k": s.tip_stiffness, "stiffness_ratio": s.ratios[0], "alignment": s.alignment, "total_uJ": 1e6 * s.energy, "wall_mN": 1e3 * s.wall_force,
               "magnet_mm": 1e3 * to_local(T[:3, 3]), "dipole": AXES @ m / np.linalg.norm(m),
               "skin_mm": 1e3 * fast.head_distance(CENTRE, SEMI_AXES, to_local(T[:3, 3]))[0]}
     for key, value in values.items():
         log.setdefault(key, []).append(np.asarray(value).tolist())
 
 
+def allowed(z, v) -> np.ndarray:
+    """Where a commanded step takes the robot. A step that would break a limit of the robot (speed of the magnet, distance to the head, the insertion
+    point and the table) is bent along that limit and, if this is not enough, cut short. It uses nothing about the beam, and holds for every
+    controller. If the robot is too close to something already, it may only move away."""
+    T0, _, axis0, _ = magnet(z[:6])
+    least = np.minimum(robot_margins(T0[:3, 3], axis0)[0], 0.0)
+
+    def look(new):
+        T, _, axis, J = magnet(new[:6])
+        margins, normals = robot_margins(T[:3, 3], axis)
+        speed = np.abs(np.r_[T[:3, 3] - T0[:3, 3], Rotation.from_matrix(T[:3, :3] @ T0[:3, :3].T).as_rotvec()] / TWIST_LIMIT).max()
+        return least - margins, max(speed, np.abs((new - z) / STEP_LIMIT).max()), lambda: robot_slopes(T[:3, 3], axis, normals, J) * STEP_LIMIT[:6]
+
+    def fine(new):
+        short, speed, _ = look(new)
+        return speed < 1.001 and short.max() < 1e-6
+
+    new = np.clip(z + v, Z_MIN, Z_MAX)
+    for _ in range(5):
+        short, _, slopes = look(new)
+        if short.max() < 1e-6:
+            break
+        over = short > -0.01                                               # the least change of the joints that takes it back
+        new[:6] += STEP_LIMIT[:6] * np.linalg.lstsq(slopes()[over], np.maximum(short[over] + 1e-4, 0.0), rcond=1e-6)[0]
+        new = np.clip(new, Z_MIN, Z_MAX)
+    if fine(new):
+        return new
+    low, high = 0.0, 1.0
+    for _ in range(12):
+        middle = 0.5 * (low + high)
+        low, high = (middle, high) if fine(z + middle * (new - z)) else (low, middle)
+    return z + low * (new - z)
+
+
 def simulate(controller, task: Task, beam: Beam, observe=None) -> dict:
     """The closed loop to the end of the hold. The controller gets the joint positions and its own last strains; what `observe` does with
     the measured tip is up to the adaptive controller."""
-    log, seconds, u = {}, [], beam.u
+    log, seconds, u, cut = {}, [], beam.u, []
     for now in range(task.path_steps + HOLD):
         record(log, beam, task.reference(now))
         clock = time.perf_counter()
@@ -536,10 +720,12 @@ def simulate(controller, task: Task, beam: Beam, observe=None) -> dict:
             u = beam.u
         v = controller.step(now, beam.z, u)
         seconds.append(time.perf_counter() - clock)
-        z = np.clip(beam.z + v, Z_MIN, Z_MAX)
+        z = allowed(beam.z, v)
+        cut.append(round(float(np.linalg.norm(z - np.clip(beam.z + v, Z_MIN, Z_MAX)) / max(np.linalg.norm(v), 1e-12)), 4))
         beam.move(z, now)
     record(log, beam, task.reference(task.path_steps + HOLD))
     return {**log, "snaps": beam.snaps, "seconds_per_step": getattr(controller, "seconds", {"main": seconds}), "path_steps": task.path_steps,
+            "cut": cut,
             "events": getattr(controller, "events", []), "history": getattr(controller, "history", [])}
 
 

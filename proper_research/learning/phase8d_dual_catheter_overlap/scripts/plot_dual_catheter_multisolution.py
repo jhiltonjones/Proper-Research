@@ -421,7 +421,7 @@ def plot_adaptation() -> Path:
             for m, level in enumerate(LEVELS):
                 values = np.array([rms(d["run"]) for d in runs if d["level"] == level])
                 y = n + wide * (m - 2)
-                ax.plot(np.nan_to_num(values, nan=LOST), [y] * len(values), "o", color=LEVELS[level], ms=8, mec="white", mew=0.8, alpha=0.85, zorder=3)
+                ax.plot(np.maximum(np.nan_to_num(values, nan=LOST), 0.06), [y] * len(values), "o", color=LEVELS[level], ms=8, mec="white", mew=0.8, alpha=0.85, zorder=3)
                 if len(values):
                     middle = np.median(np.nan_to_num(values, nan=LOST))
                     ax.plot([middle] * 2, [y - 0.45 * wide, y + 0.45 * wide], color=INK, lw=2.4, zorder=4)
@@ -433,7 +433,8 @@ def plot_adaptation() -> Path:
             ax.axhline(n - 0.5, color=GRID, lw=1.0)
         ax.set_xscale("log")
         ax.set_xlim(0.05, 40)
-        ax.set_xticks([0.1, 0.3, 1, 3, 10], ["0.1", "0.3", "1", "3", "10"])
+        low = [] if ax is axes[0, 1] else [0.06]
+        ax.set_xticks([*low, 0.1, 0.3, 1, 3, 10], [*(f"≤ {x:g}" for x in low), "0.1", "0.3", "1", "3", "10"])
         ax.minorticks_off()
         ax.grid(axis="y", visible=False)
     axes[0, 0].set_xlabel("tip error while moving (mm, rms); one mark per path, line: median")
@@ -469,20 +470,23 @@ def plot_adaptation() -> Path:
             ax.plot(np.clip(off, 0.5, 200), y + np.linspace(-0.07, 0.07, len(off)), "o", color=LEVELS[level], ms=8, mec="white", mew=0.8, alpha=0.85, zorder=3)
             if off:
                 ax.plot([np.median(off)] * 2, [y - 0.13, y + 0.13], color=INK, lw=2.4, zorder=4)
-                ax.annotate(f"{np.median(off):.0f} %", (0.56, y), va="center", fontsize=11.5)
+                ax.annotate(f"{np.median(off):.0f} %", (0.24, y), va="center", fontsize=11.5)
     ax.set_yticks(range(len(kinds)), kinds)
     ax.set_ylim(len(kinds) - 0.5, -0.5)
     for n in range(1, len(kinds)):
         ax.axhline(n - 0.5, color=GRID, lw=1.0)
     ax.set_xscale("log")
-    ax.set_xlim(0.5, 250)
-    ax.set_xticks([1, 3, 10, 30, 100], ["1", "3", "10", "30", "100"])
+    ax.set_xlim(0.22, 250)
+    ax.set_xticks([0.5, 1, 3, 10, 30, 100], ["≤ 0.5", "1", "3", "10", "30", "100"])
     ax.minorticks_off()
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("error of the predicted tip stiffness (%); one mark per run, line and number: median")
     ax.set_title("d  Solutions held in reserve, where the robot has never been", fontsize=13)
-    handles = [Line2D([], [], color=LEVELS[k], marker="o", lw=2.4, ms=8, mec="white", label=LEVEL_NAME[k]) for k in LEVELS]
-    fig.legend(handles=handles, loc="outside lower center", ncol=5, fontsize=12, title="What the controller learns")
+    every = [d for s in ("designed", "random", "softer") for d in adapt_runs(s) if "level" in d]
+    lost = {k: [("failed" in d["run"]) or max(d["run"]["error_mm"][ms.SETTLED:]) > 5.0 for d in every if d["level"] == k] for k in LEVELS}
+    handles = [Line2D([], [], color=LEVELS[k], marker="o", lw=2.4, ms=8, mec="white", label=f"{LEVEL_NAME[k]}: {sum(lost[k])}") for k in LEVELS]
+    fig.legend(handles=handles, loc="outside lower center", ncol=5, fontsize=12,
+               title=f"What the controller learns, and in how many of {len(lost['none'])} runs the tip was over 5 mm off its path")
     return save(fig, "adaptation")
 
 

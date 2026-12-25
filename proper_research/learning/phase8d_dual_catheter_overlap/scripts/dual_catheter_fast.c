@@ -2,8 +2,10 @@
    with the robot. "Eq. n" refers to DUAL_CATHETER_JACOBIAN_DERIVATION.md. dual_catheter_fast.py compiles this file and
    checks it against the Python model.
 
-   Vessel walls can be added: they push on every point of the beam that is outside the free radius around the vessel's centre
-   line, like springs. That is one more force on the beam, F, that changes with the position of its point, T = dF/dc.
+   Vessel walls can be added: they push on the points of the beam that are outside the free radius around the vessel's centre
+   line, like springs. That is one more force on the beam, F, that changes with the position of its point, T = dF/dc. The points
+   are the nodes, 5 more between any two of them, and the ends of the magnets. With the nodes alone, up to 10 mm apart, the
+   beam could cut through the inside of a tight bend.
    The measures of stability do not count on T: they say how firmly tube and magnets hold the beam while the walls push
    with their present force. Otherwise leaning on a wall, which is far stiffer than the beam, would look like a firm hold.
 
@@ -11,7 +13,7 @@
 #include <math.h>
 #include <string.h>
 
-enum { N = 24, OVERLAP = 14, EXPOSED = N - OVERLAP, NU = 3 * N, NP = 8, POINTS = N + 2 };
+enum { N = 24, OVERLAP = 14, EXPOSED = N - OVERLAP, NU = 3 * N, NP = 8, PARTS = 6, POINTS = N * PARTS + 2 };
 enum { INNER = 0, OUTER = 1 };
 static const double MU = 1e-7;
 
@@ -37,7 +39,7 @@ typedef struct {
 
 typedef struct {                        /* a point of the beam that a wall pushes on */
     int node, tip;                      /* the node it is fixed to, and which magnet end it is, or -1 */
-    double c[3], F[3], T[3][3];
+    double part, c[3], F[3], T[3][3];   /* `part`: how far it is on the way to the next node */
 } Touch;
 
 typedef struct {
@@ -127,10 +129,16 @@ static void touch_walls(const Model *model, Beam *b) {
     b->touching = 0;
     b->wall_energy = b->wall_force = 0.0;
     if (!model->wall) return;
-    for (int n = 1; n <= POINTS; n++) {                                     /* every node but the first, and both magnet ends */
-        int tip = n <= N ? -1 : n == N + 1 ? OUTER : INNER, node = n <= N ? n : tip == OUTER ? OVERLAP : N;
-        const double *x = tip < 0 ? b->p[n] : b->tip[tip];
-        double nearest = INFINITY, s = 0.0, c[3], c1[3], c2[3], off[3], speed2, size;
+    double last[3] = {0}, reach = INFINITY;                                     /* the point before, and the most that it can be off the centre line */
+    for (int n = 1; n <= POINTS; n++) {
+        int tip = n <= N * PARTS ? -1 : n == N * PARTS + 1 ? OUTER : INNER, node = tip < 0 ? n / PARTS : tip == OUTER ? OVERLAP : N;
+        double part = tip < 0 ? (double)(n % PARTS) / PARTS : 0.0, x[3], step[3];
+        double room = model->wall_free[tip < 0 ? n <= OVERLAP * PARTS : tip], nearest = INFINITY, s = 0.0, c[3], c1[3], c2[3], off[3], speed2, size;
+        for (int i = 0; i < 3; i++) x[i] = tip < 0 ? b->p[node][i] + (part > 0.0 ? part * b->h[node] * b->t[node][i] : 0.0) : b->tip[tip][i];
+        minus(x, last, step);
+        reach += sqrt(dot(step, step));
+        memcpy(last, x, sizeof last);
+        if (reach < room) continue;                                         /* it cannot be at the wall */
         for (int i = 0; i < model->samples; i++) {
             const double *y = model->wall + 6 * i;
             double d = (x[0] - y[0]) * (x[0] - y[0]) + (x[1] - y[1]) * (x[1] - y[1]) + (x[2] - y[2]) * (x[2] - y[2]);
@@ -144,13 +152,14 @@ static void touch_walls(const Model *model, Beam *b) {
             s = next;
             if (fabs(move) < 1e-11) break;
         }
-        size = sqrt(dot(off, off));
-        double gap = size - model->wall_free[node <= OVERLAP ? OUTER : INNER];
+        reach = size = sqrt(dot(off, off));
+        double gap = size - room;
         if (gap <= 0.0) continue;
         Touch *q = &b->touch[b->touching++];
         double k = model->wall_stiffness, out[3], bend;
         q->node = node;
         q->tip = tip;
+        q->part = part;
         for (int i = 0; i < 3; i++) { q->c[i] = x[i]; out[i] = off[i] / size; q->F[i] = -k * gap * out[i]; }
         bend = dot(c2, out) / speed2;
         bend = bend / fmax(1.0 - size * bend, 0.2);
@@ -486,7 +495,7 @@ static void parameter_slopes(const Model *model, Beam *b, Slopes *d) {
     for (int l = 0; l < b->touching; l++) for (int k = 6; k < NP; k++) {
         const Touch *q = &b->touch[l];
         double dc[3], dF[3], x[3], y[3];
-        for (int i = 0; i < 3; i++) dc[i] = q->tip < 0 ? dp[q->node][i][k] : d->tips[q->tip][i][k];
+        for (int i = 0; i < 3; i++) dc[i] = q->tip >= 0 ? d->tips[q->tip][i][k] : dp[q->node][i][k] + (q->part > 0.0 ? q->part * (dp[q->node + 1][i][k] - dp[q->node][i][k]) : 0.0);
         apply(q->T, dc, dF);
         for (int j = 0; j < q->node; j++) {
             double move[3], arm[3];

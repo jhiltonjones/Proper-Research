@@ -353,12 +353,29 @@ def make_branch(name, routes, route, now, z, u, v_prev, task, iterations, best=n
     solved = np.array([s is not None for s in stages])
     if not solved[-1]:
         return None
-    branch = settle(Branch(None, times[solved], [s for s in stages if s is not None]), now, z, v_prev, task, iterations, best)
+    branch = settle(Branch(None, times[solved], [s for s in stages if s is not None]), now, z, u, v_prev, task, iterations, best)
     branch.name = name
     return branch if usable(branch, other) else None
 
 
-def settle(branch: Branch, now, z, v_prev, task, iterations, best=np.inf) -> Branch:
+def followed(branch: Branch, z, u) -> Branch:
+    """The plan with the shapes that the beam takes one after the other when it comes from strains u at z. Between vessel walls the beam can have
+    several stable shapes at the same pose. Stages solved on their own can then have one that the beam does not get into on the way."""
+    stages = []
+    for s in branch.stages:
+        parts = max(1, int(np.ceil(np.max(np.abs(s.z - z) / STEP_LIMIT))))
+        for part in range(1, parts):
+            now = z + part / parts * (s.z - z)
+            T, m, _, _ = magnet(now[:6])
+            shape = fast.solve(BELIEF.model, theta_of(now, T[:3, 3], m), u, ratios=False, max_iter=MOST_ITERATIONS)
+            u = u if shape is None else shape.u
+        stage = evaluate((s.z, u, s.head, None))
+        stages.append(stage and replace(stage, curvature=s.curvature))
+        z, u = s.z, u if stage is None else stage.u
+    return solvable(replace(branch, stages=stages))
+
+
+def settle(branch: Branch, now, z, u, v_prev, task, iterations, best=np.inf) -> Branch:
     """SQP until 8 iterations gain less than 0.2 %, with stages added on the way wherever they are needed; or until it is clear that the
     plan will not come near one that costs `best`. If it then breaks a limit of the robot, once more at the next higher price."""
     for price in LIMIT_PRICES:
@@ -367,6 +384,11 @@ def settle(branch: Branch, now, z, v_prev, task, iterations, best=np.inf) -> Bra
             for n in range(max(1, iterations // 8)):
                 before = branch.cost
                 branch = mb.improve(mb.add_stages(branch, task), now, z, v_prev, task, 8)
+                if BELIEF.model.wall and np.isfinite(branch.cost):
+                    planned, branch = branch.cost, followed(branch, z, u)
+                    branch.cost, branch.parts = cost_of(branch.stages, branch.times, now, z, v_prev, task) if branch.stages else (np.inf, {})
+                    if planned * 1.02 < branch.cost < np.inf:              # the beam gets into other shapes than planned: go on from those
+                        continue
                 if not branch.cost < 0.998 * before or (n and branch.cost > HOPELESS * best):
                     break
         if not np.isfinite(branch.cost) or branch.parts["robot"] < KEPT or branch.cost > HOPELESS * best:
@@ -497,8 +519,10 @@ class NonlinearController:
         Z = np.array([s.z for s in branch.stages])
         dt = np.diff(np.r_[now, branch.times]).astype(float)
         moved = np.abs(np.diff(np.vstack([z, Z]), axis=0)) / STEP_LIMIT > 1.0001 * dt[:, None]
-        if moved.any() or self.adapt:
-            fixed = mb.within_speed(Z, z, dt) if moved.any() else Z
+        fixed = mb.within_speed(Z, z, dt) if moved.any() else Z
+        if BELIEF.model.wall:
+            branch = followed(replace(branch, stages=[replace(s, z=new) for new, s in zip(fixed, branch.stages)]), z, self.u)
+        elif moved.any() or self.adapt:
             stages = [evaluate((new, s.u, self.task.head, None)) for new, s in zip(fixed, branch.stages)]
             branch = solvable(replace(branch, stages=[s and replace(s, curvature=old.curvature) for s, old in zip(stages, branch.stages)]))
         return branch
@@ -545,7 +569,7 @@ class NonlinearController:
             self.events.append({"step": now, "from": self.active.name, "to": "stable linear MPC", "cost": [None, None]})
             branch = rollout(now, z, u, self.v_prev, self.task)
             if branch is not None:
-                branch = settle(branch, now, z, self.v_prev, self.task, 16)
+                branch = settle(branch, now, z, u, self.v_prev, self.task, 16)
                 branch.name = LOCAL
                 self.waiting.append((now + BACKGROUND, branch))
         self.local.v_prev = self.v_prev
@@ -593,7 +617,7 @@ def local_plan(z0, u0, task) -> Branch:
     still, times, plans, cost = evaluate((z0, u0, task.head, None)), task.stage_times(0), [], np.inf
     for start in (rollout(0, z0, u0, np.zeros(8), task), Branch(None, times, [still] * len(times))):
         if start is not None:
-            plans.append(settle(start, 0, z0, np.zeros(8), task, PLAN_ITERATIONS, cost))
+            plans.append(settle(start, 0, z0, u0, np.zeros(8), task, PLAN_ITERATIONS, cost))
             cost = min(cost, plans[-1].cost if usable(plans[-1]) else np.inf)
     best = min(plans, key=lambda b: (not usable(b), b.cost))
     best.name = LOCAL

@@ -21,7 +21,7 @@ import os
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import copy
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from types import SimpleNamespace
 
 import numpy as np
@@ -64,9 +64,12 @@ def turned_start(turn, shift) -> tuple[np.ndarray, np.ndarray]:
 
 SLIDE_M = 2e-5                                           # friction grows to its full value over this motion
 ENDS = (an.OUTER.node, an.INNER.node)                    # nodes that carry a magnet
-POINT_NODE = np.r_[np.arange(1, an.N_SEG + 1), ENDS]     # points that can touch a wall: every node but the first, and both magnet ends
-POINT_TUBE = np.where(POINT_NODE <= an.N_OVERLAP, 1, 0)  # 1: it is the outer catheter that touches
-IS_END = np.arange(len(POINT_NODE)) >= an.N_SEG
+PARTS = 6                                                # points that can touch a wall, as in dual_catheter_fast.c: this many per segment, the
+_NTH = np.arange(1, an.N_SEG * PARTS + 1)                # nodes among them, and both magnet ends. A point is fixed to the node before it, and
+POINT_NODE = np.r_[_NTH // PARTS, ENDS]                  # is PART of the way to the next one
+PART = np.r_[_NTH % PARTS / PARTS, 0.0, 0.0]
+POINT_TUBE = np.r_[_NTH <= an.N_OVERLAP * PARTS, True, False].astype(int)  # 1: it is the outer catheter that touches
+IS_END = np.arange(len(POINT_NODE)) >= len(_NTH)
 
 
 class ContactShape(an.Configuration):
@@ -78,7 +81,9 @@ class ContactShape(an.Configuration):
         self.K = np.vstack([np.tile(truth.stiffness[0] * an._K_INNER + truth.stiffness[1] * an._K_OUTER, (an.N_OVERLAP, 1)),
                             np.tile(truth.stiffness[0] * an._K_INNER, (an.N_EXPOSED, 1))])
         self.extra, self.magnets = 0.0, list(self.loads)
-        self.points = np.vstack([self.p[1:], self.tips[1], self.tips[0]])
+        ahead = PART * np.r_[self.h, 0.0][POINT_NODE]                       # of the node, m
+        self.points = self.p[POINT_NODE] + ahead[:, None] * self.t[POINT_NODE]
+        self.points[-2:] = self.tips[1], self.tips[0]
         self.pushed_by = np.zeros(len(POINT_NODE))                         # force of the wall on each point, N
         if walls is None:
             return
@@ -89,7 +94,7 @@ class ContactShape(an.Configuration):
             self._push(i, -fast.WALL_STIFFNESS * gap[i] * self.out[i],
                        -fast.WALL_STIFFNESS * (np.outer(self.out[i], self.out[i]) + gap[i] * bend[i]))
         along = np.r_[0.0, np.cumsum(self.h)]
-        self.from_end = np.where(IS_END, 0.0, np.where(POINT_TUBE, along[an.N_OVERLAP], along[-1]) - along[POINT_NODE])
+        self.from_end = np.where(IS_END, 0.0, np.where(POINT_TUBE, along[an.N_OVERLAP], along[-1]) - along[POINT_NODE] - ahead)
         if before is not None and truth.friction:
             for i in np.flatnonzero(before.pushed_by > 0.0):               # with the last force, on the same piece of tube
                 P = np.eye(3) - np.outer(before.out[i], before.out[i])
@@ -129,19 +134,24 @@ class Walls:
         self.free = np.maximum(radius_m - np.array(fast.TUBE_RADII_M)[POINT_TUBE], 2e-4)           # for the centre line of each tube
 
     def outside(self, nodes) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """How far each point is outside its free radius, the outward direction, and how that direction turns with the point."""
-        s = self.along[np.argmin(np.sum((nodes[:, None] - self.points[None]) ** 2, axis=2), axis=1)]
+        """How far each point is outside its free radius, the outward direction, and how that direction turns with the point. The last two only
+        for the points outside."""
+        apart = np.sum((nodes[:, None] - self.points[None]) ** 2, axis=2)
+        gap, out, bend = np.sqrt(apart.min(axis=1)) - self.free, np.zeros_like(nodes), np.zeros((len(nodes), 3, 3))
+        close = gap > 0.0                                                  # the others are inside for certain
+        nodes, s = nodes[close], self.along[np.argmin(apart[close], axis=1)]
         for _ in range(200):                                               # to the closest point of the curve itself; slow in a tight bend
             off, t, c, last = nodes - self.curve(s), self.curve(s, 1), self.curve(s, 2), s
             s = np.clip(s + np.sum(off * t, axis=1) / np.maximum(np.sum(t * t, axis=1) - np.sum(off * c, axis=1), 0.2), 0.0, self.along[-1])
-            if np.abs(s - last).max() < 1e-12:
+            if np.abs(s - last).max(initial=0.0) < 1e-12:
                 break
         off, t, c = nodes - self.curve(s), self.curve(s, 1), self.curve(s, 2)
-        size = np.maximum(np.linalg.norm(off, axis=1), 1e-9)
-        out, tt = off / size[:, None], t[:, :, None] * t[:, None, :]
-        curved = np.sum(c * out, axis=1)
-        bend = (np.eye(3) - out[:, :, None] * out[:, None, :] - tt) / size[:, None, None] - (curved / np.maximum(1.0 - size * curved, 0.2))[:, None, None] * tt
-        return size - self.free, out, bend
+        size = np.linalg.norm(off, axis=1)
+        away, tt = off / size[:, None], t[:, :, None] * t[:, None, :]
+        curved = np.sum(c * away, axis=1)
+        gap[close], out[close] = size - self.free[close], away
+        bend[close] = (np.eye(3) - away[:, :, None] * away[:, None, :] - tt) / size[:, None, None] - (curved / np.maximum(1.0 - size * curved, 0.2))[:, None, None] * tt
+        return gap, out, bend
 
 
 def vessel(path) -> np.ndarray:
@@ -420,15 +430,15 @@ def assumed(path, wall_mm=None) -> fast.Model:
     return model
 
 
-def in_vessel(plans, path, wall_mm, z0, task) -> list[ms.Branch]:
+def in_vessel(plans, path, wall_mm, z0, u0, task) -> list[ms.Branch]:
     """Plans moved into a vessel that is a little narrower than the one they were made in: the plans that stay within the limits and on the
     path. A vessel that closes at once throws a plan off; one that closes in steps does not."""
     ms.BELIEF, moved = ms.Belief(assumed(path, wall_mm)), []
-    for plan in plans:
-        stages = [ms.evaluate((s.z, s.u, task.head, None)) for s in plan.stages]
-        inside = ms.solvable(replace(plan, stages=stages, cost=np.inf))
+    start = believed(z0, u0)
+    for plan in plans if start is not None else []:
+        inside = ms.followed(plan, z0, start.u)
         if inside.stages:
-            inside = ms.settle(inside, 0, z0, np.zeros(8), task, 48)
+            inside = ms.settle(inside, 0, z0, start.u, np.zeros(8), task, 160)
             inside.name = plan.name
             if ms.usable(inside) and inside.parts["tracking"] < 0.5:
                 moved.append(inside)
@@ -454,6 +464,7 @@ def simulate(name, truth: Truth, path, task, z0, u0, routes, values, plans, base
         tip = beam.tip + 1e-3 * noise_mm * rng.normal(size=3)
         u = controller.u if estimator is None else estimator.update(beam.z, tip, controller.u)
         shape = believed(beam.z, u)
+        u = u if shape is None else shape.u
         belief["k"].append(shape and shape.tip_stiffness)
         belief["stiffness_ratio"].append(shape and float(shape.ratios[0]))
         belief["measured_tip"].append(tip)

@@ -134,19 +134,26 @@ def first_plans(name, start):
 
 def vessel_plans(name, start):
     """Radius (mm) of the vessel for this path and this start, and the plans inside it: WALL_MARGIN_MM wider than the narrowest one in which there
-    is a plan. The vessel closes in steps around the plans; where that fails, it closes at once around those made without walls."""
+    is a plan. The vessel closes in steps around the plans; where that fails, it closes at once around earlier ones, the last ones first."""
     path, _, _, task = problem(name)
 
     def make():
-        z0, _, free, *_ = first_plans(name, start)
-        found, plans = None, free
+        z0, u0, free, *_ = first_plans(name, start)
+        known = [free]                                                     # the plans in wider vessels, the narrowest last
+
+        def inside(radius):
+            return next((plans for old in reversed(known) if (plans := ad.in_vessel(old, path, radius, z0, u0, task))), [])
+
         for radius in RADII_MM:
-            plans = ad.in_vessel(plans, path, radius, z0, task) or ad.in_vessel(free, path, radius, z0, task)
+            plans = inside(radius)
             if not plans:
                 break
-            found = radius + WALL_MARGIN_MM, plans
-        radius, plans = found
-        return radius, [pack(b) for b in ad.in_vessel(plans, path, radius, z0, task) or ad.in_vessel(free, path, radius, z0, task)]
+            known.append(plans)
+        for radius in reversed(RADII_MM[:len(known) - 1]):                 # in one case there is none that much wider
+            plans = inside(radius + WALL_MARGIN_MM)
+            if plans:
+                return radius + WALL_MARGIN_MM, [pack(b) for b in plans]
+        raise RuntimeError(f"{name}: no plan in any vessel")
 
     return _cached(f"vessel {name} {start} {WALL_MARGIN_MM} {PLAN_VERSION}", make)
 
@@ -259,7 +266,7 @@ def restarts(job) -> str:
         clock, cost = time.process_time(), np.inf
         guess = random_guess(rng, path, task, z0, u0)
         if guess is not None:
-            plan = ms.settle(guess, 0, z0, np.zeros(8), task, ms.PLAN_ITERATIONS, min([usual, *(f["cost"] for f in found)]))
+            plan = ms.settle(guess, 0, z0, u0, np.zeros(8), task, ms.PLAN_ITERATIONS, min([usual, *(f["cost"] for f in found)]))
             cost = plan.cost if ms.usable(plan) else np.inf
         found.append({"cost": cost, "seconds": time.process_time() - clock})
     save(file, {**describe_start(name, start), "map": plans[0].cost if ms.usable(plans[0]) else np.inf, "local_plan": usual, "map_seconds": seconds, "restarts": found})
@@ -291,7 +298,8 @@ def weights(job) -> str:
         new = ms.first_plans(routes, values, z0, u0, task)[0][0]
     finally:
         set_stability_weight(1.0)
-    ends = {which: {"k": np.exp(b.stages[-1].log_k), "alignment": b.stages[-1].a, "usable": ms.usable(b), "name": b.name} for which, b in (("usual", usual), ("new", new))}
+    ends = {which: {"k": np.exp(b.stages[-1].log_k), "alignment": b.stages[-1].a, "usable": ms.usable(b), "name": b.name}
+            for which, b in (("usual", usual), ("new", new))}
     save(file, {**describe_start(name, start), "factor": factor, **ends, "same": ms.same_solution(usual, new)})
     return f"{file.stem}: tip held with {1e3 * ends['new']['k']:.0f} instead of {1e3 * ends['usual']['k']:.0f} mN/m at the end"
 

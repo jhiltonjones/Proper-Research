@@ -1,0 +1,1298 @@
+% =============================================================
+% Choosing Between Equilibria: Multi-Solution Predictive Control of a
+% Telescoping Two-Magnet Catheter
+%
+% State: 25 December 2026. The numbers come from the stored simulation runs
+%   runs/phase8d_dual_catheter_overlap_wide_ring/multisolution/
+% (print them with ../scripts/dual_catheter_multisolution_numbers.py) and from the
+% checks named below. Only the tests with weight (Section VIII) and with better
+% segments (last page) are short ones with the code in ../from_scratch: see "Changing
+% things" in its IMPLEMENTATION_GUIDE.md. There are no experiments yet, and the weight
+% of the two tip magnets is not in the model yet: see the last page of the PDF, which
+% is a list for the authors and not part of the paper.
+%
+% Target: IEEE Transactions on Robotics, 12 pages with references, abstract of at
+% most 200 words and 1200 characters, double-anonymous.
+%
+% Compile:  pdflatex multisolution_mpc.tex   (twice; on Overleaf, upload this file and
+%           the folder figures/). The references are in this file, so BibTeX is not needed.
+% Figures:  figures/*.pdf, drawn by  python3 make_figures.py  from the stored runs; the
+%           diagram of the controller (Fig. 4) is drawn in this file.
+% Checks:   python3 check_equations.py  compares the equations of the model, as they are
+%           printed here, with finite differences of the energy and with the project's code.
+%
+% Markers, as in framework_main_v2.tex:
+%   \TBD{..}         a value that is still missing (red)
+%   \NEWRUN{..}      a result that has not been obtained yet (blue)
+%   % AUTHOR CHECK:  something that the authors must confirm
+% =============================================================
+\documentclass[journal]{IEEEtran}
+
+\usepackage[T1]{fontenc}                    % without it, tectonic does not find Times
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage{cite}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+
+\newcommand{\TBD}[1]{\textcolor{red}{[#1]}}
+\newcommand{\NEWRUN}[1]{\textcolor{blue}{[#1]}}
+
+\newcommand{\bB}{\mathbf{B}}\newcommand{\bC}{\mathbf{C}}\newcommand{\bD}{\mathbf{D}}
+\newcommand{\bF}{\mathbf{F}}\newcommand{\bG}{\mathbf{G}}\newcommand{\bH}{\mathbf{H}}
+\newcommand{\bI}{\mathbf{I}}\newcommand{\bJ}{\mathbf{J}}\newcommand{\bK}{\mathbf{K}}
+\newcommand{\bM}{\mathbf{M}}\newcommand{\bP}{\mathbf{P}}\newcommand{\bQ}{\mathbf{Q}}
+\newcommand{\bR}{\mathbf{R}}\newcommand{\bS}{\mathbf{S}}\newcommand{\bT}{\mathbf{T}}
+\newcommand{\bV}{\mathbf{V}}\newcommand{\bW}{\mathbf{W}}\newcommand{\bX}{\mathbf{X}}
+\newcommand{\bY}{\mathbf{Y}}
+\newcommand{\bb}{\mathbf{b}}\newcommand{\bc}{\mathbf{c}}\newcommand{\bd}{\mathbf{d}}
+\newcommand{\be}{\mathbf{e}}\newcommand{\bff}{\mathbf{f}}\newcommand{\bg}{\mathbf{g}}
+\newcommand{\bm}{\mathbf{m}}\newcommand{\bn}{\mathbf{n}}\newcommand{\bp}{\mathbf{p}}
+\newcommand{\bq}{\mathbf{q}}\newcommand{\br}{\mathbf{r}}\newcommand{\bs}{\mathbf{s}}
+\newcommand{\bt}{\mathbf{t}}\newcommand{\bu}{\mathbf{u}}\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bx}{\mathbf{x}}\newcommand{\by}{\mathbf{y}}\newcommand{\bz}{\mathbf{z}}
+\newcommand{\bphi}{\boldsymbol{\phi}}\newcommand{\btau}{\boldsymbol{\tau}}
+\newcommand{\btheta}{\boldsymbol{\theta}}
+\newcommand{\sk}[1]{[#1]_\times}
+\newcommand{\T}{^{\mathsf{T}}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\mNm}{\,mN/m\xspace}
+
+\begin{document}
+
+\title{Choosing Between Equilibria:\\ Multi-Solution Predictive Control\\ of a Telescoping Two-Magnet Catheter}
+
+\author{Anonymous Authors%
+\thanks{Draft of 25 December 2026. All results are simulations, still without the weight of the tip magnets (Section~\ref{sec:discussion}).}}
+
+\markboth{Draft for IEEE Transactions on Robotics}{Choosing Between Equilibria}
+
+\maketitle
+
+\begin{abstract}
+A robot-held magnet can hold the tip of a magnetic catheter at one point in many poses: it may
+attract the tip, turn it, or repel it. These equilibria can differ more than tenfold in how firmly
+they hold the tip, and some end in a snap. Controllers that follow the slope of a model do not look
+beyond the equilibrium in which they start. We present a predictive controller that chooses. Its
+closed-form model of two telescoping catheters with opposite tip magnets gives the Jacobian for six
+joints and two lengths, contact included, and the slopes of two stability measures, in 0.24\,ms. A
+map of the equilibria around the patient's head supplies several plans; the controller drives the
+cheapest and keeps the others alive. In 100 simulated runs on 20 tip paths it never lost the tip and
+ended within 10\,\% of the firmest pose found in 98. A nonlinear MPC with one solution lost 7 and
+reached 80, and inverse-Jacobian control lost 30 and reached 1. With wrong beam parameters, slack,
+friction and vessel walls, fitting eight beam parameters and an offset online kept the tip in all 60
+cases; an offset alone lost 6.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Magnetic continuum robots, model predictive control, elastic stability, steerable catheters,
+redundancy, adaptive control.
+\end{IEEEkeywords}
+
+% =============================================================
+\section{Introduction}
+\label{sec:intro}
+% =============================================================
+
+\IEEEPARstart{A}{catheter} with a magnet at its tip can be steered from outside the patient: a robot
+moves a permanent magnet around the body, and the field bends the tip \cite{abbott2020magnetic}.
+Nothing has to be pulled inside the shaft, so the instrument can be thin and soft enough for narrow,
+winding vessels
+\cite{kim2019ferromagnetic,daveiga2020challenges,pittiglio2022patient,kim2022telerobotic,dreyfus2024dexterous}.
+One magnet on a robot arm is a compact source \cite{kratchman2017guiding,li2024homocentric}. Unlike
+two \cite{pittiglio2023collaborative,brockdorff2025hybrid}, it cannot set force and torque freely,
+and because its field falls quickly with distance it has to work close to the patient.
+
+The same tip position can be reached in many ways. Fig.~\ref{fig:teaser} shows three poses of the
+external magnet that hold the tip of one catheter at the same point, to 0.01\,mm. In pose~A the
+magnet attracts the tip, in pose~B it mainly turns it, and in pose~C it repels it. A controller that
+looks only at the tip cannot tell them apart, but the catheter can: in pose~A its tip is held with
+73\mNm, in pose~C with 2.6\mNm. A soft hold gives way to every disturbance. And because a repelling
+magnet takes stiffness away from the catheter, such a pose can lie close to the point at which the
+catheter loses its shape and snaps to another one, centimetres away
+\cite{edelmann2017magnetic,peyron2018kinematic,lin2024kinematic}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/teaser.pdf}
+\caption{One tip position, three equilibria. (a)~The external magnet attracts the tip (A), turns it
+(B) or repels it (C) and holds it at the same point each time, seen here through the patient's head.
+(b)~Energy needed to push the tip aside. The deeper the valley, the more firmly the tip is held: 28
+times as firmly in A as in C.}
+\label{fig:teaser}
+\end{figure}
+
+Most controllers of magnetic continuum robots do not make this choice. They use the Jacobian of a
+model at the present pose, for one step \cite{kratchman2017guiding,pittiglio2023closed,wu2025closed}
+or over a short horizon \cite{pratt2023observed,wang2026contact}, and move the tip along its path
+with as little motion as possible. Stability can be a second goal for the inputs that are left over
+\cite{edelmann2017magnetic,anderson2024exceeding}. The controller then climbs towards firmer poses
+from where it is. But poses C and A of Fig.~\ref{fig:teaser} lie on different sides of the head. On
+the way round it, the tip must stay on its path, and for a while it is held \emph{more softly} than
+if the magnet had stayed. No small step in this direction looks like an improvement, so a controller
+that improves its pose step by step never sets out.
+
+We therefore make the choice between equilibria part of the control problem. Our controller plans
+several motions that end in different equilibria, compares them by one cost for accuracy, effort and
+stability over the whole path, and drives the best one. This asks three things of the model. It must
+be \emph{fast}, because several plans over the whole path have to be kept up to date. It must say
+how \emph{stability} changes with the inputs, so that a plan can be improved towards a firmer hold.
+And it must be right \emph{at poses where the robot has never been}, because that is where the other
+plans lead.
+
+We study this on an instrument that offers a wide choice: two catheters that slide in each other,
+each with a ring magnet at its tip, magnetised in opposite directions (Fig.~\ref{fig:model}). Two
+insertion lengths join the six joints of the arm, and these eight inputs serve a single reference,
+the path of the inner tip. Our contributions are:
+\begin{enumerate}
+\item \textbf{A closed-form model of two telescoping catheters with opposite tip magnets}
+(Section~\ref{sec:model}). The external field, the push between the two rings and the
+contact with a vessel wall enter in one common form. The model gives the Jacobian of the
+tip for all eight inputs, also in contact, and the slopes of two stability measures: the
+stiffness of the tip and a ratio that is zero at a snap. One shape with all slopes takes
+0.24\,ms.
+\item \textbf{A multi-solution MPC} (Section~\ref{sec:mpc}). A map of the equilibria around
+the patient's head supplies routes to attracting and repelling poses on each side.
+Sequential quadratic programming (SQP) turns them into plans, up to four of which are kept
+alive, and the cheapest is driven.
+\item \textbf{An adaptation that also corrects the predicted stability}
+(Section~\ref{sec:adapt}). Eight physical parameters are fitted online and correct the model
+everywhere, an offset takes care of what is left here and now, and the uncertainty of the
+fit sets the distance that plans keep from a snap.
+\item \textbf{A simulation study} (Section~\ref{sec:study}) of five controllers on the same
+100 starts, and of five levels of learning on 60 catheters that differ from the model, with
+slack, friction and vessel walls. Section~\ref{sec:discussion} says what the simulations leave out.
+\end{enumerate}
+
+% =============================================================
+\section{Related Work}
+\label{sec:related}
+% =============================================================
+
+% AUTHOR CHECK: only the abstracts of edelmann2017magnetic, lin2024kinematic,
+% park2024workspace and wang2026contact were available when this section was written.
+% Read the papers in full and correct what is said about them here.
+
+\emph{Models.} Continuum robots are commonly described as elastic rods
+\cite{burgnerkahrs2015continuum,rucker2011statics,till2019realtime,renda2018discrete}, and their
+Jacobians follow from the linearised equations \cite{rucker2011computing}. An external field adds
+forces and torques that depend on the shape; models and Jacobians exist for rods with several
+magnets \cite{edelmann2017magnetic,pittiglio2023closed}, for catheters driven by currents
+\cite{hao2025realtime} and for contact in narrow vessels \cite{tong2025realtime}. Magnets that face
+opposite ways enlarge the set of shapes \cite{lin2021magnetic,lin2024kinematic}, as do a magnet that
+moves along the robot \cite{park2024workspace}, an asymmetric magnetisation \cite{lee2026energy} and
+pairs of rings that turn against each other \cite{sayres2026design}. Magnets have also been combined
+with concentric tubes \cite{peyron2022magnetic,lloyd2026magneto,li2024homocentric}, whose mechanics
+are well understood \cite{dupont2010design,rucker2010geometrically}. We add the case of two
+catheters that telescope, whose finite ring magnets act on each other at distances of millimetres,
+and give the slopes of the stability measures, all in closed form.
+
+\emph{Several equilibria and snaps.} Peyron \emph{et al.} follow all equilibria of a magnetic
+continuum robot by continuation and find where they vanish \cite{peyron2018kinematic}, and Lin
+\emph{et al.} describe the multiple solutions of opposite magnets \cite{lin2024kinematic}. For
+concentric tubes and other elastic robots, stability can be tested in the design
+\cite{gilbert2016elastic} and along the rod \cite{till2017elastic}, and planners avoid unstable
+shapes \cite{bergeles2013planning,leibrandt2017concentric}. In control, the work closest to ours
+uses redundancy: Edelmann \emph{et al.} raise the restoring wrench of a magnetic catheter in its
+least stable direction, 1.6 times on average \cite{edelmann2017magnetic}, and Anderson \emph{et al.}
+let concentric tubes work beyond the usual limits of curvature \cite{anderson2024exceeding}. Both
+improve stability from the present configuration on. We compare separate solutions, and move from
+one to another within the limits of robot and patient.
+
+\emph{Several plans at once.} A mobile robot can pass an obstacle on the left or on the right.
+De~Groot \emph{et al.} optimise one trajectory for each such class in parallel and follow the best
+\cite{degroot2025topology}. Our controller has the same structure, but its classes are equilibria of
+an elastic body, and they are judged by the stability of that body. Nonlinear and linear MPC of
+continuum robots, with physical \cite{pratt2023observed,wang2026contact} or learnt models
+\cite{licher2026adaptive}, follow one solution.
+
+\emph{Wrong models.} Offset-free MPC adds the difference between measurement and model to the
+prediction \cite{maeder2009linear,huang2021offset}. Other controllers learn the Jacobian from the
+last motions, also in contact \cite{alambeigi2020versatile,wang2025direct}. Both corrections hold
+near the present pose. A choice between distant poses needs one that also holds there.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/model.pdf}
+\caption{Instrument, model and scene. (a)~Two catheters slide in each other; each carries an axially
+magnetised ring, and the rings face opposite ways. (b)~The discrete beam in pose~A of
+Fig.~\ref{fig:teaser}, with its loads. (c)~Closest places that the magnet may take around the head,
+as the map of Section~\ref{sec:map} uses them. (d)~Contact as a load on one point of the beam.}
+\label{fig:model}
+\end{figure*}
+
+% =============================================================
+\section{Model of Two Telescoping Catheters}
+\label{sec:model}
+% =============================================================
+
+\subsection{Instrument and Inputs}
+
+Fig.~\ref{fig:model}(a) shows the instrument, and Table~\ref{tab:parameters} lists its data. The
+inner catheter slides in the outer one, and each carries an axially magnetised ring at its tip. The
+two rings are magnetised in opposite directions. Tubes and inner ring are those of
+\cite{li2024homocentric}; the outer ring is as wide as its tube, because the inner catheter has to
+pass through it.
+% AUTHOR CHECK: assumed, not taken from li2024homocentric: length of both rings (2 mm and 1 mm),
+% outer ring 3.5/2.5 mm, Poisson's ratio 0.48.
+We model the last 40 to 150\,mm, from an insertion point $\bp_0$ with the frame $\bR_0$ on. A
+six-joint arm carries a cylinder magnet, whose place $\br_s$ and dipole moment $\bm_s$ follow from
+the joint angles $\bq$. The inputs are
+\begin{equation}
+\bz=[\bq\T,\ L_i,\ L_o]\T\in\mathbb{R}^8,
+\label{eq:inputs}
+\end{equation}
+with the inserted lengths of the inner and the outer catheter, and the output is the position
+$\by\in\mathbb{R}^3$ of the inner tip. All motions are slow, so the beam is always in equilibrium.
+
+\subsection{Discrete Beam}
+
+The two tubes bend together, as if they were bonded. They form one beam with an overlap of length
+$L_o$ and stiffness $\bK_i+\bK_o$, and beyond it an exposed part of length $L_e=L_i-L_o$ and
+stiffness $\bK_i$, which is 14 times softer. As in \cite{bergou2008discrete}, it consists of
+straight segments, 14 in the overlap and 10 beyond. Segment $j$ has the frame $\bR_j$ and the strain
+$\bu_j\in\mathbb{R}^3$ (one twist and two curvatures), and
+\begin{align}
+&h_j=L_o/14\ \ (j<14),\qquad h_j=L_e/10\ \ (j\ge14),\nonumber\\
+&\bp_{j+1}=\bp_j+h_j\bR_j\be,\qquad \bR_{j+1}=\bR_j\exp\bigl(\sk{h_j\bu_j}\bigr),
+\label{eq:kinematics}
+\end{align}
+where $\be$ is the tangent in the body frame. A strain in segment $j$ turns everything beyond it, as
+one rigid body, about $\bp_{j+1}$. The rotation $\bphi_n$ of a node $n>j$ and any point $\bx$ that
+is fixed to this node therefore change by
+\begin{align}
+\partial\bphi_n/\partial\bu_j&=\bW_j=h_j\bR_j\bJ_l(h_j\bu_j),\nonumber\\
+\partial\bx/\partial\bu_j&=\bC_j=-\sk{\bx-\bp_{j+1}}\bW_j,
+\label{eq:levers}
+\end{align}
+with the left Jacobian $\bJ_l$ of the rotation group. Both are zero for $n\le j$.
+
+\subsection{Energy}
+
+With the moments $\bM_i=\mu_i\bR_{24}\be$ and $\bM_o=-\mu_o\bR_{14}\be$ of the two rings, centred at
+$\bc_i$ and $\bc_o$, the energy is
+\begin{equation}
+\Pi=\tfrac12\sum_j\!h_j\bu_j\T\bK_j\bu_j-\!\sum_{a=i,o}\!\!\bM_a\!\cdot\!\bB(\bc_a)+\Pi_{io}+\!\sum_n\!\psi(\varphi_n).
+\label{eq:energy}
+\end{equation}
+$\bB$ is the dipole field of the external magnet \cite{petruska2013optimal}: with $\br=\bc-\br_s$,
+$\hat\br=\br/\norm{\br}$ and $\bar\mu=\mu_0/4\pi$,
+\begin{equation}
+\bB=\frac{\bar\mu}{\norm{\br}^3}\bigl(3(\bm_s\!\cdot\!\hat\br)\hat\br-\bm_s\bigr),\qquad \bG=\frac{\partial\bB}{\partial\bc}.
+\label{eq:field}
+\end{equation}
+At the tip, the field of the real cylinder differs from $\bB$ by 0.6\,\% and its slope from $\bG$ by
+1.1\,\% (medians over the runs of Section~\ref{sec:five}; at most 2.8 and 5.1\,\%). $\Pi_{io}$ is
+the energy between the two rings, which come within millimetres of each other. A ring has exactly
+the field of magnetic charges $\pm\mu/\ell$ on its end faces, with $\ell$ its length. We place them
+on circles (384 to 960 pairs of points) and sum $\bar\mu\sigma_b\sigma_c/\norm{\bx_b-\bx_c}$ over
+all pairs. Two point dipoles instead would push 10\,\% too hard at $L_e=10$\,mm, 2.4 times too hard
+at 3\,mm, and in the wrong direction below 1.4\,mm. $\psi$ is the energy of contact
+(Section~\ref{sec:wall}). The weight of the rings is still missing (Section~\ref{sec:discussion}).
+
+\begin{table}[t]
+\caption{Instrument, Scene and Controller}
+\label{tab:parameters}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.55\columnwidth}p{0.41\columnwidth}@{}}
+\toprule
+Inner, outer tube (outer/inner diameter) & 1.8/1.2, 3.5/2.5\,mm \\
+Young's modulus of both & 2.4\,MPa \\
+Bending stiffness $EI$, inner, outer & 0.99, 13.1\,N\,mm$^2$ \\
+Inner ring; moment & 2.0/1.2 $\times$ 2\,mm; 4.6\,mA\,m$^2$ \\
+Outer ring; moment & 3.5/2.5 $\times$ 1\,mm; 5.4\,mA\,m$^2$ \\
+External magnet; moment & $\varnothing$30 $\times$ 30\,mm; 24.5\,A\,m$^2$ \\
+Head, semi-axes of an ellipsoid & 110, 76, 97\,mm \\
+\midrule
+Control step & 0.1\,s \\
+Weights $w_p$, $w_k$, $w_v$ & $4\cdot10^6$\,m$^{-2}$, 0.002, 4 \\
+Knee $e_0$ of the tip error & 0.5\,mm \\
+Speed of joints, lengths, per step & 0.02\,rad, 3\,mm \\
+Speed of the magnet, per step and axis & 5\,mm, 0.03\,rad \\
+Magnet to the insertion point & $\ge150$\,mm \\
+Magnet centre and tool to the head & $\ge22$\,mm \\
+Magnet below the catheter & $\le60$\,mm \\
+Stiffness ratio $\rho$ in the plans & $\ge0.3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{One Form for Every Load}
+\label{sec:loads}
+
+Each load $a$ acts with a force $\bF$ and a torque $\btau$ on a point $\bc_a$ that is fixed to a
+node $n_a$. When this point moves by $d\bc$ and turns by $d\bphi$, they change by
+\begin{equation}
+d\bF=\bT\,d\bc-\bQ\,d\bphi,\qquad d\btau=-\bQ\T d\bc+\bV\T d\bphi .
+\label{eq:form}
+\end{equation}
+Table~\ref{tab:loads} gives these five quantities for every load of this paper. Nothing else about a
+load enters the equations below, so weight, a third magnet or a tendon would only add a column.
+
+\begin{table}[t]
+\caption{The Five Quantities of Every Load}
+\label{tab:loads}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+ & Ring in the & Inner ring, pushed & Point at \\
+ & external field & by the outer ring$^{*}$ & the wall \\
+\midrule
+$\bF$ & $\bG\bM$ & $\sum_b\bF_b$ & Eq.~(\ref{eq:wallforce}) \\
+$\btau$ & $\bM\times\bB$ & $\sum_b\bs_b\times\bF_b$ & 0 \\
+$\bT$ & $\partial(\bG\bM)/\partial\bc$ & $\sum_b\bT_b$ & Eq.~(\ref{eq:wallslope}) \\
+$\bQ$ & $\bG\sk{\bM}$ & $\sum_b\bT_b\sk{\bs_b}$ & 0 \\
+$\bV$ & $\sk{\bM}\sk{\bB}$ & $\sum_b\sk{\bs_b}(\sk{\bF_b}-\bT_b\sk{\bs_b})$ & 0 \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+
+\parbox{\columnwidth}{\scriptsize $^{*}$Over the charges $b$ of the inner ring, at $\bs_b$ from its centre, with the
+force $\bF_b$ of all charges of the outer ring and $\bT_b=\partial\bF_b/\partial\bx_b$. It acts on the exposed
+segments only; before the outer ring, push and counter-push cancel.}
+\end{table}
+
+\subsection{Equilibrium and Hessian}
+
+In equilibrium the gradient of the energy is zero:
+\begin{align}
+\bg_j&=h_j\bK_j\bu_j-\bW_j\T\bb_j=\mathbf{0},\nonumber\\
+\bb_j&=\sum_{a:\,n_a>j}\bigl(\btau_a+(\bc_a-\bp_{j+1})\times\bF_a\bigr).
+\label{eq:gradient}
+\end{align}
+$\bb_j$ is the moment that all loads beyond segment $j$ send through it. With (\ref{eq:form}), the
+Hessian follows in closed form. For $k\ge j$,
+\begin{align}
+\bH_{kj}=\sum_{a:\,n_a>k}\bigl(&\bC_k\T\bQ_a\bW_j+\bW_k\T\bQ_a\T\bC_j-\bC_k\T\bT_a\bC_j\nonumber\\[-6pt]
+&-\bW_k\T\bV_a\bW_j-\bC_k\T\sk{\bF_a}\bW_j\bigr)\nonumber\\
+{}+\delta_{kj}&\bigl(h_j\bK_j+\bW_j\T\sk{\bb_j}\bW_j-\bD_j\bigr),
+\label{eq:hessian}
+\end{align}
+where $\bD_j$ is the slope of $\bW_j\T\bb_j$ in $\bu_j$ with $\bR_j$ and $\bb_j$ held fixed. The
+term $\bW\T\bV\bW$ is why attraction and repulsion differ: a magnet that points along the field
+resists being turned, and one that points against it wants to flip. Newton's method on $\Pi$ with
+(\ref{eq:hessian}), started from the shape before, finds the shape that the beam slides into, in 3
+to 10 iterations.
+
+\subsection{Vessel Wall}
+\label{sec:wall}
+
+The vessel is a tube of radius $R$ around a centre line $\bc(s)$. We check 146 points $\bx_n$ of the
+beam: all nodes, five points between any two, and the ends of both rings. With the nearest point
+$\bc(s_n)$, the distance $d_n=\norm{\bx_n-\bc(s_n)}$, the direction $\bn=(\bx_n-\bc(s_n))/d_n$, the
+tangent $\bt$ and the radius $r$ of the catheter, the point is $\varphi_n=d_n-(R-r)$ deep in the
+wall, and
+\begin{align}
+\bF&=-\psi'(\varphi)\,\bn,
+\label{eq:wallforce}\\
+\bT&=-\psi''\,\bn\bn\T-\psi'\Bigl(\frac{\bI-\bn\bn\T-\bt\bt\T}{d}-\frac{\kappa}{1-d\kappa}\,\bt\bt\T\Bigr),
+\label{eq:wallslope}
+\end{align}
+where $\kappa=\bc''(s)\cdot\bn$ is the curvature of the vessel towards the point. The first term of
+$\bT$ says that pressing deeper raises the push. The others say that sliding along the wall turns
+it. In the model of the controller, $\psi=\frac12k_w\varphi_+^2$ with $k_w=60$\,N/m for each point.
+
+\subsection{Measures of Stability}
+\label{sec:stability}
+
+With $\bS=\partial\by/\partial\bu$, a small force $\bff$ moves the tip by $\bS\bH^{-1}\bS\T\bff$. We
+use three numbers:
+\begin{align}
+k&=1/\lambda_{\max}\bigl(\bS\bH^{-1}\bS\T\bigr),
+\label{eq:stiffness}\\
+\rho&=\lambda_{\min}\bigl(\bH_e^{-1/2}\bH\bH_e^{-1/2}\bigr),\quad\bH_e=\mathrm{diag}(h_j\bK_j),
+\label{eq:ratio}\\
+a&=\bM_i\cdot\bB(\bc_i)\,/\,\bigl(\norm{\bM_i}\,\norm{\bB(\bc_i)}\bigr).
+\label{eq:alignment}
+\end{align}
+The \emph{tip stiffness} $k$ is the force per distance in the direction in which the tip gives way
+most. The \emph{stiffness ratio} $\rho$ compares the beam with itself without magnets, in the way of
+bending in which it is weakest. It is 1 without magnets and falls to 0 where $\bH$ becomes singular:
+there the shape vanishes and the beam snaps. Both are needed. A long catheter is soft without being
+near a snap, and the short tube between the rings can fold while the tip still feels firm. The
+\emph{alignment} $a$ names the pose: we say that the magnet attracts the tip if $a>0.5$, repels it
+if $a<-0.5$, and turns it in between.
+
+A vessel wall is hundreds of times stiffer than the tip, but it can only push. If its stiffness
+counted, leaning on it would look like a firm hold. $k$ and $\rho$ therefore use $\bH$ with the
+force $\bF$ of the wall but without its slope $\bT$.
+
+\subsection{Jacobian and Slopes of the Stability}
+\label{sec:jacobian}
+
+With $\btheta=[\br_s\T,\bm_s\T,L_i,L_o]\T$, the equilibrium (\ref{eq:gradient}) defines the shape as
+a function of the inputs, and the implicit function theorem gives
+\begin{equation}
+\frac{d\bu}{d\btheta}=-\bH^{-1}\frac{\partial\bg}{\partial\btheta},\qquad
+\bJ_\theta=\frac{\partial\by}{\partial\btheta}-\bS\bH^{-1}\frac{\partial\bg}{\partial\btheta}.
+\label{eq:jacobian}
+\end{equation}
+For the external magnet, summed over the two rings,
+\begin{align}
+\frac{\partial\bg}{\partial\br_s}&=\sum_a\bigl(\bW\T\sk{\bM_a}\bG_a+\bC\T\bT_a\bigr),\nonumber\\
+\frac{\partial\bg}{\partial\bm_s}&=-\sum_a\Bigl(\bW\T\sk{\bM_a}\frac{\partial\bB_a}{\partial\bm_s}+\bC\T\bG(\br_a;\bM_a)\Bigr),
+\label{eq:magnetslopes}
+\end{align}
+with $\bG(\br;\bM)$ as in (\ref{eq:field}) for the moment $\bM$ instead of $\bm_s$. The two lengths
+are what a single catheter does not have. $L_o$ stretches the overlap ($h'=1/14$) and shortens the
+exposed part ($h'=-1/10$), while $L_i$ only stretches the exposed part. With a prime for the slope
+in a length at fixed strain,
+\begin{align}
+\bphi'_{j+1}&=\bphi'_j+h'_j\bR_j\bu_j,\nonumber\\
+\bp'_{j+1}&=\bp'_j+h'_j\bR_j\be+h_j\bphi'_j\times\bR_j\be,\nonumber\\
+\bg'_j&=h'_j\bigl(\bK_j\bu_j-\bR_{j+1}\T\bb_j\bigr)-\bW_j\T\bigl(\bb'_j-\bphi'_j\times\bb_j\bigr),
+\label{eq:lengthslopes}
+\end{align}
+where $\bb'_j$ follows from (\ref{eq:gradient}) and (\ref{eq:form}); for the push between the rings,
+only the motion of the inner ring relative to the outer one counts there. Feeding the outer catheter
+replaces soft, curved tube by stiff, straighter tube, which is why it reduces the deflection. With
+the geometric Jacobian $[\bJ_v;\boldsymbol\omega_1\cdots\boldsymbol\omega_6]$ of the arm,
+\begin{equation}
+\bJ=\bigl[\,\bJ_r\bJ_v+\bJ_m[\boldsymbol\omega_1\!\times\!\bm_s\cdots\boldsymbol\omega_6\!\times\!\bm_s],\ \bJ_{L_i},\ \bJ_{L_o}\bigr].
+\label{eq:robot}
+\end{equation}
+
+The slopes of $k$ and $\rho$ need the change of $\bH$, but no further solve. To first order an
+eigenvalue changes as if its eigenvector stayed. So for each input we move the beam a small step
+along $d\bu/d\btheta$, evaluate (\ref{eq:hessian}) there once, and keep the eigenvectors $\bff_k$
+and $\bx_\rho$:
+\begin{align}
+d\ln k&=-k\,\bff_k\T d\bigl(\bS\bH^{-1}\bS\T\bigr)\bff_k,\nonumber\\
+d\rho&=\bx_\rho\T(d\bH-\rho\,d\bH_e)\bx_\rho\,/\,(\bx_\rho\T\bH_e\bx_\rho).
+\label{eq:stabilityslopes}
+\end{align}
+In the same way, the points that touch the wall move by $d\bx_n=\bx'_n+\bC_n\,d\bu/d\btheta$, which
+gives the slope of the total push $N=\sum_n\psi'(\varphi_n)$. A plan can use it to limit the push on
+the vessel.
+
+\subsection{Cost of One Evaluation}
+
+Taken literally, (\ref{eq:hessian}) needs one $72\times72$ matrix for each charge and each point of
+contact. But a strain moves everything beyond it as one body, so all loads beyond a segment can be
+added up first. With $\br=\bc_a-\bp_{k+1}$, $\bY_a=\sk{\br}\bT_a-\bQ_a\T$ and sums over $n_a>k$, let
+\begin{align}
+\bff&=\sum\bF_a,\qquad \mathbf\Sigma=\sum\bT_a,\qquad \bY=\sum\bY_a,\nonumber\\
+\bX&=\sum\bigl(\bV_a-\bY_a\sk{\br}+\sk{\br}(\sk{\bF_a}-\bQ_a)\bigr).
+\label{eq:sums}
+\end{align}
+Then $\bH_{kj}=-\bW_k\T(\bX-\bY\sk{\bp_{k+1}-\bp_{j+1}})\bW_j$ plus the diagonal part of
+(\ref{eq:hessian}). One segment nearer to the base, with $\be_k=\bp_{k+1}-\bp_k$, the sums follow
+from the last ones,
+\begin{align}
+\bY^{+}&=\bY+\sk{\be_k}\mathbf\Sigma,\nonumber\\
+\bX^{+}&=\bX-\bY^{+}\sk{\be_k}+\sk{\be_k}(\bY\T+\sk{\bff}),
+\label{eq:recursion}
+\end{align}
+and only the loads at the next node are added. (The push between the rings gets sums of its own, for
+the exposed segments.) The effort for $\bH$ no longer grows with the number of contacts. In C, on
+one core of an Apple M3~Max, a shape takes 0.16\,ms and all slopes 0.08\,ms (medians along closed
+loops); in contact with a vessel it is 0.20 and 0.10\,ms.
+
+% =============================================================
+\section{Several Equilibria, and Snaps}
+\label{sec:equilibria}
+% =============================================================
+
+\subsection{A Family With Four Free Parameters}
+
+Of the eight inputs, one does nothing: a turn of the magnet about its own dipole. Three are used up
+by the tip position. Four remain free: the place of the magnet around the head, its distance from
+it, and how far the outer catheter covers the inner one. For the tip position of
+Fig.~\ref{fig:teaser}, the map of Section~\ref{sec:map} contains poses with a tip stiffness from 2.0
+to 73\mNm. On the 20 paths of Section~\ref{sec:study}, the firmest pose that holds the tip at the
+end is 25 times as stiff as the softest (median), and more than ten times on 14 of them. The firmest
+one attracts the tip on every path ($a\ge0.95$).
+
+The reason is that an attracting magnet adds stiffness, and a repelling one takes it away. With an
+external magnet three times as strong, the attracted tip at the end of plan~A in
+Section~\ref{sec:plans} would be held with 211 instead of 74\mNm, and the repelled one of plan~B
+with 2.6 instead of 3.1\mNm.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/snap.pdf}
+\caption{A snap announces itself in the stiffness ratio, not in the tip error (path \emph{S-bend}).
+(a)~Ratio $\rho$ on the way of two controllers from the same start. (b)~All shapes at the pose of
+the inverse-Jacobian controller, by the place of their tip: its own stable shape, a second one, and
+the ridge between them. (c)~Energy that is needed to push the beam over the ridge.}
+\label{fig:snap}
+\end{figure}
+
+\subsection{How a Snap Comes About}
+
+Fig.~\ref{fig:snap} follows an inverse-Jacobian controller into a snap. For 3.7\,s the tip stays
+within 0.05\,mm of its path, and nothing looks wrong. But $\rho$ falls below 0.3 after 1.9\,s. After
+3.4\,s a second stable shape appears, and between the two lies a ridge of the energy. It moves
+towards the beam, and the energy that keeps the beam in its shape falls from 41 to 0.06\,nJ within
+0.4\,s. Then the shape is gone, and the tip jumps by 26\,mm.
+
+The controller asks for the shortest motion of the robot, and a soft beam needs less motion for the
+same way of the tip. So the way towards a snap looks like progress. The Jacobian grows only when the
+snap is close, whereas $\rho$ warns early.
+
+% =============================================================
+\section{Multi-Solution Predictive Control}
+\label{sec:mpc}
+% =============================================================
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\footnotesize, thick,
+  box/.style={draw=black!70, fill=white, rounded corners=1.5pt, align=center, inner sep=3pt, minimum height=9.5mm, text width=28.4mm},
+  small/.style={font=\scriptsize, align=center, inner sep=1.5pt},
+  group/.style={rounded corners=3pt, inner sep=5pt, draw=none}]
+\node[box] (path) at (0,0) {tip path, head, arm,\\insertion point};
+\node[box] (map) at (3.65,0) {\textbf{map} of the equilibria\\that hold the tip};
+\node[box] (tables) at (7.3,0) {\textbf{tables}: least cost to\\six kinds of final pose};
+\node[box] (routes) at (10.95,0) {\textbf{routes} from the\\present pose};
+\node[box] (sqp) at (14.6,0) {\textbf{SQP} with the\\nonlinear model};
+\node[box] (plans) at (14.6,-2.35) {\textbf{up to four plans},\\kept up to date};
+\node[box] (choice) at (10.95,-2.35) {\textbf{choice}: first move $\bv$\\of the cheapest plan};
+\node[box] (check) at (7.3,-2.35) {\textbf{last check} of limits,\\without beam model};
+\node[box] (robot) at (3.65,-2.35) {arm and\\catheters};
+\node[box] (fit) at (0,-2.35) {\textbf{fit} of 8 beam\\parameters, offset};
+\draw[->] (path) -- (map);
+\draw[->] (map) -- (tables);
+\draw[->] (tables) -- (routes);
+\draw[->] (routes) -- (sqp);
+\draw[->] (sqp) -- node[small, right] {new plans} (plans);
+\draw[->] (plans) -- (choice);
+\draw[->] (choice) -- node[small, above] {$\bv$} (check);
+\draw[->] (check) -- (robot);
+\draw[->] (robot) -- node[small, above] {$\by$} (fit);
+\draw[->] (fit.south) -- ++(0,-0.42) -| node[small, pos=0.25, below] {corrected model, offset, margin on $\rho$, present state} (plans.south);
+\begin{scope}[on background layer]
+\node[group, fill=black!6, fit=(path)(map)(tables)] (g1) {};
+\node[group, fill=blue!8, fit=(routes)(sqp)] (g2) {};
+\node[group, fill=orange!13, fit=(plans)(fit), inner ysep=5pt] (g3) {};
+\end{scope}
+\node[small, anchor=south west] at (g1.north west) {before the motion};
+\node[small, anchor=south east] at (g2.north east) {beside the control, every 1.6\,s};
+\node[small, anchor=south west] at (g3.north west) {every 0.1\,s};
+\end{tikzpicture}
+\caption{The controller. The map is coarse but sees every side of the head; SQP is exact but sees
+only the valley in which it starts. Together they supply plans that end in different equilibria, and
+the controller drives the cheapest.}
+\label{fig:diagram}
+\end{figure*}
+
+Fig.~\ref{fig:diagram} gives an overview of the controller.
+
+\subsection{Cost and Limits}
+
+A plan is a list of states $\bz_1,\ldots,\bz_N$ from the present state $\bz_0$ to 4.8\,s after the
+end of the path. It has one stage for each of the next six steps, then one every eighth and later
+every sixteenth step, about 25 in all. With $\Delta_j$ steps between two stages, the change per step
+$\bv_j=(\bz_j-\bz_{j-1})/\Delta_j$ in rad and m ($\bv_0$ is the last move made) and the target
+$\by^*_j$ of the tip, the cost is
+\begin{align}
+J=\sum_{j=1}^{N}\Bigl[&\bar\Delta_j\bigl(w_p\,h(\norm{\by_j-\by^*_j})+w_k\ln^2(k_j/k_1)\bigr)\nonumber\\[-4pt]
+&+\Delta_j\norm{\bv_j}^2+w_v\norm{\bv_j-\bv_{j-1}}^2\Bigr],
+\label{eq:cost}
+\end{align}
+where $k_1=1$\,N/m, and $\bar\Delta_j=\Delta_j$ but for the last stage, which counts 24 steps more
+for the time after the plan. $h(e)=e^2$ up to $e_0$ and $e_0(2e-e_0)$ beyond, so that one large
+error does not outweigh everything else. The logarithm makes a ratio of stiffness count the same at
+every level. The weights are exchange rates: a hold with 74 instead of 3\mNm is worth a steady tip
+error of 0.12\,mm, but not one of a millimetre.
+
+The limits are those of Table~\ref{tab:parameters}: speeds and ranges of joints and lengths, the
+speed of the magnet, its distance to the insertion point, the distance of the magnet and of four
+points on its tool to the head, a lowest height, and $\rho_j\ge0.3$. The exposed length only has to
+be $L_e\ge0.5$\,mm, for the model to hold. Whatever else makes a short one dangerous shows in
+$\rho$.
+
+\subsection{Map of the Equilibria}
+\label{sec:map}
+
+The map lists the poses that hold the tip, for points every 4\,mm along the path. Of the four free
+parameters we set the distance from the head to its smallest value, as a close magnet holds more
+firmly. The place of the magnet around the head takes 483 values (Fig.~\ref{fig:model}(c)) and the
+length $L_o$ five. This leaves three unknowns, the direction of the dipole and $L_i$, for three
+equations. Newton's method with (\ref{eq:jacobian}) finds their separate solutions, from random
+dipoles and from the solutions found at neighbouring places and at the point before. We keep a pose
+if it is stable, $\rho\ge0.3$, the tool clears the head and the arm can reach it. That leaves 3,444
+to 16,528 poses on each path of Section~\ref{sec:study}. Finding them takes 9\,s for \emph{down} and
+23\,s for \emph{side branch} on one core.
+
+\subsection{Routes}
+
+The poses are the nodes of a graph. Two of them are linked if their magnets are less than 34\,mm and
+50$^\circ$ apart, their $L_o$ by at most 15\,mm, and if the angle between field and tip magnet
+differs by less than 30$^\circ$. The last condition keeps the beam from having to snap on the way. A
+link takes the $n_{ij}$ steps that the speed limits ask for. With the cost $c_i=w_k\ln^2(k_i/k_1)$
+of a step in pose $i$, the least cost from there to the end follows backwards in time
+\cite{rawlings2017mpc}:
+\begin{align}
+V_t(i)&=\min\Bigl\{c_i+V_{t+1}(i),\ \min_j\,\bigl[n_{ij}(c_j+\epsilon)+V_{t+n_{ij}}(j)\bigr]\Bigr\},\nonumber\\
+V_T(i)&=24\,c_i\ \text{if $i$ is of the wanted kind, else }\infty,
+\label{eq:bellman}
+\end{align}
+with a small cost $\epsilon$ for moving. We make six such tables, for six kinds of final pose:
+attracting or repelling ($a\ge0$ or $a<0$), with the magnet on the right of the head, above it, or
+on the left. Each table gives the best route from \emph{every} pose at \emph{every} time, so a new
+look-up from the present pose takes milliseconds.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/plans.pdf}
+\caption{What the controller sees at the start of \emph{side branch}. (a)~The map, unrolled around
+the head: tip stiffness of the firmest pose for each time and each side. The start is on the right.
+There the hold gets soft later on, but the firm place on the left lies beyond a soft region. Dashed:
+best routes to the six kinds of final pose. (b)~The two plans that are left after SQP. (c)~Their
+cost, (d)~their tip stiffness, and (e), (f)~the energy needed to push the tip aside along each plan,
+with a white line at 1\,\textmu J.}
+\label{fig:plans}
+\end{figure*}
+
+\subsection{Plans}
+\label{sec:plans}
+
+Inverse kinematics turns each route into a motion of the joints, and SQP improves it with the
+nonlinear model \cite{nocedal2006numerical}. In each iteration the beam is solved at every stage
+with all its slopes. The tip error enters by Gauss--Newton, and the curvature that this leaves out
+is learnt for each stage by damped BFGS updates, because $\ln k$ is not small at the solution.
+Without them, SQP needs twice as long in the example below. A primal-dual interior-point method
+\cite{mehrotra1992implementation} solves the resulting quadratic program (QP) of about 200 unknowns.
+Speeds and ranges are hard constraints. The other limits have a linear price, which is raised from 1
+to 1000 until the plan keeps the limits of the robot. A step must reduce the real cost, computed
+with the nonlinear beam, and a trust region bounds it.
+
+Two more plans are always tried: from a robot that stands still, and from the motion of the linear
+MPC with stability of Section~\ref{sec:setup}. The better one of them is what an ordinary nonlinear
+MPC would do. If the map has no route from the start, 20 random first guesses take its place. Plans
+that end less than 20\,mm and 20$^\circ$ apart count as one solution, and the cheaper is kept.
+
+Between the walls of a vessel the beam can have several stable shapes for the same inputs, and which
+one it takes depends on where it comes from. There, each plan is followed in small steps from the
+present shape. When each stage was solved on its own, one plan relied on a shape that the beam never
+got into, and the tip was up to 5.7\,mm off its path instead of 0.08\,mm, although the model was
+perfect.
+
+Fig.~\ref{fig:plans} shows the result for the path \emph{side branch}. The start is on the right of
+the head and repels the tip. All six routes lead round the crown, and SQP takes them to one
+solution: plan~A, with a cost of 4.1, ends on the left and attracts the tip with 74\mNm. The plan
+without the map, B, stays on the right, costs 11.7 and ends with 3.1\mNm, in repulsion.
+
+\subsection{Choice While Moving}
+
+Algorithm~\ref{alg:mpc} lists what happens in each step. The plan that is driven gets one SQP
+iteration from the present state, as in a real-time iteration \cite{diehl2005realtime}. The others
+are updated every fourth step, and every sixteenth step the tables are asked for a route to a kind
+of final pose that no plan has. The controller changes to another plan if that is at least 2\,\%
+cheaper. Changing the plan never moves the robot, because all plans start in the present state. It
+only changes where the robot goes next.
+
+Before a command goes to the arm, its geometric limits are checked once more, without the beam
+model, as this is the part most likely to be wrong. A command that would break a limit is bent along
+it or cut short.
+
+\begin{algorithm}[t]
+\caption{Multi-solution MPC with adaptation}
+\label{alg:mpc}
+\footnotesize
+\begin{algorithmic}[1]
+\Statex \textbf{Before the motion}
+\State map of the equilibria; six tables $V$ with (\ref{eq:bellman})
+\State plans $\mathcal{P}\gets$ SQP from the best route of each table (from 20 random guesses if there is none) and from two local starts
+\State keep the cheapest of plans that end alike, at most four
+\State $A\gets$ cheapest plan
+\Statex \textbf{Every 0.1\,s, in step $t$}
+\State measure the tip; fit $\bx$, covariance and offset (Section~\ref{sec:adapt})
+\State $A\gets$ one SQP iteration on $A$ from the present state
+\If{$t\bmod4=0$}
+  \State update the other plans; drop those that cost more than twice as much as $A$ or end like it
+\EndIf
+\If{$t\bmod16=0$}
+  \State look up the routes from the present pose; start SQP on one to a kind of final pose that no plan has (joins $\mathcal{P}$ in step $t+10$)
+\EndIf
+\State \textbf{if} a plan in $\mathcal{P}$ costs less than $0.98\,J(A)$ \textbf{then} $A\gets$ this plan
+\State $\bv\gets$ first move of $A$, passed through the last check
+\State send $\bv$ to the arm and the feeders
+\end{algorithmic}
+\end{algorithm}
+
+% =============================================================
+\section{Adaptation to the Real Catheter}
+\label{sec:adapt}
+% =============================================================
+
+Only the last 10\,cm or so of the catheters are modelled, and nothing about them is known exactly.
+The controller sees the position of the inner tip only. It corrects its prediction in up to three
+ways,
+\begin{equation}
+\by(\bz)\approx\hat\by(\bz;\bx)+\bd+\Delta\bJ\,(\bz-\bz_{\text{now}}),
+\label{eq:correction}
+\end{equation}
+which differ in where they hold: the physical parameters $\bx$ everywhere, the offset $\bd$ and the
+correction $\Delta\bJ$ of the Jacobian only near the present pose. For a controller that chooses
+between distant poses, this difference decides.
+
+\subsection{Physical Parameters}
+
+$\bx$ has eight entries: the logarithms of the two bending stiffnesses, two angles and two shifts of
+the start of the beam, and the two inserted lengths. The strength of the external magnet is not
+among them, since a weaker magnet looks almost like stiffer catheters. From the last 13 measurements
+$\by_n$, 0.8\,s apart, the fit finds
+\begin{equation}
+\min_{\bx}\ \bx\T\mathbf\Sigma_0^{-1}\bx+\sum_n\norm{\by_n-\hat\by(\bz_n;\bx)}^2/s^2 .
+\label{eq:fit}
+\end{equation}
+The prior $\mathbf\Sigma_0$ allows for 25\,\% in the stiffnesses, 0.06\,rad, 1.5\,mm for the shifts
+and 2\,mm for the lengths (one standard deviation). The lengths may change from sample to sample,
+because slack in the shaft changes them at every reversal of the feed. The noise $s$ is not fixed:
+it is the root mean square of what the last fit left over, and at least 0.1\,mm. If a wall or
+friction that the model does not have moves the tip, the measurements therefore count less, and the
+parameters do not move to explain it. One Gauss--Newton step per control step is enough. The slopes
+of the tip in $\bx$ come from (\ref{eq:jacobian}) without a further solve.
+
+\subsection{Offset and Jacobian}
+
+After the fit, $\bd$ is the difference between the measured and the predicted tip at the present
+pose, as in offset-free MPC \cite{maeder2009linear}. For comparison, a Kalman filter can also learn
+$\Delta\bJ$ from how this difference changes over the last moves; its effect fades out a few steps
+away from the pose where it was learnt.
+
+\subsection{Distance to a Snap}
+
+The covariance of the fit says how wrong the predicted stability can be. The limit on $\rho$
+therefore has to hold as well for a beam that is one standard deviation worse, with tubes that are
+softer by a factor $\gamma$ and with an exposed length that is shorter by $\delta$:
+\begin{equation}
+\rho_{\text{w}}=1-\gamma\bigl(1-\rho+\eta(L_e-\delta)-\eta(L_e)\bigr)\ge0.3.
+\label{eq:margin}
+\end{equation}
+$\eta(L_e)$ is what the push between the two rings takes away from $\rho$: 0.02 at $L_e=2$\,mm, but
+0.6 at 0.9\,mm. This curve is computed once. At the start $\gamma=1.28$ and $\delta=2.8$\,mm, so
+that plans keep $\rho\ge0.45$ and $L_e$ above about 4\,mm. As the fit becomes surer, both limits
+relax by themselves.
+
+
+% =============================================================
+\section{Simulation Study}
+\label{sec:study}
+% =============================================================
+
+\subsection{Setup}
+\label{sec:setup}
+
+\emph{Paths.} The inner tip has to follow 20 paths: four designed ones (Fig.~\ref{fig:paths}),
+\emph{down} (15\,mm), \emph{side branch} (46\,mm), \emph{S-bend} (63\,mm) and \emph{loop} (79\,mm),
+and 16 random curves of 44 to 58\,mm. These are test paths and not the vessels of patients. The
+speed is trapezoidal. A path takes 19.2\,s (\emph{loop} 25.6\,s), and then the tip is held for
+4.8\,s.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/paths.pdf}
+\caption{The four designed paths, and the tip on them. The grey band is the reference, from the open
+to the full circle. Blue: tip with the multi-solution MPC, at most 0.015\,mm off after the first
+1.6\,s. Black: tip with the inverse Jacobian from the same start, which snaps once, 17 and 28 times
+in (b) to (d).}
+\label{fig:paths}
+\end{figure*}
+
+\emph{Starts.} On every path we start from the firmest pose of the map that has a route to the end,
+and from poses drawn at random: two of each of the six kinds on the designed paths, and two of any
+kind on the random paths. This gives 100 starts. In 41 of them the magnet repels the tip ($a<0$).
+
+\emph{Controllers.} (i)~\emph{Inverse Jacobian}: the smallest change of the inputs that takes the
+tip to its next target, as a QP. (ii)~\emph{Linear MPC}: cost (\ref{eq:cost}) without the term in
+$k$, 15 steps ahead, with the Jacobian of the present pose. (iii)~\emph{Linear MPC with stability}:
+the same with the term in $k$ and the limit on $\rho$, linearised with (\ref{eq:stabilityslopes});
+this is our version of control that improves stability step by step \cite{edelmann2017magnetic}.
+(iv)~\emph{Nonlinear MPC (NMPC) with one solution}: cost, model and horizon of our controller, but
+only the local plan. (v)~The \emph{multi-solution MPC}. All have the same limits and the same last
+check.
+
+\emph{Simulated beam.} It follows the robot in small steps and slides from shape to shape, so it can
+snap as a real one does. A run is \emph{lost} if the beam snaps or the tip is more than 1\,mm off
+after the first 1.6\,s. We call a final hold \emph{firm} if its $k$ is within 10\,\% of the firmest
+one that any of the five controllers reached on this path. In this comparison the model of the
+controllers is exact.
+
+\begin{table}[t]
+\caption{Checks of the Model}
+\label{tab:checks}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Compared with & Quantity & Difference \\
+\midrule
+Automatic differentiation & $\Pi$, $\bg$, $\bH$, $\partial\bg/\partial\btheta$ & $3\cdot10^{-12}$ \\
+Finite differences between solved shapes & $\bJ_\theta$ & $3\cdot10^{-6}$ \\
+The same, 150 poses of six maps & slopes of $k$ and $\rho$ & $10^{-3}$ \\
+The same in a vessel, 517 poses & $\bJ_\theta$ & $6\cdot10^{-7}$ \\
+ & slope of $N$ & $5\cdot10^{-4}$ \\
+Second program, 300 poses & $\by$, $\bJ_\theta$ & $3\cdot10^{-12}$ \\
+192 and 480 charges, $L_e\ge2$\,mm & $\by$ & 0.007\,mm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Checks of the Model}
+
+Table~\ref{tab:checks} compares the closed-form model with independent computations. We also
+recomputed every closed loop of our controller at every 48th step with a second program: the tip
+agrees to 0.0004\,mm and $k$ to 0.003\,\%. The limits of the robot, recomputed from the joint
+angles, are kept in all 100 runs of each controller (three starts are themselves up to 3.2\,mm too
+close to the head, and our controller corrects that in the first step).
+
+These checks show that the equations are solved correctly, not that they describe a real catheter.
+One known error is the mesh: each segment bends at its end, and the tip of our 24 segments is
+0.6\,mm (median) from that of 96 segments, and up to 4.9\,mm in a very soft pose. All comparisons
+below use the same mesh.
+
+\subsection{Five Controllers on the Same Starts}
+\label{sec:five}
+
+
+\begin{table}[t]
+\caption{Five Controllers, 100 Runs Each}
+\label{tab:controllers}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Lost} & Firm at & Repulsion to & Cost$^{*}$ \\
+ & of 100 & of 41$^{\dagger}$ & the end & attraction$^{\dagger}$ & \\
+\midrule
+Inverse Jacobian & 30 & 23 & 1 & 13 & 10.6 \\
+Linear MPC & 27 & 20 & 0 & 10 & 10.1 \\
+Linear MPC with stability & 7 & 4 & 64 & 22 & 9.1 \\
+Nonlinear MPC, one solution & 7 & 3 & 80 & 30 & 4.5 \\
+\textbf{Multi-solution MPC} & \textbf{0} & \textbf{0} & \textbf{98} & \textbf{41} & \textbf{4.3} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+
+\parbox{\columnwidth}{\scriptsize $^{\dagger}$Of the 41 starts in repulsion. $^{*}$Cost (\ref{eq:cost}) of the whole run as driven, median.}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/runs.pdf}
+\caption{Every one of the 100 runs of each controller: tip stiffness at the end, relative to the
+firmest hold that any controller reached on the same path.}
+\label{fig:runs}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/loops.pdf}
+\caption{Closed loops of the five controllers from the same start. Top: \emph{side branch}, where
+the magnet starts on the right of the head. Bottom: \emph{down}, where it starts above the head and
+the tip has to go down. (a), (e)~Path of the magnet around the head, from the black dot on. (b),
+(f)~Tip on its reference; the lines of the controllers lie on top of each other but for the snap.
+(c), (g)~Tip stiffness, with the values at the end. (d), (h)~Stiffness ratio, with the limit in the
+plans.}
+\label{fig:loops}
+\end{figure*}
+
+Table~\ref{tab:controllers} and Fig.~\ref{fig:runs} give the results of all runs. Read from top to
+bottom, each row of the table adds one ability. A horizon alone brings little (30 to 27 runs lost).
+Knowing about stability brings most of the safety (7 lost). The nonlinear model over the whole path
+brings a firmer hold at the end (80 instead of 64). Only the choice between solutions brings the
+rest: no run is lost, and the way out of repulsion is found every time.
+
+The tip error of our controller stays below 0.1\,mm in 99 runs. It is 0.64\,mm in the other, whose
+start has no route on the map. Compared run by run with the nonlinear MPC with one solution, our
+controller ends over 10\,\% firmer in 20 runs, and in none over 10\,\% softer. Five of the seven
+runs that the one-solution MPC loses are of one kind: it feeds the outer catheter right up to the
+inner tip, where the beam can hardly bend, and stays in this local solution.
+
+The exact test for pairs \cite{mcnemar1947note} gives $p<10^{-7}$ for the runs lost with the first
+two controllers and $p=0.016$ for the next two. But starts on the same path are related. Counted by
+path, the seven lost runs lie on five and on four of the 20 paths ($p=0.06$ and 0.12), so their
+number alone would not prove a difference. The firmer hold does: our controller ends firm more often
+than the linear MPC with stability on 16 paths ($p<10^{-4}$) and than the one-solution MPC on nine
+($p=0.004$), and less often on none.
+
+Fig.~\ref{fig:loops} shows why. On \emph{side branch}, the other four controllers keep the magnet on
+the right, where it started, and end with 2.6 to 3.1\mNm. The inverse Jacobian follows the path
+without a visible error for 6\,s, and then the tip jumps by 27\,mm. Our controller takes the magnet
+round the crown to the left and ends with 74\mNm. On \emph{down}, the others keep the magnet above
+the tip and end with 7.1 to 11\mNm. Ours takes it beyond the crown to 60\,mm below the catheters,
+pulls the tip down from there, and ends with 30\mNm. For 7\,s on the way it accepts a hold that is
+up to 23\,\% softer than that of the one-solution MPC. This is what a controller that improves its
+pose step by step does not do.
+
+\subsection{Sensitivity to Details of the Method}
+
+\emph{The map.} We replaced it by 20 random first guesses. For the 86 starts with a route on the
+map, the best plan from the guesses costs over 10\,\% more in 7 cases and 6 to 16\,\% less in 3. The
+local plan alone costs over 10\,\% more in 20. So several solutions are needed, but a map is only
+one way to find them. Its advantage is that it can be asked again at any time. From the 14 starts
+without a route the guesses are used, and 12 of these runs end firm.
+
+\emph{The weight of stability.} With $w_k$ a quarter of or four times its usual value, 37 and 39 of
+the 41 first plans from repulsion end in attraction, against 39 as usual.
+
+\emph{The tuning of the other controllers.} The linear MPC with stability also drove the 100 starts
+with $w_k$ 3, 10 and 30 times higher. It then lost 11, 11 and 14 runs, 63, 66 and 67 ended firm, and
+24, 25 and 26 of 41 got out of repulsion. Even if the best of the four weights is picked for each
+run after seeing the result, 6 are lost, 73 end firm and 28 get out of repulsion, against 0, 98 and
+41 with our controller.
+
+\emph{The instrument.} In an earlier study, the outer ring was 2.0/1.2\,mm wide, too narrow for the
+inner catheter, and the rings pushed each other like point dipoles. The five controllers lost 26,
+24, 9, 2 and 0 of 100 runs, and 1, 0, 60, 89 and 97 ended firm.
+
+\subsection{Model Errors and Learning}
+\label{sec:learning}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/learning.pdf}
+\caption{What learning brings. (a)~Tip error of every run, with medians. The four runs without
+learning and almost without error are \emph{down} and \emph{loop} in vessels whose walls the beam
+never touches and are the only error. (b)~Error of the predicted tip over the time ahead, for random
+paths with the vessel in the model (medians). (c)~Error of the predicted tip stiffness at end poses
+of other plans, where the robot has not been.}
+\label{fig:learning}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Five Levels of Learning on the Same 60 Cases}
+\label{tab:learning}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & Lost & Snap & \multicolumn{3}{c}{Tip error (mm)$^{*}$} & \multicolumn{2}{c}{Unvisited poses$^{\dagger}$} \\
+What is learnt & \multicolumn{2}{c}{runs of 60} & free & unknown & known & $k$ & $\rho$ \\
+\midrule
+Nothing & 36 & 0 & 1.90 & 5.01 & 3.89 & & \\
+Offset & 6 & 8 & 0.10 & 0.31 & 0.29 & 8.6\,\% & 0.010 \\
+Offset, Jacobian & 3 & 5 & 0.11 & 0.18 & 0.26 & & \\
+\textbf{Parameters, offset} & \textbf{0} & \textbf{1} & \textbf{0.09} & \textbf{0.29} & \textbf{0.15} & \textbf{4.5\,\%} & \textbf{0.003} \\
+All three & 0 & 2 & 0.10 & 0.19 & 0.20 & & \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+
+\parbox{\columnwidth}{\scriptsize $^{*}$Rms while the tip moves, from 1.6\,s on, median of 20 cases: without a vessel, with a vessel that the model does not have, and with one that it has.
+$^{\dagger}$Error of the prediction, median, without a vessel.}
+\end{table}
+
+Now the simulated catheter differs from the model: in the stiffness of its tubes (up to 27\,\%), the
+strength of the external magnet (10\,\%), the direction and place of its start (3$^\circ$, 1\,mm), a
+slack of up to 5\,mm at every reversal, a feed of which only 83 to 100\,\% arrives, and vessel walls
+with friction (coefficient up to 0.3). We test each kind of error alone and all together on the
+designed paths, all together on 12 random paths, and tubes that are 20\,\% too soft from 12 starts
+in repulsion. That makes 20 cases without a vessel and 20 with one. The latter are run twice: with
+the vessel in the model as its image shows it, up to 0.7\,mm wrong, and without it. The vessels are
+1.5\,mm wider than the narrowest ones in which a plan exists (radii of 6.5 to 19.5\,mm). The
+measured tip has 0.05\,mm of noise per axis. A run counts as lost here if the tip is more than 5\,mm
+off.
+
+Table~\ref{tab:learning} and Fig.~\ref{fig:learning} compare five levels of learning. The offset
+does most of the tracking, but with it alone 6 runs are lost and the beam snaps in 8. With the
+fitted parameters no run is lost ($p=0.03$), and the tip error is smaller in 47 of 60 cases, by
+13\,\% (median, $p<10^{-4}$). The gain that matters for the choice between plans is the one at poses
+where the robot has never been: without a vessel, the error of the predicted stiffness falls from
+8.6 to 4.5\,\% and that of $\rho$ to a third ($p<0.001$). In vessels, known or not, the predicted
+tip gets better there, too ($p\le0.02$), but the gain in $k$ is not certain ($p\ge0.19$).
+
+A learnt Jacobian brings no certain gain on top (tip error smaller in 35 of 60 cases with an offset,
+$p=0.16$, and in 19 of 60 with the parameters, $p=0.12$). The limits of the robot are kept in all
+300 runs, however wrong the model is.
+
+\subsection{Contact in the Jacobian}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/contact.pdf}
+\caption{Contact with a vessel wall. (a), (b)~Tip on its reference with three levels of learning,
+seen from above, with the vessel cut at the height of the hardest push. The inner catheter is shown
+at that moment. (c)~Error of the predicted tip at 501 poses in contact, for three kinds of knowledge
+of the wall (medians and middle half).}
+\label{fig:contact}
+\end{figure*}
+
+To see what the wall in the model brings, we simulate another wall than the springs of the
+controller: a stiff, smooth penalty ($10^8$\,N/m$^2$) along the whole beam, checked against the
+solution for a rigid wall. With parameters and offset none of the 40 runs in vessels is lost,
+against 8 with an offset only ($p=0.008$) and 28 without learning. Where the beam touches the wall,
+the tip error is 0.16\,mm with the vessel in the model and 0.49\,mm without it ($p<0.001$).
+
+Fig.~\ref{fig:contact}(c) shows the reason. At 501 poses in contact, a Jacobian without the wall is
+off by 104\,\% (median). With the wall as the image shows it, about 0.5\,mm wrong, it is off by
+9\,\%. An offset hides a missing wall for one step (0.22\,mm) but not for 1.6\,s (1.6\,mm, against
+0.10\,mm with the wall of the image). Without the wall in its model, the controller also leans on it
+unknowingly: in 4 of 20 runs only the wall holds the beam for a while ($\rho<0$). With the vessel in
+the model, in none.
+
+The push on the wall stays below 2.1\,mN for 95\,\% of the time, with either wall. The peaks come
+from sharp edges between two arms of a vessel, over which the beam slips: 44\,mN with the springs,
+and 0.8\,N in a single step with the stiff wall. They come from how we made the vessels; real ones
+are rounder. With the slope of the push (Section~\ref{sec:jacobian}), a price on pushes over 5\,mN
+lowers the 44 to 16\,mN.
+
+\subsection{Computing Time}
+
+On an otherwise idle computer, a step of our controller takes 30\,ms (median) and 73\,ms (95\,\%) of
+the 100\,ms, and 1.3\,\% of the steps take longer than that. This does not include the work on the
+other plans, which is meant for a second core; a search for a new plan takes 0.2\,s. The first plans
+take 50\,s (median, 156\,s at most) before the robot moves. With a vessel in the model a step takes
+42 and 246\,ms, and 19\,\% of the steps exceed 100\,ms. This is not yet fast enough for a rig.
+
+% =============================================================
+\section{Discussion}
+\label{sec:discussion}
+% =============================================================
+
+\emph{What the study shows.} For this instrument, which equilibrium the robot is in matters more
+than how well it follows the slope of a model there. The way to a better one leads through worse
+ones, so it has to be planned. A coarse map or a few random guesses show where the other solutions
+are, and ordinary SQP does the rest. Choice and learning belong together: the value of a plan
+depends on poses that the robot has not visited, and only corrections that hold there help.
+
+\emph{What the model leaves out.} The weight of the two rings is the most important gap. In blood it
+is 0.25 and 0.30\,mN, while the external magnet pulls or pushes the inner ring with 0.1 to 1.2\,mN.
+In short tests with a smaller map of the designed paths, weight leaves 851 of 5759 poses, 599 of
+them on \emph{down}, and only 7 of the 1273 that repel the tip. Many of our starts in repulsion
+would then not exist. From the attracting starts that we tried with weight, the inverse Jacobian
+still ends softly (10\mNm on \emph{side branch}), but the linear MPC with stability ends as firmly
+as our controller (46\mNm on \emph{down}, 66 and 67\mNm on \emph{side branch}). What the choice
+between solutions is worth with weight is therefore open, and all numbers of Section~\ref{sec:study}
+have to be obtained again. The moment and the weight of a ring both grow with its volume, so only a
+stronger external magnet makes weight matter less: with one of 50\,$\times$\,50\,mm, 36\,mm from the
+head, 4511 poses remain. The tubes of the model do not stretch, which matters at $L_e$ below about
+3\,mm, and they always bend together, although the inner one has 0.35\,mm of play on each side.
+
+\emph{What the simulations leave out.} There are no experiments yet. The delay of the arm is not
+simulated. The controller needs the tip in 3D, which takes two views. The vessels are made up, wide
+and partly sharp-edged, there is no blood flow, and only our controller was tested in them.
+
+\emph{What the controller does not promise.} It compares the solutions that it finds, and there may
+be better ones: from 3 starts, random guesses found a plan that is 6 to 16\,\% cheaper. The map only
+has poses with the magnet as close to the head as allowed, and one route for each kind of final
+pose. There is also no proof that the closed loop is stable or that a plan within the limits always
+exists.
+
+% =============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% =============================================================
+
+A magnetic catheter can be held at one point in many ways, and they are not equally good. We
+presented a closed-form model of two telescoping catheters with opposite tip magnets that gives the
+Jacobian and the slopes of the stability, also in contact, in 0.24\,ms, and a predictive controller
+that uses it to plan several motions into different equilibria and to drive the best. In 100
+simulated runs it lost no tip and found the way out of repulsion each time, which controllers that
+follow one solution did not. Fitted physical parameters kept this working for catheters that differ
+from the model. Next, the weight of the magnets has to enter the model, and the controller has to
+prove itself on a robot with a real catheter.
+
+\begin{thebibliography}{99}
+\footnotesize
+
+\bibitem{abbott2020magnetic}
+J.~J. Abbott, E.~Diller, and A.~J. Petruska, ``Magnetic methods in robotics,'' \emph{Annu. Rev. Control Robot. Auton. Syst.}, vol.~3, pp.~57--90, 2020.
+
+\bibitem{kim2019ferromagnetic}
+Y.~Kim, G.~A. Parada, S.~Liu, and X.~Zhao, ``Ferromagnetic soft continuum robots,'' \emph{Sci. Robot.}, vol.~4, no.~33, Art.~no.~eaax7329, 2019.
+
+\bibitem{daveiga2020challenges}
+T.~da~Veiga \emph{et al.}, ``Challenges of continuum robots in clinical context: A review,'' \emph{Prog. Biomed. Eng.}, vol.~2, no.~3, Art.~no.~032003, 2020.
+
+\bibitem{pittiglio2022patient}
+G.~Pittiglio \emph{et al.}, ``Patient-specific magnetic catheters for atraumatic autonomous endoscopy,'' \emph{Soft Robot.}, vol.~9, no.~6, pp.~1120--1133, 2022.
+
+\bibitem{kim2022telerobotic}
+Y.~Kim \emph{et al.}, ``Telerobotic neurovascular interventions with magnetic manipulation,'' \emph{Sci. Robot.}, vol.~7, no.~65, Art.~no.~eabg9907, 2022.
+
+\bibitem{dreyfus2024dexterous}
+R.~Dreyfus \emph{et al.}, ``Dexterous helical magnetic robot for improved endovascular access,'' \emph{Sci. Robot.}, vol.~9, no.~87, Art.~no.~eadh0298, 2024.
+
+\bibitem{kratchman2017guiding}
+L.~B. Kratchman, T.~L. Bruns, J.~J. Abbott, and R.~J. Webster~III, ``Guiding elastic rods with a robot-manipulated magnet for medical applications,'' \emph{IEEE Trans. Robot.}, vol.~33, no.~1, pp.~227--233, 2017.
+
+\bibitem{li2024homocentric}
+Z.~Li, J.~Li, Z.~Wu, Y.~Chen, M.~Yeerbulati, and Q.~Xu, ``Design and hierarchical control of a homocentric variable-stiffness magnetic catheter for multiarm robotic ultrasound-assisted coronary intervention,'' \emph{IEEE Trans. Robot.}, vol.~40, pp.~2306--2326, 2024.
+
+\bibitem{pittiglio2023collaborative}
+G.~Pittiglio, M.~Brockdorff, T.~da~Veiga, J.~Davy, J.~H. Chandler, and P.~Valdastri, ``Collaborative magnetic manipulation via two robotically actuated permanent magnets,'' \emph{IEEE Trans. Robot.}, vol.~39, no.~2, pp.~1407--1418, 2023.
+
+\bibitem{brockdorff2025hybrid}
+M.~Brockdorff \emph{et al.}, ``Hybrid trajectory planning of two permanent magnets for medical robotic applications,'' \emph{Int. J. Robot. Res.}, vol.~44, no.~2, pp.~273--290, 2025.
+
+\bibitem{edelmann2017magnetic}
+J.~Edelmann, A.~J. Petruska, and B.~J. Nelson, ``Magnetic control of continuum devices,'' \emph{Int. J. Robot. Res.}, vol.~36, no.~1, pp.~68--85, 2017.
+
+\bibitem{peyron2018kinematic}
+Q.~Peyron, Q.~Boehler, K.~Rabenorosoa, B.~J. Nelson, P.~Renaud, and N.~Andreff, ``Kinematic analysis of magnetic continuum robots using continuation method and bifurcation analysis,'' \emph{IEEE Robot. Autom. Lett.}, vol.~3, no.~4, pp.~3646--3653, 2018.
+
+\bibitem{lin2024kinematic}
+D.~Lin, N.~Li, N.~Jiao, Z.~Wang, and L.~Liu, ``Kinematic analysis of multi-section opposite magnetic catheter robots with solution multiplicity,'' \emph{IEEE Trans. Autom. Sci. Eng.}, vol.~21, no.~1, pp.~123--134, 2024.
+
+\bibitem{pittiglio2023closed}
+G.~Pittiglio \emph{et al.}, ``Closed loop static control of multi-magnet soft continuum robots,'' \emph{IEEE Robot. Autom. Lett.}, vol.~8, no.~7, pp.~3980--3987, 2023.
+
+\bibitem{wu2025closed}
+Z.~Wu and J.~Zhang, ``Closed-loop magnetic control of medical soft continuum robots for deflection,'' \emph{IEEE/ASME Trans. Mechatronics}, vol.~30, no.~5, pp.~3607--3618, 2025.
+
+\bibitem{pratt2023observed}
+R.~L. Pratt, B.~E. Suesser, and A.~J. Petruska, ``Observed control of magnetic continuum devices,'' \emph{Robotics}, vol.~12, no.~1, Art.~no.~11, 2023.
+
+\bibitem{wang2026contact}
+C.~Wang \emph{et al.}, ``Contact-aware predictive control of magnetic soft continuum robots for vascular intervention,'' in \emph{Proc. IEEE Int. Conf. Inf. Autom.}, 2026, pp.~269--274.
+
+\bibitem{anderson2024exceeding}
+P.~L. Anderson, R.~J. Hendrick, M.~F. Rox, and R.~J. Webster~III, ``Exceeding traditional curvature limits of concentric tube robots through redundancy resolution,'' \emph{Int. J. Robot. Res.}, vol.~43, no.~1, pp.~53--68, 2024.
+
+\bibitem{burgnerkahrs2015continuum}
+J.~Burgner-Kahrs, D.~C. Rucker, and H.~Choset, ``Continuum robots for medical applications: A survey,'' \emph{IEEE Trans. Robot.}, vol.~31, no.~6, pp.~1261--1280, 2015.
+
+\bibitem{rucker2011statics}
+D.~C. Rucker and R.~J. Webster~III, ``Statics and dynamics of continuum robots with general tendon routing and external loading,'' \emph{IEEE Trans. Robot.}, vol.~27, no.~6, pp.~1033--1044, 2011.
+
+\bibitem{till2019realtime}
+J.~Till, V.~Aloi, and C.~Rucker, ``Real-time dynamics of soft and continuum robots based on Cosserat rod models,'' \emph{Int. J. Robot. Res.}, vol.~38, no.~6, pp.~723--746, 2019.
+
+\bibitem{renda2018discrete}
+F.~Renda, F.~Boyer, J.~Dias, and L.~Seneviratne, ``Discrete Cosserat approach for multisection soft manipulator dynamics,'' \emph{IEEE Trans. Robot.}, vol.~34, no.~6, pp.~1518--1533, 2018.
+
+\bibitem{rucker2011computing}
+D.~C. Rucker and R.~J. Webster~III, ``Computing Jacobians and compliance matrices for externally loaded continuum robots,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom.}, 2011, pp.~945--950.
+
+\bibitem{hao2025realtime}
+R.~Hao, Y.~Itsarachaiyot, Y.-C. Chen, and M.~C. \c{C}avu\c{s}o\u{g}lu, ``Real-time forward kinematics and Jacobians for control of an MRI-guided magnetically actuated robotic catheter,'' arXiv:2512.23085, 2025.
+
+\bibitem{tong2025realtime}
+D.~Tong \emph{et al.}, ``Real-time simulation enabled navigation control of magnetic soft continuum robots in confined lumens,'' \emph{J. Mech. Phys. Solids}, vol.~203, Art.~no.~106198, 2025.
+
+\bibitem{lin2021magnetic}
+D.~Lin, N.~Jiao, Z.~Wang, and L.~Liu, ``A magnetic continuum robot with multi-mode control using opposite-magnetized magnets,'' \emph{IEEE Robot. Autom. Lett.}, vol.~6, no.~2, pp.~2485--2492, 2021.
+
+\bibitem{park2024workspace}
+J.~Park, H.~Kee, and S.~Park, ``Workspace expansion of magnetic soft continuum robot using movable opposite magnet,'' \emph{IEEE Robot. Autom. Lett.}, vol.~9, no.~7, pp.~6648--6655, 2024.
+
+\bibitem{lee2026energy}
+J.~Lee, J.~Park, and S.~Park, ``Energy-based kinematic analysis on magnetic soft continuum robot with asymmetric magnetization,'' \emph{IEEE Robot. Autom. Lett.}, vol.~11, no.~2, pp.~1794--1801, 2026.
+
+\bibitem{sayres2026design}
+A.~Sayres and G.~Pittiglio, ``Design of magnetic continuum robots with tunable force response using rotational ring pairs,'' arXiv:2605.13613, 2026.
+
+\bibitem{peyron2022magnetic}
+Q.~Peyron \emph{et al.}, ``Magnetic concentric tube robots: Introduction and analysis,'' \emph{Int. J. Robot. Res.}, vol.~41, no.~4, pp.~418--440, 2022.
+
+\bibitem{lloyd2026magneto}
+P.~Lloyd, J.~Davy, Y.~L. May, J.~E. Schneider, and P.~Valdastri, ``A magneto-elastic model for soft magnetic concentric tube robots,'' \emph{Nonlinear Dyn.}, vol.~114, no.~15, Art.~no.~986, 2026.
+
+\bibitem{dupont2010design}
+P.~E. Dupont, J.~Lock, B.~Itkowitz, and E.~Butler, ``Design and control of concentric-tube robots,'' \emph{IEEE Trans. Robot.}, vol.~26, no.~2, pp.~209--225, 2010.
+
+\bibitem{rucker2010geometrically}
+D.~C. Rucker, B.~A. Jones, and R.~J. Webster~III, ``A geometrically exact model for externally loaded concentric-tube continuum robots,'' \emph{IEEE Trans. Robot.}, vol.~26, no.~5, pp.~769--780, 2010.
+
+\bibitem{gilbert2016elastic}
+H.~B. Gilbert, R.~J. Hendrick, and R.~J. Webster~III, ``Elastic stability of concentric tube robots: A stability measure and design test,'' \emph{IEEE Trans. Robot.}, vol.~32, no.~1, pp.~20--35, 2016.
+
+\bibitem{till2017elastic}
+J.~Till and D.~C. Rucker, ``Elastic stability of Cosserat rods and parallel continuum robots,'' \emph{IEEE Trans. Robot.}, vol.~33, no.~3, pp.~718--733, 2017.
+
+\bibitem{bergeles2013planning}
+C.~Bergeles and P.~E. Dupont, ``Planning stable paths for concentric tube robots,'' in \emph{Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst.}, 2013, pp.~3077--3082.
+
+\bibitem{leibrandt2017concentric}
+K.~Leibrandt, C.~Bergeles, and G.-Z. Yang, ``Concentric tube robots: Rapid, stable path-planning and guidance for surgical use,'' \emph{IEEE Robot. Autom. Mag.}, vol.~24, no.~2, pp.~42--53, 2017.
+
+\bibitem{degroot2025topology}
+O.~de~Groot, L.~Ferranti, D.~M. Gavrila, and J.~Alonso-Mora, ``Topology-driven parallel trajectory optimization in dynamic environments,'' \emph{IEEE Trans. Robot.}, vol.~41, pp.~110--126, 2025.
+
+\bibitem{licher2026adaptive}
+J.~Licher, M.~Bartholdt, H.~Krauss, T.-L. Habich, T.~Seel, and M.~Schappler, ``Adaptive model-predictive control of a soft continuum robot using a physics-informed neural network based on Cosserat rod theory,'' \emph{IEEE Trans. Robot.}, 2026, doi: 10.1109/TRO.2026.3758955.
+
+\bibitem{maeder2009linear}
+U.~Maeder, F.~Borrelli, and M.~Morari, ``Linear offset-free model predictive control,'' \emph{Automatica}, vol.~45, no.~10, pp.~2214--2222, 2009.
+
+\bibitem{huang2021offset}
+Y.~Huang, M.~Hofer, and R.~D'Andrea, ``Offset-free model predictive control: A ball catching application with a spherical soft robotic arm,'' in \emph{Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst.}, 2021, pp.~563--570.
+
+\bibitem{alambeigi2020versatile}
+F.~Alambeigi, Z.~Wang, Y.-H. Liu, R.~H. Taylor, and M.~Armand, ``A versatile data-driven framework for model-independent control of continuum manipulators interacting with obstructed environments with unknown geometry and stiffness,'' arXiv:2005.01951, 2020.
+
+\bibitem{wang2025direct}
+C.~Wang \emph{et al.}, ``A direct adaptive control method for magnetic guidewire navigation in constrained environments,'' in \emph{Proc. IEEE Int. Conf. Adv. Robot. Mechatron.}, 2025, pp.~538--543.
+
+\bibitem{bergou2008discrete}
+M.~Bergou, M.~Wardetzky, S.~Robinson, B.~Audoly, and E.~Grinspun, ``Discrete elastic rods,'' \emph{ACM Trans. Graph.}, vol.~27, no.~3, pp.~1--12, 2008.
+
+\bibitem{petruska2013optimal}
+A.~J. Petruska and J.~J. Abbott, ``Optimal permanent-magnet geometries for dipole field approximation,'' \emph{IEEE Trans. Magn.}, vol.~49, no.~2, pp.~811--819, 2013.
+
+\bibitem{rawlings2017mpc}
+J.~B. Rawlings, D.~Q. Mayne, and M.~M. Diehl, \emph{Model Predictive Control: Theory, Computation, and Design}, 2nd~ed. Madison, WI, USA: Nob Hill, 2017.
+
+\bibitem{nocedal2006numerical}
+J.~Nocedal and S.~J. Wright, \emph{Numerical Optimization}, 2nd~ed. New York, NY, USA: Springer, 2006.
+
+\bibitem{mehrotra1992implementation}
+S.~Mehrotra, ``On the implementation of a primal-dual interior point method,'' \emph{SIAM J. Optim.}, vol.~2, no.~4, pp.~575--601, 1992.
+
+\bibitem{diehl2005realtime}
+M.~Diehl, H.~G. Bock, and J.~P. Schl\"oder, ``A real-time iteration scheme for nonlinear optimization in optimal feedback control,'' \emph{SIAM J. Control Optim.}, vol.~43, no.~5, pp.~1714--1736, 2005.
+
+\bibitem{mcnemar1947note}
+Q.~McNemar, ``Note on the sampling error of the difference between correlated proportions or percentages,'' \emph{Psychometrika}, vol.~12, no.~2, pp.~153--157, 1947.
+
+\end{thebibliography}
+
+% =============================================================
+% For the authors. Delete everything from here to \end{document} before submission.
+% =============================================================
+\clearpage
+\onecolumn
+\section*{For the Authors: What Is Still Missing (Not Part of the Paper)}
+
+\noindent This draft shows the project as it is on 25 December 2026. Its numbers come from the
+stored simulation runs and from checks in the project. Only the tests with weight
+(Section~\ref{sec:discussion}) and with better segments (below) are short ones with the small
+version of the code, as its implementation guide describes under ``Changing things''. In the folder
+of the paper, \texttt{make\_figures.py} draws the figures, and \texttt{check\_equations.py} compares
+the equations of Section~\ref{sec:model}, exactly as they are printed, with finite differences of
+the energy and with the project's code. Delete this page before submission.
+
+\subsection*{Must be done before submission}
+\begin{enumerate}
+\item \textbf{Weight of the two ring magnets: the main claim depends on it.} It is as large as the magnetic forces and is not in the model. Add it as one more load, and repeat every study (about 90 minutes of computing). Expect the 41 starts in repulsion, Table~\ref{tab:controllers}, Fig.~\ref{fig:teaser} (pose~C) and Fig.~\ref{fig:snap} to change. In short tests with weight, choosing between solutions brought nothing: from five starts on \emph{down} and one on \emph{side branch}, the linear MPC with stability ended as firmly as our controller. A stronger external magnet may be the way out. With one of 50\,$\times$\,50\,mm (113\,A\,m$^2$), a small map has 4511 poses with weight, instead of 851.
+\item \textbf{Mesh.} Let each segment bend in its middle instead of its end. The tip error of the mesh then falls from up to 4.9\,mm to 0.14\,mm or less in the four poses tested, at no cost. Do this together with the weight.
+\item \textbf{Vessels.} Round off the sharp edges between the arms of the vessels before the pushes on the wall are published, and run the other controllers in the vessels, too.
+\item \textbf{Experiments.} Tip positions on a grid of magnet poses, and the pose at which the tip snaps (model). A head-shaped shell with the magnet starting above it, all controllers (choice). A bend with wrong parameters on purpose (adaptation).
+\item \textbf{Delay of the arm.} The single-catheter controller already predicts over it. This controller does not yet.
+\end{enumerate}
+
+\subsection*{To check}
+\begin{enumerate}
+\item Only the abstracts of \cite{edelmann2017magnetic}, \cite{lin2024kinematic}, \cite{park2024workspace} and \cite{wang2026contact} were available for Section~\ref{sec:related}. Read them in full. Edelmann \emph{et al.} are the closest earlier work in control, Lin \emph{et al.} and Park \emph{et al.} in the instrument.
+\item Of the instrument in \cite{li2024homocentric}, the length of both rings (2 and 1\,mm), the size of the outer ring (3.5/2.5\,mm) and Poisson's ratio (0.48) are our assumptions.
+\item Counted by path instead of by start, the difference in \emph{lost} runs to the two better baselines is not significant ($p=0.06$ and 0.12). More paths would settle it. The difference in the final hold is significant either way.
+\end{enumerate}
+
+\subsection*{What is new, and what it rests on}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright}p{0.30\textwidth}>{\raggedright}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}@{}}
+\toprule
+Claim & Known before & Evidence here \\
+\midrule
+\textbf{1. Model.} Two telescoping catheters in closed form: eight inputs, finite rings that push each other, contact, and the slopes of the stability & Models and Jacobians for several magnets at fixed places \cite{edelmann2017magnetic,pittiglio2023closed}; opposite magnets \cite{lin2021magnetic,lin2024kinematic} & Table~\ref{tab:checks}; 0.24\,ms; Fig.~\ref{fig:contact}(c). No experiment \\ \addlinespace[4pt]
+\textbf{2. Tracking.} One reference for eight inputs, within all limits of robot and patient & MPC of one magnetic catheter \cite{pratt2023observed,wang2026contact} & Fig.~\ref{fig:paths}; below 0.1\,mm in 99 of 100 runs with an exact model \\ \addlinespace[4pt]
+\textbf{3. Choice.} Several equilibria are planned and compared, and the robot moves from one to another & Stability raised step by step \cite{edelmann2017magnetic,anderson2024exceeding}; parallel plans for mobile robots \cite{degroot2025topology} & Table~\ref{tab:controllers}; Figs.~\ref{fig:plans}, \ref{fig:runs} and~\ref{fig:loops} \\ \addlinespace[4pt]
+\textbf{4. Adaptation.} Fitted physical parameters also correct the stability at poses never visited & Offsets and learnt Jacobians \cite{maeder2009linear,alambeigi2020versatile,wang2025direct} & Table~\ref{tab:learning}; Fig.~\ref{fig:learning} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

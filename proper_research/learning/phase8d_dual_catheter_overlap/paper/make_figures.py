@@ -1,0 +1,796 @@
+"""Draws the figures of the paper from the stored results, in the size in which they are printed.
+
+    python3 make_figures.py               all of them, into figures/ (about a minute)
+    python3 make_figures.py teaser runs   only these
+
+The results come from scripts/dual_catheter_multisolution_study.py and dual_catheter_equilibria.py. `teaser` and `plans` also
+read the pose maps, which that study keeps with the temporary files (`dual_catheter_multisolution_study.py maps` makes them again).
+
+Places are in mm from the insertion point: x forward, y to the right, z up.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "scripts"))
+
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.colors import LinearSegmentedColormap, LogNorm, PowerNorm
+from matplotlib.lines import Line2D
+from matplotlib.patches import Circle, Ellipse, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
+from matplotlib.patheffects import withStroke
+from scipy.spatial import ConvexHull, cKDTree
+
+import plot_dual_catheter_multisolution as old
+
+COLUMN, PAGE = 3.5, 7.16                                 # widths of a column and of a page, inches
+INK, MUTED, GRID, SKIN = "#1C1C1E", "#66666B", "#E4E6EA", "#E3C9B3"
+INNER, OUTER, BAND = "#0072B2", "#D55E00", "#CFCFCF"
+ATTRACT, TURN, REPEL = "#009E73", "#E69F00", "#B8548F"
+CONTROLLERS, LEVELS = old.CONTROLLERS, old.LEVELS
+SHORT = {"inverse Jacobian": "Inverse Jacobian", "linear MPC": "Linear MPC", "stable linear MPC": "Linear MPC, stability", "one-start MPC": "NMPC, one solution",
+         "multi-solution MPC": "Multi-solution MPC"}
+N_OVERLAP = old.N_OVERLAP
+plt.rcParams.update({
+    "font.family": "sans-serif", "font.sans-serif": ["Arial"], "mathtext.fontset": "stix", "font.size": 7.5, "axes.titlesize": 7.8, "axes.titleweight": "bold",
+    "axes.titlelocation": "left", "axes.titlepad": 4, "axes.labelsize": 7.5, "axes.labelpad": 2.5, "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7,
+    "axes.edgecolor": MUTED, "axes.labelcolor": INK, "text.color": INK, "xtick.color": MUTED, "ytick.color": MUTED, "axes.linewidth": 0.6,
+    "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2.5, "ytick.major.size": 2.5, "xtick.major.pad": 2, "ytick.major.pad": 2,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.5, "axes.axisbelow": True,
+    "legend.frameon": False, "legend.handlelength": 1.6, "lines.linewidth": 1.3, "pdf.fonttype": 42, "figure.facecolor": "white"})
+
+
+def save(fig, name) -> None:
+    fig.savefig(HERE / "figures" / f"{name}.pdf", dpi=400)
+    fig.savefig(Path(tempfile.gettempdir()) / f"paper_{name}.png", dpi=200)          # to look at
+    plt.close(fig)
+
+
+def label(ax, letter, title="", x=0.0, y=1.0, **kw) -> None:
+    ax.set_title(f"({letter}) {title}", **kw) if not kw.pop("free", False) else ax.text(x, y, f"({letter}) {title}", transform=ax.transAxes, fontsize=7.8, fontweight="bold", va="top")
+
+
+def arrow(ax, a, b, color=INK, width=1.0, size=7, style="-|>", **kw) -> None:
+    ax.add_patch(FancyArrowPatch(a, b, arrowstyle=style, mutation_scale=size, color=color, lw=width, shrinkA=0, shrinkB=0, **kw))
+
+
+# ---------------------------------------------------------------------------
+# The scene, seen from any side: everything stays a line drawing
+# ---------------------------------------------------------------------------
+class View:
+    """Draws places in mm on flat axes, seen from far away. The eye is `up` degrees above the catheter and `right` degrees round to its right,
+    starting from in front of the crown."""
+
+    def __init__(self, ax, up, right):
+        self.ax, (e, a) = ax, np.radians([up, -right])                     # y points to the right, so the angle turns the other way
+        self.toward = np.array([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)])
+        across = np.array([-np.sin(a), np.cos(a), 0.0])
+        flip = np.array([1.0, -1.0, 1.0])                                  # (x forward, y left, z up) is right-handed
+        self.axes, self.toward = np.array([across, np.cross(self.toward, across)]) * flip, self.toward * flip
+        ax.set_aspect("equal")
+        ax.axis("off")
+
+    def __call__(self, points) -> np.ndarray:
+        return np.asarray(points, float) @ self.axes.T
+
+    def line(self, points, **kw) -> None:
+        self.ax.plot(*self(points).T, **kw)
+
+    def head(self, alpha=0.38) -> None:
+        c, a = old.HEAD["centre"], old.HEAD["semi_axes"]
+        size, turn = np.linalg.eigh(self.axes * a**2 @ self.axes.T)
+        place, angle = self(c), np.degrees(np.arctan2(turn[1, 1], turn[0, 1]))
+        self.ax.add_patch(Ellipse(place, 2 * np.sqrt(size[1]), 2 * np.sqrt(size[0]), angle=angle, fc=SKIN, ec="#A98467", lw=0.8, alpha=alpha, zorder=1))
+        self.ax.add_patch(Ellipse(place, 2 * np.sqrt(size[1]), 2 * np.sqrt(size[0]), angle=angle, fc="none", ec="#A98467", lw=0.8, zorder=2))
+        t = np.linspace(0, 2 * np.pi, 181)
+        for i, j in ((0, 1), (0, 2), (1, 2)):                              # three great curves; the side that the eye sees is stronger
+            normal = np.zeros((len(t), 3))
+            normal[:, i], normal[:, j] = np.cos(t), np.sin(t)
+            front = (normal / a) @ self.toward > 0
+            curve = self(c + a * normal)
+            for part, strength in ((front, 0.55), (~front, 0.18)):
+                self.ax.plot(*np.where(part[:, None], curve, np.nan).T, color="#A98467", lw=0.6, alpha=strength, zorder=2)
+
+    def beam(self, nodes, alpha=1.0, scale=1.0, zorder=5, plain=False) -> None:
+        """`plain`: in grey, where colours stand for controllers or plans."""
+        nodes = np.asarray(nodes)
+        self.line(nodes[:N_OVERLAP + 1], color="#8A8F96" if plain else OUTER, lw=3.0 * scale, alpha=alpha, solid_capstyle="butt", zorder=zorder)
+        self.line(nodes[N_OVERLAP:], color="#8A8F96" if plain else INNER, lw=1.7 * scale, alpha=alpha, zorder=zorder)
+
+    def insertion(self) -> None:
+        self.ax.plot(*self([0, 0, 0]), "s", color=INK, ms=4, zorder=6)
+
+    def magnet(self, place, dipole, color, zorder=6, alpha=0.45, half=15.0) -> None:
+        """The external cylinder, 30 mm long and wide, with its dipole."""
+        d = np.asarray(dipole) / np.linalg.norm(dipole)
+        across, t = np.linalg.svd(d[None])[2][1:], np.linspace(0, 2 * np.pi, 49)
+        ring = 15.0 * (np.cos(t)[:, None] * across[0] + np.sin(t)[:, None] * across[1])
+        ends = [self(place + s * half * d + ring) for s in (-1, 1)]
+        every = np.vstack(ends)
+        self.ax.add_patch(Polygon(every[ConvexHull(every).vertices], fc="white", ec="none", zorder=zorder))
+        self.ax.add_patch(Polygon(every[ConvexHull(every).vertices], fc=color, ec=color, lw=0.8, alpha=alpha, zorder=zorder))
+        near = ends[int(d @ self.toward > 0)]
+        self.ax.add_patch(Polygon(near, fc="white", ec=color, lw=0.7, alpha=0.55, zorder=zorder))
+        arrow(self.ax, self(place - 0.8 * half * d), self(place + 1.0 * half * d), INK, 1.1, 7, zorder=zorder + 1)
+
+    def scale(self, corner, length=50) -> None:
+        x, y = corner
+        self.ax.plot([x, x + length], [y, y], color=INK, lw=1.4, solid_capstyle="butt")
+        self.ax.annotate(f"{length} mm", (x + length / 2, y), xytext=(0, 2), textcoords="offset points", ha="center", va="bottom", fontsize=6.5)
+
+
+def spread(levels, gap):
+    return old.spread(levels, gap)
+
+
+def poses_of(path_name, chosen) -> list[dict]:
+    """Poses of the map worked out in full: magnet, beam, stiffness and energy valley."""
+    import dual_catheter_analytic as an
+    import dual_catheter_multisolution_mpc as ms
+    import dual_catheter_multisolution_study as study
+    from dual_catheter_head_map import to_local
+    _, routes, _, _ = study.problem(path_name)
+    found = []
+    for i in chosen:
+        z, u = ms.start_state(routes, i)
+        beam = ms.Beam(z, u)
+        well = ms.mb.energy_well(z, u, reach=0.02)
+        found.append({"k": 1e3 * routes.k[i], "a": routes.a[i], "ratio": routes.ratio[i], "magnet": 1e3 * routes.position[i], "dipole": routes.dipole[i],
+                      "beam": 1e3 * to_local(beam.shape.nodes), "tip": 1e3 * to_local(beam.shape.tips[0]), "push": np.array(well["push_mm"]), "energy": np.sum(well["energy_uJ"], axis=1)})
+    return found
+
+
+# ---------------------------------------------------------------------------
+# 1. One tip position, several poses of the magnet
+# ---------------------------------------------------------------------------
+def teaser() -> None:
+    import dual_catheter_multisolution_study as study
+    _, routes, _, _ = study.problem("side branch")
+    p, a, last = 1e3 * routes.position, routes.a, routes.slice == len(routes.slices) - 1
+    firmest = lambda which: int(np.argmax(np.where(last & which, routes.k, 0.0)))
+    chosen = firmest(a > 0.5), firmest((np.abs(a) <= 0.5) & (p[:, 2] > 60) & (np.abs(p[:, 1]) < 30)), firmest(a < -0.5)
+    found, names, colors = poses_of("side branch", chosen), "ABC", (ATTRACT, TURN, REPEL)
+    print("teaser:", *(f"k {f['k']:.1f} mN/m, a {f['a']:.2f}, ratio {f['ratio']:.2f}, magnet {np.round(f['magnet'])}, tip {np.round(f['tip'], 2)};" for f in found))
+    value = lambda f: f"{f['k']:.0f} mN/m" if f["k"] > 9.5 else f"{f['k']:.1f} mN/m"
+    fig = plt.figure(figsize=(COLUMN, 3.9))
+    ax = fig.add_axes([0.0, 0.375, 1.0, 0.625])
+    view = View(ax, 48, 78)
+    view.head()
+    view.beam(found[0]["beam"])
+    view.insertion()
+    for f, name, does, color, (dx, dy, where) in zip(found, names, ("attracts", "turns", "repels"), colors, ((-19, 27, "right"), (19, 13, "left"), (21, -9, "left"))):
+        view.magnet(f["magnet"], f["dipole"], color)
+        x, y = view(f["magnet"])
+        ax.text(x + dx, y + dy, f"{name}  {does}\n{value(f)}", ha=where, va="center", fontsize=8, fontweight="bold", linespacing=1.2, zorder=9)
+    tip, middle = view(found[0]["tip"]), view(found[0]["beam"][6])
+    for text, place, at, side in (("same tip position", tip, (-8, 24), "center"), ("outer catheter", middle, (3, -22), "center"), ("inner catheter", view(found[0]["beam"][20]), (6, -22), "center"),
+                                  ("insertion point", view([0, 0, 0]), (26, 15), "center")):
+        ax.annotate(text, place, xytext=place + at, ha=side, va="center", fontsize=6.8, color=INK, zorder=8, arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6, shrinkA=1, shrinkB=2))
+    ax.plot(*tip, "o", mfc="white", mec=INNER, ms=4.5, mew=1.2, zorder=7)
+    ax.set(xlim=(-24, 262), ylim=(-127, 120))
+    view.scale((-16, -118))
+    label(ax, "a", "Three poses of the external magnet", 0.02, 0.985, free=True)
+
+    ax = fig.add_axes([0.12, 0.095, 0.80, 0.235])
+    for f, name, color in zip(found, names, colors):
+        ax.plot(f["push"], f["energy"], color=color, lw=1.8)
+        if f["push"].max() < 19:                                           # the beam jumps away before
+            ax.plot(f["push"][-1], f["energy"][-1], "x", color=color, ms=5, mew=1.5)
+        if f["push"].min() > -19:
+            ax.plot(f["push"][0], f["energy"][0], "x", color=color, ms=5, mew=1.5)
+    for name, color, place in zip(names, colors, ((-9.7, 5.3), (-17.2, 1.75), (17.2, 0.62))):
+        ax.annotate(name, place, color=INK, fontsize=8, fontweight="bold", ha="center", va="bottom")
+    ax.set(xlim=(-20, 20), ylim=(0, 8), xlabel="inner tip pushed aside by (mm)", ylabel="energy (\u00b5J)")
+    label(ax, "b", "Energy that holds the tip in place")
+    save(fig, "teaser")
+
+
+# ---------------------------------------------------------------------------
+# 2. The instrument, its model, and the limits
+# ---------------------------------------------------------------------------
+def instrument(ax) -> None:
+    """Both catheters to scale, cut open along their length, and across the outer magnet."""
+    import instrument_spec_dual as spec
+    size = lambda part: (1e3 * part.outer_diameter_m, 1e3 * part.inner_diameter_m)
+    inner, outer, small, ring = size(spec.INNER_SHAFT), size(spec.OUTER_SHAFT), size(spec.INNER_MAGNET), size(spec.OUTER_MAGNET)
+    end_outer, end_inner, long_inner, long_outer = 8.5, 17.0, 1e3 * spec.INNER_MAGNET.length_m, 1e3 * spec.OUTER_MAGNET.length_m
+    for sign in (-1, 1):
+        for (wide, bore), start, stop, color, alpha in ((outer, 0, end_outer, OUTER, 0.75), (inner, 0, end_inner, INNER, 0.75),
+                                                        (small, end_inner, end_inner + long_inner, INK, 1), (ring, end_outer, end_outer + long_outer, INK, 1)):
+            ax.add_patch(Rectangle((start, bore / 2 if sign > 0 else -wide / 2), stop - start, (wide - bore) / 2, fc=color, ec="white", lw=0.4, alpha=alpha, zorder=3))
+    for x, way, name in ((end_inner + long_inner / 2, 1, "$M_i$"), (end_outer + long_outer / 2, -1, "$M_o$")):
+        arrow(ax, (x - 1.1 * way, -2.35), (x + 1.1 * way, -2.35), INK, 1.1, 7)
+        ax.text(x, -2.6, name, ha="center", va="top", fontsize=8.5)
+    for text, x, y, to in (("outer catheter\n3.5 / 2.5 mm", 3.0, 2.35, outer[0] / 2), ("ring 3.5 / 2.5\n\u00d7 1 mm", 9.4, 2.35, ring[0] / 2), ("inner catheter\n1.8 / 1.2 mm", 14.2, 2.35, inner[0] / 2),
+                           ("ring 2.0 / 1.2\n\u00d7 2 mm", 18.9, 2.35, small[0] / 2)):
+        ax.annotate(text, (x if x != 18.9 else 18.1, to), xytext=(x, y), ha="center", va="bottom", fontsize=6.6, linespacing=1.1, arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6, shrinkA=0, shrinkB=0))
+    centre = np.array([24.6, 0.0])
+    for d, color, alpha in ((ring[0], INK, 1), (ring[1], "white", 1), (inner[0], INNER, 0.75), (inner[1], "white", 1)):
+        ax.add_patch(Circle(centre, d / 2, fc=color, ec="none", alpha=alpha, zorder=3))
+    ax.text(centre[0], 2.35, "across the\nouter ring", ha="center", va="bottom", fontsize=6.6, linespacing=1.1)
+    ax.plot([0, 5], [-2.9, -2.9], color=INK, lw=1.4, solid_capstyle="butt")
+    ax.text(2.5, -3.1, "5 mm", ha="center", va="top", fontsize=6.5)
+    ax.set(xlim=(-0.3, 26.6), ylim=(-4.1, 4.6), aspect="equal")
+    ax.axis("off")
+
+
+def chain(ax) -> None:
+    """The discrete beam as it lies in pose A of the first figure, from above, with the loads on it."""
+    import dual_catheter_multisolution_study as study
+    _, routes, _, _ = study.problem("side branch")
+    f = poses_of("side branch", [int(np.argmax(np.where(routes.slice == len(routes.slices) - 1, routes.k, 0.0)))])[0]
+    view = View(ax, 90, 90)
+    q, small = view(f["beam"]), dict(ha="center", va="center", fontsize=7, linespacing=1.15)
+    thin = dict(arrowstyle="-", color=MUTED, lw=0.6, shrinkA=0, shrinkB=3)
+    ax.plot(*q[:N_OVERLAP + 1].T, color=OUTER, lw=4.2, solid_capstyle="butt", zorder=3)
+    ax.plot(*q[N_OVERLAP:].T, color=INNER, lw=2.2, zorder=3)
+    ax.plot(*q.T, "o", color="white", mec=INK, mew=0.6, ms=3, zorder=4)
+    ax.plot(*q[0], "s", color=INK, ms=5.5, zorder=5)
+    way = lambda a, b: (q[b] - q[a]) / np.linalg.norm(q[b] - q[a])
+    for node, d, name, at in ((24, way(23, 24), "$M_i$", (4, 1.5)), (14, -way(13, 14), "$M_o$", (1, -7.5))):
+        arrow(ax, q[node] - 1.0 * d, q[node] + 13 * d, INK, 1.5, 9, zorder=6)
+        ax.text(*(q[node] + (17 if node == 24 else 9) * d + at), name, ha="center", va="center", fontsize=9, zorder=7)
+    view.magnet(f["magnet"], f["dipole"], ATTRACT, zorder=6)
+    m = view(f["magnet"])
+    ax.text(m[0] - 20, m[1], "external magnet:\nplace $r_s$, moment $m_s$", **{**small, "ha": "right"})
+    arrow(ax, m + (3, -19), q[24] + (6, 14), MUTED, 0.7, 6, ls="--")
+    ax.text(m[0] - 19, 0.5 * (m[1] + q[24][1]) + 1, "field $B$, slope $G$", **{**small, "ha": "right"})
+    joint = 7                                                              # one bend, and what it moves
+    ax.plot(*np.array([q[joint], q[24]]).T, color=MUTED, lw=0.8, ls=(0, (4, 2)), zorder=2)
+    ax.annotate("a bend $u_j$ turns all that\nlies beyond it about $p_{j+1}$", q[joint], xytext=q[joint] + (-12, 25), arrowprops=thin, **small)
+    ax.annotate("lever $c_i-p_{j+1}$", 0.45 * q[joint] + 0.55 * q[24], xytext=(75, 35), arrowprops={**thin, "shrinkB": 1}, **small)
+    ax.annotate("overlap $L_o$: 14 segments,\nstiffness $K_i+K_o$", q[4], xytext=q[4] + (12, -17), arrowprops=thin, **small)
+    ax.annotate("exposed $L_e=L_i-L_o$:\n10 segments, stiffness $K_i$", q[18], xytext=q[18] + (30, -19), arrowprops=thin, **small)
+    ax.text(*(q[0] + (-1, 7.5)), "$p_0,R_0$", ha="center", va="center", fontsize=8.5)
+    ax.set(xlim=(-9, 173), ylim=(-24, 108))
+
+
+def net(ax) -> None:
+    """Where the magnet comes closest to the head: the net of places on which the map is built."""
+    import dual_catheter_multisolution_study as study
+    from dual_catheter_paths import GRID, tool_direction
+    view = View(ax, 24, 42)
+    view.head()
+    place = {key: 1e3 * p for key, p in GRID.items()}
+    front = {key: view.toward @ ((p - old.HEAD["centre"]) / old.HEAD["semi_axes"] ** 2) > 0 for key, p in place.items()}
+    for (i, j), p in place.items():
+        for other in ((i + 1, j), (i, j + 1)):
+            if other in place:
+                near = front[i, j] or front[other]
+                view.line([p, place[other]], color=ATTRACT, lw=0.7 if near else 0.4, alpha=0.95 if near else 0.3, zorder=4 if near else 1.5)
+    _, routes, _, _ = study.problem("side branch")
+    f = poses_of("side branch", [int(np.argmax(np.where((routes.slice == len(routes.slices) - 1) & (routes.a < -0.5), routes.k, 0.0)))])[0]
+    view.beam(f["beam"], zorder=3)
+    view.insertion()
+    tool = tool_direction(f["dipole"])
+    view.line([f["magnet"], f["magnet"] - 118 * tool], color="white", lw=4.4, zorder=5, solid_capstyle="butt")
+    view.line([f["magnet"], f["magnet"] - 118 * tool], color="#8A8A8F", lw=3.0, zorder=5, solid_capstyle="butt")
+    view.magnet(f["magnet"], f["dipole"], "#8A8A8F", zorder=6, alpha=0.75)
+    every = view(list(place.values()))
+    low, high = every.min(axis=0), every.max(axis=0)
+    corner = lambda x, y: every[np.argmax(every @ (x, y))]
+    notes = (("insertion point", view([0, 0, 0]), (-113, 14)), ("22 mm from the skin, and\n150 mm from the insertion\npoint or more", corner(-1, 1.2), (-116, 66)),
+             ("the tool comes from above", view(f["magnet"] - 100 * tool), (-113, 35)), ("external magnet", view(f["magnet"]) - (14, 4), (-122, -72)),
+             ("60 mm below the\ncatheter at most", corner(-1, -1.5), (-122, -106)))
+    for text, at, xytext in notes:
+        ax.annotate(text, at, xytext=xytext, ha="center", va="center", fontsize=6.8, linespacing=1.15, zorder=9, arrowprops=dict(arrowstyle="-", color=INK, lw=0.6, shrinkA=0, shrinkB=1))
+    ax.set(xlim=(-182, high[0] + 4), ylim=(low[1] - 4, high[1] + 4))
+
+
+def wall(ax) -> None:
+    """A point of the beam in the wall of a vessel."""
+    line = lambda s: np.column_stack([30 * np.sin(s), 30 * np.cos(s) - 30])             # centre line, a bend
+    out = lambda s: np.column_stack([np.sin(s), np.cos(s)])
+    s, R, r, deep = np.linspace(-0.68, 0.68, 240), 5.0, 1.5, 0.55
+    ax.fill(*np.vstack([line(s) + R * out(s), (line(s) - R * out(s))[::-1]]).T, color="#EDF1F5", lw=0, zorder=0)
+    for side in (-1, 1):
+        ax.plot(*(line(s) + side * R * out(s)).T, color=INK, lw=1.6, zorder=2)
+    ax.plot(*line(s).T, color=MUTED, lw=0.7, ls=(0, (6, 2, 1, 2)), zorder=2)
+    at = 0.10
+    off = (R - r + deep) * np.exp(-((s - at) / 0.42) ** 2) - 1.2 * np.exp(-((s + 0.68) / 0.3) ** 2)
+    body = line(s) + off[:, None] * out(s)                                 # the catheter leans on the outside of the bend
+    t = np.gradient(body, axis=0)
+    n = np.column_stack([-t[:, 1], t[:, 0]]) / np.linalg.norm(t, axis=1)[:, None]
+    ax.fill(*np.vstack([body + r * n, (body - r * n)[::-1]]).T, color="#9CC3DF", lw=0, zorder=1)
+    ax.plot(*body.T, color=INNER, lw=0.9, zorder=2)
+    c, o = line(np.array([at]))[0], out(np.array([at]))[0]
+    x = c + (R - r + deep) * o
+    ax.plot(*np.array([c, x]).T, color=INK, lw=0.9, zorder=4)
+    ax.plot(*c, "o", color=INK, ms=2.6, zorder=5)
+    arrow(ax, x, x - 7.0 * o, "#C2185B", 1.6, 9, zorder=6)
+    ax.plot(*x, "o", mfc="white", mec=INK, mew=0.9, ms=4, zorder=7)
+    small, thin = dict(ha="left", va="center", fontsize=7.5), dict(arrowstyle="-", color=MUTED, lw=0.6, shrinkA=0, shrinkB=2)
+    ax.annotate("$x_n$", x, xytext=(x[0] + 1.6, 7.6), arrowprops=thin, **small)
+    ax.text(c[0] - 0.7, c[1] + 1.7, "$d_n$", ha="right", va="center", fontsize=7.5, zorder=7)
+    ax.annotate(r"push $-\psi\prime(\varphi_n)\,n$", c - 8.0 * o + (1.5, 0), ha="center", va="center", fontsize=7.5, color="#C2185B")
+    ax.annotate("centre line $c(s)$", line(np.array([0.5]))[0], xytext=(19.5, -10.6), arrowprops=thin, **{**small, "fontsize": 7})
+    ax.annotate("wall, radius $R$", line(np.array([0.5]))[0] + R * out(np.array([0.5]))[0], xytext=(20, 4.4), arrowprops=thin, **{**small, "fontsize": 7})
+    ax.annotate("catheter,\nradius $r$", line(np.array([-0.5]))[0] + (0, 0), xytext=(-32, 4.2), arrowprops=thin, **{**small, "fontsize": 7, "linespacing": 1.15})
+    ax.text(-34, -12.5, "depth $\\varphi_n=d_n-(R-r)$", **small)
+    ax.set(xlim=(-34.5, 36), ylim=(-14.5, 9), aspect="equal")
+    ax.axis("off")
+
+
+def model() -> None:
+    fig = plt.figure(figsize=(PAGE, 3.55))
+    head = lambda x, y, text: fig.text(x, y, text, fontsize=7.8, fontweight="bold", va="top")
+    instrument(fig.add_axes([0.005, 0.635, 0.455, 0.32]))
+    head(0.006, 0.99, "(a) The two catheters, cut open, to scale")
+    chain(fig.add_axes([0.475, 0.345, 0.525, 0.62]))
+    head(0.475, 0.99, "(b) The discrete beam and its loads, from above")
+    net(fig.add_axes([0.0, 0.0, 0.455, 0.60]))
+    head(0.006, 0.615, "(c) Where the magnet comes closest, as in the map")
+    wall(fig.add_axes([0.50, 0.0, 0.49, 0.30]))
+    head(0.475, 0.325, "(d) A point of the beam at the vessel wall")
+    save(fig, "model")
+
+
+# ---------------------------------------------------------------------------
+# 3. How a snap comes about
+# ---------------------------------------------------------------------------
+def load(name):
+    return json.loads((old.FOLDER / name).read_text())
+
+
+def snap() -> None:
+    runs, driven = load("compare/S-bend 3 0.json")["runs"], {r["controller"]: r for r in load("equilibria.json")["runs"]}
+    lost, safe, places = runs["inverse Jacobian"], runs["multi-solution MPC"], driven["inverse Jacobian"]["places"]
+    first = lost["snaps"][0]["step"]
+    dark, blue, ridge, other = CONTROLLERS["inverse Jacobian"], CONTROLLERS["multi-solution MPC"], "#D55E00", ATTRACT
+    print(f"snap: at {0.1 * first:.1f} s by {lost['snaps'][0]['jump_mm']:.1f} mm; largest tip error until one step before {max(lost['error_mm'][old.ms.SETTLED:first]):.3f} mm; "
+          f"ratio below 0.3 from {0.1 * next(n for n, r in enumerate(lost['stiffness_ratio']) if r < 0.3):.1f} s; smallest ratio of the multi-solution MPC {min(safe['stiffness_ratio']):.2f}")
+    fig = plt.figure(figsize=(COLUMN, 2.95))
+    ax = fig.add_axes([0.125, 0.665, 0.86, 0.265])
+    t = 0.1 * np.arange(len(lost["stiffness_ratio"]))
+    until = first + 1
+    ax.plot(t[:until], lost["stiffness_ratio"][:until], color=dark, lw=1.6)
+    ax.plot(t[first], lost["stiffness_ratio"][first], "x", color=dark, ms=6, mew=1.6, zorder=5)
+    ax.plot(t[:61], safe["stiffness_ratio"][:61], color=blue, lw=2.0)
+    ax.axhline(0.3, color=MUTED, lw=0.9, ls=(0, (5, 3)))
+    ax.text(5.98, 0.28, "limit in the plans", ha="right", va="top", fontsize=6.8, color=MUTED)
+    ax.text(3.95, 0.075, "snap, by 26 mm", va="center", fontsize=7)
+    ax.text(3.0, 0.72, "multi-solution MPC", fontsize=7, ha="left")
+    ax.text(1.35, 0.13, "inverse Jacobian", fontsize=7, ha="left")
+    ax.set(xlim=(0, 6), ylim=(0, 0.9), xlabel="time (s)", ylabel=r"stiffness ratio $\rho$")
+    ax.set_yticks([0, 0.3, 0.6, 0.9])
+    label(ax, "a", "The ratio falls long before the snap")
+
+    near = [p for p in places if first - 8 <= p["step"] <= first]
+    side = lambda shape: shape["tip_mm"][1]
+    ax = fig.add_axes([0.125, 0.125, 0.36, 0.33])
+    ax.plot([0.1 * p["step"] for p in near], [side(p["stable"][0]) for p in near], color=dark, lw=1.8)
+    ax.plot(*np.array([(0.1 * p["step"], side(q)) for p in near for q in p["stable"][1:]]).T, "o", color=other, ms=4.5, mec="white", mew=0.5)
+    ax.plot(*np.array([(0.1 * p["step"], side(q)) for p in near for q in p["saddles"] if q["energy_uJ"] < 5]).T, "o", mfc="white", mec=ridge, mew=1.2, ms=4)
+    arrow(ax, (0.1 * first + 0.045, 4.4), (0.1 * first + 0.045, 23.6), dark, 1.1, 7, ls="-")
+    ax.text(3.12, 21.5, "other\nstable\nshape", fontsize=6.8, va="center", ha="center", linespacing=1.1)
+    ax.text(3.24, 11.3, "ridge", fontsize=6.8, va="center", ha="center")
+    ax.text(3.0, -0.6, "its own shape", fontsize=6.8, va="center", ha="left")
+    ax.set(xlim=(2.98, 3.9), ylim=(-3.2, 27), xlabel="time (s)", ylabel="tip to the right (mm)")
+    ax.set_xticks([3.0, 3.4, 3.8])
+    label(ax, "b", "All shapes")
+
+    ax = fig.add_axes([0.655, 0.125, 0.33, 0.33])
+    barrier = np.array([(0.1 * p["step"], 1e3 * p["barrier_uJ"]) for p in near if p["barrier_uJ"] is not None])
+    ax.plot(*barrier.T, "o-", color=ridge, lw=1.5, ms=4, mec="white", mew=0.5)
+    for (x, y), dx in zip(barrier, (0.03, 0.03, 0.03, 0.03, 0.0)):
+        if y > 0.065:
+            ax.annotate(f"{y:.0f}" if y > 9.5 else f"{y:.1f}" if y > 0.95 else f"{y:.2f}", (x, y), xytext=(4, 2), textcoords="offset points", fontsize=6.8)
+    ax.annotate(f"{barrier[-1, 1]:.2f}", barrier[-1], xytext=(3, -9), textcoords="offset points", fontsize=6.8)
+    ax.set(yscale="log", xlim=(3.35, 3.9), ylim=(0.02, 130), xlabel="time (s)", ylabel="energy barrier (nJ)")
+    ax.set_yticks([0.1, 1, 10, 100], ["0.1", "1", "10", "100"])
+    ax.set_xticks([3.4, 3.6, 3.8])
+    ax.minorticks_off()
+    label(ax, "c", "What holds it")
+    save(fig, "snap")
+
+
+# ---------------------------------------------------------------------------
+# 4. What the multi-solution MPC sees at the start of `side branch`
+# ---------------------------------------------------------------------------
+FIRM = LinearSegmentedColormap.from_list("firm", ["#FBFAF5", "#CFE5D6", "#6FB796", "#1B7F5C", "#003D2B"])
+VALLEY = LinearSegmentedColormap.from_list("valley", ["#F7FBFF", "#9CC3DF", "#2F6C9E", "#0B2E4F"])
+PLAN = {"A": CONTROLLERS["multi-solution MPC"], "B": "#3D3D3D"}
+OUTLINE = [withStroke(linewidth=3.2, foreground="white")]
+
+
+def way_round(places) -> np.ndarray:
+    """On which of the map's lines round the head the magnet is, places in mm: 0 beside it on the right, 11 above, 22 on the left; below the
+    catheter one more line for every 15 mm."""
+    from dual_catheter_head_map import HEAD, N_ROUND
+    found = []
+    for place in np.atleast_2d(np.asarray(places, float)):
+        out = HEAD.distance(1e-3 * place)[1]
+        left = out[1] < 0
+        found.append((N_ROUND - 1) * (np.arctan2(out[2], out[1]) / np.pi) if place[2] >= 0 else (N_ROUND - 1 - place[2] / 15 if left else place[2] / 15))
+    return np.array(found)
+
+
+def landscape(ax, path_name):
+    """The firmest pose that holds the tip, for each time and each line round the head, as the map has it."""
+    import dual_catheter_multisolution_study as study
+    from dual_catheter_paths import GRID
+    path, routes, values, task = study.problem(path_name)
+    line_of = {tuple(np.round(1e3 * p, 2)): i for (i, _), p in GRID.items()}
+    line, k = np.array([line_of[tuple(np.round(1e3 * p, 2))] for p in routes.position]), 1e3 * routes.k
+    now, lines = np.abs(routes.slices[:, None] - path.travelled[None]).argmin(axis=0), np.arange(line.min(), line.max() + 1)
+    best = np.array([[max(k[(routes.slice == j) & (line == i)], default=np.nan) for j in range(len(routes.slices))] for i in lines])
+    mesh = ax.pcolormesh(0.1 * np.arange(len(now) + 1), np.r_[lines, lines[-1] + 1] - 0.5, best[:, now], cmap=FIRM, norm=LogNorm(2, 100), rasterized=True)
+    ax.grid(False)
+    ax.set(xlim=(0, 0.1 * (len(now) - 1)), ylim=(lines[0] - 0.5, lines[-1] + 0.5), xlabel="time ahead (s)")
+    ax.set_yticks([-4, 0, 11, 22, 26], ["low right", "right", "above", "left", "low left"])
+    return mesh, routes, values, task
+
+
+def plans() -> None:
+    import dual_catheter_multisolution_mpc as ms
+    import dual_catheter_multisolution_study as study
+    from dual_catheter_head_map import AXES
+    found = {letter: p for letter, p in zip("AB", [p for p in load("equilibria.json")["predictions"] if p["path"] == "side branch"])}
+    fig = plt.figure(figsize=(PAGE, 3.7))
+
+    ax = fig.add_axes([0.075, 0.530, 0.360, 0.420])
+    mesh, routes, values, task = landscape(ax, "side branch")
+    z0, u0 = ms.start_state(routes, study.start_pose("side branch", (3, 0)))
+    ways = ms.look_up(routes, values, 0, z0, ms.solve_stage((z0, u0, task.head, None)).a)
+    for cost, way in ways.values():
+        t, i = np.array(way).T
+        ax.plot(0.1 * np.r_[0, t], way_round(np.vstack([found["A"]["magnet_mm"][0], 1e3 * routes.position[i]])), color=INK, lw=0.7, ls=(0, (2, 1.5)), zorder=3)
+    for letter, p in found.items():
+        x, y = 0.1 * np.array(p["steps"]), way_round(p["magnet_mm"])
+        ax.plot(x, y, color=PLAN[letter], lw=2.2, path_effects=OUTLINE, zorder=5)
+        ax.annotate(letter, (x[-1], y[-1]), xytext=(-9, 7), textcoords="offset points", fontsize=8.5, fontweight="bold", color=PLAN[letter], path_effects=[withStroke(linewidth=2.4, foreground="white")], zorder=6)
+    ax.plot(0, way_round(found["A"]["magnet_mm"][0]), "o", color=INK, ms=5, mec="white", mew=0.8, zorder=7, clip_on=False)
+    ax.annotate("routes on the map", (8.6, 8.9), xytext=(9.4, 4.6), fontsize=7, va="center", arrowprops=dict(arrowstyle="-", color=INK, lw=0.6, shrinkA=0, shrinkB=1))
+    bar = fig.colorbar(mesh, cax=fig.add_axes([0.445, 0.530, 0.010, 0.420]), ticks=[2, 5, 10, 20, 50, 100])
+    bar.ax.set_yticklabels(["2", "5", "10", "20", "50", "100"])
+    bar.ax.minorticks_off()
+    bar.outline.set_visible(False)
+    bar.set_label("tip stiffness (mN/m)", labelpad=2)
+    label(ax, "a", "The map: the firmest pose for each time and side")
+
+    ax = fig.add_axes([0.535, 0.460, 0.465, 0.510])
+    view = View(ax, 42, 24)
+    view.head()
+    view.insertion()
+    line = old.path_points(old.tip_paths()["side branch"])[0]
+    view.beam(poses_of("side branch", [study.start_pose("side branch", (3, 0))])[0]["beam"], zorder=4, plain=True)
+    view.line(line, color=INK, lw=2.2, zorder=5)
+    for letter, p in found.items():
+        magnet = np.array(p["magnet_mm"])
+        view.line(magnet, color=PLAN[letter], lw=1.8, zorder=6)
+        q = view(magnet)
+        for n in ((14, 27, 46) if letter == "A" else ()):
+            d = (q[n + 1] - q[n - 1]) / np.linalg.norm(q[n + 1] - q[n - 1])
+            arrow(ax, q[n] - 2 * d, q[n] + 6 * d, PLAN[letter], 1.0, 9, zorder=7)
+        view.magnet(magnet[-1], AXES @ ms.magnet(np.array(p["end"]["z"][:6]))[1], PLAN[letter], zorder=8, alpha=0.5)
+        ax.annotate(f"{letter}: {holds(p)},\n{1e3 * p['k'][-1]:.{0 if letter == 'A' else 1}f} mN/m", q[-1], xytext=(17, 4) if letter == "A" else (-17, -8), textcoords="offset points", fontsize=7.5,
+                    fontweight="bold", ha="left" if letter == "A" else "right", va="center", color=PLAN[letter], linespacing=1.15, zorder=9)
+    start = view(found["A"]["magnet_mm"][0])
+    ax.plot(*start, "o", color=INK, ms=5, mec="white", mew=0.8, zorder=9)
+    ax.annotate("start", start, xytext=(9, -3), textcoords="offset points", fontsize=7, ha="left", va="center", zorder=9)
+    ax.annotate("path of the tip", view(line[200]), xytext=(20, 30), textcoords="offset points", fontsize=7, ha="center", arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6, shrinkA=0, shrinkB=2))
+    ax.autoscale_view()
+    fig.text(0.535, 0.985, "(b) Both plans of the magnet around the head", fontsize=7.8, fontweight="bold", va="top")
+
+    ax = fig.add_axes([0.06, 0.094, 0.17, 0.275])
+    for n, (letter, p) in enumerate(found.items()):
+        ax.barh(n, p["cost"], height=0.55, color=PLAN[letter])
+        ax.annotate(f"{p['cost']:.1f}", (p["cost"], n), xytext=(3, 0), textcoords="offset points", va="center", fontsize=7.5, fontweight="bold")
+    ax.set_yticks([0, 1], list(found), fontsize=8.5, fontweight="bold")
+    ax.tick_params(axis="y", length=0)
+    ax.set(xlim=(0, 14.5), ylim=(1.55, -0.55), xlabel="cost over the whole path")
+    ax.grid(axis="y", visible=False)
+    label(ax, "c", "Cost")
+
+    ax = fig.add_axes([0.30, 0.094, 0.165, 0.275])
+    for letter, p in found.items():
+        ax.plot(0.1 * np.array(p["steps"]), 1e3 * np.array(p["k"]), color=PLAN[letter], lw=1.8)
+        ax.annotate(letter, (23.5, 1e3 * p["k"][-1]), xytext=(0, -10 if letter == "A" else 4), textcoords="offset points", ha="center", fontsize=8.5, fontweight="bold", color=PLAN[letter])
+    ax.set(xlim=(0, 24), yscale="log", ylim=(2, 130), xlabel="time ahead (s)", ylabel="mN/m")
+    ax.set_yticks([2, 5, 10, 20, 50, 100], ["2", "5", "10", "20", "50", "100"])
+    ax.minorticks_off()
+    label(ax, "d", "Predicted tip stiffness")
+
+    for n, (letter, p) in enumerate(found.items()):
+        ax = fig.add_axes([0.535 + 0.205 * n, 0.094, 0.185, 0.275])
+        steps, push = 0.1 * np.array([q["step"] for q in p["places"]], float), np.linspace(-20, 20, 81)
+        energy = np.array([np.interp(push, q["push_mm"], q["energy_uJ"], left=np.nan, right=np.nan) for q in p["places"]])
+        mesh = ax.pcolormesh(steps, push, energy.T, cmap=VALLEY, norm=PowerNorm(0.5, 0, 12), shading="gouraud", rasterized=True)
+        ax.contour(steps, push, energy.T, levels=[1], colors="white", linewidths=1.3)
+        ax.axhline(0, color=INK, lw=0.9)
+        ax.grid(False)
+        ax.set(xlim=(steps[0], 24), ylim=(-20, 20), xlabel="time ahead (s)")
+        ax.set_yticks([-20, -10, 0, 10, 20], ["\u221220", "\u221210", "0", "10", "20"] if n == 0 else [])
+        if n == 0:
+            ax.set_ylabel("tip pushed aside (mm)", labelpad=0)
+        label(ax, "ef"[n], f"Energy valley of {letter}")
+    bar = fig.colorbar(mesh, cax=fig.add_axes([0.932, 0.094, 0.010, 0.275]), ticks=[0, 1, 3, 6, 12])
+    bar.outline.set_visible(False)
+    bar.set_label("energy (\u00b5J)", labelpad=2)
+    save(fig, "plans")
+
+
+def holds(plan) -> str:
+    """What the magnet does to the tip at the end of a plan."""
+    a = plan["alignment"][-1]
+    return "attracts" if a > 0.5 else "repels" if a < -0.5 else "turns"
+
+
+# ---------------------------------------------------------------------------
+# 5. What the five controllers really do, from the same start
+# ---------------------------------------------------------------------------
+def legend(fig, y, reference=False, **kw) -> None:
+    handles = [Line2D([], [], color=color, lw=2.0 if c == "multi-solution MPC" else 1.4, label=SHORT[c]) for c, color in CONTROLLERS.items()]
+    if reference:
+        handles += [Line2D([], [], color=BAND, lw=5, label="reference"), Line2D([], [], color=MUTED, marker="x", ls="", ms=4.5, mew=1.3, label="snap")]
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, y), ncol=len(handles), columnspacing=1.2, handletextpad=0.5, borderaxespad=0.2, **kw)
+
+
+def loops() -> None:
+    fig = plt.figure(figsize=(PAGE, 4.4))
+    rows = (("side branch 3 0", 1, (70, 114), (29, -32), "Side branch"), ("down 4 0", 2, (99, 114), (-17.5, 3.3), "Down"))
+    for n, (name, across, x, y, title) in enumerate(rows):
+        data, low = load(f"compare/{name}.json"), 0.600 - 0.465 * n
+        line, _ = old.path_points(old.tip_paths()[data["path"]])
+        ax = fig.add_axes([0.0, low - 0.055, 0.31, 0.425])
+        view = View(ax, *((42, 24) if n == 0 else (22, 62)))
+        view.head()
+        view.insertion()
+        best = data["runs"]["multi-solution MPC"]
+        view.beam(best["beam_mm"][-1], zorder=4, plain=True)
+        for c, color in CONTROLLERS.items():
+            magnet, last = np.array(data["runs"][c]["magnet_mm"]), c == "multi-solution MPC"
+            view.line(magnet, color=color, lw=2.0 if last else 1.2, zorder=6 if last else 5)
+            ax.plot(*view(magnet[-1]), "o", color=color, ms=4.5, mec="white", mew=0.7, zorder=8)
+        view.magnet(np.array(best["magnet_mm"][-1]), np.array(best["dipole"][-1]), CONTROLLERS["multi-solution MPC"], zorder=6.5, alpha=0.45)
+        ax.plot(*view(best["magnet_mm"][0]), "o", color=INK, ms=4.5, mec="white", mew=0.7, zorder=9)
+        ax.autoscale_view()
+        fig.text(0.004, low + 0.372, f"({'ae'[n]}) {title}: path of the magnet", fontsize=7.8, fontweight="bold", va="bottom")
+
+        ax = fig.add_axes([0.350, low, 0.165, 0.350])
+        ax.plot(line[:, 0], line[:, across], color=BAND, lw=7, solid_capstyle="round", zorder=2)
+        for c, color in CONTROLLERS.items():
+            tip, last = np.array(data["runs"][c]["tip_mm"]), c == "multi-solution MPC"
+            ax.plot(tip[:, 0], tip[:, across], color=color, lw=1.6 if last else 0.9, zorder=4 if last else 3)
+        ax.set(xlim=x, ylim=y, aspect="equal", xlabel="$x$ (mm)")
+        ax.set_ylabel("$y$ (mm)" if across == 1 else "$z$ (mm)", labelpad=0)
+        ax.set_title(f"({'bf'[n]}) Tip, " + ("from above" if across == 1 else "from the right"))
+        ax.annotate("reference", line[250, [0, across]], xytext=(-14, 9) if n == 0 else (15, 6), textcoords="offset points", ha="right" if n == 0 else "left", va="center", fontsize=6.8,
+                    arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6, shrinkA=0, shrinkB=2))
+
+        for m, (key, scale, limits, what, ticks) in enumerate((("k", 1e3, (1.5, 150), "Tip stiffness (mN/m)", [2, 5, 10, 20, 50, 100]), ("stiffness_ratio", 1.0, (0, 1), r"Stiffness ratio $\rho$", [0, 0.3, 0.6, 0.9]))):
+            ax = fig.add_axes([0.572 + 0.228 * m, low, 0.190, 0.350])
+            for c, color in CONTROLLERS.items():
+                run, last = data["runs"][c], c == "multi-solution MPC"
+                v = scale * np.array(run[key], float)
+                ax.plot(0.1 * np.arange(len(v)), v, color=color, lw=1.8 if last else 1.1, zorder=4 if last else 3)
+                at = [q["step"] for q in run["snaps"]]                    # on the axis if the value is too small for it
+                ax.plot(0.1 * np.array(at), np.maximum(v[at], limits[0]), "x", color=color, ms=5, mew=1.4, zorder=9, clip_on=False)
+            ax.set(xlim=(0, 24), ylim=limits, xlabel="time (s)", yscale="log" if m == 0 else "linear")
+            ax.set_yticks(ticks, [f"{t:g}" for t in ticks])
+            ax.minorticks_off()
+            ax.set_xticks([0, 5, 10, 15, 20])
+            if m == 1:
+                ax.axhline(0.3, color=MUTED, lw=0.9, ls=(0, (5, 3)), zorder=2)
+            ax.set_title(f"({'cdgh'[2 * n + m]}) {what}")
+            if m == 0:
+                for last, high in ((True, 1.18), (False, 1.25 if n else 1.3)):
+                    ends = [1e3 * r["k"][-1] for c, r in data["runs"].items() if (c == "multi-solution MPC") == last]
+                    text = f"{ends[0]:.0f}" if last else f"{min(ends):.1f} to {max(ends):.{0 if max(ends) > 9.5 else 1}f}"
+                    ax.text(23.8, max(ends) * high, text, ha="right", va="bottom", fontsize=7, fontweight="bold" if last else "normal")
+    legend(fig, 0.0, reference=True)
+    save(fig, "loops")
+
+
+# ---------------------------------------------------------------------------
+# 6. The designed paths, one in each panel
+# ---------------------------------------------------------------------------
+def paths() -> None:
+    """The reference as a wide band with its shadow on the floor, and on it the real tip with our controller and with the inverse Jacobian."""
+    fig = plt.figure(figsize=(PAGE, 1.85))
+    floor, box, axes = -18, ((70, 120), (-30, 30)), []
+    for n, (name, title) in enumerate((("down 4 0", "Down"), ("side branch 3 0", "Side branch"), ("S-bend 3 0", "S-bend"), ("loop 3 0", "Loop"))):
+        data = load(f"compare/{name}.json")
+        path = old.tip_paths()[data["path"]]
+        line, dots = old.path_points(path)
+        ax = fig.add_axes([0.25 * n, 0.09, 0.25, 0.83])
+        view = View(ax, 28, 62)
+        for x in np.arange(box[0][0], box[0][1] + 1, 10):
+            view.line([(x, box[1][0], floor), (x, box[1][1], floor)], color=GRID, lw=0.6, zorder=0)
+        for y in np.arange(box[1][0], box[1][1] + 1, 10):
+            view.line([(box[0][0], y, floor), (box[0][1], y, floor)], color=GRID, lw=0.6, zorder=0)
+        shadow = np.column_stack([line[:, :2], np.full(len(line), floor)])
+        view.line(shadow, color="#DADADA", lw=2.2, zorder=1)
+        for p in dots[::2]:
+            view.line([p, (p[0], p[1], floor)], color="#DADADA", lw=0.6, zorder=1)
+        view.line(line, color=BAND, lw=6.5, solid_capstyle="round", zorder=2)
+        runs = data["runs"]
+        view.line(runs["inverse Jacobian"]["tip_mm"], color=CONTROLLERS["inverse Jacobian"], lw=0.6, alpha=0.7, zorder=3)
+        view.line(runs["multi-solution MPC"]["tip_mm"], color=CONTROLLERS["multi-solution MPC"], lw=1.6, zorder=4)
+        ax.plot(*view(line[0]), "o", color="white", mec=CONTROLLERS["multi-solution MPC"], mew=1.1, ms=4, zorder=5)
+        ax.plot(*view(line[-1]), "o", color=CONTROLLERS["multi-solution MPC"], mec="white", mew=0.7, ms=5, zorder=5)
+        snaps = [len(runs[c]["snaps"]) for c in ("inverse Jacobian", "multi-solution MPC")]
+        errors = [max(runs[c]["error_mm"][old.ms.SETTLED:]) for c in ("inverse Jacobian", "multi-solution MPC")]
+        print(f"paths: {title}: {path.length * 1e3:.0f} mm; snaps {snaps}; largest tip error {errors[0]:.2f} and {errors[1]:.3f} mm")
+        fig.text(0.25 * n + 0.012, 0.985, f"({'abcd'[n]}) {title}", fontsize=7.8, fontweight="bold", va="top")
+        ax.autoscale_view()
+        axes.append(ax)
+    for ax in axes:                                                        # all at the same scale
+        ax.set(xlim=(min(a.get_xlim()[0] for a in axes), max(a.get_xlim()[1] for a in axes)), ylim=(min(a.get_ylim()[0] for a in axes), max(a.get_ylim()[1] for a in axes)))
+    fig.legend(handles=[Line2D([], [], color=BAND, lw=5, label="reference"), Line2D([], [], color=CONTROLLERS["multi-solution MPC"], lw=1.6, label="tip, multi-solution MPC"),
+                        Line2D([], [], color=CONTROLLERS["inverse Jacobian"], lw=0.8, label="tip, inverse Jacobian"), Line2D([], [], color="#DADADA", lw=2.2, label="shadow on the floor (squares of 10 mm)")],
+               loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=4, columnspacing=1.6, handletextpad=0.5, borderaxespad=0.1)
+    save(fig, "paths")
+
+
+# ---------------------------------------------------------------------------
+# 7. All 100 runs
+# ---------------------------------------------------------------------------
+def runs() -> None:
+    data = old.compare_runs()
+    names = list(dict.fromkeys(d["path"] for d in data))
+    results = {c: [(d, old.outcome(d["runs"][c])) for d in data] for c in CONTROLLERS}
+    best = {name: max(o["k"] for c in CONTROLLERS for d, o in results[c] if d["path"] == name and not o["lost"]) for name in names}
+    fig = plt.figure(figsize=(COLUMN, 2.4))
+    ax = fig.add_axes([0.285, 0.215, 0.70, 0.775])
+    rng = np.random.default_rng(0)
+    for n, (c, color) in enumerate(CONTROLLERS.items()):
+        share = lambda bad: np.array([min(1.0, np.nan_to_num(o["k"] / best[d["path"]])) for d, o in results[c] if (o["lost"] or o["snapped"]) == bad])
+        good, bad = share(False), share(True)
+        ax.plot(100 * good, n + rng.uniform(-0.34, 0.10, len(good)), "o", color=color, ms=3.4, mec="white", mew=0.35, alpha=0.9)
+        ax.plot(100 * bad, n + rng.uniform(0.22, 0.34, len(bad)), "x", color=color, ms=3.4, mew=1.0)
+        middle = 100 * np.median(np.r_[good, bad])
+        ax.plot([middle] * 2, [n - 0.42, n + 0.42], color=INK, lw=1.8, solid_capstyle="butt")
+        print(f"runs: {c}: {len(bad)} snapped or lost, median {middle:.0f} %")
+    ax.set_yticks(range(len(CONTROLLERS)), [SHORT[c].replace("Linear MPC, stability", "Linear MPC,\nstability").replace("NMPC, one solution", "NMPC,\none solution").replace("Multi-solution MPC", "Multi-solution\nMPC (ours)")
+                                            .replace("Inverse Jacobian", "Inverse\nJacobian") for c in CONTROLLERS], color=INK)
+    ax.set(xlim=(-2, 103), ylim=(4.55, -0.55), xlabel="final tip stiffness (% of the best on that path)")
+    ax.grid(axis="y", visible=False)
+    ax.tick_params(axis="y", length=0)
+    fig.legend(handles=[Line2D([], [], color=MUTED, marker="o", ls="", ms=3.8, label="tip held"), Line2D([], [], color=MUTED, marker="x", ls="", ms=3.8, mew=1.1, label="snapped, or over 1 mm off"),
+                        Line2D([], [], color=INK, lw=1.8, label="median")], loc="lower center", bbox_to_anchor=(0.55, 0.0), ncol=3, columnspacing=1.2, handletextpad=0.4, borderaxespad=0.1)
+    save(fig, "runs")
+
+
+# ---------------------------------------------------------------------------
+# 8. A beam that is not the one in the model
+# ---------------------------------------------------------------------------
+LEVEL_NAME = {"none": "No learning", "offset": "Offset", "offset + dJ": "Offset + Jacobian", "parameters + offset": "Parameters + offset", "all": "All three"}
+FREE = "parameters", "feed", "softer"                    # errors of the beam without a vessel around it
+
+
+def group_of(d) -> int:
+    """0 without a vessel, 1 in one that the model does not know, 2 in one that it knows."""
+    return 0 if d["truth_name"] in FREE else 1 + bool(d["vessel_known"])
+
+
+def strip(ax, values, y, color, low, thick=0.055, text=None) -> None:
+    values = np.nan_to_num(np.array(values, float), nan=old.LOST)
+    ax.plot(np.maximum(values, low), y + np.linspace(-thick, thick, len(values)), "o", color=color, ms=3, mec="white", mew=0.35, alpha=0.9, zorder=3)
+    ax.plot([np.median(values)] * 2, [y - 1.5 * thick, y + 1.5 * thick], color=INK, lw=1.5, zorder=4, solid_capstyle="butt")
+
+
+def learning() -> None:
+    every = [d for name in ("designed", "random", "softer") for d in old.adapt_runs(name)]
+    runs, replays = [d for d in every if "level" in d], [d for d in every if "levels" in d]
+    groups = "no vessel", "vessel not\nin the model", "vessel in\nthe model"
+    fig = plt.figure(figsize=(PAGE, 2.5))
+
+    ax = fig.add_axes([0.085, 0.265, 0.315, 0.655])
+    for g in range(3):
+        for m, level in enumerate(LEVELS):
+            mine = [old.rms(d["run"]) for d in runs if group_of(d) == g and d["level"] == level]
+            strip(ax, mine, g + 0.17 * (m - 2), LEVELS[level], 0.05)
+            print(f"learning: {groups[g]!r} {level}: {len(mine)} runs, median {np.nanmedian(np.nan_to_num(mine, nan=old.LOST)):.2f} mm")
+    ax.set(xscale="log", xlim=(0.045, 40), ylim=(2.5, -0.5), xlabel="tip error while moving (mm, rms)")
+    ax.set_xticks([0.1, 1, 10], ["0.1", "1", "10"])
+    ax.set_yticks(range(3), groups, color=INK)
+    label(ax, "a", "Closed loop: all 60 cases")
+
+    ax = fig.add_axes([0.470, 0.265, 0.205, 0.655])
+    shown = [d["levels"] for d in replays if d["set"] == "random" and d["vessel_known"]]
+    for level, color in LEVELS.items():
+        per_run = np.array([np.nanmedian(np.array([p["error_mm"] for p in levels[level]["ahead"]], float), axis=0) for levels in shown])
+        ax.plot(0.1 * np.array(replays[0]["ahead"]), np.median(per_run, axis=0), "o-", color=color, lw=1.5, ms=3.5, mec="white", mew=0.5, zorder=5 if level == "parameters + offset" else 3)
+    ax.set(xscale="log", yscale="log", xlabel="time ahead (s)", ylabel="error of the predicted tip (mm)")
+    ax.set_xticks([0.1, 0.4, 1.6, 4.8], ["0.1", "0.4", "1.6", "4.8"])
+    ax.set_yticks([0.1, 0.3, 1, 3, 10], ["0.1", "0.3", "1", "3", "10"])
+    label(ax, "b", "Prediction ahead")
+
+    ax = fig.add_axes([0.780, 0.265, 0.210, 0.655])
+    for g in range(3):
+        for m, level in enumerate(("offset", "parameters + offset")):
+            poses = [d["levels"][level]["elsewhere"] for d in replays if group_of(d) == g and d["levels"][level]["elsewhere"]]
+            off = [100 * np.median([abs(e["k"][0] / e["k"][1] - 1.0) for e in run]) for run in poses]
+            strip(ax, off, g + 0.34 * (m - 0.5), LEVELS[level], 0.4, 0.09)
+            print(f"learning: poses never visited, {groups[g]!r} {level}: stiffness off by {np.median(off):.1f} %")
+    ax.set(xscale="log", xlim=(0.35, 250), ylim=(2.5, -0.5), xlabel="error of the predicted stiffness (%)")
+    ax.set_xticks([1, 10, 100], ["1", "10", "100"])
+    ax.set_yticks(range(3), groups, color=INK)
+    label(ax, "c", "Poses never visited")
+    for ax in fig.axes:
+        ax.minorticks_off()
+        if ax is not fig.axes[1]:
+            ax.grid(axis="y", visible=False)
+            ax.tick_params(axis="y", length=0)
+            for y in (0.5, 1.5):
+                ax.axhline(y, color=GRID, lw=0.8)
+    fig.legend(handles=[Line2D([], [], color=color, marker="o", lw=1.5, ms=3.8, mec="white", mew=0.5, label=LEVEL_NAME[level]) for level, color in LEVELS.items()], loc="lower center",
+               bbox_to_anchor=(0.5, 0.0), ncol=5, columnspacing=2, handletextpad=0.5, borderaxespad=0.2, title="What the controller learns while it moves", title_fontsize=7)
+    save(fig, "learning")
+
+
+# ---------------------------------------------------------------------------
+# 9. Contact with the wall of a vessel
+# ---------------------------------------------------------------------------
+def contact() -> None:
+    from dual_catheter_fast import TUBE_RADII_M
+    from dual_catheter_lumen_contact import AHEAD
+    closed = [json.loads(f.read_text()) for f in sorted((old.FOLDER / "contact").glob("*.json"))]
+    thick, levels = 1e3 * TUBE_RADII_M[0], ("none", "offset", "parameters + offset")
+    fig = plt.figure(figsize=(PAGE, 2.6))
+    for n, (name, x, y) in enumerate((("side branch", (64, 119), (14, -39)), ("S-bend", (66, 121), (24, -29)))):
+        ax = fig.add_axes([0.055 + 0.315 * n, 0.215, 0.275, 0.715])
+        mine = {d["level"]: d["run"] for d in closed if (d["path"], d["truth_name"], d["vessel_known"]) == (name, "all errors", True)}
+        path, run = old.tip_paths()[name], mine["parameters + offset"]
+        line, flat = old.path_points(path)[0], lambda points: np.asarray(points)[..., :2]
+        points, push, i = old.hardest_push(run, path)
+        size = np.linalg.norm(push, axis=1)
+        ax.set(xlim=x, ylim=y, aspect="equal", xlabel="$x$ (mm)")
+        ax.set_ylabel("$y$ (mm)", labelpad=0)
+        cut(ax, old.real_vessel(run, path), run["truth"]["wall_mm"], points[size.argmax()][2])
+        sides = old.outline(flat(np.vstack([run["beam_mm"][i], run["tip_mm"][48 * i]])), thick)
+        ax.fill(*np.vstack([sides[0], sides[1][::-1]]).T, color=old.TUBE, lw=0, zorder=2)
+        ax.plot(line[:, 0], line[:, 1], color=BAND, lw=6.5, zorder=4, solid_capstyle="round")
+        for level in levels:
+            ax.plot(*flat(mine[level]["tip_mm"]).T, color=LEVELS[level], lw=1.6 if level == levels[-1] else 1.1, zorder=6)
+        for point, force in zip(points[size > 0.02], push[size > 0.02]):
+            way = flat(force) / np.linalg.norm(flat(force))
+            arrow(ax, flat(point) - (thick + 5.5) * way, flat(point) - thick * way, old.PUSH, 1.3, 8, zorder=8)
+        ax.grid(False)
+        ax.set_title(f"({'ab'[n]}) {'Side branch' if n == 0 else 'S-bend'}, hardest push {size.sum():.1f} mN")
+        print(f"contact: {name}: push {size.sum():.1f} mN; tip error " + ", ".join(f"{level} {old.rms(mine[level]):.2f} mm" for level in levels))
+
+    ax = fig.add_axes([0.735, 0.215, 0.250, 0.715])
+    poses = [p for d in load("contact_slopes.json") for p in d["poses"]]
+    for (what, name), color in zip((("no vessel", "without the wall"), ("vessel of the image", "wall as in the image"), ("true vessel", "true wall")), ("#D55E00", "#0B5FA5", ATTRACT)):
+        here = [p[what] for p in poses if what in p]
+        ahead = np.array([h["ahead_mm"] for h in here], float)
+        ax.fill_between(0.1 * np.array(AHEAD), *np.nanquantile(ahead, (0.25, 0.75), axis=0), color=color, alpha=0.15, lw=0)
+        ax.plot(0.1 * np.array(AHEAD), np.nanmedian(ahead, axis=0), "o-", color=color, lw=1.5, ms=3.5, mec="white", mew=0.5, label=f"{name}: Jacobian {100 * np.median([h['jacobian'] for h in here]):.0f} % off")
+    ax.set(xscale="log", yscale="log", ylim=(0.005, 25), xlabel="time ahead (s)")
+    ax.set_ylabel("error of the predicted tip (mm)", labelpad=1)
+    ax.set_xticks(0.1 * np.array(AHEAD), [f"{0.1 * n:.1f}" for n in AHEAD])
+    ax.set_yticks([0.01, 0.1, 1, 10], ["0.01", "0.1", "1", "10"])
+    ax.minorticks_off()
+    ax.legend(loc="upper left", borderaxespad=0.1, handletextpad=0.5, labelspacing=0.3, fontsize=6.8)
+    label(ax, "c", f"Prediction in contact, {len(poses)} poses")
+    fig.legend(handles=[Line2D([], [], color=BAND, lw=5, label="reference"), *(Line2D([], [], color=LEVELS[k], lw=1.6, label=f"tip, {LEVEL_NAME[k][0].lower() + LEVEL_NAME[k][1:]}") for k in levels),
+                        Line2D([], [], color=old.TUBE, lw=4, label="inner catheter"), Line2D([], [], color=old.PUSH, marker=r"$\rightarrow$", ls="", ms=9, label="push of the wall")],
+               loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=6, columnspacing=1.6, handletextpad=0.5, borderaxespad=0.2)
+    save(fig, "contact")
+
+
+def cut(ax, line, radius, height) -> None:
+    """The vessel, cut at one height."""
+    x, y = np.linspace(*ax.get_xlim(), 400), np.linspace(*ax.get_ylim(), 400)
+    points = np.full((400, 400, 3), float(height))
+    points[..., 0], points[..., 1] = np.meshgrid(x, y)
+    part = np.arange(0, len(line) - 1, 0.05)
+    distance = cKDTree(np.column_stack([np.interp(part, range(len(line)), c) for c in line.T])).query(points)[0]
+    ax.contourf(x, y, distance, levels=[0.0, radius], colors=["#EDF1F5"], zorder=1)
+    ax.contour(x, y, distance, levels=[radius], colors=[INK], linewidths=1.3, zorder=3)
+
+
+FIGURES = {f.__name__: f for f in (teaser, model, snap, plans, loops, paths, runs, learning, contact)}
+
+if __name__ == "__main__":
+    for chosen in sys.argv[1:] or FIGURES:
+        FIGURES[chosen]()

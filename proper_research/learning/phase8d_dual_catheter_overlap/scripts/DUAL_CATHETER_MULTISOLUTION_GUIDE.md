@@ -295,9 +295,11 @@ MPC's model, and 20 have one that is. In 32 of the 40 cases with a vessel the be
 - **The weight of the two tip magnets is missing, and it is not small.** It is 0.25 and 0.30 mN in blood, while the external magnet pulls or pushes the
   inner one with 0.1 to 1.2 mN. In the start pose of *side branch* it lowers the tip by 7 mm. In the small map of `../from_scratch` it leaves 599 of 814
   poses for *down*, but only 85 of 1973, 68 of 1429 and 99 of 1543 for *side branch*, *S-bend* and *loop*, and only 7 of the 1273 poses that
-  repel the tip. So most of the 41 starts in repulsion (section 3) would not exist. From an attracting start above the head the
-  controllers still differ as before: on *side branch* the inverse Jacobian ends at 10 mN/m after coming close to a snap, this MPC at 67. **All studies
-  have to be repeated with the weight before they are published.**
+  repel the tip. So most of the 41 starts in repulsion (section 3) would not exist. **And from the attracting starts tried so far, choosing between
+  solutions brought nothing with weight:** the inverse Jacobian still ends softly (10 mN/m on *side branch*, after coming close to a snap), but the linear MPC
+  with stability ends as firmly as this MPC (66 and 67 mN/m on *side branch*, 46 and 46 on *down*, five starts). A bigger ring does not help, because its
+  moment and its weight both grow with its volume. A stronger external magnet does: with one of 50 × 50 mm instead of 30 × 30 mm, a small map of the same kind
+  has 4511 poses instead of 851. **All studies have to be repeated with the weight before they are published**, and probably with a stronger magnet.
 - **The tubes do not stretch in the model.** Real ones of plain PDMS do. In test runs the simulated tubes stretched and the MPC did not know it. With
   10 cm of such tube the tip was at most 0.6 mm off without learning and 0.3 mm with it, and with a whole metre, down to the groin, 2.1 and 1.0 mm. No
   beam snapped, and the tip was held as firmly at the end. But tips that the model has closer together than about 3 mm would not come that close.

@@ -4221,6 +4221,19 @@ In *down* the weight helps, because the tip has to go down anyway. On the other 
 
 **So this is the first thing to add to the project.** All its studies so far are without weight.
 
+### A stronger external magnet
+
+The moment and the weight of a ring both grow with its volume, so bigger or smaller rings do not change which of the two forces wins. Only the field can. These four changes give the robot a magnet of 50 × 50 mm instead of 30 × 30 mm:
+
+| Step | Line | Why |
+|---|---|---|
+| 1 | `SOURCE = magnet_moment(50e-3, 0.0, 50e-3)` | 113 instead of 24.5 A m² |
+| 11 | `clearance = 0.036` | the corners of the bigger magnet are 35 mm from its middle |
+| 17 | `0.042` instead of `0.036` in `poses_for` | the places around the head now lie further apart |
+| 17 | `0.050` instead of `0.045` in `FURTHEST` | the same |
+
+With weight, the map then has 655 poses for *down*, 1267 for *side branch*, 1258 for *S-bend* and 1331 for *loop*. With the present magnet these were 599, 85, 68 and 99.
+
 ### A better rule for the segments
 
 Step 3 noted that each segment runs straight and bends at its end, and that a quarter circle then ends 2.6 mm off. The cure costs nothing: let each segment bend in its *middle*. All formulas stay, with the middle of the segment in place of $p_{j+1}$ as the point about which everything turns:

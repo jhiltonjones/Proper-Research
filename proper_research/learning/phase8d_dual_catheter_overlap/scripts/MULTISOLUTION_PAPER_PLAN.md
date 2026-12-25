@@ -17,10 +17,10 @@ All numbers here are for the catheter that can be built, with an outer ring magn
 
 | Claim | Scenario | Result so far | Figure | State |
 |---|---|---|---|---|
-| **1. Model.** Two nested catheters with opposite tip magnets have an analytic Jacobian, also for the tip stiffness, and also in contact with the vessel wall | A | 0.24 ms for a solve with all slopes, 0.30 ms in contact; those of the tip and its stiffness match finite differences to 0.1 % at 150 poses, that of the push on the wall to 5·10⁻⁴ at 517 poses | 2 | simulation done, rig open |
-| **2. Tracking.** An MPC on this model steers the inner tip along one 3D reference within all limits | B, D | tip error below 0.1 mm in 99 of 100 runs with a perfect model, 0.64 mm at most in the other | 4 | simulation done, rig open |
-| **3. Choice.** Planning several solutions finds firmer poses and avoids snaps that a linearised controller runs into | C, D, E | tip lost in 0 of 100 runs; linearised controllers lose it in 30 and 27, and in 7 if they also look at stability. A nonlinear MPC with one solution loses it in 7 and ends over 10 % softer in 20 | 1, 3–6 | simulation done, rig open |
-| **4. Adaptation.** Learning from the measured tip keeps accuracy *and* the predicted stability right when the beam is not as modelled | F | with fitted beam parameters and an offset, the tip is lost in 0 of 60 runs; with an offset only in 6, without learning in 36. The parameters also predict the stiffness ratio two to three times better at poses never visited | 7 | simulation done, rig open |
+| **1. Model.** Two nested catheters with opposite tip magnets have an analytic Jacobian, also for the tip stiffness, and also in contact with the vessel wall | A | 0.24 ms for a solve with all slopes, 0.30 ms in contact; those of the tip and its stiffness match finite differences to 0.1 % at 150 poses, that of the push on the wall to 5·10⁻⁴ at 517 poses | 2, 10 | simulation done, rig open |
+| **2. Tracking.** An MPC on this model steers the inner tip along one 3D reference within all limits | B, D | tip error below 0.1 mm in 99 of 100 runs with a perfect model, 0.64 mm at most in the other | 6 | simulation done, rig open |
+| **3. Choice.** Planning several solutions finds firmer poses and avoids snaps that a linearised controller runs into | C, D, E | tip lost in 0 of 100 runs; linearised controllers lose it in 30 and 27, and in 7 if they also look at stability. A nonlinear MPC with one solution loses it in 7 and ends over 10 % softer in 20 | 1, 3, 5, 7, 8 | simulation done, rig open |
+| **4. Adaptation.** Learning from the measured tip keeps accuracy *and* the predicted stability right when the beam is not as modelled | F | with fitted beam parameters and an offset, the tip is lost in 0 of 60 runs; with an offset only in 6, without learning in 36. The parameters also predict the stiffness ratio two to three times better at poses never visited | 9, 10 | simulation done, rig open |
 
 **What is known already, and what would be new:**
 
@@ -96,30 +96,34 @@ step but not the ones after it.
 
 ## 3. Figures
 
-| | Figure | File | State |
-|---|---|---|---|
-| 1 | The idea: one tip position, several magnet poses, their energy wells | panels a and d of `predictions_down.png` | redraw as one simple sketch |
-| 2 | Model: two catheters, opposite magnets, Jacobian; check against the rig | – | open |
-| 3 | **Predictions of several solutions**, with cost, tip stiffness and energy | `predictions_down.png` | done |
-| 4 | What the five controllers do on one path; the real tip on its reference path | `driven_down_4_0.png`, `tracking.png` | done |
-| 5 | **How a snap happens**: stable shape and ridge meet, the barrier vanishes | `snaps.png` | done |
-| 6 | 100 runs, five controllers | `controllers.png` | done |
-| 7 | Adaptation: tip error, prediction ahead, stiffness of poses never visited | `adaptation.png` | done |
-| 8 | Contact: closed loops against the wall, Jacobian with and without it | `contact.png` | done |
-| 9 | Rig | – | open |
+These are the figures of the draft. `../paper/make_figures.py` draws them from the stored results into `../paper/figures/`.
 
-All are in `runs/phase8d_dual_catheter_overlap_wide_ring/multisolution/`; `catheters.png` and `tip_magnets.png` show the two ring magnets, `paths.png`
-and `paths_random.png` show the 20 paths, and `wall_script.png` the tests of the wall model, for a supplement.
+| | Figure | File |
+|---|---|---|
+| 1 | The idea: one tip position, three magnet poses, their energy valleys | `teaser.pdf` |
+| 2 | Instrument, beam with its loads, places of the magnet, contact with a wall | `model.pdf` |
+| 3 | **How a snap happens**: stable shape and ridge meet, the barrier vanishes | `snap.pdf` |
+| 4 | The controller, as a diagram | in the LaTeX file |
+| 5 | **Predictions of several solutions**, with cost, tip stiffness and energy | `plans.pdf` |
+| 6 | The four designed paths, and the real tip on them | `paths.pdf` |
+| 7 | 100 runs, five controllers | `runs.pdf` |
+| 8 | What the five controllers do on two paths | `loops.pdf` |
+| 9 | Adaptation: tip error, prediction ahead, stiffness of poses never visited | `learning.pdf` |
+| 10 | Contact: closed loops against the wall, prediction with and without it | `contact.pdf` |
+| – | Rig: still open | – |
+
+Larger versions for looking closely are in `runs/phase8d_dual_catheter_overlap_wide_ring/multisolution/`; `catheters.png` and `tip_magnets.png` show the two
+ring magnets, `paths_random.png` the 16 random paths, and `wall_script.png` the tests of the wall model, for a supplement.
 
 ## 4. Outline
 
 1. Introduction: same tip, different stability; what a linearised controller cannot see.
 2. Model: two nested catheters, equilibrium, energy, Jacobian, tip stiffness and stiffness ratio.
-3. Solutions: attraction, repulsion and torque; when the beam snaps (figures 1, 2, 5).
-4. Controller: map, routes, SQP plans, choice (figure 3); cost and limits.
+3. Solutions: attraction, repulsion and torque; when the beam snaps (figures 1 to 3).
+4. Controller: map, routes, SQP plans, choice (figures 4 and 5); cost and limits.
 5. Adaptation: physical quantities, offset, Jacobian correction, safety margin.
-6. Simulations: scenarios C, D, F (figures 4, 6, 7, 8).
-7. Rig: scenarios G, H, I (figure 9).
+6. Simulations: scenarios C, D, F (figures 6 to 10).
+7. Rig: scenarios G, H, I (still open).
 8. Discussion and limits.
 
 ## 5. Related work
@@ -175,7 +179,7 @@ already stands for planning over uncertain futures.
 
 | Question | Answer today | To do |
 |---|---|---|
-| **Where is the weight of the tip magnets?** | Missing in the model, and it matters: 0.25 and 0.30 mN in blood, against 0.1 to 1.2 mN from the external magnet. In a small map it removes over 90 % of the poses on three of the four designed paths and nearly all that repel the tip, so most of the 41 starts in repulsion would not exist. The controllers still differ as before from an attracting start (10 against 67 mN/m on *side branch*) | add it to the model and repeat all studies, *before* anything is submitted. Consider a stronger external magnet, or lighter tip magnets |
+| **Where is the weight of the tip magnets?** | Missing in the model, and it matters: 0.25 and 0.30 mN in blood, against 0.1 to 1.2 mN from the external magnet. In a small map it removes over 90 % of the poses on three of the four designed paths and nearly all that repel the tip, so most of the 41 starts in repulsion would not exist. **From the attracting starts tried with weight, the linear MPC with stability ends as firmly as ours** (66 and 67 mN/m on *side branch*, 46 and 46 on *down*, five starts); only the inverse Jacobian stays behind (10). So claim 3 is open until the studies are repeated | add it to the model and repeat all studies, *before* anything is submitted, probably with a stronger external magnet: with one of 50 × 50 mm, 4511 poses remain in the small map instead of 851. Bigger or smaller rings do not change the ratio of the two forces, because moment and weight both grow with the volume |
 | Are 24 segments enough? | For comparing controllers, yes: beam and model are cut the same way. For a real catheter the tip is up to 1.9 mm off at the end of plans, 4.9 mm in a soft and strongly bent pose | let each segment bend in its middle: 0.14 mm at most, at no extra cost |
 | Can this catheter be built? | Yes, by its measures (`catheters.png`). The paper's ring magnet (2.0 × 1.2 mm) does not fit over the inner catheter (1.8 mm), so the outer one now has a ring of 3.5 × 2.5 × 1 mm. The conclusions are the same with both rings. A ring that is 2 mm long is worse: the tip was lost in 3 of 28 test runs | order the ring, and check on the rig how the two magnets slide into each other |
 | Do the tubes stretch? | Not in the model. In test runs with stretching tubes (10 cm and 1 m of plain PDMS), no beam snapped and the tip was at most 0.3 and 1.0 mm off with learning | tubes that are stiff lengthwise, at least up to the last 10 cm |
@@ -194,13 +198,15 @@ already stands for planning over uncertain futures.
 ## 7. Next steps
 
 0. **Add the weight of the tip magnets to the model, and segments that bend in their middle, and repeat the studies.** Both changes are written down and
-   tested in the small version of the project (`../from_scratch/IMPLEMENTATION_GUIDE.md`, "Changing things").
+   tested in the small version of the project (`../from_scratch/IMPLEMENTATION_GUIDE.md`, "Changing things"). Do this first, with the present magnet and with
+   a stronger one: it decides whether claim 3 can lead the paper.
 1. **Order the ring magnet** for the outer catheter: 3.5 mm outside, 2.5 mm inside, 1 mm long. The simulations are done with it.
 2. **Add the second camera**, then scenario G. It is the cheapest rig test and carries the whole paper.
 3. **Close the simulation gaps** in section 6: the delay of the arm, vessels with rounded bends, all five controllers in these vessels, and steps under 100 ms with a
    vessel in the model. Also the restless outer catheter: a higher price for feeding calms it in most runs, but not in *side branch* (guide, section 5).
 4. Scenario H, then I.
-5. Sections 2 to 6 can be written now. A first draft of the whole paper, with the results as they are, is in `../paper/PAPER_DRAFT.md`.
+5. A first draft of the whole paper, with the results as they are, is in `../paper/multisolution_mpc.tex` (LaTeX, IEEEtran). Its last page lists what is still missing.
+   `../paper/check_equations.py` compares the equations of the model, as they are printed there, with the project's code.
 
 Two decisions are yours:
 

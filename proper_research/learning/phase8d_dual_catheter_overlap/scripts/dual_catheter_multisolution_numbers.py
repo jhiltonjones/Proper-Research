@@ -1,10 +1,11 @@
 """The numbers in DUAL_CATHETER_MULTISOLUTION_GUIDE.md, worked out from the results of the studies.
 
-    python3 dual_catheter_multisolution_numbers.py [comparison restarts weights snaps learning elsewhere checks contact]
+    python3 dual_catheter_multisolution_numbers.py [comparison restarts weights tuned snaps learning elsewhere checks contact]
 
 comparison   section 3: how often each controller loses the tip, and how firmly the tip is held at the end
 restarts     section 3: random first guesses instead of the map
 weights      section 3: stability counts four times less or more
+tuned        section 3: stability counts more for the linear MPC that knows about it
 snaps        section 4: what a stronger magnet does, and what comes before a snap
 learning     section 5: what each level of learning brings
 elsewhere    section 5: predictions at poses where the robot has never been
@@ -177,6 +178,24 @@ def weights() -> None:
 # ---------------------------------------------------------------------------
 # Section 4
 # ---------------------------------------------------------------------------
+def tuned() -> None:
+    data, usual, runs = results("compare"), {}, defaultdict(dict)
+    best = firmest(data)
+    for name, d in results("tuned").items():
+        runs[d["factor"]][name.rsplit(" ", 1)[0]] = d["run"]
+    runs[1.0] = {name: d["runs"]["stable linear MPC"] for name, d in data.items()}
+    for factor, some in sorted(runs.items()):
+        repelled = [name for name in some if "repel" in data[name]["kind"]]
+        share = [0.0 if lost(r) else r["k"][-1] / best[data[n]["path"]] for n, r in some.items()]
+        print(f"  stability counts {factor:4g} times as much, {len(some)} runs: lost or snapped {sum(map(lost, some.values()))} | "
+              f"within 10 % of the firmest {np.sum(np.array(share) >= 0.9)} | repulsion to attraction {sum(some[n]['alignment'][-1] > 0.5 for n in repelled)} of "
+              f"{len(repelled)} | largest tip error of a run {spread([errors(r).max() for r in some.values() if not lost(r)], digits=2)} mm")
+    share = {n: max(0.0 if lost(some[n]) else some[n]["k"][-1] / best[data[n]["path"]] for some in runs.values()) for n in data}
+    out = [any(some[n]["alignment"][-1] > 0.5 for some in runs.values()) for n in data if "repel" in data[n]["kind"]]
+    print(f"  with the best of these weights chosen for every single run afterwards: lost {sum(x == 0 for x in share.values())} | "
+          f"within 10 % of the firmest {sum(x >= 0.9 for x in share.values())} | repulsion to attraction {sum(out)} of {len(out)}")
+
+
 def snaps() -> None:
     data = json.loads((FOLDER / "equilibria.json").read_text())
     most = lambda places: max(len(e["stable"]) for e in places)
@@ -320,7 +339,7 @@ def contact() -> None:
         print(f"    {model:20s} {100 * np.median([r['jacobian'] for r in rows]):.0f} % | {ahead[0]:.2g} mm, {ahead[-1]:.2g} mm")
 
 
-PARTS = {part.__name__: part for part in (comparison, restarts, weights, snaps, learning, elsewhere, checks, contact)}
+PARTS = {part.__name__: part for part in (comparison, restarts, weights, tuned, snaps, learning, elsewhere, checks, contact)}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or PARTS:

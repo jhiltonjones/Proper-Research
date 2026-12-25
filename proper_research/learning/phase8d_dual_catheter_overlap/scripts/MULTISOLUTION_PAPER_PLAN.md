@@ -175,11 +175,14 @@ already stands for planning over uncertain futures.
 
 | Question | Answer today | To do |
 |---|---|---|
+| **Where is the weight of the tip magnets?** | Missing in the model, and it matters: 0.25 and 0.30 mN in blood, against 0.1 to 1.2 mN from the external magnet. In a small map it removes over 90 % of the poses on three of the four designed paths and nearly all that repel the tip, so most of the 41 starts in repulsion would not exist. The controllers still differ as before from an attracting start (10 against 67 mN/m on *side branch*) | add it to the model and repeat all studies, *before* anything is submitted. Consider a stronger external magnet, or lighter tip magnets |
+| Are 24 segments enough? | For comparing controllers, yes: beam and model are cut the same way. For a real catheter the tip is up to 1.9 mm off at the end of plans, 4.9 mm in a soft and strongly bent pose | let each segment bend in its middle: 0.14 mm at most, at no extra cost |
 | Can this catheter be built? | Yes, by its measures (`catheters.png`). The paper's ring magnet (2.0 × 1.2 mm) does not fit over the inner catheter (1.8 mm), so the outer one now has a ring of 3.5 × 2.5 × 1 mm. The conclusions are the same with both rings. A ring that is 2 mm long is worse: the tip was lost in 3 of 28 test runs | order the ring, and check on the rig how the two magnets slide into each other |
 | Do the tubes stretch? | Not in the model. In test runs with stretching tubes (10 cm and 1 m of plain PDMS), no beam snapped and the tip was at most 0.3 and 1.0 mm off with learning | tubes that are stiff lengthwise, at least up to the last 10 cm |
 | Can the rig see the tip move down? | No. One camera from above sees only one plane | second camera |
 | Would random restarts do as well as the map? | Almost. With 20 random first guesses instead of the map, the best plan is over 10 % more expensive in 7 of the 86 starts from which the map has a route, and cheaper in 3. So claim the *choice* between solutions, not the map | use both |
 | Does the choice depend on the weight of stability in the cost? | Little: with a quarter or four times of it, 37 and 39 of 41 first plans from repulsion still end in attraction (39 with the usual one) | report this test in the paper |
+| Was the linear MPC with stability tuned well enough? | Yes. With 3, 10 and 30 times the weight on stability it loses 11, 11 and 14 of the 100 runs instead of 7, and gets out of repulsion in 24, 25 and 26 of 41 instead of 22. Even with the best of these weights chosen for every run afterwards, it loses 6 and gets out in 28 | report this in the paper |
 | What about the delay of the arm? | not simulated | use the delay-aware loop of the first paper |
 | Is it fast enough? | Without a vessel in the model: 30 ms per step (median), 73 ms (95 %). With one: 42 ms and 246 ms, which is too slow. The first plans take 50 s before the start, 156 s at most | speed up the case with a vessel, or allow 300 ms |
 | What if there is no other way? | From 14 of 100 starts the map has no route. 20 random guesses then take its place; 12 of these runs still end within 10 % of the firmest pose | let it refuse to start if no plan keeps the limits |
@@ -190,12 +193,14 @@ already stands for planning over uncertain futures.
 
 ## 7. Next steps
 
+0. **Add the weight of the tip magnets to the model, and segments that bend in their middle, and repeat the studies.** Both changes are written down and
+   tested in the small version of the project (`../from_scratch/IMPLEMENTATION_GUIDE.md`, "Changing things").
 1. **Order the ring magnet** for the outer catheter: 3.5 mm outside, 2.5 mm inside, 1 mm long. The simulations are done with it.
 2. **Add the second camera**, then scenario G. It is the cheapest rig test and carries the whole paper.
 3. **Close the simulation gaps** in section 6: the delay of the arm, vessels with rounded bends, all five controllers in these vessels, and steps under 100 ms with a
    vessel in the model. Also the restless outer catheter: a higher price for feeding calms it in most runs, but not in *side branch* (guide, section 5).
 4. Scenario H, then I.
-5. Sections 2 to 6 can be written now.
+5. Sections 2 to 6 can be written now. A first draft of the whole paper, with the results as they are, is in `../paper/PAPER_DRAFT.md`.
 
 Two decisions are yours:
 

@@ -3,7 +3,8 @@
     python3 check_against_project.py            all steps
     python3 check_against_project.py 6 7 8      only these
 
-Each line gives the largest relative difference. Steps 17 and 18 are left out: they are simpler than the project's and do not give the same numbers."""
+Each line gives the largest relative difference. Steps 17, 18 and 21 are left out: the first two are
+simpler than the project's and do not give the same numbers, and the last one compares itself with steps 7 to 9."""
 import contextlib
 import io
 import os
@@ -45,11 +46,13 @@ def random_beams(count=20):
 
 
 def solved(count=20):
-    """The same stable shape in both versions."""
+    """The same stable shape in both versions. Left out: beams that fall onto the external magnet, where a
+    dipole has no lowest energy."""
     while count:
         theta = random_theta()
         mine, theirs = step(7).solve(theta), an.solve(theta[6], theta[7], theta[:3], theta[3:6], SCENE.p0, SCENE.q0)
-        if theirs.converged and theirs.stiffness_ratio > 0.05:
+        near = np.linalg.norm(theirs.configuration.tips - theta[:3], axis=1).min()
+        if theirs.converged and theirs.stiffness_ratio > 0.05 and near > 0.03:
             count -= 1
             yield mine, theirs
 
@@ -250,6 +253,9 @@ def step20():
 if __name__ == "__main__":
     for n in [int(a) for a in sys.argv[1:]] or [n for n in sorted(FILES) if f"step{n}" in globals()]:
         worst = {}
+        if f"step{n}" not in globals():
+            print(f"step {n:2d}: no comparison, see the guide")
+            continue
         for name, value in globals()[f"step{n}"]():
             worst[name] = max(worst.get(name, 0.0), value)
         print(f"step {n:2d}:", ", ".join(f"{name} {value:.0e}" for name, value in worst.items()), flush=True)

@@ -23,8 +23,8 @@ K_INNER, K_OUTER = tube(1.8e-3, 1.2e-3), tube(3.5e-3, 2.5e-3)
 N_OVERLAP, N_EXPOSED = 14, 10  # where both tubes are, and where only the inner one is
 N = N_OVERLAP + N_EXPOSED
 E = np.array([-1.0, 0.0, 0.0])  # towards the tip, in the frame of a segment
-DH_DL = np.vstack([np.tile([0.0, 1.0 / N_OVERLAP], (N_OVERLAP, 1)),  # Eq. 1: the length of each segment
-                   # is DH_DL @ [L_inner, L_outer]
+# Eq. 1: the lengths of the 24 segments are DH_DL @ [L_inner, L_outer]
+DH_DL = np.vstack([np.tile([0.0, 1.0 / N_OVERLAP], (N_OVERLAP, 1)),
                    np.tile([1.0 / N_EXPOSED, -1.0 / N_EXPOSED], (N_EXPOSED, 1))])
 
 # --- the magnets -------------------------------------------------------------------------------
@@ -58,7 +58,7 @@ SOURCE = magnet_moment(30e-3, 0.0, 30e-3)  # the external magnet that the robot 
 P0 = np.array([0.670575, -0.719727, -0.039627])  # where the beam starts,
 R0 = np.diag([1.0, -1.0, -1.0])  # and its frame there. R0 @ E is the direction in which it starts
 AXES = np.array([[-1.0, 0.0, 0.0],  # forward, along the straight beam
-                 [0.0, 1.0, 0.0],  # sideways
+                 [0.0, 1.0, 0.0],   # sideways
                  [0.0, 0.0, 1.0]])  # up
 
 

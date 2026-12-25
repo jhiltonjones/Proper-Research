@@ -13,8 +13,8 @@ DH = np.array([[+0.000016232, +0.180705862, +1.570808577, -0.000020755],
                [+0.000035035, +0.174128955, +1.570525216, -0.000191301],
                [-0.000028907, +0.119877239, -1.571676408, -0.000400639],
                [+0.000023862, +0.116464877, +0.000385808, +0.000515131]])
-TOOL = 0.43  # the magnet hangs this far below the flange (m),
-# with its dipole across the tool, in the frame of the flange
+TOOL = 0.43  # the magnet hangs this far below the flange (m)
+# and its dipole lies across the tool. In the frame of the flange:
 DIPOLE = np.array([0.910293410, -0.413963475, 0.000386004])
 DIPOLE = DIPOLE / np.linalg.norm(DIPOLE)
 

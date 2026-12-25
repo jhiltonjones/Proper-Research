@@ -526,7 +526,13 @@ the magnet-to-magnet term is dropped, and the model matches
 - **Friction.** The walls of the model only push at right angles. The simulated
   real beam of `dual_catheter_adaptive.py` has friction, and the controller
   learns its effect from the measured tip.
-- **Gravity.** The single-catheter model supports it. It would be one more load.
+- **Gravity.** The single-catheter model supports it. It would be one more load at
+  each tip magnet, a constant force with T = Q = V = 0. It is not small: 0.25 and
+  0.30 mN in blood, against 0.1 to 1.2 mN from the external magnet (section 7 of
+  `DUAL_CATHETER_MULTISOLUTION_GUIDE.md`).
+- **Bending inside a segment.** Each of the 24 segments runs straight and bends at
+  its end. Bending in its middle costs the same and is much closer to a fine beam:
+  0.14 mm or less instead of up to 4.9 mm (`../from_scratch/IMPLEMENTATION_GUIDE.md`).
 - **Clearance between the tubes.** They always bend together, as if they were
   bonded.
 - **Stretching of the tubes.** Neither can stretch or slide in the other. Plain

@@ -5,6 +5,7 @@ compare   The five controllers of dual_catheter_multisolution_mpc.py, with a per
           every kind on the designed paths, two of any kind on the random ones. Every start that is drawn is run and reported.
 restarts  From the same starts, plans from random first guesses instead of the map: 20 for each start, with the same SQP.
 weights   From the starts in repulsion, the first plans when stability counts four times less or more than usual.
+tuned     The runs of `compare` again with the linear MPC that knows about stability, when stability counts 3, 10 and 30 times more for it.
 adapt     The multi-solution MPC on beams that are not the one in its model, with the five levels of learning of
           dual_catheter_adaptive.py, with and without the vessel walls in its model:
               designed    four paths, with each kind of error alone and all together;
@@ -12,7 +13,7 @@ adapt     The multi-solution MPC on beams that are not the one in its model, wit
               softer      a real beam 20 % softer than the model, starting in repulsion, where a snap is near.
           Every level is also replayed on one and the same run, to compare how well each predicts.
 
-Run: python3 dual_catheter_multisolution_study.py compare restarts weights adapt [workers]
+Run: python3 dual_catheter_multisolution_study.py compare restarts weights tuned adapt [workers]
 Every run is stored as soon as it is done, and is not repeated: a study that was stopped goes on where it was. Delete the
 folder runs/.../multisolution/<study> to start again.
 """
@@ -275,6 +276,27 @@ def weights(job) -> str:
     return f"{file.stem}: tip held with {1e3 * ends['new']['k']:.0f} instead of {1e3 * ends['usual']['k']:.0f} mN/m at the end"
 
 
+TUNED = (3.0, 10.0, 30.0)                                # would another weight have made the linear MPC with stability as good?
+
+
+def tuned(job) -> str:
+    name, start, factor = job
+    file = FOLDER / "tuned" / f"{label(name, start, factor)}.json"
+    if file.exists():
+        return f"{file.stem}: there already"
+    if start_pose(name, start) is None:
+        return f"{file.stem}: no such pose"
+    _, routes, _, task = problem(name)
+    z0, u0 = ms.start_state(routes, start_pose(name, start))
+    ms.BELIEF, ms.STABILITY_WEIGHT = ms.Belief(paths.MODEL), factor * USUAL_WEIGHT
+    try:
+        run = attempt(lambda: ms.simulate(ms.make_controller("stable linear MPC", task, z0, u0, *4 * [None]), task, ms.Beam(z0, u0)))
+    finally:
+        ms.STABILITY_WEIGHT = USUAL_WEIGHT
+    save(file, {**describe_start(name, start), "factor": factor, "run": {k: v for k, v in run.items() if k not in ("beam_mm", "u", "magnet_mm", "dipole", "tip_mm")}})
+    return f"{file.stem}: {one_line(run)}"
+
+
 def one_line(run) -> str:
     if "failed" in run:
         return "failed"
@@ -367,7 +389,7 @@ def prepare(job) -> str:
 
 # ---------------------------------------------------------------------------
 def main() -> None:
-    chosen = [a for a in sys.argv[1:] if not a.isdigit()] or ["compare", "restarts", "weights", "adapt"]
+    chosen = [a for a in sys.argv[1:] if not a.isdigit()] or ["compare", "restarts", "weights", "tuned", "adapt"]
     workers = next((int(a) for a in sys.argv[1:] if a.isdigit()), max(1, (os.cpu_count() or 2) - 2))
     clock = time.time()
 
@@ -385,6 +407,8 @@ def main() -> None:
         run(restarts, jobs)
     if "weights" in chosen:
         run(weights, [(*job, factor) for job in jobs for factor in WEIGHTS])
+    if "tuned" in chosen:
+        run(tuned, [(*job, factor) for job in jobs for factor in TUNED])
     if "adapt" in chosen:
         cases = adapt_cases()
         run(prepare, sorted({(name, start, truth != "softer") for _, name, start, truth, _ in cases}, key=str))

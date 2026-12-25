@@ -73,8 +73,8 @@ def push_between_magnets(rod, charges) -> Load:
     r2 = np.sum(d * d, axis=2)
     energy = KAPPA * q[:, None] * s / np.sqrt(r2)
     push = energy / r2
-    F = np.einsum("ab,abi->ai", push, d)  # force on each charge of the inner magnet,
-    # and how it changes
+    # The force on each charge of the inner magnet, and how it changes when that charge moves
+    F = np.einsum("ab,abi->ai", push, d)
     T = np.sum(push, axis=1)[:, None, None] * np.eye(3) - 3.0 * np.einsum("ab,abi,abj->aij", push / r2, d, d)
     S = skew(rho)
     return Load("pair", INNER.node, 0.5 * INNER.length, c, F=F.sum(axis=0), tau=cross(rho, F).sum(axis=0),

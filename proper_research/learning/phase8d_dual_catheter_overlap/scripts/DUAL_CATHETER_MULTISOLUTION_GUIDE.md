@@ -5,6 +5,9 @@ ten times more firmly than others. This MPC plans several of these solutions, mo
 its model from the measured tip on the way. This guide explains how it works and what the simulations show. The plan
 for the paper is in `MULTISOLUTION_PAPER_PLAN.md`.
 
+**To learn how all of this works**, start in the folder `../from_scratch`: `STUDY_GUIDE.md` derives every equation and explains every
+controller, with exercises, and `IMPLEMENTATION_GUIDE.md` builds the whole project in 21 small files to code along.
+
 **The outer catheter now carries a ring magnet that fits**, 3.5 mm wide with a hole of 2.5 mm, and 1 mm long. All studies were repeated
 with it, and all numbers here are for it. Section 7 compares it with the ring of the paper, which does not fit over the inner catheter.
 
@@ -14,7 +17,7 @@ with it, and all numbers here are for it. Section 7 compares it with the ring of
 | `dual_catheter_paths.py` | the tip paths, the map of magnet poses that hold the tip, and the routes through it |
 | `dual_catheter_multisolution_mpc.py` | the MPC, and four simpler controllers to compare it with |
 | `dual_catheter_adaptive.py` | a real beam that differs from the model, and what the MPC learns about it |
-| `dual_catheter_multisolution_study.py` | the studies, on 11 workers: controllers (17 min), random restarts (10 min), weight of stability (8 min), learning (26 min) |
+| `dual_catheter_multisolution_study.py` | the studies, on 11 workers: controllers (17 min), random restarts (10 min), weight of stability in the plans (8 min) and for the linear MPC (3 min), learning (26 min) |
 | `dual_catheter_equilibria.py` | energies, stable shapes and snaps (4 min) |
 | `dual_catheter_lumen_contact.py` | the learning runs again, with the project's own `contact.py` as the real wall (11 min on 11 workers) |
 | `check_lumen_contact.py`, `check_tip_magnets.py` | tests of `contact.py` (2 min) and of the push between the two tip magnets (1 min) |
@@ -22,7 +25,7 @@ with it, and all numbers here are for it. Section 7 compares it with the ring of
 | `plot_dual_catheter_multisolution.py` | the figures (1 min) |
 
 ```
-python3 dual_catheter_multisolution_study.py compare restarts weights adapt 10
+python3 dual_catheter_multisolution_study.py compare restarts weights tuned adapt 10
 python3 dual_catheter_equilibria.py 6
 python3 dual_catheter_lumen_contact.py 8
 python3 check_lumen_contact.py 5
@@ -125,6 +128,10 @@ controller on top of its reference path.
   With neither of them, the plan of an ordinary MPC is over 10 % more expensive in 20 starts.
 - **The weight of stability matters little.** The first plans from the 41 starts in repulsion end in attraction in 39 cases with the usual
   weight, in 37 with a quarter of it, and in 39 with four times as much. The end pose is over 10 % softer than with the usual weight in 3 cases and in 1.
+- **A better tuned competitor does not change the picture.** The linear MPC with stability got the same 100 starts again, with stability counting 3, 10 and 30
+  times more for it. It then loses 11, 11 and 14 runs (instead of 7), ends within 10 % of the firmest pose in 63, 66 and 67 (instead of 64), and gets from repulsion
+  to attraction in 24, 25 and 26 of 41 (instead of 22). On single starts a higher weight does help. But even if the best of the four weights is chosen for every
+  run afterwards, 6 runs are lost, 73 end firm, and 28 get out of repulsion. With this MPC it is 0, 98 and 41.
 - **Where the map has no way out** (14 of the 100 starts, 11 of them in repulsion), the random guesses take its place. 12 of these runs end within 10 % of the
   firmest pose. From two of the starts, the plan of an ordinary MPC alone would lose the path.
 
@@ -285,6 +292,12 @@ MPC's model, and 20 have one that is. In 32 of the 40 cases with a vessel the be
 ## 7. Limits
 
 - **Simulation only.** The delay of the robot arm is not simulated.
+- **The weight of the two tip magnets is missing, and it is not small.** It is 0.25 and 0.30 mN in blood, while the external magnet pulls or pushes the
+  inner one with 0.1 to 1.2 mN. In the start pose of *side branch* it lowers the tip by 7 mm. In the small map of `../from_scratch` it leaves 599 of 814
+  poses for *down*, but only 85 of 1973, 68 of 1429 and 99 of 1543 for *side branch*, *S-bend* and *loop*, and only 7 of the 1273 poses that
+  repel the tip. So most of the 41 starts in repulsion (section 3) would not exist. From an attracting start above the head the
+  controllers still differ as before: on *side branch* the inverse Jacobian ends at 10 mN/m after coming close to a snap, this MPC at 67. **All studies
+  have to be repeated with the weight before they are published.**
 - **The tubes do not stretch in the model.** Real ones of plain PDMS do. In test runs the simulated tubes stretched and the MPC did not know it. With
   10 cm of such tube the tip was at most 0.6 mm off without learning and 0.3 mm with it, and with a whole metre, down to the groin, 2.1 and 1.0 mm. No
   beam snapped, and the tip was held as firmly at the end. But tips that the model has closer together than about 3 mm would not come that close.
@@ -293,7 +306,8 @@ MPC's model, and 20 have one that is. In 32 of the 40 cases with a vessel the be
   section 8 repeats the runs with another wall.
 - **The tip has to stay on the centre line** of the vessel, so tight bends need a wide vessel (up to 19.5 mm in radius, for *loop* and *random 3*).
 - **The beam has 24 straight pieces.** Its tip is 0.6 mm (median, 1.4 at most) from that of a beam with 96. So on the rig its stiffness has to be
-  fitted with the same 24. Pieces that bend as arcs would about halve that error, by a first estimate.
+  fitted with the same 24. Now each piece bends at its end. If it bent in its middle, the error would be 0.14 mm or less in four poses where it now is
+  0.07 to 4.9 mm, at no extra cost (`../from_scratch/IMPLEMENTATION_GUIDE.md`, "Changing things").
 - **The map is coarse** and covers only magnet poses close to the head. Where it has no way out (14 of 100 starts), 20 random guesses take its place.
   That was added because one run with the new ring lost its path without them. The map also gives just one route to each kind of end pose, so it can
   miss a better one round the other side of the head, as in *down* (6 and 16 % cheaper in two starts). A few random guesses in every run would help

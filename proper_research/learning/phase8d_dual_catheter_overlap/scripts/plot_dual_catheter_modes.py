@@ -14,7 +14,9 @@ import numpy as np
 from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap, LogNorm
 from matplotlib.lines import Line2D
 
-RUNS_DIR = Path("/Users/jackhilton-jones/Proper-Research/proper_research/learning/runs/phase8d_dual_catheter_overlap")
+from dual_catheter_configurations import OUT_DIR
+
+RUNS_DIR = OUT_DIR.parent
 INNER, OUTER = "#0072B2", "#D55E00"
 INK, MUTED, GRID = "#222222", "#6B6B6B", "#E4E4E4"
 N_OVERLAP = 14                     # segments under the outer tube

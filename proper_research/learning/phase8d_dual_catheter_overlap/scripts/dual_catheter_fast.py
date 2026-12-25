@@ -3,7 +3,7 @@
 dual_catheter_fast.c holds the equations. It is compiled at the first import, with the system's C compiler, and again
 whenever it changes. The model's parameters are arguments here, not constants, so that a controller can adapt them.
 
-Run: python3 dual_catheter_fast.py        checks everything against the Python model, and times both.
+Run: python3 dual_catheter_fast.py        checks everything against the Python model and, in a vessel, against differences; and times both.
 """
 from __future__ import annotations
 
@@ -29,17 +29,18 @@ SOURCE = Path(__file__).with_name("dual_catheter_fast.c")
 FLAGS = ("-O3", "-march=native", "-ffast-math", "-fno-finite-math-only", "-fPIC", "-shared")
 TUBE_RADII_M = (0.9e-3, 1.75e-3)                         # inner and outer catheter
 WALL_STIFFNESS = 60.0                                    # N/m at each point: 100 to 1000 times stiffer than the tip
-WALL_SAMPLE_M = 1e-3
+WALL_SAMPLE_M, WALL_SAMPLES = 1e-3, 1000                  # distance between two points of the vessel's centre line, and most of them
 HELD_BY_WALL = 1e-6                                      # N/m, the tip stiffness where nothing but the walls keeps the beam in its shape
 _double3 = ctypes.c_double * 3
 _row = ctypes.c_double * 8
+_strains = ctypes.c_double * (3 * an.N_SEG)
 
 
 class Model(ctypes.Structure):
     """The beam's parameters. `Model.nominal()` is the instrument of dual_catheter_analytic.py."""
     _fields_ = [("K_inner", _double3), ("K_outer", _double3), ("moment", _double3 * 2), ("length", ctypes.c_double * 2),
                 ("p0", _double3), ("R0", _double3 * 3), ("wall_free", ctypes.c_double * 2), ("wall_stiffness", ctypes.c_double),
-                ("wall", ctypes.c_void_p), ("samples", ctypes.c_int)]
+                ("wall", ctypes.c_void_p), ("wall_points", ctypes.c_void_p), ("samples", ctypes.c_int), ("spots", ctypes.c_int), ("spot", _double3 * 6)]
 
     @classmethod
     def nominal(cls, p0, q0, stiffness=(1.0, 1.0)) -> Model:
@@ -50,6 +51,8 @@ class Model(ctypes.Structure):
         model.set(K_inner=stiffness[0] * an._K_INNER, K_outer=stiffness[1] * an._K_OUTER,
                   moment=np.array([an.INNER.moment_body, an.OUTER.moment_body]), length=[an.INNER.length_m, an.OUTER.length_m],
                   p0=p0, R0=np.eye(3) + 2.0 * w * S + 2.0 * S @ S)
+        model.spots = len(an.OUTER.spots)
+        np.ctypeslib.as_array(model.spot)[:model.spots] = an.OUTER.spots
         return model
 
     def set(self, **values) -> None:
@@ -60,14 +63,16 @@ class Model(ctypes.Structure):
         """Puts the beam into a vessel of this radius around the smooth curve through the points `line` (n, 3), all in m."""
         along = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
         curve, s = CubicSpline(along, line), np.linspace(0.0, along[-1], int(along[-1] / WALL_SAMPLE_M) + 2)
-        self._wall = np.ascontiguousarray(np.hstack([curve(s), curve(s, 1) * s[1]]))         # kept here: the C side has only a pointer
-        self.wall, self.samples, self.wall_stiffness = self._wall.ctypes.data, len(s), stiffness
+        assert len(s) <= WALL_SAMPLES, "too long a vessel"
+        self._wall = np.hstack([curve(s), curve(s, 1) * s[1]]).copy(), curve(s).T.astype(np.float32).copy()     # kept here: the C side has only pointers
+        self.wall, self.wall_points, self.samples, self.wall_stiffness = *(a.ctypes.data for a in self._wall), len(s), stiffness
         self.wall_free[:] = np.maximum(radius - np.array(TUBE_RADII_M), 2e-4)
 
     def share_walls(self, other: Model) -> None:
         """Takes over the vessel of another model, if it has one."""
         if other.wall:
-            self._wall, self.wall, self.samples, self.wall_stiffness = other._wall, other.wall, other.samples, other.wall_stiffness
+            for name in ("_wall", "wall", "wall_points", "samples", "wall_stiffness"):
+                setattr(self, name, getattr(other, name))
             self.wall_free[:] = other.wall_free[:]
 
 
@@ -75,16 +80,18 @@ class _Shape(ctypes.Structure):
     _fields_ = [("tips", _double3 * 2), ("nodes", _double3 * (an.N_SEG + 1)), ("energy", ctypes.c_double),
                 ("tip_stiffness", ctypes.c_double), ("alignment", ctypes.c_double), ("wall_force", ctypes.c_double),
                 ("ratios", ctypes.c_double * 2), ("weakest", _double3),
-                ("d_tips", _row * 3 * 2), ("d_log_k", _row), ("d_ratios", _row * 2), ("d_alignment", _row)]
+                ("d_tips", _row * 3 * 2), ("d_log_k", _row), ("d_ratios", _row * 2), ("d_alignment", _row), ("d_wall_force", _row),
+                ("d_strains", _strains * 8), ("d_beam", _row * 3), ("modes", _strains * 2), ("has_modes", ctypes.c_int)]
 
 
 class Shape:
-    """A stable shape: tips (2, 3), nodes, energy (J), tip_stiffness (N/m), alignment, wall_force (N), ratios (2,), weakest (3,); and once
-    `add_slopes` has run d_tips (2, 3, 8), d_log_k, d_ratios, d_alignment in theta = [r, m, L_inner, L_outer]. The tip stiffness and the
-    ratios are those that tube and magnets give without the stiffness of the walls."""
+    """A stable shape: tips (2, 3), nodes, energy (J), tip_stiffness (N/m), alignment, wall_force (N: how hard all walls push, added up),
+    ratios (2,), weakest (3,); and once `add_slopes` has run d_tips (2, 3, 8), d_wall_force, d_strains (8, 72), d_log_k, d_ratios, d_alignment
+    in theta = [r, m, L_inner, L_outer], and d_beam (3, 8), of the inner tip in [ln stiffness of the inner and outer tube, turn (3) and shift (3)
+    of the start]. The tip stiffness and the ratios are those that tube and magnets give without the stiffness of the walls."""
 
-    def __init__(self, model, theta, u, raw, iterations):
-        self.model, self.theta, self.u, self._raw, self.iterations = model, theta, u, raw, iterations
+    def __init__(self, model, theta, u, raw, iterations, has_slopes):
+        self.model, self.theta, self.u, self._raw, self.iterations, self.has_slopes = model, theta, u, raw, iterations, has_slopes
 
     def __getattr__(self, name):
         if name.startswith("__"):
@@ -95,7 +102,12 @@ class Shape:
     def add_slopes(self, tips_only=False) -> bool:
         """False if the shape is so close to a snap that the slopes mean nothing."""
         ok = _c.describe(ctypes.byref(self.model), self.theta, self.u, 1 if tips_only else 2, ctypes.byref(self._raw))
-        return bool(ok) and (tips_only or bool(np.all(np.isfinite(self.d_log_k))))
+        self.has_slopes = bool(ok)
+        return self.has_slopes and (tips_only or bool(np.all(np.isfinite(self.d_log_k))))
+
+    def predicted(self, theta) -> np.ndarray | None:
+        """The strains that the slopes predict for another theta."""
+        return self.u + (theta - self.theta) @ self.d_strains if self.has_slopes else None
 
 
 def _load() -> ctypes.CDLL:
@@ -113,7 +125,7 @@ def _load() -> ctypes.CDLL:
     c.prepare.argtypes = [ctypes.c_void_p]
     c.prepare(ctypes.pythonapi.PyCapsule_GetPointer(capsule, ctypes.pythonapi.PyCapsule_GetName(capsule)))
     vector = np.ctypeslib.ndpointer(float, flags="C_CONTIGUOUS")
-    c.solve.argtypes = [ctypes.POINTER(Model), vector, vector, ctypes.c_double, ctypes.c_double, ctypes.c_int]
+    c.solve.argtypes = [ctypes.POINTER(Model), vector, vector, ctypes.c_void_p, ctypes.c_double, ctypes.c_double, ctypes.c_int]
     c.describe.argtypes = [ctypes.POINTER(Model), vector, vector, ctypes.c_int, ctypes.POINTER(_Shape)]
     c.arm.argtypes, c.arm.restype = [vector] * 6, None
     c.head_distance.argtypes, c.head_distance.restype = [vector] * 4, ctypes.c_double
@@ -123,18 +135,21 @@ def _load() -> ctypes.CDLL:
 _c = _load()
 
 
-def solve(model: Model, theta, u=None, *, ratios=True, tol=1e-7, max_step=10.0, max_iter=200) -> Shape | None:
-    """The stable shape reached from strains `u`, as dual_catheter_analytic.solve; None if there is none. Without
-    `ratios`, the two stiffness ratios are left out, which saves a third of the time."""
-    theta = np.array(theta, float)
-    u = np.zeros(3 * an.N_SEG) if u is None else np.array(u, float).reshape(-1)
-    iterations = _c.solve(ctypes.byref(model), theta, u, tol, max_step, max_iter)
+def solve(model: Model, theta, start=None, *, ratios=True, tol=1e-7, max_step=10.0, max_iter=200) -> Shape | None:
+    """The stable shape reached from the strains `start`, as dual_catheter_analytic.solve; None if there is none. `start` can also be the Shape at
+    another theta: if that has slopes, the strains that they predict are the start, unless their energy is higher. Without `ratios`, the two
+    stiffness ratios are left out and the slopes of the tips are there at once, in half of the time."""
+    theta, other = np.array(theta, float), None
+    if isinstance(start, Shape):
+        start, other = start.u, start.predicted(theta)
+    u = np.zeros(3 * an.N_SEG) if start is None else np.array(start, float).reshape(-1)
+    iterations = _c.solve(ctypes.byref(model), theta, u, None if other is None else other.ctypes.data, tol, max_step, max_iter)
     if iterations <= 0:
         return None
     raw = _Shape()
     if not _c.describe(ctypes.byref(model), theta, u, 0 if ratios else 1, ctypes.byref(raw)):
         return None
-    return Shape(model, theta, u, raw, iterations)
+    return Shape(model, theta, u, raw, iterations, not ratios)
 
 
 def arm(dh: np.ndarray, tool: np.ndarray, q) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -152,6 +167,10 @@ def head_distance(centre: np.ndarray, semi_axes: np.ndarray, point) -> tuple[flo
 # ---------------------------------------------------------------------------
 # Checks against the Python model
 # ---------------------------------------------------------------------------
+def relative(a, b) -> float:
+    return float(np.abs(np.asarray(a) - b).max() / max(np.abs(b).max(), 1e-300))
+
+
 def main() -> None:
     import dual_catheter_configurations as conf
     import dual_catheter_head_map as hm
@@ -160,7 +179,6 @@ def main() -> None:
     data = np.load(hm.OUT_DIR / "map_head.npz")
     poses = {name: data[name] for name in ("position", "dipole", "L_inner", "L_outer", "u")}
     rng, model, worst = np.random.default_rng(0), Model.nominal(hm.SCENE.p0, hm.SCENE.q0), {}
-    relative = lambda a, b: float(np.abs(np.asarray(a) - b).max() / max(np.abs(b).max(), 1e-300))
     seconds, both, only_one = [0.0] * 4, 0, 0
     for i in rng.choice(len(poses["u"]), 300, replace=False):
         theta = np.r_[hm.to_world(poses["position"][i] + 0.01 * rng.normal(size=3)), hm.SCENE.moment * (poses["dipole"][i] @ hm.AXES),
@@ -210,6 +228,60 @@ def main() -> None:
         (a, n), (b, m) = head_distance(centre, semi_axes, p), hm.HEAD.distance(p)
         miss = max(miss, abs(a - b), np.abs(n - m).max())
     print(f"Head: largest difference {miss:.1e}")
+    check_contact()
+
+
+def check_contact() -> None:
+    """In a vessel: the slopes of tip and push, and those with the beam's own parameters, against central differences of shapes solved again. The
+    magnet moves about at random poses of the map, above a gently curved vessel that the beam has to lean on."""
+    import dual_catheter_head_map as hm
+    data, rng, free = np.load(hm.OUT_DIR / "map_head.npz"), np.random.default_rng(0), Model.nominal(hm.SCENE.p0, hm.SCENE.q0)
+    x = np.linspace(0.0, 0.2, 60)
+    line = hm.to_world(np.column_stack([x, 0.004 * np.sin(25.0 * x), -0.3 * x**2]))
+    wall, worst, seconds, touching = Model.nominal(hm.SCENE.p0, hm.SCENE.q0), {}, {"free": [], "in contact": []}, []
+    wall.set_walls(line, 4e-3)
+
+    def differences(value, sizes):
+        """Central differences, and whether they are the same at half the size; they are not where a point comes into contact."""
+        out = np.array([[(np.array(value(f * h * e)) - value(-f * h * e)) / (2.0 * f * h) for f in (1.0, 0.5)] for h, e in zip(sizes, np.eye(len(sizes)))])
+        return out[:, 1].T, np.all(np.abs(out[:, 0] - out[:, 1]).max(axis=0) < 1e-4 * np.abs(out).max(axis=(0, 1)))
+
+    def tip_and_push(model, theta, start):
+        shape = solve(model, theta, start, tol=1e-10)
+        return np.full(4, np.nan) if shape is None else np.r_[shape.tips[0], shape.wall_force]
+
+    def other_beam(change):
+        """With ln of the two stiffnesses, turn and shift of the start changed."""
+        model, S = Model.nominal(hm.SCENE.p0 + change[5:], hm.SCENE.q0, np.exp(change[:2])), an.skew(change[2:5])
+        model.set(R0=(np.eye(3) + S + S @ S / 2.0) @ np.ctypeslib.as_array(model.R0).copy())
+        model.share_walls(wall)
+        return model
+
+    for i in rng.permutation(len(data["u"])):
+        theta = np.r_[hm.to_world(data["position"][i]), hm.SCENE.moment * (data["dipole"][i] @ hm.AXES), data["L_inner"][i], data["L_outer"][i]]
+        shapes = {"free": solve(free, theta, data["u"][i]), "in contact": solve(wall, theta, data["u"][i], tol=1e-10)}
+        if None in shapes.values() or shapes["in contact"].wall_force < 1e-4:
+            continue
+        for what, shape in shapes.items():
+            clock = time.perf_counter()
+            shape.add_slopes(tips_only=True)
+            seconds[what].append(time.perf_counter() - clock)
+        shape = shapes["in contact"]
+        slopes, smooth = differences(lambda d: tip_and_push(wall, theta + d, shape), np.r_[np.full(3, 1e-7), np.full(3, 1e-6 * np.linalg.norm(theta[3:6])), 1e-8, 1e-8])
+        others, also = differences(lambda d: tip_and_push(other_beam(d), theta, shape.u), np.r_[1e-6, 1e-6, np.full(3, 1e-7), np.full(3, 1e-8)])
+        if not (smooth and also):
+            continue
+        touching.append(1e3 * shape.wall_force)
+        for name, a, b, units in (("tip Jacobian", shape.d_tips[0], slopes[:3], (3, 6)), ("slopes of the push", shape.d_wall_force[None], slopes[3:], (3, 6)),
+                                  ("tip, beam parameters", shape.d_beam, others[:3], (2, 5))):
+            off = max(relative(x, y) for x, y in zip(np.split(a, units, axis=1), np.split(b, units, axis=1)))       # columns of the same unit together
+            worst[name] = max(worst.get(name, 0.0), off)
+        if len(touching) == 100:
+            break
+    print(f"In a vessel, {len(touching)} shapes that are pushed with {min(touching):.1f} to {max(touching):.0f} mN, against differences")
+    for name, value in worst.items():
+        print(f"  {name:24s} largest relative difference {value:.1e}")
+    print(f"Strains, tips and push with all their slopes: {1e3 * np.median(seconds['free']):.3f} ms free, {1e3 * np.median(seconds['in contact']):.3f} ms in contact")
 
 
 def arm_parameters() -> tuple[np.ndarray, np.ndarray]:

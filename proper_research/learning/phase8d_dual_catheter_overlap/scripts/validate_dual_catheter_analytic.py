@@ -48,8 +48,10 @@ def torch_energy(u, th, p0, q0, mutual):
         inner, outer, R_tip, R_mid = torch_tips(u, th, p0, q0)
         outer_axis = torch.tensor(dm.OUTER_MAGNET.magnetization_axis_body, dtype=torch.float64)
         inner_node = inner[0] - 0.5 * dm.INNER_MAGNET.length_m * inner[2]
-        E = E + dm.tip_magnet_energy(inner_node, R_tip, dm.INNER_MAGNET, r_src=outer[0],
-                                     m_src=dm.OUTER_MAGNET.moment_a_m2 * (R_mid @ outer_axis))
+        spots = torch.tensor(an.OUTER.spots)
+        for spot in spots:                                                  # the dipoles that stand for the outer ring
+            E = E + dm.tip_magnet_energy(inner_node, R_tip, dm.INNER_MAGNET, r_src=outer[0] + R_mid @ spot,
+                                         m_src=dm.OUTER_MAGNET.moment_a_m2 / len(spots) * (R_mid @ outer_axis))
     return E
 
 

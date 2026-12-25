@@ -150,7 +150,7 @@ class Walls:
         away, tt = off / size[:, None], t[:, :, None] * t[:, None, :]
         curved = np.sum(c * away, axis=1)
         gap[close], out[close] = size - self.free[close], away
-        bend[close] = (np.eye(3) - away[:, :, None] * away[:, None, :] - tt) / size[:, None, None] - (curved / np.maximum(1.0 - size * curved, 0.2))[:, None, None] * tt
+        bend[close] = (np.eye(3) - away[:, :, None] * away[:, None, :] - tt) / size[:, None, None] - (curved / np.maximum(1.0 - size * curved, 0.01))[:, None, None] * tt
         return gap, out, bend
 
 
@@ -263,7 +263,6 @@ PRIOR = np.array([0.25, 0.25, 0.06, 0.06, 1.5e-3, 1.5e-3, 2e-3, 2e-3])          
 FEED_LOSS, FEED_MEMORY_M = 0.15, 0.010                   # the lengths are also uncertain by this part of the net feed, and change within this feed
 WINDOW, SPACING = 13, 8                                  # samples that the fit uses, and steps between them
 LOST = np.full(3, 0.01)                                  # m, what counts as the tip error where a set of parameters has no stable shape
-TINY = np.array([1e-4, 1e-4, 1e-5, 1e-5, 1e-6, 1e-6, 1e-6, 1e-6])               # steps for the slopes
 
 
 @dataclass
@@ -307,6 +306,14 @@ class Estimator:
         T, m, _, _ = magnet(z[:6])
         return fast.solve(belief.model, ms.theta_of(z, T[:3, 3], m, belief), u, ratios=False, max_iter=ms.MOST_ITERATIONS)
 
+    @staticmethod
+    def slopes_of(shape, x) -> np.ndarray:
+        """How the tip of a shape that `predict` found for x changes with the eight parameters (3, 8)."""
+        axes, D = np.array([np.cross(FORWARD, LATERAL), np.cross(FORWARD, UP)]), shape.d_beam
+        S = an.skew(x[2:4] @ axes)                                         # turning on from an angle: the left Jacobian, to second order
+        turns = (np.eye(3) + S / 2.0 + S @ S / 6.0) @ axes.T
+        return np.column_stack([D[:, :2], D[:, 2:5] @ turns, D[:, 5:] @ np.array([LATERAL, UP]).T, shape.d_tips[0, :, 6:]])
+
     def _remember(self, z, tip, u) -> None:
         """The present sample takes the place of the last one until that is SPACING steps old."""
         self.first = z[6:].copy() if self.first is None else self.first
@@ -347,11 +354,8 @@ class Estimator:
         for i, (s, (shape, miss)) in enumerate(zip(self.samples, now)):
             if shape is None:
                 continue
-            s.u, H, where = shape.u, np.zeros((3, 8)), np.r_[0:6, 6 + 2 * i, 7 + 2 * i]
-            for j, tiny in enumerate(TINY):
-                near = self.predict(v[where] + tiny * np.eye(8)[j], s.z, s.u)
-                if near is not None:
-                    H[:, j] = (near.tips[0] - shape.tips[0]) / tiny
+            where = np.r_[0:6, 6 + 2 * i, 7 + 2 * i]
+            s.u, H = shape.u, self.slopes_of(shape, v[where])
             A[np.ix_(where, where)] += H.T @ H / noise2
             b[where] += H.T @ miss / noise2
         C = np.linalg.inv(A)
@@ -369,7 +373,7 @@ class Estimator:
 
     def _slopes(self, z, tip, shape) -> None:
         """Kalman filter for dJ, from how the tip error changed over the last move."""
-        step, then = (z - self.last[0]) / STEP_LIMIT, self.predict(self.x, self.last[0], shape.u)
+        step, then = (z - self.last[0]) / STEP_LIMIT, self.predict(self.x, self.last[0], shape)
         if then is None or np.linalg.norm(step) < 1e-3:
             return
         surprise = (tip - self.last[1]) - (shape.tips[0] - then.tips[0]) - self.dJ @ step

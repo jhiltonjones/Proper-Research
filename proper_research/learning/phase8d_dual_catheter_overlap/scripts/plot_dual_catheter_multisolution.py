@@ -19,10 +19,10 @@ from matplotlib.lines import Line2D
 from scipy.spatial import cKDTree
 
 import dual_catheter_multisolution_mpc as ms
+from dual_catheter_multisolution_study import FOLDER
 from plot_dual_catheter_modes import GRID, INK, INNER, MUTED, N_OVERLAP, OUTER, RUNS_DIR
 from plot_dual_catheter_multibranch import SKIN, cylinder, spread
 
-FOLDER = RUNS_DIR / "multisolution"
 HEAD = {"centre": np.array([100.0, 0.0, 0.0]), "semi_axes": np.array([110.0, 76.0, 97.0])}
 MIN_RATIO, LOST_MM = 0.3, 1.0
 CONTROLLERS = {"inverse Jacobian": "#3D3D3D", "linear MPC": "#D55E00", "stable linear MPC": "#E69F00", "one-start MPC": "#56B4E9", "multi-solution MPC": "#0B5FA5"}

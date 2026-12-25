@@ -32,10 +32,9 @@ from pathlib import Path
 import numpy as np
 
 import dual_catheter_analytic as an
-from instrument_spec_dual import EPM
+from instrument_spec_dual import EPM, RESULTS
 
-OUT_DIR = Path("/Users/jackhilton-jones/Proper-Research/proper_research/learning/runs/"
-               "phase8d_dual_catheter_overlap/configurations")
+OUT_DIR = Path("/Users/jackhilton-jones/Proper-Research/proper_research/learning/runs") / RESULTS / "configurations"
 R_KEEPOUT_M = 0.150          # external magnet to insertion point, as in dual_catheter_mpc_sim.py
 MAX_TIP_DISTANCE_M = 0.190   # beyond this the field is too weak to hold the deflection
 N_WORKERS = 10

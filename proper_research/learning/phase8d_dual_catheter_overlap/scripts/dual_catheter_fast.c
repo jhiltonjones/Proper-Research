@@ -2,18 +2,19 @@
    with the robot. "Eq. n" refers to DUAL_CATHETER_JACOBIAN_DERIVATION.md. dual_catheter_fast.py compiles this file and
    checks it against the Python model.
 
-   Vessel walls can be added: they push on the points of the beam that are outside the free radius around the vessel's centre
-   line, like springs. That is one more force on the beam, F, that changes with the position of its point, T = dF/dc. The points
-   are the nodes, 5 more between any two of them, and the ends of the magnets. With the nodes alone, up to 10 mm apart, the
+   Vessel walls can be added (Eq. 14-17): they push on the points of the beam that are outside the free radius around the vessel's
+   centre line, like springs. That is one more force on the beam, F, that changes with the position of its point, T = dF/dc. The
+   points are the nodes, 5 more between any two of them, and the ends of the magnets. With the nodes alone, up to 10 mm apart, the
    beam could cut through the inside of a tight bend.
    The measures of stability do not count on T: they say how firmly tube and magnets hold the beam while the walls push
    with their present force. Otherwise leaning on a wall, which is far stiffer than the beam, would look like a firm hold.
 
    theta = [magnet position (3), magnet moment (3), L_inner, L_outer]. Matrices are stored by rows. */
+#include <limits.h>
 #include <math.h>
 #include <string.h>
 
-enum { N = 24, OVERLAP = 14, EXPOSED = N - OVERLAP, NU = 3 * N, NP = 8, PARTS = 6, POINTS = N * PARTS + 2 };
+enum { N = 24, OVERLAP = 14, EXPOSED = N - OVERLAP, NU = 3 * N, NP = 8, PARTS = 6, POINTS = N * PARTS + 2, SPOTS = 6, SAMPLES = 1000 };
 enum { INNER = 0, OUTER = 1 };
 static const double MU = 1e-7;
 
@@ -23,18 +24,24 @@ typedef struct {
     double p0[3], R0[3][3];             /* where the beam starts, and its frame there */
     double wall_free[2], wall_stiffness;/* room for the centre line of each tube, and N/m beyond that */
     const double *wall;                 /* the vessel's centre line: point and d(point)/d(sample) for each sample; NULL: no walls */
+    const float *wall_points;           /* the points once more: all x, all y, all z */
     int samples;
+    int spots;                          /* the dipoles that the outer magnet consists of when it acts on the inner one, and where they are, */
+    double spot[SPOTS][3];              /* from its centre and in the frame of the tube */
 } Model;
 
 typedef struct {
     double tips[2][3], nodes[N + 1][3];
     double energy, tip_stiffness, alignment, wall_force, ratios[2], weakest[3];
-    double d_tips[2][3][NP], d_log_k[NP], d_ratios[2][NP], d_alignment[NP];
+    double d_tips[2][3][NP], d_log_k[NP], d_ratios[2][NP], d_alignment[NP], d_wall_force[NP], d_strains[NP][NU];
+    double d_beam[3][NP];               /* of the inner tip with the beam itself: ln of the stiffness of each tube, turn and shift of its start */
+    double modes[2][NU];                /* the strains that belong to the two ratios, */
+    int has_modes;                      /* once they are known */
 } Shape;
 
-typedef struct {
-    int magnet, first, node;
-    double B[3], F[3], tau[3], rho[3], m[3], G[3][3], T[3][3];
+typedef struct {                        /* a tip magnet in the field of `sources` dipoles m, which bends the segments from `first` to `node` */
+    int magnet, first, node, sources;
+    double B[3], F[3], tau[3], m[3], G[3][3], T[3][3], rho[SPOTS][3], at[SPOTS][3];
 } Load;
 
 typedef struct {                        /* a point of the beam that a wall pushes on */
@@ -133,17 +140,25 @@ static void touch_walls(const Model *model, Beam *b) {
     for (int n = 1; n <= POINTS; n++) {
         int tip = n <= N * PARTS ? -1 : n == N * PARTS + 1 ? OUTER : INNER, node = tip < 0 ? n / PARTS : tip == OUTER ? OVERLAP : N;
         double part = tip < 0 ? (double)(n % PARTS) / PARTS : 0.0, x[3], step[3];
-        double room = model->wall_free[tip < 0 ? n <= OVERLAP * PARTS : tip], nearest = INFINITY, s = 0.0, c[3], c1[3], c2[3], off[3], speed2, size;
+        double room = model->wall_free[tip < 0 ? n <= OVERLAP * PARTS : tip], s, c[3], c1[3], c2[3], off[3], speed2, size;
+        union { float squared[SAMPLES]; int order[SAMPLES]; } apart;        /* read as integers, positive numbers keep their order: that is quicker */
+        int least = INT_MAX, count = model->samples;
         for (int i = 0; i < 3; i++) x[i] = tip < 0 ? b->p[node][i] + (part > 0.0 ? part * b->h[node] * b->t[node][i] : 0.0) : b->tip[tip][i];
+        const float *y = model->wall_points, at[3] = {(float)x[0], (float)x[1], (float)x[2]};
         minus(x, last, step);
         reach += sqrt(dot(step, step));
         memcpy(last, x, sizeof last);
         if (reach < room) continue;                                         /* it cannot be at the wall */
-        for (int i = 0; i < model->samples; i++) {
-            const double *y = model->wall + 6 * i;
-            double d = (x[0] - y[0]) * (x[0] - y[0]) + (x[1] - y[1]) * (x[1] - y[1]) + (x[2] - y[2]) * (x[2] - y[2]);
-            if (d < nearest) { nearest = d; s = i; }
+        for (int i = 0; i < count; i++) {
+            float a = at[0] - y[i], b = at[1] - y[count + i], c = at[2] - y[2 * count + i];
+            apart.squared[i] = a * a + b * b + c * c;
         }
+        for (int i = 0; i < count; i++) least = apart.order[i] < least ? apart.order[i] : least;
+        int i = 0;
+        while (apart.order[i] != least) i++;
+        reach = sqrt(apart.squared[i]) + 1e-7;                              /* the curve is no farther away than its samples */
+        if (reach < room) continue;
+        s = i;
         for (int k = 0; k < 200; k++) {                                     /* to the closest point of the curve itself; slow in a tight bend */
             centre_line(model, s, c, c1, c2);
             minus(x, c, off);
@@ -162,7 +177,7 @@ static void touch_walls(const Model *model, Beam *b) {
         q->part = part;
         for (int i = 0; i < 3; i++) { q->c[i] = x[i]; out[i] = off[i] / size; q->F[i] = -k * gap * out[i]; }
         bend = dot(c2, out) / speed2;
-        bend = bend / fmax(1.0 - size * bend, 0.2);
+        bend = bend / fmax(1.0 - size * bend, 0.01);                        /* 0 where the inside of a bend is so tight that it is an edge */
         for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++)
             q->T[i][j] = -k * (out[i] * out[j] + gap * (((i == j) - out[i] * out[j] - c1[i] * c1[j] / speed2) / size - bend * c1[i] * c1[j] / speed2));
         b->wall_energy += 0.5 * k * gap * gap;
@@ -214,10 +229,21 @@ static void build(const Model *model, const double *theta, const double *u, Beam
         int s = q->magnet = l == 1 ? OUTER : INNER;
         q->first = l == 2 ? OVERLAP : 0;                                                                  /* Eq. 8 */
         q->node = s == INNER ? N : OVERLAP;
-        memcpy(q->m, l == 2 ? b->M[OUTER] : theta + 3, sizeof q->m);
-        minus(b->c[s], l == 2 ? b->c[OUTER] : theta, q->rho);
-        field(q->rho, q->m, q->B);
-        field_gradient(q->rho, q->m, q->G);
+        q->sources = l == 2 ? model->spots : 1;
+        memset(q->B, 0, sizeof q->B);
+        memset(q->G, 0, sizeof q->G);
+        for (int i = 0; i < 3; i++) q->m[i] = l == 2 ? b->M[OUTER][i] / model->spots : theta[3 + i];
+        for (int n = 0; n < q->sources; n++) {
+            double B[3], G[3][3];
+            minus(b->c[s], l == 2 ? b->c[OUTER] : theta, q->rho[n]);
+            if (l == 2) {
+                apply(b->R[OVERLAP], model->spot[n], q->at[n]);
+                minus(q->rho[n], q->at[n], q->rho[n]);
+            }
+            field(q->rho[n], q->m, B);
+            field_gradient(q->rho[n], q->m, G);
+            for (int i = 0; i < 3; i++) { q->B[i] += B[i]; for (int k = 0; k < 3; k++) q->G[i][k] += G[i][k]; }
+        }
         apply(q->G, b->M[s], q->F);
         cross(b->M[s], q->B, q->tau);
         for (int j = q->first; j < q->node; j++) {
@@ -261,38 +287,106 @@ static void lever(const Beam *b, const double *x, int first, int node, double C[
     }
 }
 
-static void hessian_of(Beam *b, int firm, double H[NU][NU]) {        /* Eq. 7; `firm`: with the stiffness of the walls */
+/* All loads from a point of the beam on, taken together: their force f, and how it and their moment v about that point change when everything
+   from there on is moved by dx and turned by dphi as one rigid body: df = S dx + Y' dphi and dv - dphi x v = Y dx + X dphi. */
+typedef struct { double f[3], S[3][3], Y[3][3], X[3][3]; } Sum;
+
+static void crossed(const double *r, const double A[3][3], double out[3][3]) {            /* [r]x A */
+    for (int j = 0; j < 3; j++) { double x[3] = COLUMN(A, j), y[3]; cross(r, x, y); PUT(out, j, y); }
+}
+static void then_crossed(const double A[3][3], const double *r, double out[3][3]) {       /* A [r]x */
+    for (int i = 0; i < 3; i++) cross(A[i], r, out[i]);
+}
+static void add_load(Sum *sum, const double *arm, const double *F, const double T[3][3], const Load *q, const double *M) {      /* `q` and M: for a magnet */
+    double Y[3][3], Z[3][3], A[3][3];
+    crossed(arm, T, Y);
+    for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) Z[i][j] = 0.0;
+    Z[0][1] = -F[2]; Z[0][2] = F[1]; Z[1][0] = F[2]; Z[1][2] = -F[0]; Z[2][0] = -F[1]; Z[2][1] = F[0];
+    if (q) {
+        double MB = dot(M, q->B);
+        crossed(M, q->G, A);
+        for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) { Y[i][j] += A[i][j]; Z[i][j] += A[j][i]; sum->X[i][j] += q->B[i] * M[j] - (i == j) * MB; }
+    }
+    then_crossed(Y, arm, A);
+    crossed(arm, Z, Z);
+    for (int i = 0; i < 3; i++) {
+        sum->f[i] += F[i];
+        for (int j = 0; j < 3; j++) { sum->S[i][j] += T[i][j]; sum->Y[i][j] += Y[i][j]; sum->X[i][j] += Z[i][j] - A[i][j]; }
+    }
+}
+static void step_back(Sum *sum, const double *e) {                                        /* to a point that is e nearer to the base */
+    double A[3][3], Z[3][3];
+    for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) Z[i][j] = sum->Y[j][i];
+    Z[0][1] -= sum->f[2]; Z[0][2] += sum->f[1]; Z[1][0] += sum->f[2]; Z[1][2] -= sum->f[0]; Z[2][0] -= sum->f[1]; Z[2][1] += sum->f[0];
+    crossed(e, sum->S, A);
+    for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) sum->Y[i][j] += A[i][j];
+    then_crossed(sum->Y, e, A);
+    crossed(e, Z, Z);
+    for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) sum->X[i][j] += Z[i][j] - A[i][j];
+}
+
+/* What the loads `at` the nodes do to the Hessian of the segments from `first` on (Eq. 7 with 18): H_kj = -W_k' (X_k - Y_k [p_k+1 - p_j+1]x) W_j for
+   k >= j. The work does not depend on how many loads there are. W, V: the columns of W_j and of [p_j+1 - p_0]x W_j. `start` gets the derivatives
+   of the gradient when the whole beam is turned about its start (3 rows) or moved (3): the same formula with W = I. */
+static void add_sums(const Beam *b, const Sum *at, int first, const double W[3][NU], const double V[3][NU], double H[NU][NU], double (*start)[NU]) {
+    Sum q = at[N];
+    for (int k = N - 1; k >= first; k--) {
+        double e[3], Z[3][3], A[3][3], C[3][3];
+        minus(b->p[k + 1], b->p[0], e);
+        then_crossed(q.Y, e, Z);
+        for (int a = 0; a < 3; a++) for (int j = 0; j < 3; j++) {
+            A[a][j] = C[a][j] = 0.0;
+            for (int i = 0; i < 3; i++) { A[a][j] += b->W[k][i][a] * (Z[i][j] - q.X[i][j]); C[a][j] -= b->W[k][i][a] * q.Y[i][j]; }
+        }
+        if (start) for (int a = 0; a < 3; a++) for (int j = 0; j < 3; j++) { start[j][3 * k + a] = A[a][j]; start[3 + j][3 * k + a] = C[a][j]; }
+        for (int a = 0; a < 3; a++) {
+            double *row = H[3 * k + a], a0 = A[a][0], a1 = A[a][1], a2 = A[a][2], c0 = C[a][0], c1 = C[a][1], c2 = C[a][2];
+            for (int i = 3 * first; i < 3 * k + 3; i++)
+                row[i] += a0 * W[0][i] + a1 * W[1][i] + a2 * W[2][i] + c0 * V[0][i] + c1 * V[1][i] + c2 * V[2][i];
+        }
+        minus(b->p[k + 1], b->p[k], e);
+        step_back(&q, e);
+        for (int i = 0; i < 3; i++) {
+            q.f[i] += at[k].f[i];
+            for (int j = 0; j < 3; j++) { q.S[i][j] += at[k].S[i][j]; q.Y[i][j] += at[k].Y[i][j]; q.X[i][j] += at[k].X[i][j]; }
+        }
+    }
+}
+
+static void hessian_of(Beam *b, int firm, double H[NU][NU], double (*start)[NU]) {        /* Eq. 7; `firm`: with the stiffness of the walls */
+    static const double none[3][3] = {{0}};
+    Sum at[N + 1], pair[N + 1];
+    double W[3][NU], V[3][NU];
     memset(H, 0, sizeof(double) * NU * NU);
+    memset(at, 0, sizeof at);
+    memset(pair, 0, sizeof pair);
+    for (int j = 0; j < N; j++) {
+        double base[3], x[3][3];
+        minus(b->p[j + 1], b->p[0], base);
+        crossed(base, b->W[j], x);
+        for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) { W[i][3 * j + k] = b->W[j][i][k]; V[i][3 * j + k] = x[i][k]; }
+    }
     for (int l = 0; l < 3; l++) {
         Load *q = &b->load[l];
         const double *M = b->M[q->magnet];
-        double C[3][NU], W[3][NU], P[3][NU], Q[3][NU], E[3][NU];
-        field_curvature(q->rho, q->m, M, q->T);
-        lever(b, b->c[q->magnet], q->first, q->node, C);
-        for (int j = 3 * q->first; j < 3 * q->node; j++) {
-            double w[3] = COLUMN(b->W[j / 3], j % 3), c[3] = COLUMN(C, j), x[3], y[3], z[3];
-            PUT(W, j, w);
-            cross(M, w, x); apply(q->G, x, x); PUT(P, j, x);
-            apply(q->T, c, y); cross(q->F, w, z);
-            for (int i = 0; i < 3; i++) x[i] -= y[i] + z[i];
-            PUT(Q, j, x);
-            cross(q->B, w, y); cross(M, y, y); PUT(E, j, y);
+        double arm[3];
+        memset(q->T, 0, sizeof q->T);
+        for (int n = 0; n < q->sources; n++) {
+            double T[3][3];
+            field_curvature(q->rho[n], q->m, M, T);
+            for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) q->T[i][k] += T[i][k];
         }
-        for (int j = 3 * q->first; j < 3 * q->node; j++) for (int k = 0; k < 3; k++) {
-            const double qk = Q[k][j], ek = E[k][j], ck = C[k][j];
-            for (int i = j - j % 3; i < 3 * q->node; i++) H[j][i] += C[k][i] * qk - W[k][i] * ek + P[k][i] * ck;
-        }
+        minus(b->c[q->magnet], b->p[q->node], arm);
+        add_load(q->first ? &pair[q->node] : &at[q->node], arm, q->F, q->T, q, M);
     }
     for (int l = 0; l < b->touching; l++) {
         const Touch *q = &b->touch[l];
-        double C[3][NU];
-        lever(b, q->c, 0, q->node, C);
-        for (int j = 0; j < 3 * q->node; j++) {
-            double w[3] = COLUMN(b->W[j / 3], j % 3), c[3] = COLUMN(C, j), x[3], y[3];
-            apply(q->T, c, x); cross(q->F, w, y);
-            for (int k = 0; k < 3; k++) { const double qk = firm * x[k] + y[k]; for (int i = j - j % 3; i < 3 * q->node; i++) H[j][i] -= C[k][i] * qk; }
-        }
+        double arm[3];
+        minus(q->c, b->p[q->node], arm);
+        add_load(&at[q->node], arm, q->F, firm ? q->T : none, NULL, NULL);
     }
+    add_sums(b, at, 0, W, V, H, start);
+    add_sums(b, pair, OVERLAP, W, V, H, NULL);
     for (int j = 0; j < N; j++) {
         double b2 = b->turn[j][0], c3 = b->turn[j][1], db = b->turn[j][2], dc = b->turn[j][3], w[3], y[3], wxy[3], h = b->h[j];
         for (int i = 0; i < 3; i++) w[i] = h * b->u[j][i];
@@ -305,12 +399,12 @@ static void hessian_of(Beam *b, int firm, double H[NU][NU]) {        /* Eq. 7; `
             cross(b->v[j], x, z);
             apply_t(b->W[j], z, z);
             for (int i = 0; i < 3; i++)
-                H[3 * j + k][3 * j + i] += z[i] + (i == k) * h * b->K[j][i]
+                H[3 * j + i][3 * j + k] += z[i] + (i == k) * h * b->K[j][i]
                     - h * h * (b2 * Y[i][k] - db * wxy[i] * w[k] + dc * (w[i] * wy - y[i] * w2) * w[k]
                                + c3 * ((i == k) * wy + w[i] * y[k] - 2.0 * y[i] * w[k]));
         }
     }
-    for (int j = 0; j < NU; j++) for (int i = j + 1; i < NU; i++) H[i][j] = H[j][i];
+    for (int j = 0; j < NU; j++) for (int i = j + 1; i < NU; i++) H[j][i] = H[i][j];
 }
 
 /* ---------------------------------------------------------------- linear algebra, on the Hessian scaled by the elastic
@@ -321,15 +415,22 @@ static void scaling(const Beam *b, double *scale) {
 static void rescale(double H[NU][NU], const double *scale) {
     for (int i = 0; i < NU; i++) for (int j = 0; j < NU; j++) H[i][j] *= scale[i] * scale[j];
 }
-static int cholesky(double A[NU][NU]) {                /* lower triangle, in place; 0 if A is not positive definite */
-    double inverse[NU];
-    for (int i = 0; i < NU; i++) for (int j = 0; j <= i; j++) {
-        double s = A[i][j];
-        for (int k = 0; k < j; k++) s -= A[i][k] * A[j][k];
-        if (j < i) { A[i][j] = s * inverse[j]; continue; }
-        if (!(s > 0.0)) return 0;
-        A[i][i] = sqrt(s);
-        inverse[i] = 1.0 / A[i][i];
+static int cholesky(double A[NU][NU]) {                /* lower triangle, in place, four columns at a time; 0 if A is not positive definite */
+    for (int j = 0; j < NU; j += 4) {
+        const double *a = A[j], *b = A[j + 1], *c = A[j + 2], *d = A[j + 3];
+        double inverse[4];
+        for (int i = j; i < NU; i++) {
+            double *row = A[i], x[4] = {0.0};
+            for (int k = 0; k < j; k++) { x[0] += row[k] * a[k]; x[1] += row[k] * b[k]; x[2] += row[k] * c[k]; x[3] += row[k] * d[k]; }
+            for (int n = 0; n < 4 && j + n <= i; n++) {
+                double s = row[j + n] - x[n];
+                for (int k = 0; k < n; k++) s -= row[j + k] * A[j + n][j + k];
+                if (j + n < i) { row[j + n] = s * inverse[n]; continue; }
+                if (!(s > 0.0)) return 0;
+                row[i] = sqrt(s);
+                inverse[n] = 1.0 / row[i];
+            }
+        }
     }
     return 1;
 }
@@ -345,6 +446,19 @@ static void solve_with(const double L[NU][NU], const double *scale, const double
     }
     for (int i = 0; i < NU; i++) x[i] *= scale[i];
 }
+static void solve_all(const double L[NU][NU], const double *scale, const double b[NP][NU], double x[NP][NU]) {      /* H x = -b for each row */
+    double y[NU][NP];
+    for (int i = 0; i < NU; i++) {
+        for (int n = 0; n < NP; n++) y[i][n] = -b[n][i] * scale[i];
+        for (int k = 0; k < i; k++) for (int n = 0; n < NP; n++) y[i][n] -= L[i][k] * y[k][n];
+        for (int n = 0; n < NP; n++) y[i][n] /= L[i][i];
+    }
+    for (int i = NU - 1; i >= 0; i--) {
+        for (int n = 0; n < NP; n++) y[i][n] /= L[i][i];
+        for (int k = 0; k < i; k++) for (int n = 0; n < NP; n++) y[k][n] -= L[i][k] * y[i][n];
+    }
+    for (int n = 0; n < NP; n++) for (int i = 0; i < NU; i++) x[n][i] = y[i][n] * scale[i];
+}
 static int eigen(double A[NU][NU], int count, double *values, double vectors[][NU]) {      /* the lowest `count`; destroys A */
     int n = NU, low = 1, found, support[2 * NU], iwork[10 * NU], liwork = 10 * NU, lwork = 26 * NU, info;
     double none = 0.0, tolerance = 0.0, work[26 * NU], all[NU];
@@ -355,47 +469,58 @@ static int eigen(double A[NU][NU], int count, double *values, double vectors[][N
 }
 
 /* ---------------------------------------------------------------- stable shape by damped Newton, as dual_catheter_analytic.solve.
-   Returns the number of iterations, or minus that if there is no stable shape. `u` is the start and the result. */
-int solve(const Model *model, const double *theta, double *u, double tol, double max_step, int max_iter) {
-    Beam b, trial;
-    double H[NU][NU], scale[NU], g[NU], step[NU];
-    build(model, theta, u, &b);
-    scaling(&b, scale);
+   Returns the number of iterations, or minus that if there is no stable shape. `u` is the start and the result. `other` may be
+   another start, which is taken if its energy is lower: the strains that the Jacobian predicts save half of the iterations. */
+int solve(const Model *model, const double *theta, double *u, const double *other, double tol, double max_step, int max_iter) {
+    Beam both[2], *b = both, *trial = both + 1;
+    double H[NU][NU], L[NU][NU], scale[NU], g[NU], step[NU];
+    build(model, theta, u, b);
+    scaling(b, scale);
+    double e = energy_of(b);
+    if (other) {
+        build(model, theta, other, trial);
+        double less = energy_of(trial);
+        if (less < e) { b = trial; trial = both; e = less; }
+    }
     for (int iteration = 1; iteration <= max_iter; iteration++) {
-        double e = energy_of(&b), size = 0.0, slope = 0.0, fraction = 1.0;
-        gradient_of(&b, g);
-        hessian_of(&b, 1, H);
+        double size = 0.0, slope = 0.0, fraction = 1.0;
+        gradient_of(b, g);
+        hessian_of(b, 1, H, NULL);
         rescale(H, scale);
-        double L[NU][NU];
         memcpy(L, H, sizeof L);
         int stable = cholesky(L);
-        if (stable) {
-            solve_with(L, scale, g, step);
-        } else {                                                            /* go down the energy along every eigenvector */
-            double values[NU], vectors[NU][NU], x[NU] = {0.0};
-            if (!eigen(H, NU, values, vectors)) return -iteration;
-            for (int k = 0; k < NU; k++) {
-                double along = 0.0;
-                for (int i = 0; i < NU; i++) along += vectors[k][i] * scale[i] * g[i];
-                along /= fmax(fabs(values[k]), 1e-6);
-                for (int i = 0; i < NU; i++) x[i] += along * vectors[k][i];
+        if (!stable) {                                                      /* go down the energy where it curves downwards, too */
+            double values[NU], vectors[NU][NU];
+            for (int count = 12;; count = NU) {
+                memcpy(L, H, sizeof L);
+                if (!eigen(L, count, values, vectors)) return -iteration;
+                if (count == NU || values[count - 1] > 1e-6) break;
             }
-            for (int i = 0; i < NU; i++) step[i] = scale[i] * x[i];
+            for (int k = 0; k < NU && values[k] < 1e-6; k++) {
+                double change = fmax(fabs(values[k]), 1e-6) - values[k];
+                for (int i = 0; i < NU; i++) for (int j = 0; j <= i; j++) H[i][j] += change * vectors[k][i] * vectors[k][j];
+            }
+            memcpy(L, H, sizeof L);
+            if (!cholesky(L)) return -iteration;
         }
+        solve_with(L, scale, g, step);
         for (int i = 0; i < NU; i++) size = fmax(size, fabs(step[i]));
         if (!(size < 1e6)) return -iteration;
+        const double *here = b->u[0];
         if (size < tol) {
-            for (int i = 0; i < NU; i++) u[i] = (&b.u[0][0])[i] - step[i];
+            for (int i = 0; i < NU; i++) u[i] = here[i] - step[i];
             return stable ? iteration : -iteration;
         }
-        double shorter = fmin(1.0, max_step / size);
+        double shorter = fmin(1.0, max_step / size), less;
         for (int i = 0; i < NU; i++) { step[i] *= -shorter; slope += g[i] * step[i]; }
         for (;; fraction *= 0.5) {
-            for (int i = 0; i < NU; i++) u[i] = (&b.u[0][0])[i] + fraction * step[i];
-            build(model, theta, u, &trial);
-            if (energy_of(&trial) <= e + 1e-4 * fraction * slope + 1e-12 * fabs(e) || fraction < 1e-8) break;
+            for (int i = 0; i < NU; i++) u[i] = here[i] + fraction * step[i];
+            build(model, theta, u, trial);
+            less = energy_of(trial);
+            if (less <= e + 1e-4 * fraction * slope + 1e-12 * fabs(e) || fraction < 1e-8) break;
         }
-        b = trial;
+        Beam *last = b;
+        b = trial; trial = last; e = less;
     }
     return -max_iter;
 }
@@ -424,7 +549,7 @@ static double weakest(const Beam *b, const double L[NU][NU], const double *scale
     return best;
 }
 
-/* The energy per unit length that a strain change costs without magnets, relative to which the ratios are measured. */
+/* The stiffness along a strain change, relative to that without magnets. */
 static double ratio_along(const Beam *b, const double H[NU][NU], const double *shape) {
     double top = 0.0, bottom = 0.0;
     for (int i = 0; i < NU; i++) {
@@ -437,13 +562,17 @@ static double ratio_along(const Beam *b, const double H[NU][NU], const double *s
 }
 
 /* dg/dtheta (Eq. 9-10), and the change of the nodes, frames and tips with theta at fixed strain. */
-typedef struct { double g[NP][NU], phi[N + 1][3][NP], dc[2][3][NP], tips[2][3][NP]; } Slopes;
+typedef struct { double g[NP][NU], phi[N + 1][3][NP], p[N + 1][3][NP], dc[2][3][NP], tips[2][3][NP]; } Slopes;
+
+static void touch_slope(const Touch *q, const Slopes *d, int k, double *dc) {             /* the same for a point that a wall touches */
+    for (int i = 0; i < 3; i++)
+        dc[i] = q->tip >= 0 ? d->tips[q->tip][i][k] : d->p[q->node][i][k] + (q->part > 0.0 ? q->part * (d->p[q->node + 1][i][k] - d->p[q->node][i][k]) : 0.0);
+}
 
 static void parameter_slopes(const Model *model, Beam *b, Slopes *d) {
     static const double dh[2][2] = {{0.0, 1.0 / OVERLAP}, {1.0 / EXPOSED, -1.0 / EXPOSED}};
-    double dp[N + 1][3][NP], dM[2][3][NP], dv[N][3][NP];
+    double dM[2][3][NP], dv[N][3][NP], (*dp)[3][NP] = d->p;
     memset(d, 0, sizeof *d);
-    memset(dp, 0, sizeof dp);
     memset(dv, 0, sizeof dv);
     for (int j = 0; j < N; j++) {
         double bend[3];
@@ -470,17 +599,28 @@ static void parameter_slopes(const Model *model, Beam *b, Slopes *d) {
     for (int l = 0; l < 3; l++) {
         Load *q = &b->load[l];
         const double *M = b->M[q->magnet];
-        double swapped[3][3];
-        field_gradient(q->rho, M, swapped);
+        double swapped[SPOTS][3][3], G[SPOTS][3][3], T[SPOTS][3][3];
+        for (int n = 0; n < q->sources; n++) {
+            field_gradient(q->rho[n], M, swapped[n]);
+            field_gradient(q->rho[n], q->m, G[n]);
+            field_curvature(q->rho[n], q->m, M, T[n]);
+        }
         for (int k = 0; k < NP; k++) {
-            double drho[3] = COLUMN(d->dc[q->magnet], k), dm[3] = {0, 0, 0}, turn[3] = COLUMN(dM[q->magnet], k), x[3], y[3], dF[3], dB[3], dtau[3];
-            if (l == 2) for (int i = 0; i < 3; i++) { drho[i] -= d->dc[OUTER][i][k]; dm[i] = dM[OUTER][i][k]; }
-            else if (k < 3) drho[k] -= 1.0;
-            else if (k < 6) dm[k - 3] = 1.0;
-            apply(q->T, drho, dF); apply(q->G, turn, x); apply(swapped, dm, y);
-            for (int i = 0; i < 3; i++) dF[i] += x[i] + y[i];
-            apply(q->G, drho, dB); field(q->rho, dm, x);
-            for (int i = 0; i < 3; i++) dB[i] += x[i];
+            double dm[3] = {0, 0, 0}, turn[3] = COLUMN(dM[q->magnet], k), x[3], y[3], dF[3], dB[3] = {0, 0, 0}, dtau[3];
+            if (l == 2) for (int i = 0; i < 3; i++) dm[i] = dM[OUTER][i][k] / model->spots;
+            else if (k >= 3 && k < 6) dm[k - 3] = 1.0;
+            apply(q->G, turn, dF);
+            for (int n = 0; n < q->sources; n++) {
+                double drho[3] = COLUMN(d->dc[q->magnet], k), phi[3] = COLUMN(d->phi[OVERLAP], k);
+                if (l == 2) {
+                    cross(phi, q->at[n], x);
+                    for (int i = 0; i < 3; i++) drho[i] -= d->dc[OUTER][i][k] + x[i];
+                } else if (k < 3) drho[k] -= 1.0;
+                apply(T[n], drho, x); apply(swapped[n], dm, y);
+                for (int i = 0; i < 3; i++) dF[i] += x[i] + y[i];
+                apply(G[n], drho, x); field(q->rho[n], dm, y);
+                for (int i = 0; i < 3; i++) dB[i] += x[i] + y[i];
+            }
             cross(turn, q->B, dtau); cross(M, dB, x);
             for (int i = 0; i < 3; i++) dtau[i] += x[i];
             for (int j = q->first; j < q->node; j++) {
@@ -495,7 +635,7 @@ static void parameter_slopes(const Model *model, Beam *b, Slopes *d) {
     for (int l = 0; l < b->touching; l++) for (int k = 6; k < NP; k++) {
         const Touch *q = &b->touch[l];
         double dc[3], dF[3], x[3], y[3];
-        for (int i = 0; i < 3; i++) dc[i] = q->tip >= 0 ? d->tips[q->tip][i][k] : dp[q->node][i][k] + (q->part > 0.0 ? q->part * (dp[q->node + 1][i][k] - dp[q->node][i][k]) : 0.0);
+        touch_slope(q, d, k, dc);
         apply(q->T, dc, dF);
         for (int j = 0; j < q->node; j++) {
             double move[3], arm[3];
@@ -518,55 +658,95 @@ static void parameter_slopes(const Model *model, Beam *b, Slopes *d) {
     }
 }
 
-/* Values at a stable shape and, depending on `slopes`, their derivatives in theta along the equilibrium: 1 for the tips
-   only (Eq. 12), 2 also for ln(tip stiffness), the two lowest stiffness ratios, and the alignment. The derivative along the
+static double quadratic(const double H[NU][NU], const double *x) {
+    double sum = 0.0;
+    for (int i = 0; i < NU; i++) {
+        double y = 0.0;
+        for (int j = 0; j < NU; j++) y += H[i][j] * x[j];
+        sum += x[i] * y;
+    }
+    return sum;
+}
+
+/* Values at a stable shape and, depending on `slopes`, their derivatives in theta along the equilibrium: 1 for the strains, the tips (Eq. 12)
+   and the push of the walls (Eq. 17), 2 also for ln(tip stiffness), the two lowest stiffness ratios, and the alignment. The derivative along the
    magnet's own moment is left at zero for the stability terms: a robot can turn a magnet, not strengthen it. Where only the
    walls keep the beam in its shape, the tip stiffness is set to a very small one, and the ratio is negative.
    Returns 0 if the shape is not stable. */
 static const double HELD_BY_WALL = 1e-6;                                                            /* N/m */
 int describe(const Model *model, const double *theta, const double *u, int slopes, Shape *out) {
     Beam b;
-    double H[NU][NU], L[NU][NU], scale[NU], shapes[2][NU], alone[NU][NU], copy[NU][NU];
+    double H[NU][NU], L[NU][NU], alone[NU][NU], scale[NU], beam[NP][NU]; /* `alone`: without the stiffness of the walls */
     build(model, theta, u, &b);
     scaling(&b, scale);
-    hessian_of(&b, 1, H);
+    hessian_of(&b, 1, H, beam + 2);
     memcpy(L, H, sizeof L);
     rescale(L, scale);
-    memcpy(alone, L, sizeof alone);
+    if (!b.touching) memcpy(alone, L, sizeof alone);
     if (!cholesky(L)) return 0;
     if (b.touching) {
-        hessian_of(&b, 0, alone);
+        hessian_of(&b, 0, H, NULL);
+        memcpy(alone, H, sizeof alone);
         rescale(alone, scale);
     }
-    memcpy(copy, alone, sizeof copy);
-    int held = cholesky(alone);
     memcpy(out->tips, b.tip, sizeof b.tip);
     memcpy(out->nodes, b.p, sizeof b.p);
     out->energy = energy_of(&b);
     out->wall_force = b.wall_force;
-    double softness = held ? weakest(&b, alone, scale, out->weakest) : 1.0 / HELD_BY_WALL;
+    if (slopes != 1 && !out->has_modes) {
+        double copy[NU][NU];
+        memcpy(copy, alone, sizeof copy);
+        if (!eigen(copy, 2, out->ratios, out->modes)) return 0;
+        for (int s = 0; s < 2; s++) for (int i = 0; i < NU; i++) out->modes[s][i] *= scale[i];
+        out->has_modes = 1;
+    }
+    int held = !b.touching || cholesky(alone);
+    const double (*factor)[NU] = b.touching ? alone : L;
+    double softness = held ? weakest(&b, factor, scale, out->weakest) : 1.0 / HELD_BY_WALL;
     out->tip_stiffness = 1.0 / softness;
     const Load *q = &b.load[0];
     double size_M = sqrt(dot(b.M[INNER], b.M[INNER])), size_B = sqrt(dot(q->B, q->B));
     out->alignment = dot(b.M[INNER], q->B) / (size_M * size_B);
-    if (slopes != 1) {
-        if (!eigen(copy, 2, out->ratios, shapes)) return 0;
-        for (int s = 0; s < 2; s++) for (int i = 0; i < NU; i++) shapes[s][i] *= scale[i];
-    }
     if (!slopes) return 1;
 
     Slopes d;
-    double du[NP][NU], S[2][3][NU] = {{{0}}};
+    double (*du)[NU] = out->d_strains, S[2][3][NU] = {{{0}}}, push[NU] = {0.0};
     parameter_slopes(model, &b, &d);
+    solve_all(L, scale, d.g, du);
     lever(&b, b.tip[INNER], 0, N, S[INNER]);
     lever(&b, b.tip[OUTER], 0, OVERLAP, S[OUTER]);
+    memset(out->d_wall_force, 0, sizeof out->d_wall_force);
+    for (int l = 0; l < b.touching; l++) {                               /* d(k gap) = k n . dc, with -F = k gap n */
+        const Touch *t = &b.touch[l];
+        double C[3][NU], n[3], dc[3], stiff = -model->wall_stiffness / sqrt(dot(t->F, t->F));
+        for (int i = 0; i < 3; i++) n[i] = stiff * t->F[i];
+        lever(&b, t->c, 0, t->node, C);
+        for (int j = 0; j < 3 * t->node; j++) push[j] += n[0] * C[0][j] + n[1] * C[1][j] + n[2] * C[2][j];
+        for (int k = 6; k < NP; k++) { touch_slope(t, &d, k, dc); out->d_wall_force[k] += dot(n, dc); }
+    }
     for (int k = 0; k < NP; k++) {
-        solve_with(L, scale, d.g[k], du[k]);
-        for (int i = 0; i < NU; i++) du[k][i] = -du[k][i];
+        for (int j = 0; j < NU; j++) out->d_wall_force[k] += push[j] * du[k][j];
         for (int s = 0; s < 2; s++) for (int i = 0; i < 3; i++) {
             double x = d.tips[s][i][k];
             for (int j = 0; j < NU; j++) x += S[s][i][j] * du[k][j];
             out->d_tips[s][i][k] = x;
+        }
+    }
+    double reach[3], change[NP][NU];
+    minus(b.tip[INNER], b.p[0], reach);
+    for (int j = 0; j < NU; j++) {
+        double bend = b.h[j / 3] * b.u[j / 3][j % 3];
+        beam[0][j] = model->K_inner[j % 3] * bend;
+        beam[1][j] = j < 3 * OVERLAP ? model->K_outer[j % 3] * bend : 0.0;
+    }
+    solve_all(L, scale, beam, change);
+    for (int k = 0; k < NP; k++) {
+        double axis[3] = {k == 2 || k == 5, k == 3 || k == 6, k == 4 || k == 7}, move[3] = {0, 0, 0};
+        if (k >= 5) memcpy(move, axis, sizeof move);
+        else if (k >= 2) cross(axis, reach, move);
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < NU; j++) move[i] += S[INNER][i][j] * change[k][j];
+            out->d_beam[i][k] = move[i];
         }
     }
     if (slopes == 1) return 1;
@@ -585,23 +765,29 @@ int describe(const Model *model, const double *theta, const double *u, int slope
         if (k < 3) move[k] -= 1.0;
         else if (k < 6) dm[k - 3] = 1.0;
         apply(q->G, move, dB);
-        field(q->rho, dm, x);
+        field(q->rho[0], dm, x);
         for (int i = 0; i < 3; i++) dB[i] += x[i];
         out->d_alignment[k] = dot(MxB, phi) + dot(across, dB) / size_B;
     }
 
-    /* stability: one-sided differences of the exact Hessian along the equilibrium, over shorter steps where stiff walls push */
-    double m[3] = {theta[3], theta[4], theta[5]}, strength = sqrt(dot(m, m)), turns[2][3];
+    /* stability: one-sided differences of the exact Hessian along the equilibrium, over shorter steps where stiff walls push. The softness of the
+       tip is 1/k = s' x with H x = s, so that d(1/k) = 2 ds' x - x' dH x */
+    double m[3] = {theta[3], theta[4], theta[5]}, strength = sqrt(dot(m, m)), turns[2][3], s0[NU] = {0.0}, soft[NU] = {0.0}, before = 0.0;
     int small = fabs(m[0]) <= fabs(m[1]) && fabs(m[0]) <= fabs(m[2]) ? 0 : fabs(m[1]) <= fabs(m[2]) ? 1 : 2;
     cross(m, ((double[3]){small == 0, small == 1, small == 2}), turns[0]);
     double length = sqrt(dot(turns[0], turns[0]));
     for (int i = 0; i < 3; i++) turns[0][i] /= length;
     cross(m, turns[0], turns[1]);
     for (int i = 0; i < 3; i++) turns[1][i] /= strength;
+    if (held) {
+        for (int i = 0; i < 3; i++) for (int j = 0; j < NU; j++) s0[j] += out->weakest[i] * S[INNER][i][j];
+        solve_with(factor, scale, s0, soft);
+        before = quadratic(H, soft);
+    }
     memset(out->d_log_k, 0, sizeof out->d_log_k);
     memset(out->d_ratios, 0, sizeof out->d_ratios);
     for (int way = 0; way < 7; way++) {
-        double along[NP] = {0}, step = (b.touching ? 0.01 : 1.0) * (way < 3 ? 1e-5 : way < 5 ? 1e-4 * strength : 1e-6), moved[NP], bent[NU], bend[NU] = {0}, x[NU], P[3][NU] = {{0}};
+        double along[NP] = {0}, step = (b.touching ? 0.1 : 1.0) * (way < 3 ? 1e-6 : way < 5 ? 1e-5 * strength : 1e-7), moved[NP], bent[NU], P[3][NU] = {{0}};
         if (way < 3) along[way] = 1.0;
         else if (way < 5) memcpy(along + 3, turns[way - 3], 3 * sizeof(double));
         else along[way + 1] = 1.0;
@@ -612,22 +798,16 @@ int describe(const Model *model, const double *theta, const double *u, int slope
             bent[i] = u[i] + step * change;
         }
         Beam near;
-        double scale2[NU], H2[NU][NU], L2[NU][NU], softer = 0.0;
+        double H2[NU][NU], change[3] = {0, 0, 0};
         build(model, moved, bent, &near);
-        scaling(&near, scale2);
-        hessian_of(&near, 0, H2);
-        double change[3] = {0, 0, 0};
+        hessian_of(&near, 0, H2, NULL);
         if (held) {
-            memcpy(L2, H2, sizeof L2);
-            rescale(L2, scale2);
-            if (!cholesky(L2)) return 0;
+            double softer = before - quadratic(H2, soft);
             lever(&near, near.tip[INNER], 0, N, P);
-            for (int i = 0; i < 3; i++) for (int j = 0; j < NU; j++) bend[j] += out->weakest[i] * P[i][j];
-            solve_with(L2, scale2, bend, x);
-            for (int j = 0; j < NU; j++) softer += bend[j] * x[j];
-            change[0] = -log(softer / softness) / step;
+            for (int i = 0; i < 3; i++) for (int j = 0; j < NU; j++) softer += 2.0 * out->weakest[i] * (P[i][j] - S[INNER][i][j]) * soft[j];
+            change[0] = -softer / softness / step;
         }
-        for (int s = 0; s < 2; s++) change[1 + s] = (ratio_along(&near, H2, shapes[s]) - out->ratios[s]) / step;
+        for (int s = 0; s < 2; s++) change[1 + s] = (ratio_along(&near, H2, out->modes[s]) - out->ratios[s]) / step;
         for (int k = 0; k < NP; k++) {
             out->d_log_k[k] += change[0] * along[k];
             for (int s = 0; s < 2; s++) out->d_ratios[s][k] += change[1 + s] * along[k];

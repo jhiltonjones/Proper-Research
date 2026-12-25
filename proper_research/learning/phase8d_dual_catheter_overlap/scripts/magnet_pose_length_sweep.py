@@ -51,12 +51,12 @@ import matplotlib.pyplot as plt
 
 from proper_research.learning.phase8_freespace_surrogate.scripts.common import build_plant, planar_frame
 from dual_catheter_model import DualConfig, solve_dual, epm_m0_fixed
+from instrument_spec_dual import RESULTS
 
 TOTAL_DISTANCE_MM = float(sys.argv[1]) if len(sys.argv) > 1 else 180.0
 TOTAL_DISTANCE_M = TOTAL_DISTANCE_MM / 1000.0   # exact EPM-to-base-insertion-point distance for every config
 
-OUT_DIR = (_ORIGINAL_REPO_ROOT / "proper_research/learning/runs/phase8d_dual_catheter_overlap"
-           / f"pose_length_sweep_{TOTAL_DISTANCE_MM:.0f}mm")
+OUT_DIR = _ORIGINAL_REPO_ROOT / "proper_research/learning/runs" / RESULTS / f"pose_length_sweep_{TOTAL_DISTANCE_MM:.0f}mm"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 Y_LATERAL_MM = [-40.0, 0.0, 40.0]       # negative / same-y-plane / positive
 ALPHA_DEG = [0.0, 45.0, 90.0]            # dipole rotation about its own z axis (= e_normal)

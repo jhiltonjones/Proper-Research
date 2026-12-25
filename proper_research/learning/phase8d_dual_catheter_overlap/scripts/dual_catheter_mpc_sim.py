@@ -112,9 +112,9 @@ from proper_research.learning.phase8_freespace_surrogate.scripts.common import (
     build_plant, planar_frame, a_to_p7,
 )
 from dual_catheter_model import solve_coupled_equilibrium
-from instrument_spec_dual import EPM
+from instrument_spec_dual import EPM, RESULTS
 
-OUT_DIR = _ORIGINAL_REPO_ROOT / "proper_research/learning/runs/phase8d_dual_catheter_overlap/mpc_sim"
+OUT_DIR = _ORIGINAL_REPO_ROOT / "proper_research/learning/runs" / RESULTS / "mpc_sim"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 NZ = 8   # [q1..q6 (rad), L_inner (m), L_outer (m)]

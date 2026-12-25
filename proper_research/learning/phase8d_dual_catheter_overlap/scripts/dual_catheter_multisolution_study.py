@@ -1,8 +1,8 @@
 """Runs the simulation studies behind MULTISOLUTION_PAPER_PLAN.md.
 
 compare   The five controllers of dual_catheter_multisolution_mpc.py, with a perfect model. 4 designed and 16 random paths, each from
-          the stiffest pose that holds the tip at the start, and from poses drawn at random: two of every kind on the
-          designed paths, two of any kind on the random ones. Every start that is drawn is run and reported.
+          the stiffest pose at the start from which the map has a route to the end, and from poses drawn at random: two of
+          every kind on the designed paths, two of any kind on the random ones. Every start that is drawn is run and reported.
 restarts  From the same starts, plans from random first guesses instead of the map: 20 for each start, with the same SQP.
 weights   From the starts in repulsion, the first plans when stability counts four times less or more than usual.
 adapt     The multi-solution MPC on beams that are not the one in its model, with the five levels of learning of
@@ -39,6 +39,7 @@ import dual_catheter_adaptive as ad
 import dual_catheter_multisolution_mpc as ms
 import dual_catheter_paths as paths
 from dual_catheter_configurations import OUT_DIR
+from instrument_spec_dual import RING
 
 FOLDER = OUT_DIR.parent / "multisolution"
 RANDOM_PATHS = 16
@@ -51,13 +52,13 @@ TIPS_APART_M = 0.015                                     # at the start of the r
 
 
 def _version(*files) -> str:
-    return hashlib.sha256(b"".join(Path(__file__).with_name(f"dual_catheter_{f}").read_bytes() for f in files)).hexdigest()[:10]
+    return hashlib.sha256(b"".join(Path(__file__).with_name(f"dual_catheter_{f}").read_bytes() for f in files) + RING.encode()).hexdigest()[:10]
 
 
 # Maps and first plans take minutes and can always be made again, so they are kept with the temporary files until the code changes.
 CACHE = Path(tempfile.gettempdir()) / f"dual_catheter_study_{os.getuid()}"
-MAP_VERSION = _version("paths.py", "fast.py", "fast.c")
-PLAN_VERSION = _version("paths.py", "fast.py", "fast.c", "multisolution_mpc.py", "adaptive.py")
+MAP_VERSION = _version("paths.py", "analytic.py", "fast.py", "fast.c")
+PLAN_VERSION = _version("paths.py", "analytic.py", "fast.py", "fast.c", "multisolution_mpc.py", "adaptive.py")
 
 
 # ---------------------------------------------------------------------------
@@ -89,14 +90,17 @@ def problem(name):
 
 
 def start_pose(name, start) -> int | None:
-    """`start` is "stiffest", or (kind, n) for the n-th random pose of a kind, or ("any", n) for a random pose of a random kind. With "apart"
-    behind it, only poses count in which the inner tip is at least TIPS_APART_M ahead of the outer one."""
-    routes, start = problem(name)[1], (start,) if isinstance(start, str) else start
+    """`start` is "stiffest" (of the poses with a route to the end, if there are any), or (kind, n) for the n-th random pose of a kind, or
+    ("any", n) for a random pose of a random kind. With "apart" behind it, only poses count in which the inner tip is at least TIPS_APART_M
+    ahead of the outer one."""
+    _, routes, values, _ = problem(name)
+    start = (start,) if isinstance(start, str) else start
     there = routes.slice == 0
     if "apart" in start:
         there &= routes.L_inner - routes.L_outer >= TIPS_APART_M
     if start[0] == "stiffest":
-        return int(np.argmax(np.where(there, routes.k, 0.0)))
+        leads = there & np.isfinite(np.min([V[0] for V in values.values()], axis=0))
+        return int(np.argmax(np.where(leads if leads.any() else there, routes.k, 0.0)))
     kind, n = start[:2]
     rng = np.random.default_rng([list(PATHS).index(name), 6 if kind == "any" else kind, n])
     kinds = np.unique(routes.kind[there])
@@ -128,7 +132,7 @@ def first_plans(name, start):
         plans, costs = ms.first_plans(routes, values, z0, u0, task, local)
         return [pack(b) for b in plans], pack(local), costs, time.perf_counter() - clock
 
-    plans, local, costs, seconds = _cached(f"plans {name} {start} {PLAN_VERSION}", make)
+    plans, local, costs, seconds = _cached(f"plans {name} {start_pose(name, start)} {PLAN_VERSION}", make)
     return z0, u0, [unpack(p, z0, task) for p in plans], unpack(local, z0, task), costs, seconds
 
 
@@ -155,7 +159,7 @@ def vessel_plans(name, start):
                 return radius + WALL_MARGIN_MM, [pack(b) for b in plans]
         raise RuntimeError(f"{name}: no plan in any vessel")
 
-    return _cached(f"vessel {name} {start} {WALL_MARGIN_MM} {PLAN_VERSION}", make)
+    return _cached(f"vessel {name} {start_pose(name, start)} {WALL_MARGIN_MM} {PLAN_VERSION}", make)
 
 
 def describe_start(name, start) -> dict:

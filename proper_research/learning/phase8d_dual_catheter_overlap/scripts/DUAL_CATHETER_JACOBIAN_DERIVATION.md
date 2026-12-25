@@ -1,8 +1,12 @@
 # Two catheters with opposite-facing tip magnets: model and Jacobian
 
-- Code: `dual_catheter_analytic.py` (comments refer to the equation numbers here)
-- Checks: `validate_dual_catheter_analytic.py`
+- Code: `dual_catheter_analytic.py` (comments refer to the equation numbers here), and the same in C with vessel
+  walls: `dual_catheter_fast.c`
+- Checks: `validate_dual_catheter_analytic.py`, and `dual_catheter_fast.py` for the walls
 - MPC run using it: `dual_catheter_mpc_sim_analytic.py`
+
+All numbers are for the outer ring that fits over the inner catheter (3.5/2.5 mm, 1 mm long). The ring of the
+paper (2.0/1.2 mm) does not; `DUAL_CATHETER_RING=paper` brings it back (`instrument_spec_dual.py`).
 
 The existing code does not use these files: the single-catheter model
 (`simulation/magnetic_beam/`), `dual_catheter_model.py` and
@@ -28,6 +32,7 @@ Everything that goes into it changes:
 | Inputs $\theta$ | 7 (one length) | 8 (two lengths) |
 | Outputs | one tip (3) | two tips (6) |
 | $H$ and $G_\theta$ | finite differences of the gradient | closed form |
+| Vessel walls | in $H$ and $G_\theta$ by finite differences | closed form, one more kind of load (section 9) |
 
 ## 1. Geometry
 
@@ -121,12 +126,12 @@ state (µN·m):
 
 | | Base | End of overlap | Start of exposed | Tip |
 |---|---|---|---|---|
-| Inner magnet | +50.0 | +26.4 | +25.5 | +17.2 |
-| Outer magnet | -12.5 | -4.6 | 0 | 0 |
-| Net | +37.5 | +21.8 | +25.5 | +17.2 |
+| Inner magnet | +50.2 | +26.5 | +25.6 | +17.2 |
+| Outer magnet | -14.1 | -5.2 | 0 | 0 |
+| Net | +36.1 | +21.3 | +25.6 | +17.2 |
 
 The outer magnet works against the inner one here. If both faced the same
-way, the tip would deflect 22.5 mm instead of 17.4 mm.
+way, the tip would deflect 22.9 mm instead of 17.1 mm.
 
 ## 5. Hessian
 
@@ -163,17 +168,18 @@ eigenvalues of $H$ relative to the elastic stiffness, at the start state (below
 | Magnets included | Smallest, $\lambda$ | Largest |
 |---|---|---|
 | None | 1 | 1 |
-| Outer only ($M_o\cdot B$ = +10.1 µJ, along the field) | 0.985 | 1.18 |
-| Inner only ($M_i\cdot B$ = -7.9 µJ, against the field) | 0.098 | 1.40 |
-| Both | 0.160 | 1.43 |
+| Outer only ($M_o\cdot B$ = +11.8 µJ, along the field) | 0.983 | 1.20 |
+| Inner only ($M_i\cdot B$ = -8.1 µJ, against the field) | 0.087 | 1.40 |
+| Both | 0.158 | 1.44 |
 
-- The inner magnet makes the beam's softest shape about 10 times softer. The
+- The inner magnet makes the beam's softest shape about 11 times softer. The
   outer magnet, facing the other way, gives part of that stiffness back.
 - The Jacobian contains $H^{-1}$, so a small $\lambda$ means a very sensitive tip.
 - $\lambda = 0$ is a snap. The beam jumps to another shape and no Jacobian
   exists there. `Solution.stiffness_ratio` returns $\lambda$ as a warning.
 - Giving the outer magnet the inner one's sign at this shape drops $\lambda$ to
-  0.018 and makes the Jacobian wrong by more than a factor of 10.
+  -0.006: the shape would not even be stable, and the Jacobian is wrong by a
+  factor of 50.
 
 ## 6. The tip magnets acting on each other
 
@@ -185,21 +191,47 @@ exposed segments only. On every segment before both magnets the pair cancels:
 \tau_i + \tau_o + c_i \times F_i + c_o \times F_o = 0 \qquad (8)
 ```
 
-Opposed magnets repel, but mostly along the beam, so the effect on bending is
-small until the gap nearly closes (same inputs, $L_i$ = 100 mm):
+**The ring close up.** From afar a magnet is a dipole. How it differs from one
+close up depends on its proportions, first of all on
 
-| Gap $L_i - L_o$ | Inner tip moves | Jacobian changes |
+```math
+\langle z^2\rangle - \tfrac{1}{2}\langle r^2\rangle = \frac{\ell^2}{12} - \frac{R_o^2 + R_i^2}{4}
+```
+
+averaged over the magnet ($z$ along its axis, $r$ across). This nearly vanishes
+for the inner magnet, but not for a ring that is wide and short. The outer ring
+therefore acts as six dipoles $M_o/6$ on a circle around its axis with the
+radius that gives the same value (1.47 mm). All six act on the same inner
+magnet, so their $B$, $G$ and $T$ add up to one load. Push along the axis,
+against magnets filled with small dipoles:
+
+| Between the centres | One dipole | Six dipoles |
 |---|---|---|
-| 15 mm or more | 0.001 mm or less | under 0.1% |
-| 10 mm | 0.006 mm | 0.1% |
-| 6 mm | 0.02 mm | 0.7% |
-| 4 mm | 0.06 mm | 4.5% |
-| 3 mm | 0.19 mm | 33% |
+| 8 mm | 19 % too strong | within 2 % |
+| 5 mm | 55 % too strong | within 2 % |
+| 4 mm | 98 % too strong | within 2 % |
+| 3 mm | 3.3 times too strong | within 2 % |
 
-`dual_catheter_model.py` leaves this term out. Over the last MPC run (gaps of
-18-27 mm) that makes less than 0.001 mm of difference. Treat the 3-4 mm rows as
-rough: a point dipole is a poor approximation that close, and below 2 mm the
-two magnets (each 2 mm long) would overlap.
+With the tube between them bent by up to 60°, the six dipoles are right to
+2 % from 4 mm on, and to 11 % between 2.5 and 4 mm.
+
+Opposed magnets repel, but mostly along the beam, so the effect on bending stays
+small (same inputs, $L_i$ = 100 mm):
+
+| Gap $L_i - L_o$ | Inner tip moves | Jacobian changes | $\lambda$ without and with it |
+|---|---|---|---|
+| 15 mm or more | 0.005 mm or less | under 0.1 % | 0.22, 0.22 |
+| 10 mm | 0.011 mm | 0.1 % | 0.34, 0.34 |
+| 6 mm | 0.017 mm | 0.7 % | 0.54, 0.55 |
+| 4 mm | 0.024 mm | 1.5 % | 0.67, 0.69 |
+| 3 mm | 0.030 mm | 2.1 % | 0.74, 0.78 |
+
+The wide ring makes the tube between the magnets a little *firmer*: its field
+points the inner magnet back to the axis. The ring of the paper did the
+opposite and folded the tube (at 3 mm, $\lambda$ fell from 0.69 to 0.46 and the
+Jacobian changed by 33 %).
+
+`dual_catheter_model.py` leaves this term out.
 
 ## 7. Derivatives with respect to the inputs
 
@@ -257,18 +289,140 @@ joint axes of the UR geometric Jacobian:
 J = \begin{bmatrix} J_r J_v + J_m\left[\omega_1\times m_s \;\cdots\; \omega_6\times m_s\right] & J_{L_i} & J_{L_o} \end{bmatrix} \in \mathbb{R}^{6\times 8} \qquad (13)
 ```
 
+## 9. Vessel walls
+
+**The wall is one more load.** Let the vessel be a tube of radius $R$ around the
+centre line $c(s)$, with unit tangent $t$, and let $r$ be the radius of the
+catheter. The beam is checked at 146 points: the nodes, five points between any
+two of them, and the ends of both magnets. For each point $x_i$, find the
+nearest point $c(s_i)$ of the centre line. With
+
+```math
+(x_i - c(s_i))\cdot t = 0, \quad d_i = |x_i - c(s_i)|, \quad n_i = \frac{x_i - c(s_i)}{d_i}, \quad
+\varphi_i = d_i - (R - r), \qquad \Pi \leftarrow \Pi + \sum_i \psi(\varphi_i) \qquad (14)
+```
+
+$\varphi_i$ is how far the point is in the wall, and $\psi$ the energy that this
+costs. The push on the beam and its change when the point moves are
+
+```math
+F_i = -\psi'(\varphi_i)\, n_i \qquad (15)
+```
+
+```math
+T_i = \frac{\partial F_i}{\partial x_i} = -\psi'' n_i n_i^T
+- \psi'\left(\frac{I - n_i n_i^T - t t^T}{d_i} - \frac{\kappa_i}{1 - d_i\kappa_i}\, t t^T\right),
+\qquad \kappa_i = \frac{d^2c}{ds^2}\cdot n_i \qquad (16)
+```
+
+| Term of $T_i$ | Meaning |
+|---|---|
+| $-\psi'' n n^T$ | pressing deeper raises the push |
+| $-\psi'(I - nn^T - tt^T)/d$ | sliding round the vessel turns it |
+| $+\psi'\,\kappa/(1-d\kappa)\ tt^T$ | sliding along a bend turns it too. On the inside of a bend $\kappa > 0$: the beam tends to slide off, as from a hump |
+
+Eqs. 15 and 16 give a contact the same $F$ and $T$ that a magnet has in Eq. 5,
+only without a moment ($M = 0$, so $\tau = 0$ and $G$ drops out). So it joins the
+sums over the magnets, and nothing else changes:
+
+- $v_j$ in Eq. 6 gets $(x_i - p_{j+1})\times F_i$;
+- $H_{kj}$ in Eq. 7 gets $-C_k^T T_i C_j - C_k^T[F_i]_\times W_j$;
+- $v'_j$ in Eq. 10 gets $(x_i - p_{j+1})\times T_i x'_i + (x'_i - p'_{j+1})\times F_i$.
+
+Eq. 9 stays as it is, because the external magnet does not act on the wall. The
+Jacobian is Eq. 12 with these $H$ and $G_\theta$. A point at the fraction
+$\alpha$ between two nodes is $x_i = p_n + \alpha h_n R_n e$. It has the levers of
+node $n$ (Eq. 3) and $x'_i = p'_n + \alpha(p'_{n+1} - p'_n)$. The end of a magnet
+is the tip $y_a$.
+
+Two choices for $\psi$ are in use:
+
+| | $\psi(\varphi)$ | Used for |
+|---|---|---|
+| Springs | $\tfrac{1}{2}k\varphi_+^2$, $k$ = 60 N/m | the model inside the MPC |
+| `contact.py` | $\tfrac{1}{2}k_l\Delta s\,\tilde\varphi^2$ with $\tilde\varphi = \tfrac{1}{2}\left(\varphi + \sqrt{\varphi^2+\epsilon^2}\right)$, $k_l$ = 10⁸ N/m² | the simulated real vessel |
+
+**How the push changes with the inputs.** The points move with the inputs
+directly and through the strains, and $du/d\theta$ is known from Eq. 12. With
+the sum of all pushes $N$:
+
+```math
+\frac{dx_i}{d\theta} = x'_i + C_i\frac{du}{d\theta}, \qquad
+\frac{dF_i}{d\theta} = T_i \frac{dx_i}{d\theta}, \qquad
+N = \sum_i \psi'(\varphi_i), \quad \frac{dN}{d\theta} = \sum_i \psi''(\varphi_i)\, n_i^T \frac{dx_i}{d\theta} \qquad (17)
+```
+
+($x'_i$ is zero for $r_s$ and $m_s$.) Eq. 13 turns this into derivatives with
+respect to the joints and the two lengths, so an MPC can limit the push on the
+vessel just as it limits speeds. With springs, both Jacobians jump where another
+point begins to touch: there they hold for the side on which the beam is. The
+smooth $\tilde\varphi$ of `contact.py` spreads the jump over about
+$\epsilon$ = 0.01 mm.
+
+**Stability without the wall's help.** The wall is far stiffer than the beam, but
+it can only push. If $T_i$ were counted, leaning on it would look like a firm
+hold. The tip stiffness and $\lambda$ therefore use $H$ with $F_i$ but without
+$T_i$: how firmly tube and magnets hold the beam while the walls push with their
+present force. $\lambda < 0$ then means that only the wall holds it.
+
+**Why it stays fast.** Taken literally, Eq. 7 needs a 72 × 72 matrix for each
+contact, and a beam along a wall has dozens of them. But strain in one segment
+moves everything beyond it as one rigid body. So the loads beyond segment $k$ can
+be added up first. With $r = x - p_{k+1}$ for each of them:
+
+```math
+\begin{aligned}
+f &= \sum F, \quad S = \sum T, \quad Y = \sum Y_a, \quad Y_a = [M]_\times G + [r]_\times T, \\
+X &= \sum\left([M]_\times[B]_\times - Y_a[r]_\times + [r]_\times\left([F]_\times - G[M]_\times\right)\right) \\
+H_{kj} &= -W_k^T\left(X - Y\,[p_{k+1} - p_{j+1}]_\times\right)W_j \quad (k \ge j), \quad\text{and } \delta_{kj}(\ldots) \text{ as in Eq. 7}
+\end{aligned} \qquad (18)
+```
+
+$S$, $Y$ and $X$ say how the total force and moment change when everything beyond
+is moved or turned. One segment nearer to the base, with $e = p_{k+1} - p_k$, they
+follow from the last ones, and only the loads at that node are new:
+
+```math
+Y_{new} = Y + [e]_\times S, \qquad X_{new} = X - Y_{new}[e]_\times + [e]_\times\left(Y^T + [f]_\times\right)
+```
+
+The work no longer depends on the number of contacts. (The pair of Eq. 8 is kept
+in sums of its own, for the exposed segments.) Two more things save time:
+
+- $du/d\theta$ also predicts the next shape, so the solver starts closer to it.
+- With $W = I$, Eq. 18 gives the change of $g$ when the start of the beam is
+  moved or turned. This makes the slopes that the adaptive controller needs for
+  its beam parameters exact too, instead of eight extra solves.
+
+| Median time | Before | Now |
+|---|---|---|
+| Shape in contact | 0.52 ms | 0.11 ms |
+| $J$, $dN/d\theta$ and the slopes of the stability measures, in contact | 0.40 ms | 0.11 ms |
+| Shape, free | 0.09 ms | 0.05 ms |
+| $J$ and the slopes of the stability measures, free | 0.31 ms | 0.07 ms |
+
+**For the single catheter.** `simulation/magnetic_beam/sensitivity_optimized.py`
+gets $H$ and $G_\theta$ with contact from finite differences. Eq. 16 with the
+$\psi$ of `contact.py` would replace those of the wall exactly:
+$\psi' = k_l\Delta s\,\tilde\varphi\tilde\varphi'$ and
+$\psi'' = k_l\Delta s\,(\tilde\varphi'^2 + \tilde\varphi\tilde\varphi'')$. That code is
+not changed.
+
 ## Checks
 
 | Compared with | Largest difference |
 |---|---|
 | Autograd: energy, $g$, $H$, $G_\theta$, $P_u$, $P_\theta$ at random 3D shapes | 2e-14 relative |
 | Finite differences of re-solved equilibria: $J_\theta$ | 3e-6 relative |
-| Existing LBFGS solver, both from a straight beam: tip positions | 2e-6 mm |
-| Closed-loop MPC, original run's 9.5 mm square and 24 steps | same tracking (0.07 mm mean, 0.29 mm max), joints within 0.0003 rad |
+| Existing LBFGS solver, both from a straight beam: tip positions | 3e-7 mm |
+| Model in C against the one in Python, 300 poses: shapes, tips, $J_\theta$ | 1e-12 relative |
+| In a vessel, 100 poses pushed with 0.2 to 2 mN, finite differences: $J_\theta$ | 4e-7 relative |
+| The same: $dN/d\theta$ | 1e-3 relative |
+| The same: change of the tip with stiffness and start of the beam | 4e-6 relative |
+| Along closed-loop runs in vessels, 518 poses pushed with up to 19 mN: $J_\theta$ and $dN/d\theta$ | 9e-7 and 4e-4 relative |
 
-The solver reached a stable shape from a straight beam in 1000 of 1000 random
-poses. One solve plus Jacobian takes 3-5 ms, against 3-4 s for `linearize()`
-in the MPC script. A full MPC run takes about 4 s instead of about 3 minutes.
+Poses where a point just begins to touch are left out, because there are no
+finite differences there.
 
 ## Using it
 
@@ -310,10 +464,12 @@ the magnet-to-magnet term is dropped, and the model matches
 
 ## Not included
 
-- **Wall contact and gravity.** The single-catheter model supports both. Each
-  would add its own terms to $g$, $H$ and the length columns of $G_\theta$.
+- **Friction.** The walls of the model only push at right angles. The simulated
+  real beam of `dual_catheter_adaptive.py` has friction, and the controller
+  learns its effect from the measured tip.
+- **Gravity.** The single-catheter model supports it. It would be one more load.
 - **Clearance or sliding between the tubes.** They are treated as bonded.
-- **Magnet shape.** Each magnet is a point dipole at its centre.
+- **The size of the inner magnet**, which is a point dipole at its centre.
 - **The external magnet's body.** Nothing stops the tip from entering it. The
   point-dipole energy has no lower bound there, so `solve` reports that it did
   not converge and `linearize` raises an error.

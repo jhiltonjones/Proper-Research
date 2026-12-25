@@ -44,10 +44,16 @@ Table II (magnetic components):
   pass through it), remanence B_r=1.45T (same material as the EPM). The
   paper does NOT state an ITM length -- ASSUMED here as 2.0mm (equal to
   its OD, a generic proportion for a short ring magnet), flagged
-  explicitly as an assumption, not a paper value. The paper gives only
-  ONE ITM spec (not a separate one per tube), so BOTH catheters here use
-  this same ring geometry/material -- they differ only in which way their
-  ITM faces (opposite, per the task), not in size.
+  explicitly as an assumption, not a paper value.
+
+  THE OUTER RING IS NOT THE PAPER'S. The paper gives only ONE ITM spec, and
+  Tube #1 (OD 1.8mm) does not pass through that ring's 1.2mm bore, so it
+  cannot sit at the end of Tube #2. Tube #2 therefore carries a ring as wide
+  as itself, OD 3.5mm, ID 2.5mm, length 1.0mm (assumed), of the same
+  material; its moment is 1.17 times that of the paper's ring. The first
+  results were made with the paper's ring on both tubes. Set the environment
+  variable DUAL_CATHETER_RING=paper to repeat them. Each ring has its own
+  folder for results.
 
 Table III (EMMM/EPM operating range): EPM effective range 20-100mm,
 EPM effective strength 20-80mT -- this REPLACES the unrelated existing
@@ -56,14 +62,15 @@ much larger 100mm/100mm/0.80T external magnet convention used elsewhere
 in this repository) for THIS module's own demo domain.
 
 These ARE now paper values (not placeholders) for every field except:
-ITM length (assumed, stated above) and the shaft Poisson's ratio (the
-paper does not state one; nu=0.48 is used here as a generic silicone-
-elastomer value, close to incompressible, for computing GJ from the
-paper's own E -- flagged as an assumption, not a paper value, exactly
-like the ITM length).
+ITM length (assumed, stated above), the outer ring (above) and the shaft
+Poisson's ratio (the paper does not state one; nu=0.48 is used here as a
+generic silicone-elastomer value, close to incompressible, for computing
+GJ from the paper's own E -- flagged as an assumption, not a paper value,
+exactly like the ITM length).
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -107,8 +114,7 @@ class RingMagnetSpec:
     """An ANNULAR (ring) permanent magnet -- the paper's ITM geometry
     (Table II: OD 2.0mm, ID 1.2mm), distinct from the solid-cylinder
     TipMagnetSpec in the single-catheter Stage 2C instrument_spec.py,
-    which cannot represent a bore. Both catheters' ITMs use this SAME
-    spec (the paper gives only one), differing only in facing direction."""
+    which cannot represent a bore."""
     outer_diameter_m: float
     inner_diameter_m: float
     length_m: float
@@ -134,8 +140,11 @@ INNER_MAGNET = RingMagnetSpec(
     outer_diameter_m=2.0e-3, inner_diameter_m=1.2e-3, length_m=ASSUMED_ITM_LENGTH_M,
     remanence_t=1.45, magnetization_axis_body=(-1.0, 0.0, 0.0),   # forward-facing
 )
+RING = os.environ.get("DUAL_CATHETER_RING", "wide")               # see THE OUTER RING IS NOT THE PAPER'S above
+RESULTS = "phase8d_dual_catheter_overlap" + {"wide": "_wide_ring", "paper": ""}[RING]        # folder in learning/runs
 OUTER_MAGNET = RingMagnetSpec(
-    outer_diameter_m=2.0e-3, inner_diameter_m=1.2e-3, length_m=ASSUMED_ITM_LENGTH_M,
+    **{"wide": dict(outer_diameter_m=3.5e-3, inner_diameter_m=2.5e-3, length_m=1.0e-3),
+       "paper": dict(outer_diameter_m=2.0e-3, inner_diameter_m=1.2e-3, length_m=ASSUMED_ITM_LENGTH_M)}[RING],
     remanence_t=1.45, magnetization_axis_body=(1.0, 0.0, 0.0),    # REVERSED, per the task
 )
 

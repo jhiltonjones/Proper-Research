@@ -27,9 +27,9 @@ import matplotlib.pyplot as plt
 
 from proper_research.learning.phase8_freespace_surrogate.scripts.common import build_plant, planar_frame
 from dual_catheter_model import DualConfig, solve_dual, epm_m0_fixed
-from instrument_spec_dual import EPM_R_MIN_M, EPM_R_MAX_M, EPM
+from instrument_spec_dual import EPM_R_MIN_M, EPM_R_MAX_M, EPM, RESULTS
 
-OUT_DIR = _ORIGINAL_REPO_ROOT / "proper_research/learning/runs/phase8d_dual_catheter_overlap"
+OUT_DIR = _ORIGINAL_REPO_ROOT / "proper_research/learning/runs" / RESULTS
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Representative configurations, within the PAPER's own EPM effective

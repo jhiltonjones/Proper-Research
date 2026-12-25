@@ -53,6 +53,7 @@ RATIO_UNIT = 0.01                                        # and in units of this 
 LIMIT_PRICES = (1.0, 10.0, 100.0, 1000.0)                # cost of breaking a limit of the robot, per unit and stage (speeds: unit = the limit per
 KEPT = 0.05                                              # step). The lowest price is used at which a plan breaks them by less than this in all
 RATIO_PRICE = 1.0                                        # the same for the stiffness ratio
+PUSH_UNIT = 5e-4                                         # N, and for the push of the vessel walls, all added up, where that is limited
 KNEE_M = 5e-4                                            # up to here the tip error counts with its square, beyond in proportion. Not at the lowest
                                                          # price when a plan is made: a rough first guess has large errors, and they have to pull
 
@@ -63,7 +64,8 @@ BACKGROUND = 10                                          # steps after which a b
 SWITCH_GAIN = 0.02                                       # change solution only for a cost at least this fraction lower
 DROP = 2.0                                               # forget a branch that costs this many times the best one
 CAUTION = 1.0                                            # the limit on the stiffness ratio also holds for a beam this many standard deviations worse
-FOLD_M4 = 29e-12                                         # the tip magnets push on each other and take this / distance^4 off the stiffness ratios
+FOLD_M4 = 29e-12 if an.OUTER.spots.shape[0] == 1 else 0.0    # the push between the tip magnets takes this / distance^4 off the stiffness ratios.
+                                                         # With a ring as wide as the outer catheter it does not: it straightens the tube
 HOPELESS = 4.0                                           # stop improving a first guess that still costs this many times the best plan
 MOST_ITERATIONS = 50                                     # of the beam solver at one stage; it needs 3-10 unless there is no stable shape near
 SUB_STEPS = 5                                            # the beam is followed through this many steps between two control steps
@@ -93,6 +95,9 @@ class Belief:
 
 
 BELIEF = Belief(paths.MODEL)
+MARGINS = 4 + len(ALONG_TOOL) + 2                        # of a stage: insertion point, tips apart, 2 stiffness ratios, tool to head, table, push of the walls
+IS_RATIO = np.isin(np.arange(MARGINS), (2, 3))
+OF_ROBOT = ~np.isin(np.arange(MARGINS), (2, 3, MARGINS - 1))               # the others are limits of the beam, which cost RATIO_PRICE
 
 
 # ---------------------------------------------------------------------------
@@ -103,6 +108,10 @@ class Stage(mb.Stage):
     arm_slope: np.ndarray = None
     dipole: np.ndarray = None
     normals: np.ndarray = None
+
+    @property
+    def start(self) -> fast.Shape:                       # with its slopes, which predict the shape at the next pose
+        return self.cfg
 
 
 def magnet(q) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -117,12 +126,12 @@ def theta_of(z, r, m, belief=None) -> np.ndarray:
 
 def worst_ratios(ratios, apart) -> tuple[np.ndarray, float]:
     """The stiffness ratios of a beam that is as much worse than the model as `BELIEF` allows for, when the model has the tips `apart` from
-    each other (m), and their slope in that. Close together, the tube between the magnets folds all of a sudden: a slope would not show it,
-    but the fourth power does. FOLD_M4 is a fit to the model, within 5 % at 75 poses on three paths."""
+    each other (m), and their slope in that. With narrow rings close together, the tube between the magnets folds all of a sudden: a slope would
+    not show it, but the fourth power does. FOLD_M4 is a fit to the model, within 5 % at 75 poses on three paths."""
     if BELIEF.softer == 1.0 and BELIEF.closer == 0.0:
         return ratios, 0.0
     fold = FOLD_M4 * an._K_INNER[1] / BELIEF.model.K_inner[1]
-    near = max(apart - BELIEF.closer, an.INNER.length_m)                   # where the magnets touch
+    near = max(apart - BELIEF.closer, an.OUTER.length_m)                   # where the magnets touch
     return 1.0 - BELIEF.softer * (1.0 - ratios + fold * (near**-4 - apart**-4)), 4.0 * BELIEF.softer * fold * (near**-5 - apart**-5)
 
 
@@ -154,7 +163,8 @@ def solve_stage(job) -> Stage | None:
         return None
     robot, normals = robot_margins(r, axis)
     robot[:-1] -= mb.LIMIT_MARGIN_M * MM5
-    margins = np.r_[robot[0], (free - mpc.L_GAP_MIN) * MM5, (worst_ratios(shape.ratios, free)[0] - MIN_RATIO) / RATIO_UNIT, robot[1:]]
+    margins = np.r_[robot[0], (free - mpc.L_GAP_MIN) * MM5, (worst_ratios(shape.ratios, free)[0] - MIN_RATIO) / RATIO_UNIT, robot[1:],
+                    (MOST_PUSH - shape.wall_force) / PUSH_UNIT]
     log_k = min(0.0, float(np.log(shape.tip_stiffness)))                    # above 1 N/m, which takes a wall, more is not better
     return Stage(z, shape.u, shape, shape.tips[0] + BELIEF.correction(z)[0], log_k, shape.alignment, T, margins, head, mode, arm_slope=J, dipole=m,
                  normals=normals)
@@ -166,10 +176,11 @@ def add_slopes(stage: Stage | None, stability=True) -> Stage | None:
         return None
     s, J, r = stage, stage.arm_slope, stage.pose[:3, 3]
     axis = (s.pose[:3, :3] @ np.linalg.inv(TOOL[:3, :3]))[:, 2]
-    rows = an.to_joint_space(np.vstack([s.cfg.d_tips[0], s.cfg.d_log_k, s.cfg.d_ratios]), J, s.dipole)
-    slopes = np.zeros((4 + len(ALONG_TOOL) + 1, 8))
-    slopes[~np.isin(np.arange(len(slopes)), (1, 2, 3)), :6] = robot_slopes(r, axis, s.normals, J)
+    rows = an.to_joint_space(np.vstack([s.cfg.d_tips[0], s.cfg.d_log_k, s.cfg.d_ratios, s.cfg.d_wall_force]), J, s.dipole)
+    slopes = np.zeros((MARGINS, 8))
+    slopes[OF_ROBOT & (np.arange(MARGINS) != 1), :6] = robot_slopes(r, axis, s.normals, J)
     slopes[1, 6:] = MM5, -MM5
+    slopes[-1] = -rows[6] / PUSH_UNIT
     slopes[2:4] = BELIEF.softer * rows[4:6] / RATIO_UNIT
     slopes[2:4, 6:] += np.array([1.0, -1.0]) * worst_ratios(s.cfg.ratios, s.z[6] - s.z[7] + BELIEF.feed[0] - BELIEF.feed[1])[1] / RATIO_UNIT
     return replace(s, tip_slope=rows[:3] + BELIEF.correction(s.z)[1], log_k_slope=rows[3] * (s.log_k < 0.0), pose_slope=np.hstack([J, np.zeros((6, 2))]),
@@ -181,7 +192,7 @@ def evaluate(job) -> Stage | None:
 
 
 PRICE, KNEE = LIMIT_PRICES[0], KNEE_M                    # those in use
-IS_RATIO = np.isin(np.arange(4 + len(ALONG_TOOL) + 1), (2, 3))             # which margins of a stage are stiffness ratios
+MOST_PUSH = 1.0                                          # N, more than the walls ever push: no limit. A study can set a lower one
 
 
 @dataclass
@@ -204,18 +215,18 @@ def cost_of(stages, times, now, z0, v_prev, task) -> tuple[float, dict]:
     miss = np.linalg.norm(np.array([s.tip for s in stages]) - task.reference(times), axis=1)
     small = np.minimum(miss, KNEE)
     broken = np.maximum(-np.array([s.margins for s in stages]), 0.0).sum(axis=0)
-    robot = float(broken[~IS_RATIO].sum() + np.maximum(np.abs(mb.magnet_moves(stages, z0)) - dt[:, None], 0.0).sum())
+    robot = float(broken[OF_ROBOT].sum() + np.maximum(np.abs(mb.magnet_moves(stages, z0)) - dt[:, None], 0.0).sum())
     parts = {"tracking": mpc.W_TRACK_INNER * weight @ (small * (2.0 * miss - small)),
              "stability": STABILITY_WEIGHT * weight @ np.array([s.log_k**2 for s in stages]),
              "effort": mpc.W_INPUT * dt @ np.sum(v**2, axis=1),
              "smoothness": mpc.W_RATE * np.sum(np.diff(np.vstack([v_prev, v]), axis=0) ** 2),
-             "limits": RATIO_PRICE * broken[IS_RATIO].sum() + PRICE * robot}
+             "limits": RATIO_PRICE * broken[~OF_ROBOT].sum() + PRICE * robot}
     return float(sum(parts.values())), {**{k: float(x) for k, x in parts.items()}, "broken": float(broken[IS_RATIO].sum()) + robot, "robot": robot}
 
 
 def qp_step(stages, times, now, z0, v_prev, task, trust, tried=None):
     """As in dual_catheter_multibranch_mpc, with the prices of the limits and the weight of large tip errors that `cost_of` has."""
-    M, n, prices = len(stages), mpc.NZ, np.where(IS_RATIO, RATIO_PRICE, PRICE)
+    M, n, prices = len(stages), mpc.NZ, np.where(OF_ROBOT, PRICE, RATIO_PRICE)
     dt = np.diff(np.r_[now, times]).astype(float)
     weight = dt + mb.END_WEIGHT * (np.arange(M) == M - 1)
     Z, tips = np.array([s.z for s in stages]), np.array([s.tip for s in stages])
@@ -367,11 +378,10 @@ def followed(branch: Branch, z, u) -> Branch:
         for part in range(1, parts):
             now = z + part / parts * (s.z - z)
             T, m, _, _ = magnet(now[:6])
-            shape = fast.solve(BELIEF.model, theta_of(now, T[:3, 3], m), u, ratios=False, max_iter=MOST_ITERATIONS)
-            u = u if shape is None else shape.u
+            u = fast.solve(BELIEF.model, theta_of(now, T[:3, 3], m), u, ratios=False, max_iter=MOST_ITERATIONS) or u
         stage = evaluate((s.z, u, s.head, None))
         stages.append(stage and replace(stage, curvature=s.curvature))
-        z, u = s.z, u if stage is None else stage.u
+        z, u = s.z, u if stage is None else stage.start
     return solvable(replace(branch, stages=stages))
 
 
@@ -461,7 +471,7 @@ class LinearController:
             P, q = P + sp.kron(sp.eye(N), STABILITY_WEIGHT * np.outer(g, g)), q + np.tile(STABILITY_WEIGHT * stage.log_k * g, N)
         else:
             keep[2:4] = False                                              # it does not know the stiffness ratio
-        prices = np.where(IS_RATIO, RATIO_PRICE, LIMIT_PRICES[-1])[keep]
+        prices = np.where(OF_ROBOT, LIMIT_PRICES[-1], RATIO_PRICE)[keep]
         slopes, margins = prices[:, None] * stage.margin_slopes[keep] * STEP_LIMIT, prices * stage.margins[keep]
         hard = sp.vstack([sp.kron(back, sp.eye(n)), sp.eye(N * n), sp.kron(sp.eye(N), sp.csr_matrix(stage.margin_slopes[1:2] * STEP_LIMIT))])
         soft = sp.vstack([sp.kron(back, sp.csr_matrix(LIMIT_PRICES[-1] * stage.pose_slope * STEP_LIMIT / TWIST_LIMIT[:, None])),
@@ -523,7 +533,7 @@ class NonlinearController:
         if BELIEF.model.wall:
             branch = followed(replace(branch, stages=[replace(s, z=new) for new, s in zip(fixed, branch.stages)]), z, self.u)
         elif moved.any() or self.adapt:
-            stages = [evaluate((new, s.u, self.task.head, None)) for new, s in zip(fixed, branch.stages)]
+            stages = [evaluate((new, s.start, self.task.head, None)) for new, s in zip(fixed, branch.stages)]
             branch = solvable(replace(branch, stages=[s and replace(s, curvature=old.curvature) for s, old in zip(stages, branch.stages)]))
         return branch
 

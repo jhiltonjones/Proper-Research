@@ -145,6 +145,11 @@ class Stage:
     margin_slopes: np.ndarray = None
     curvature: np.ndarray = None            # (8, 8), see learn_curvature
 
+    @property
+    def start(self):
+        """What the beam solver starts from at a pose near this one."""
+        return self.u
+
 
 MM5 = 200.0                                 # margins are in units of 5 mm, or of 0.1 in alignment and stiffness ratio
 MODE_BOUNDS = {"repel": [(-1, MODE_LIMIT)], "attract": [(1, MODE_LIMIT)], "torque": [(1, -MODE_LIMIT), (-1, -MODE_LIMIT)]}
@@ -417,7 +422,7 @@ def improve(branch: Branch, now, z0, v_prev, task, iterations=1, attempts=6, run
     modes = [branch.mode if t >= task.path_steps else None for t in branch.times]
     price = lambda stages: cost_of(stages, branch.times, now, z0, v_prev, task)
     solve = lambda tried=None: qp_step(branch.stages, branch.times, now, z0, v_prev, task, branch.trust, tried)
-    move = lambda step: list(run(solve_stage, [(s.z + d, s.u, task.head, mode) for s, d, mode in zip(branch.stages, step, modes)]))
+    move = lambda step: list(run(solve_stage, [(s.z + d, s.start, task.head, mode) for s, d, mode in zip(branch.stages, step, modes)]))
     branch.cost, branch.parts = price(branch.stages)
     branch.history.append(branch.cost)
     left = attempts * iterations
@@ -468,7 +473,7 @@ def fill_in(branch: Branch, times, task, run=map) -> Branch:
     for t in new:
         z = np.array([np.interp(t, branch.times, old_z[:, c]) for c in range(mpc.NZ)])
         nearest = branch.stages[int(np.argmin(np.abs(branch.times - t)))]
-        jobs.append((z, nearest.u, task.head, branch.mode if t >= task.path_steps else None))
+        jobs.append((z, nearest.start, task.head, branch.mode if t >= task.path_steps else None))
         curvatures.append(nearest.curvature)
     for t, stage, curvature in zip(new, run(evaluate, jobs), curvatures):
         known[t] = stage and replace(stage, curvature=curvature)
@@ -502,7 +507,7 @@ def for_task(branch: Branch, task, run=map) -> Branch:
     """A plan from step 0 as a first guess for another task: another tip path, or no head."""
     times = task.stage_times(0)
     times = sorted({*times.tolist(), *(t for t in branch.times.tolist() if t <= times[-1])})
-    jobs = [(s.z, s.u, task.head, branch.mode if t >= task.path_steps else None) for t, s in zip(times, fill_in(branch, times, task, run).stages)]
+    jobs = [(s.z, s.start, task.head, branch.mode if t >= task.path_steps else None) for t, s in zip(times, fill_in(branch, times, task, run).stages)]
     return Branch(branch.mode, np.array(times), list(run(evaluate, jobs)))
 
 

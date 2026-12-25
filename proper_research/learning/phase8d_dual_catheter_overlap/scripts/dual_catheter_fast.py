@@ -31,16 +31,22 @@ TUBE_RADII_M = (0.9e-3, 1.75e-3)                         # inner and outer cathe
 WALL_STIFFNESS = 60.0                                    # N/m at each point: 100 to 1000 times stiffer than the tip
 WALL_SAMPLE_M, WALL_SAMPLES = 1e-3, 1000                  # distance between two points of the vessel's centre line, and most of them
 HELD_BY_WALL = 1e-6                                      # N/m, the tip stiffness where nothing but the walls keeps the beam in its shape
+CHARGES = 40                                             # on the end faces of a tip magnet, at most
 _double3 = ctypes.c_double * 3
 _row = ctypes.c_double * 8
 _strains = ctypes.c_double * (3 * an.N_SEG)
 
 
+class _Faces(ctypes.Structure):
+    _fields_ = [("count", ctypes.c_int), ("charge", ctypes.c_double * CHARGES), ("place", _double3 * CHARGES)]
+
+
 class Model(ctypes.Structure):
     """The beam's parameters. `Model.nominal()` is the instrument of dual_catheter_analytic.py."""
     _fields_ = [("K_inner", _double3), ("K_outer", _double3), ("moment", _double3 * 2), ("length", ctypes.c_double * 2),
+                ("faces", _Faces * 2 * 2), ("close_gap", ctypes.c_double),
                 ("p0", _double3), ("R0", _double3 * 3), ("wall_free", ctypes.c_double * 2), ("wall_stiffness", ctypes.c_double),
-                ("wall", ctypes.c_void_p), ("wall_points", ctypes.c_void_p), ("samples", ctypes.c_int), ("spots", ctypes.c_int), ("spot", _double3 * 6)]
+                ("wall", ctypes.c_void_p), ("wall_points", ctypes.c_void_p), ("samples", ctypes.c_int)]
 
     @classmethod
     def nominal(cls, p0, q0, stiffness=(1.0, 1.0)) -> Model:
@@ -51,8 +57,12 @@ class Model(ctypes.Structure):
         model.set(K_inner=stiffness[0] * an._K_INNER, K_outer=stiffness[1] * an._K_OUTER,
                   moment=np.array([an.INNER.moment_body, an.OUTER.moment_body]), length=[an.INNER.length_m, an.OUTER.length_m],
                   p0=p0, R0=np.eye(3) + 2.0 * w * S + 2.0 * S @ S)
-        model.spots = len(an.OUTER.spots)
-        np.ctypeslib.as_array(model.spot)[:model.spots] = an.OUTER.spots
+        model.close_gap = an.CLOSE_M
+        for close in (0, 1):
+            for faces, magnet in zip(model.faces[close], (an.INNER, an.OUTER)):
+                places, charges = magnet.faces[close]
+                faces.count = len(charges)                                 # more than CHARGES would not fit
+                np.ctypeslib.as_array(faces.place)[:faces.count], np.ctypeslib.as_array(faces.charge)[:faces.count] = places, charges
         return model
 
     def set(self, **values) -> None:
@@ -176,13 +186,14 @@ def main() -> None:
     import dual_catheter_head_map as hm
     with contextlib.redirect_stdout(io.StringIO()):
         import dual_catheter_multibranch_mpc as mb
+    from instrument_spec_dual import CLOSEST_TIPS_M
     data = np.load(hm.OUT_DIR / "map_head.npz")
     poses = {name: data[name] for name in ("position", "dipole", "L_inner", "L_outer", "u")}
     rng, model, worst = np.random.default_rng(0), Model.nominal(hm.SCENE.p0, hm.SCENE.q0), {}
     seconds, both, only_one = [0.0] * 4, 0, 0
     for i in rng.choice(len(poses["u"]), 300, replace=False):
         theta = np.r_[hm.to_world(poses["position"][i] + 0.01 * rng.normal(size=3)), hm.SCENE.moment * (poses["dipole"][i] @ hm.AXES),
-                      poses["L_inner"][i], poses["L_outer"][i]]
+                      poses["L_inner"][i], poses["L_outer"][i] if i % 4 else poses["L_inner"][i] - rng.uniform(CLOSEST_TIPS_M + 5e-4, an.CLOSE_M)]
         start = poses["u"][i] if i % 3 else None                            # some from a straight beam, far from the solution
         clock = [time.perf_counter()]
         python = an.solve(theta[6], theta[7], theta[:3], theta[3:6], hm.SCENE.p0, hm.SCENE.q0, start)

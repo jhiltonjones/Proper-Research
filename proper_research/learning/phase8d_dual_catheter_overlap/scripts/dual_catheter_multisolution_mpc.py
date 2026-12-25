@@ -43,6 +43,7 @@ import dual_catheter_paths as paths
 from dual_catheter_head_map import AXES, HEAD, SCENE, STABILITY_WEIGHT, to_local, to_world
 from dual_catheter_multibranch_mpc import STEP_LIMIT, TWIST_LIMIT, Z_MAX, Z_MIN, Task, mpc
 from dual_catheter_paths import HOLD, LOWEST_M, MIN_RATIO, TOOL_POINTS_M, TipPath
+from instrument_spec_dual import RING
 
 DH, TOOL = fast.arm_parameters()
 DIPOLE_AXIS = mb._DIPOLE_AXIS
@@ -64,8 +65,8 @@ BACKGROUND = 10                                          # steps after which a b
 SWITCH_GAIN = 0.02                                       # change solution only for a cost at least this fraction lower
 DROP = 2.0                                               # forget a branch that costs this many times the best one
 CAUTION = 1.0                                            # the limit on the stiffness ratio also holds for a beam this many standard deviations worse
-FOLD_M4 = 29e-12 if an.OUTER.spots.shape[0] == 1 else 0.0    # the push between the tip magnets takes this / distance^4 off the stiffness ratios.
-                                                         # With a ring as wide as the outer catheter it does not: it straightens the tube
+FOLD_M4 = 29e-12 if RING == "paper" else 0.0             # the push between two narrow tip magnets takes this / distance^4 off the stiffness ratios.
+                                                         # A wide ring does not fold the tube (check_tip_magnets.py)
 HOPELESS = 4.0                                           # stop improving a first guess that still costs this many times the best plan
 MOST_ITERATIONS = 50                                     # of the beam solver at one stage; it needs 3-10 unless there is no stable shape near
 SUB_STEPS = 5                                            # the beam is followed through this many steps between two control steps

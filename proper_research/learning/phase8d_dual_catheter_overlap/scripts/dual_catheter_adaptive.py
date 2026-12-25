@@ -104,12 +104,10 @@ class ContactShape(an.Configuration):
                 self._push(i, -drag * slide / size, -drag * (P / size - np.outer(slide, slide) / size**3))
 
     def _push(self, i, F, T):
-        zero = np.zeros(3)
-        self.loads = self.loads + [SimpleNamespace(magnet=SimpleNamespace(node=POINT_NODE[i]), first=0, source=None, c=self.points[i], F=F, T=T,
-                                                   M=zero, B=zero, tau=zero, G=np.zeros((3, 3)))]
+        self.loads = self.loads + [an.Force(POINT_NODE[i], self.points[i], F, T)]
 
     def energy(self):
-        return float(0.5 * np.sum(self.h[:, None] * self.K * self.u**2) - sum(ld.M @ ld.B for ld in self.magnets)) + self.extra
+        return float(0.5 * np.sum(self.h[:, None] * self.K * self.u**2) + sum(ld.energy for ld in self.magnets)) + self.extra
 
     def gradient(self):
         return super().gradient() + (self.h[:, None] * (self.K - an.K_SEG) * self.u).reshape(-1)
@@ -118,7 +116,7 @@ class ContactShape(an.Configuration):
         """With `firm` False, walls and friction push with their present force but add no stiffness, as for the stability in dual_catheter_fast.c."""
         loads = self.loads
         if not firm:
-            self.loads = self.magnets + [SimpleNamespace(**{**vars(ld), "T": np.zeros((3, 3))}) for ld in loads[len(self.magnets):]]
+            self.loads = self.magnets + [an.Force(ld.node, ld.c, ld.F) for ld in loads[len(self.magnets):]]
         H = super().hessian() + np.diag((self.h[:, None] * (self.K - an.K_SEG)).reshape(-1))
         self.loads = loads
         return H
@@ -179,7 +177,7 @@ def relax(build, u, tol=1e-6, max_step=10.0, max_iter=200):
         fraction = 1.0
         while True:
             trial = build(here + fraction * step)
-            if trial.energy() <= energy + 1e-4 * fraction * (g @ step) + 1e-12 * abs(energy) or fraction < 1e-6:
+            if trial.energy() <= energy + 1e-4 * fraction * (g @ step) + an.ROUNDING_J or fraction < 1e-6:
                 break
             fraction *= 0.5
         cfg = trial

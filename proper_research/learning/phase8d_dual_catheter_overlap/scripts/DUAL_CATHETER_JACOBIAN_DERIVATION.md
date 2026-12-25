@@ -2,7 +2,8 @@
 
 - Code: `dual_catheter_analytic.py` (comments refer to the equation numbers here), and the same in C with vessel
   walls: `dual_catheter_fast.c`
-- Checks: `validate_dual_catheter_analytic.py`, and `dual_catheter_fast.py` for the walls
+- Checks: `validate_dual_catheter_analytic.py`, `dual_catheter_fast.py` for the walls, and `check_tip_magnets.py`
+  for the two tip magnets
 - MPC run using it: `dual_catheter_mpc_sim_analytic.py`
 
 All numbers are for the outer ring that fits over the inner catheter (3.5/2.5 mm, 1 mm long). The ring of the
@@ -25,7 +26,7 @@ Everything that goes into it changes:
 
 | | One catheter (`magnetic_beam`) | Two catheters |
 |---|---|---|
-| Magnetic energy | $-\int m\cdot B\ ds$ along the magnetic tip | two point magnets of opposite sign, plus their effect on each other |
+| Magnetic energy | $-\int m\cdot B\ ds$ along the magnetic tip | two magnets of opposite sign, plus their push on each other |
 | Magnetic load | force and torque per unit length | one force and one torque per magnet |
 | Which sections are loaded | one continuous beam | overlap: both magnets, partly cancelling. Exposed tube: inner magnet only |
 | Stiffness | one profile $K(s)$ | $K_i + K_o$ in the overlap, $K_i$ beyond it (14 times softer in bending) |
@@ -76,24 +77,25 @@ J_l(w) = I + b[w]_\times + c[w]_\times^2, \qquad b = \frac{1-\cos|w|}{|w|^2}, \q
 
 ## 2. Energy: where the opposite direction enters
 
-Each magnet is a dipole fixed to the end of its own tube, centred at
+Each magnet is fixed to the end of its own tube, with its centre at
 $c_a = p_{n_a} + \tfrac{1}{2}\ell_a R_{n_a} e$, half a magnet length past the
-node. The two moments have opposite signs:
+node. In the field of the external magnet it is a dipole. The two moments have
+opposite signs:
 
 ```math
 M_i = +\mu R_{24} e, \qquad M_o = -\mu R_{14} e
 ```
 
 ```math
-\Pi = \frac{1}{2}\sum_j h_j u_j^T K_j u_j - M_i\cdot B(c_i) - M_o\cdot B(c_o) - M_i\cdot B_o(c_i) \qquad (4)
+\Pi = \frac{1}{2}\sum_j h_j u_j^T K_j u_j - M_i\cdot B(c_i) - M_o\cdot B(c_o) + \Pi_{io} \qquad (4)
 ```
 
-$B$ is the field of the external magnet. $B_o(c_i)$ is the field of the outer
-tip magnet at the inner one, which has no equivalent with one catheter. The
-sign of $M_o$ is the only place the opposite direction is put in; everything
-below inherits it.
+$B$ is the field of the external magnet. $\Pi_{io}$ is the energy between the
+two tip magnets (section 6), which has no equivalent with one catheter. The
+opposite direction only enters through the sign of $M_o$ and of the charges of
+the outer magnet in $\Pi_{io}$; everything below inherits it.
 
-## 3. Force and torque on each magnet
+## 3. Force and torque, and how they change
 
 With $\rho = c - r_s$, $n = \rho/|\rho|$, $\kappa = \mu_0/4\pi$, a source of
 moment $m$ and a tip magnet of moment $M$:
@@ -110,6 +112,20 @@ T &= \frac{\partial F}{\partial \rho} = \frac{3\kappa}{|\rho|^5}\Big(M m^T + m M
 where $q = (m\cdot n)M + (M\cdot n)m$. All of these are linear in $M$, so
 reversing a magnet reverses its force, its torque and their derivatives.
 
+When the magnet moves by $dc$ and turns by $d\phi$, they change by
+
+```math
+dF = T\,dc - Q\,d\phi, \qquad d\tau = -Q^T dc + V^T d\phi
+```
+
+Every load in this document has this form. Only the five quantities differ:
+
+| Load | $F$ | $\tau$ | $T$ | $Q$ | $V$ |
+|---|---|---|---|---|---|
+| A tip magnet in the external field | $GM$ | $M\times B$ | Eq. 5 | $G[M]_\times$ | $[M]_\times[B]_\times$ |
+| The inner tip magnet, pushed by the outer one (section 6) | $\sum F_a$ | $\sum \rho_a\times F_a$ | $\sum T_a$ | $\sum T_a[\rho_a]_\times$ | $\sum [\rho_a]_\times\left([F_a]_\times - T_a[\rho_a]_\times\right)$ |
+| A point that touches a wall (section 9) | Eq. 15 | 0 | Eq. 16 | 0 | 0 |
+
 ## 4. Equilibrium
 
 ```math
@@ -117,12 +133,14 @@ g_j = \frac{\partial \Pi}{\partial u_j} = h_j K_j u_j - W_j^T v_j = 0, \qquad
 v_j = \sum_{a:\, n_a > j} \left(\tau_a + (c_a - p_{j+1}) \times F_a\right) \qquad (6)
 ```
 
+with $a$ over all loads.
+
 This is the single-catheter virtual-work gradient (`-∫(f·dp + τ·dθ)ds` in
 `magnetic_energy_gradient_u_virtual_work_analytic`), with the integral replaced
 by a sum over magnets. $v_j$ is the moment the magnets send through segment $j$.
 Only magnets beyond segment $j$ count, so the overlap carries both and the
 exposed tube carries only the inner one. In-plane values at the MPC start
-state (µN·m):
+state (µN·m), without the push between the magnets:
 
 | | Base | End of overlap | Start of exposed | Tip |
 |---|---|---|---|---|
@@ -140,8 +158,7 @@ nearer the base), with $C_j = \partial c_a/\partial u_j$ from Eq. 3:
 
 ```math
 \begin{aligned}
-H_{kj} = \sum_{a:\, n_a > k} \Big( &- W_k^T [M_a]_\times [B_a]_\times W_j - C_k^T T_a C_j - C_k^T [F_a]_\times W_j \\
-&+ C_k^T G_a [M_a]_\times W_j + \left(C_j^T G_a [M_a]_\times W_k\right)^T \Big) \\
+H_{kj} = \sum_{a:\, n_a > k} \Big( &C_k^T Q_a W_j + W_k^T Q_a^T C_j - C_k^T T_a C_j - W_k^T V_a W_j - C_k^T [F_a]_\times W_j \Big) \\
 &+ \delta_{kj}\left(h_j K_j + W_j^T [v_j]_\times W_j - D_j\right)
 \end{aligned} \qquad (7)
 ```
@@ -155,9 +172,9 @@ D_j = h_j^2\left( b[y]_\times - \frac{b'}{|w|}(w\times y)w^T + \frac{c'}{|w|}\le
 
 | Term | Meaning |
 |---|---|
-| `Wᵀ[M]×[B]×W` | alignment: a magnet pointing along the field resists turning, one pointing against it wants to flip |
+| `WᵀVW` | alignment: a magnet pointing along the field resists turning, one pointing against it wants to flip |
 | `CᵀTC` | moving a magnet through a non-uniform field changes the force on it |
-| `CᵀG[M]×W` and its transpose | turning a magnet changes the force on it |
+| `CᵀQW` and its transpose | turning a magnet changes the force on it |
 | `Cᵀ[F]×W`, `Wᵀ[v]×W`, `D` | the lever arms and bending axes turn with the beam |
 
 If the field is similar at both magnets, the one pointing against it softens the
@@ -183,53 +200,81 @@ eigenvalues of $H$ relative to the elastic stiffness, at the start state (below
 
 ## 6. The tip magnets acting on each other
 
-The last term of Eq. 4 needs no new formulas. It is Eqs. 5-7 again with the
-outer tip magnet as the source ($r_s \to c_o$, $m \to M_o$), acting on the
-exposed segments only. On every segment before both magnets the pair cancels:
+**The energy.** A uniformly magnetised ring has exactly the field of magnetic
+charge on its two end faces: $+\mu/\ell$ where the magnetisation leaves it and
+$-\mu/\ell$ at the other end. The model puts the charge of each face on a few
+points. With the charges $q_a$ of the inner magnet at $x_a = c_i + \rho_a$, those
+of the outer one, $s_b$, at $y_b$, and $d_{ab} = x_a - y_b$:
 
 ```math
-\tau_i + \tau_o + c_i \times F_i + c_o \times F_o = 0 \qquad (8)
+\Pi_{io} = \kappa\sum_{a,b}\frac{q_a s_b}{|d_{ab}|}, \qquad
+F_a = \kappa q_a\sum_b \frac{s_b\, d_{ab}}{|d_{ab}|^3}, \qquad
+T_a = \frac{\partial F_a}{\partial x_a} = \kappa q_a\sum_b s_b\left(\frac{I}{|d_{ab}|^3} - \frac{3\, d_{ab}d_{ab}^T}{|d_{ab}|^5}\right) \qquad (8)
 ```
 
-**The ring close up.** From afar a magnet is a dipole. How it differs from one
-close up depends on its proportions, first of all on
+So each charge of the inner magnet is a point on which a force acts that changes
+with its place. The table in section 3 adds these up.
+
+The push acts on the exposed segments only. On every segment before both magnets
+it cancels, because the outer magnet is pushed back just as hard:
 
 ```math
-\langle z^2\rangle - \tfrac{1}{2}\langle r^2\rangle = \frac{\ell^2}{12} - \frac{R_o^2 + R_i^2}{4}
+F_i + F_o = 0, \qquad \tau_i + \tau_o + c_i \times F_i + c_o \times F_o = 0
 ```
 
-averaged over the magnet ($z$ along its axis, $r$ across). This nearly vanishes
-for the inner magnet, but not for a ring that is wide and short. The outer ring
-therefore acts as six dipoles $M_o/6$ on a circle around its axis with the
-radius that gives the same value (1.47 mm). All six act on the same inner
-magnet, so their $B$, $G$ and $T$ add up to one load. Push along the axis,
-against magnets filled with small dipoles:
+**The charges.** They sit on circles whose radii are Gauss points in $r^2$, which
+makes a few enough:
 
-| Between the centres | One dipole | Six dipoles |
-|---|---|---|
-| 8 mm | 19 % too strong | within 2 % |
-| 5 mm | 55 % too strong | within 2 % |
-| 4 mm | 98 % too strong | within 2 % |
-| 3 mm | 3.3 times too strong | within 2 % |
+| Gap $L_i - L_o$ | Inner magnet, each face | Outer magnet, each face | Pairs |
+|---|---|---|---|
+| 4 mm or more | 1 circle of 6 | 2 circles of 8 | 384 |
+| Less | 2 circles of 6 | 2 circles of 10 | 960 |
 
-With the tube between them bent by up to 60°, the six dipoles are right to
-2 % from 4 mm on, and to 11 % between 2.5 and 4 mm.
+The numbers on a circle are even, so that a magnet in the plane of the beam moves
+the beam in that plane only.
 
-Opposed magnets repel, but mostly along the beam, so the effect on bending stays
-small (same inputs, $L_i$ = 100 mm):
+**How exact it is.** Against 192 and 480 charges (`check_tip_magnets.py`), at 60
+random poses of the external magnet for each gap:
 
-| Gap $L_i - L_o$ | Inner tip moves | Jacobian changes | $\lambda$ without and with it |
+| Gap | Centres apart | Push | Inner tip off by at most | $\lambda$ off by at most | Push with two dipoles instead |
+|---|---|---|---|---|---|
+| 10 mm | 10.5 mm | 1.1 mN | under 0.001 mm | under 0.001 | 10 % too strong |
+| 6 mm | 6.5 mm | 6.5 mN | under 0.001 mm | under 0.001 | 30 % too strong |
+| 4.1 mm | 4.6 mm | 20.1 mN | 0.001 mm | under 0.001 | 68 % too strong |
+| 3 mm | 3.5 mm | 41.7 mN | 0.001 mm | under 0.001 | 2.4 times too strong |
+| 2 mm | 2.5 mm | 69.7 mN | 0.007 mm | 0.001 | 5.6 times too strong |
+| 1.5 mm | 2.0 mm | 31.5 mN | 0.03 mm | 0.007 | 30 times too strong |
+| 1.2 mm | 1.7 mm | -115 mN | 0.13 mm | 0.010 | wrong direction |
+| 0.9 mm | 1.4 mm | -431 mN | 0.11 mm | 0.014 | wrong direction |
+| 0.5 mm | 1.0 mm | -640 mN | 0.002 mm | 0.001 | wrong direction |
+
+The inner magnet is narrower than the bore of the ring. Below a gap of 1.4 mm
+the ring no longer pushes it away but pulls it in, and up to nine times as hard.
+
+**What it does to the beam** (same inputs, $L_i$ = 100 mm):
+
+| Gap | Inner tip moves | Jacobian changes | $\lambda$ without and with it |
 |---|---|---|---|
 | 15 mm or more | 0.005 mm or less | under 0.1 % | 0.22, 0.22 |
-| 10 mm | 0.011 mm | 0.1 % | 0.34, 0.34 |
-| 6 mm | 0.017 mm | 0.7 % | 0.54, 0.55 |
-| 4 mm | 0.024 mm | 1.5 % | 0.67, 0.69 |
-| 3 mm | 0.030 mm | 2.1 % | 0.74, 0.78 |
+| 10 mm | 0.012 mm | 0.2 % | 0.34, 0.34 |
+| 6 mm | 0.018 mm | 0.7 % | 0.54, 0.55 |
+| 4 mm | 0.027 mm | 1.7 % | 0.67, 0.69 |
+| 3 mm | 0.034 mm | 2.4 % | 0.74, 0.79 |
+| 2 mm | 0.036 mm | 3.0 % | 0.81, 0.89 |
+| 1.5 mm | 0.022 mm | 8.6 % | 0.85, 0.88 |
+| 1.2 mm | 0.019 mm | 35 % | 0.88, 0.70 |
+| 0.9 mm | 0.11 mm | 37 % | 0.91, 0.36 |
+| 0.5 mm | 0.007 mm | 8 % | 0.94, 0.80 |
 
-The wide ring makes the tube between the magnets a little *firmer*: its field
-points the inner magnet back to the axis. The ring of the paper did the
-opposite and folded the tube (at 3 mm, $\lambda$ fell from 0.69 to 0.46 and the
-Jacobian changed by 33 %).
+- Down to 1.5 mm the push is mostly along the beam, so it hardly matters for the
+  bending. It makes the tube between the magnets a little firmer: the field of the
+  wide ring points the inner magnet back to the axis.
+- Between about 1.3 and 0.6 mm the end faces pass each other. There the magnets push each
+  other sideways, and the tube between them gets much softer. The MPC needs no
+  smallest gap for this. Its limit $\lambda \ge 0.3$ covers it.
+- The ring of the paper folds the tube instead. At 3 mm $\lambda$ falls from 0.69 to
+  0.58, and at 2.5 mm, half a millimetre before the magnets touch, from 0.73 to
+  0.27.
 
 `dual_catheter_model.py` leaves this term out.
 
@@ -243,8 +288,9 @@ at fixed strain:
 \frac{\partial g}{\partial m_s} = -\sum_a \left(W^T [M_a]_\times \frac{\partial B_a}{\partial m} + C^T G(\rho_a; M_a)\right) \qquad (9)
 ```
 
-with $\partial B/\partial m = \kappa(3nn^T - I)/|\rho|^3$, and $G(\rho; M)$
-meaning Eq. 5 with $m$ replaced by $M$.
+summed over the two magnets in the external field, with
+$\partial B/\partial m = \kappa(3nn^T - I)/|\rho|^3$, and $G(\rho; M)$ meaning Eq. 5
+with $m$ replaced by $M$.
 
 For a length $L$, let a prime mean $\partial/\partial L$ at fixed strain. $L_o$
 stretches the overlap ($h' = 1/14$) and shrinks the exposed part
@@ -257,8 +303,17 @@ stretches the overlap ($h' = 1/14$) and shrinks the exposed part
 \end{aligned} \qquad (10)
 ```
 
-$v'_j$ is Eq. 6 differentiated with $M'_a = \phi'_{n_a} \times M_a$ and
-$c'_a = p'_{n_a} + \tfrac{1}{2}\ell_a \phi'_{n_a} \times R_{n_a} e$.
+$v'_j$ is Eq. 6 differentiated. A magnet in the external field moves by
+$c'_a = p'_{n_a} + \tfrac{1}{2}\ell_a \phi'_{n_a} \times R_{n_a} e$ and turns by
+$\phi'_{n_a}$, and section 3 says how $F$ and $\tau$ follow. The push between the magnets
+only depends on how the inner one moves in the frame of the outer one:
+
+```math
+\begin{aligned}
+\delta &= c'_i - c'_o - \phi'_o \times (c_i - c_o), \qquad \omega = \phi'_i - \phi'_o \\
+F' &= \phi'_o \times F + T\delta - Q\omega, \qquad \tau' = \phi'_o \times \tau - Q^T\delta + V^T\omega
+\end{aligned}
+```
 
 Summing $\phi'$ for $L_o$ gives the mean curvature of the overlap minus the mean
 curvature of the exposed tube. In words, extending the outer catheter swaps
@@ -321,9 +376,8 @@ T_i = \frac{\partial F_i}{\partial x_i} = -\psi'' n_i n_i^T
 | $-\psi'(I - nn^T - tt^T)/d$ | sliding round the vessel turns it |
 | $+\psi'\,\kappa/(1-d\kappa)\ tt^T$ | sliding along a bend turns it too. On the inside of a bend $\kappa > 0$: the beam tends to slide off, as from a hump |
 
-Eqs. 15 and 16 give a contact the same $F$ and $T$ that a magnet has in Eq. 5,
-only without a moment ($M = 0$, so $\tau = 0$ and $G$ drops out). So it joins the
-sums over the magnets, and nothing else changes:
+So a contact is a load like the magnets, only without a torque
+($\tau = Q = V = 0$ in section 3). It joins the sums, and nothing else changes:
 
 - $v_j$ in Eq. 6 gets $(x_i - p_{j+1})\times F_i$;
 - $H_{kj}$ in Eq. 7 gets $-C_k^T T_i C_j - C_k^T[F_i]_\times W_j$;
@@ -372,8 +426,8 @@ be added up first. With $r = x - p_{k+1}$ for each of them:
 
 ```math
 \begin{aligned}
-f &= \sum F, \quad S = \sum T, \quad Y = \sum Y_a, \quad Y_a = [M]_\times G + [r]_\times T, \\
-X &= \sum\left([M]_\times[B]_\times - Y_a[r]_\times + [r]_\times\left([F]_\times - G[M]_\times\right)\right) \\
+f &= \sum F, \quad S = \sum T, \quad Y = \sum Y_a, \quad Y_a = [r]_\times T - Q^T, \\
+X &= \sum\left(V - Y_a[r]_\times + [r]_\times\left([F]_\times - Q\right)\right) \\
 H_{kj} &= -W_k^T\left(X - Y\,[p_{k+1} - p_{j+1}]_\times\right)W_j \quad (k \ge j), \quad\text{and } \delta_{kj}(\ldots) \text{ as in Eq. 7}
 \end{aligned} \qquad (18)
 ```
@@ -386,8 +440,9 @@ follow from the last ones, and only the loads at that node are new:
 Y_{new} = Y + [e]_\times S, \qquad X_{new} = X - Y_{new}[e]_\times + [e]_\times\left(Y^T + [f]_\times\right)
 ```
 
-The work no longer depends on the number of contacts. (The pair of Eq. 8 is kept
-in sums of its own, for the exposed segments.) Two more things save time:
+The work no longer depends on the number of contacts, nor on the number of
+charges, each of which is added like a contact. (The push of Eq. 8 is kept in sums of its own,
+for the exposed segments.) Two more things save time:
 
 - $du/d\theta$ also predicts the next shape, so the solver starts closer to it.
 - With $W = I$, Eq. 18 gives the change of $g$ when the start of the beam is
@@ -412,14 +467,16 @@ not changed.
 
 | Compared with | Largest difference |
 |---|---|
-| Autograd: energy, $g$, $H$, $G_\theta$, $P_u$, $P_\theta$ at random 3D shapes | 2e-14 relative |
+| Autograd: energy, $g$, $H$, $G_\theta$, $P_u$, $P_\theta$ at random 3D shapes, half of them with gaps of 0.5 to 4 mm | 3e-12 relative |
 | Finite differences of re-solved equilibria: $J_\theta$ | 3e-6 relative |
 | Existing LBFGS solver, both from a straight beam: tip positions | 3e-7 mm |
-| Model in C against the one in Python, 300 poses: shapes, tips, $J_\theta$ | 1e-12 relative |
-| In a vessel, 100 poses pushed with 0.2 to 2 mN, finite differences: $J_\theta$ | 4e-7 relative |
+| Model in C against the one in Python, 300 poses: tips, $J_\theta$ | 3e-12 relative |
+| In a vessel, 100 poses pushed with 0.2 to 2 mN, finite differences: $J_\theta$ | 1e-6 relative |
 | The same: $dN/d\theta$ | 1e-3 relative |
-| The same: change of the tip with stiffness and start of the beam | 4e-6 relative |
+| The same: change of the tip with stiffness and start of the beam | 6e-6 relative |
 | Along closed-loop runs in vessels, 518 poses pushed with up to 19 mN: $J_\theta$ and $dN/d\theta$ | 9e-7 and 4e-4 relative |
+| Exact tip magnets, 60 poses for each gap: inner tip | 0.16 mm, from a gap of 2 mm on 0.007 mm |
+| External magnet in the plane of the beam, 4700 poses: tip out of that plane | 1e-9 mm |
 
 Poses where a point just begins to touch are left out, because there are no
 finite differences there.
@@ -434,28 +491,28 @@ python3 dual_catheter_mpc_sim_analytic.py
 
 It imports the original MPC script, swaps in `linearize` and `q_to_output` from
 `dual_catheter_analytic.py`, uses 48 steps, and saves to its own folder,
-`mpc_sim_analytic`. The last run tracked an 11.9 mm square with 0.02 mm mean and
-0.16 mm maximum error.
+`mpc_sim_analytic`. The last run tracked a 6.0 mm square with 0.01 mm mean and
+0.02 mm maximum error.
 
 Squares of up to 17 mm track well in 48 steps:
 
-| Side | Steps | Inner tip error, mean / max |
-|---|---|---|
-| 9.5 mm | 48 | 0.02 / 0.09 mm |
-| 12 mm | 48 | 0.02 / 0.17 mm |
-| 15 mm | 48 | 0.05 / 0.25 mm |
-| 17 mm | 48 | 0.04 / 0.18 mm |
-| 18 mm | 48 | 1.27 / 7.96 mm |
-| 18 mm | 96 | 0.03 / 0.42 mm |
-| 22 mm | 48 | 0.27 / 3.19 mm |
-| 22 mm | 96 | 8.09 / 31.89 mm |
+| Side | Steps | Inner tip error, mean / max | With the ring of the paper |
+|---|---|---|---|
+| 9.5 mm | 48 | 0.01 / 0.07 mm | 0.01 / 0.09 mm |
+| 12 mm | 48 | 0.02 / 0.16 mm | 0.02 / 0.17 mm |
+| 15 mm | 48 | 0.06 / 0.41 mm | 0.05 / 0.25 mm |
+| 17 mm | 48 | 0.11 / 0.55 mm | 0.04 / 0.18 mm |
+| 18 mm | 48 | 3.83 / 16.50 mm | 1.27 / 7.96 mm |
+| 18 mm | 96 | 0.34 / 4.98 mm | 0.03 / 0.42 mm |
+| 22 mm | 48 | 0.61 / 3.44 mm | 0.27 / 3.19 mm |
+| 22 mm | 96 | 7.28 / 30.94 mm | 8.09 / 31.89 mm |
 
 `DUAL_CATHETER_MPC_GUIDE.md` explains the change above 17 mm.
 
 The search in the MPC script that sizes the square is not reliable. It stops
 after 12 iterations, and changing the start state by about 1e-6 (rad and m)
-moves its answer anywhere between 25 and 60 mm of reach. The 27.2 mm it gave for
-the original run is one of those stopping points, not the maximum.
+moves its answer anywhere between 25 and 60 mm of reach. The side of the square
+is 35 % of that, so it can differ from one run to the next without any meaning.
 
 For other uses, `solve()` returns the shape and
 `solve(...).configuration.jacobian()` returns $J_\theta$. With `mutual=False`
@@ -468,8 +525,16 @@ the magnet-to-magnet term is dropped, and the model matches
   real beam of `dual_catheter_adaptive.py` has friction, and the controller
   learns its effect from the measured tip.
 - **Gravity.** The single-catheter model supports it. It would be one more load.
-- **Clearance or sliding between the tubes.** They are treated as bonded.
-- **The size of the inner magnet**, which is a point dipole at its centre.
+- **Clearance between the tubes.** They always bend together, as if they were
+  bonded.
+- **Stretching of the tubes.** Neither can stretch or slide in the other. Plain
+  PDMS tubes would: the push between the magnets makes 100 mm of the inner
+  catheter up to 2 mm longer. If the lengths differ by 4 mm or more, the gap is
+  then at most 0.6 mm larger than the model has it. If they differ by 0.5 mm, it is really
+  2 to 2.6 mm, and the inner magnet does not get into the ring. So results with
+  gaps below about 3 mm are for tubes that are stiff lengthwise.
+- **Contact between the inner magnet and the ring** once it is inside. There is
+  0.25 mm of room all round.
 - **The external magnet's body.** Nothing stops the tip from entering it. The
   point-dipole energy has no lower bound there, so `solve` reports that it did
   not converge and `linearize` raises an error.

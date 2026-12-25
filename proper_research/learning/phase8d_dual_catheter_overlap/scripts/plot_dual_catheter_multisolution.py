@@ -202,15 +202,15 @@ def plot_random_paths() -> Path:
 
 
 def plot_catheters() -> Path:
-    """The two catheters to scale, cut open along their length and across the outer magnet: as specified, and with a ring magnet that fits."""
+    """The two catheters to scale, cut open along their length and across the outer magnet: with the ring of the paper and with the one in use."""
     from matplotlib.patches import Circle, Rectangle
     import instrument_spec_dual as spec
     mm = lambda part: (1e3 * part.outer_diameter_m, 1e3 * part.inner_diameter_m)
-    inner, outer, small, wide = mm(spec.INNER_SHAFT), mm(spec.OUTER_SHAFT), mm(spec.INNER_MAGNET), mm(spec.OUTER_SHAFT)
+    inner, outer, small = mm(spec.INNER_SHAFT), mm(spec.OUTER_SHAFT), mm(spec.INNER_MAGNET)
     end_outer, end_inner, length, bad = 9.0, 19.0, 1e3 * spec.INNER_MAGNET.length_m, "#CC1F1A"
     fig = plt.figure(figsize=(18, 9.4))
-    for row, (ring, long, title) in enumerate(((mm(spec.OUTER_MAGNET), 1e3 * spec.OUTER_MAGNET.length_m, "a  As specified: the inner catheter does not fit through the outer ring magnet"),
-                                               (wide, 1.0, "b  With a ring as wide as the outer catheter: it fits"))):
+    for row, (ring, long, title) in enumerate(((small, length, "a  Two rings from the paper: the inner catheter does not fit through the outer one"),
+                                               (mm(spec.OUTER_MAGNET), 1e3 * spec.OUTER_MAGNET.length_m, "b  The outer ring now in use, as wide as the outer catheter: it fits"))):
         side, cut = fig.add_axes([0.02, 0.555 - 0.48 * row, 0.70, 0.40]), fig.add_axes([0.75, 0.555 - 0.48 * row, 0.24, 0.40])
         for sign in (-1, 1):
             for (wide_mm, bore), start, stop, color, alpha in ((outer, 0, end_outer, OUTER, 0.75), (inner, 0, end_inner, INNER, 0.75), (small, end_inner, end_inner + length, INK, 1.0), (ring, end_outer, end_outer + long, INK, 1.0)):
@@ -246,6 +246,41 @@ def plot_catheters() -> Path:
                         Line2D([], [], color=INK, lw=9, label="ring magnets; arrow: the way they face"), Line2D([], [], color=bad, lw=9, label="where both would have to be"),
                         Line2D([], [], color=OUTER, lw=2, ls=(0, (4, 3)), label="outside of the outer catheter")], loc="lower center", bbox_to_anchor=(0.5, -0.02), ncol=5, fontsize=12.5)
     return save(fig, "catheters")
+
+
+def plot_tip_magnets() -> Path:
+    """What the two tip magnets do to each other, from check_tip_magnets.py: exact, in the model, and with a point dipole for each of them."""
+    data, model, dipole = np.load(FOLDER / "tip_magnets.npz"), "#0B5FA5", "#D55E00"
+    curves, poses = data["push"], data["poses"][~np.isnan(data["poses"][:, 1])]
+    gaps = np.unique(poses[:, 0])
+    per_gap = lambda column, how: np.array([how(x[~np.isnan(x)]) if (~np.isnan(x)).any() else np.nan for x in (poses[poses[:, 0] == g, column] for g in gaps)])
+    fig, axes = plt.subplots(1, 3, figsize=(18, 5.6), layout="constrained")
+    ax = axes[0]
+    ax.axhline(0, color=MUTED, lw=1)
+    ax.plot(curves[:, 0], curves[:, 1], color=INK, lw=6, alpha=0.25, label="exact")
+    ax.plot(curves[:, 0], curves[:, 2], color=model, lw=2, label="model: charges on the end faces")
+    ax.plot(curves[:, 0], curves[:, 3], color=dipole, lw=2, ls="--", label="a point dipole for each")
+    ax.set(ylim=(-700, 250), ylabel="push on the inner tip magnet (mN)", title="a  They push each other apart, but the ring\npulls the inner magnet in when it gets close")
+    ax.legend(loc="lower right", frameon=False)
+    ax = axes[1]
+    ax.axhline(MIN_RATIO, color=MUTED, lw=1.2, ls="--")
+    ax.annotate("limit of the plans", (9.8, MIN_RATIO), (0, 5), textcoords="offset points", ha="right", color=MUTED)
+    ax.plot(poses[:, 0], poses[:, 1], ".", color=INK, ms=5, alpha=0.25, label="exact, 60 poses of the external magnet")
+    ax.plot(gaps, per_gap(1, np.median), color=INK, lw=6, alpha=0.25, label="exact, median")
+    ax.plot(gaps, per_gap(2, np.median), color=model, lw=2, label="model, median")
+    ax.set(ylim=(0, 1.05), ylabel="lowest stiffness ratio", title="b  The tube between them gets soft while\nthe inner magnet slides into the ring")
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.08), frameon=False)
+    ax = axes[2]
+    for column, color, name in ((6, dipole, "point dipoles"), (3, model, "model")):
+        ax.plot(gaps, np.maximum(per_gap(column, np.max), 1e-5), color=color, lw=2, marker="o", ms=5, label=f"{name}, largest")
+        ax.plot(gaps, np.maximum(per_gap(column, np.median), 1e-5), color=color, lw=1.6, ls=":", label=f"{name}, median")
+    ax.set(yscale="log", ylabel="error of the inner tip (mm)", title="c  Dipoles put the tip up to centimetres off,\nthe charges at most 0.2 mm")
+    ax.legend(loc="upper right", frameon=False)
+    for ax in axes:
+        ax.set(xlim=(0, 10), xlabel="$L_i - L_o$ (mm)")
+        ax.grid(color=GRID)
+        ax.set_axisbelow(True)
+    return save(fig, "tip_magnets")
 
 
 def plot_tracking() -> Path:
@@ -867,7 +902,7 @@ def plot_contact() -> Path:
     return save(fig, "contact")
 
 
-FIGURES = {"paths": [plot_paths, plot_random_paths], "tracking": [plot_tracking], "catheters": [plot_catheters],
+FIGURES = {"paths": [plot_paths, plot_random_paths], "tracking": [plot_tracking], "catheters": [plot_catheters, plot_tip_magnets],
            "predictions": [partial(plot_predictions, p) for p in ("down", "side branch")],
            "driven": [partial(plot_driven, r) for r in ("down 4 0", "side branch 3 0", "S-bend 3 0")], "snaps": [plot_snaps],
            "controllers": [plot_controllers], "adaptation": [plot_adaptation], "wall_script": [plot_wall_script], "contact": [plot_contact]}

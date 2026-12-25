@@ -202,19 +202,6 @@ def find_configurations(scene, target, L_inner, L_outer, spacing=0.01) -> tuple[
 # ---------------------------------------------------------------------------
 # Stability of one pose, with its inputs frozen
 # ---------------------------------------------------------------------------
-@dataclass
-class _HeldTip:
-    """A force on the inner tip, in the form Configuration expects of a load."""
-    c: np.ndarray
-    F: np.ndarray
-    magnet: an.TipMagnet = an.INNER
-    first: int = 0
-
-    def __post_init__(self):
-        self.M = self.B = self.tau = np.zeros(3)
-        self.G = self.T = np.zeros((3, 3))
-
-
 def _hold_tip(scene, c: Candidate, u, force, held_at, R0, max_iter=40):
     """Least-energy shape with the inner tip held at (lateral, out of plane); returns (u, force, energy)."""
     n, across = 3 * an.N_SEG, np.stack([scene.lateral, scene.normal])
@@ -223,7 +210,7 @@ def _hold_tip(scene, c: Candidate, u, force, held_at, R0, max_iter=40):
                                scene.moment * scene.direction(c.angle), scene.p0, R0)
         tip, energy = cfg.tips[0], cfg.energy()
         D = across @ cfg.lever(tip, 0, an.N_SEG)
-        cfg.loads = cfg.loads + [_HeldTip(tip, force @ across)]
+        cfg.loads = cfg.loads + [an.Force(an.INNER.node, tip, force @ across)]
         residual = np.r_[cfg.gradient(), across @ (tip - scene.p0) - held_at]
         H = cfg.hessian()
         K = np.block([[H, -D.T], [D, np.zeros((2, 2))]])

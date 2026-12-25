@@ -17,6 +17,7 @@ from torch.autograd.functional import hessian, jacobian
 
 import dual_catheter_analytic as an
 import dual_catheter_model as dm
+from instrument_spec_dual import CLOSEST_TIPS_M
 from proper_research.learning.phase8_freespace_surrogate.scripts.common import build_plant, planar_frame
 
 torch.set_num_threads(1)
@@ -46,12 +47,10 @@ def torch_energy(u, th, p0, q0, mutual):
     E = dm.total_energy(u, L_outer=th[7], L_inner=th[6], p0=p0, q0=q0, r_src=th[:3], m_src=th[3:6])
     if mutual:
         inner, outer, R_tip, R_mid = torch_tips(u, th, p0, q0)
-        outer_axis = torch.tensor(dm.OUTER_MAGNET.magnetization_axis_body, dtype=torch.float64)
-        inner_node = inner[0] - 0.5 * dm.INNER_MAGNET.length_m * inner[2]
-        spots = torch.tensor(an.OUTER.spots)
-        for spot in spots:                                                  # the dipoles that stand for the outer ring
-            E = E + dm.tip_magnet_energy(inner_node, R_tip, dm.INNER_MAGNET, r_src=outer[0] + R_mid @ spot,
-                                         m_src=dm.OUTER_MAGNET.moment_a_m2 / len(spots) * (R_mid @ outer_axis))
+        close = bool(th[6] - th[7] < an.CLOSE_M)                            # charges on the end faces of both magnets
+        (x, q), (y, p) = ((torch.tensor(a) for a in magnet.faces[close]) for magnet in (an.INNER, an.OUTER))
+        x, y = inner[0] + x @ R_tip.T, outer[0] + y @ R_mid.T
+        E = E + an.MU0_OVER_4PI * torch.sum(q[:, None] * p / torch.linalg.norm(x[:, None] - y, dim=2))
     return E
 
 
@@ -59,9 +58,9 @@ def check_against_autograd(p0, q0, R0, rng) -> None:
     for mutual in (False, True):
         worst = dict.fromkeys(["energy", "gradient", "Hessian", "Hessian symmetry", "G_theta = dg/dtheta",
                                "dtips/du", "dtips/dtheta at fixed strain"], 0.0)
-        for _ in range(4):
+        for n in range(4):
             L_outer = rng.uniform(0.04, 0.09)
-            L_inner = L_outer + rng.uniform(0.008, 0.04)
+            L_inner = L_outer + (rng.uniform(CLOSEST_TIPS_M + 0.0005, an.CLOSE_M) if n % 2 else rng.uniform(0.008, 0.04))
             u = rng.normal(0.0, 12.0, 3 * an.N_SEG)
             r_src = p0 + np.array([-0.17, 0.0, 0.0]) + rng.normal(0.0, 0.03, 3)
             m_src = 24.0 * rng.normal(0.0, 1.0, 3)

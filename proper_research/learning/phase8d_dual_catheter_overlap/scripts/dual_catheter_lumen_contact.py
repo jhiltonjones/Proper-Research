@@ -98,7 +98,7 @@ class LumenShape(an.Configuration):
             self.T = self.T - drag[:, None, None] * (P / size[:, None, None] - slide[:, :, None] * slide[:, None, :] / size[:, None, None] ** 3)
 
     def energy(self):
-        return float(0.5 * np.sum(self.h[:, None] * self.K * self.u**2) - sum(ld.M @ ld.B for ld in self.magnets)) + self.extra
+        return float(0.5 * np.sum(self.h[:, None] * self.K * self.u**2) + sum(ld.energy for ld in self.magnets)) + self.extra
 
     def magnetic_moment(self):
         """With the moment of the walls."""

@@ -43,27 +43,31 @@ class TipMagnet:
     node: int                  # chain node the magnet is bonded to
     length_m: float
     moment_body: np.ndarray    # A m^2; the two tubes have opposite signs
-    spots: np.ndarray          # (n, 3): the dipoles that stand for it close up, from its centre
+    faces: tuple               # charges that stand for it close up: (places from its centre (n, 3), charges in A m) for far and for close magnets
 
 
-def _spots(spec) -> np.ndarray:
-    """From afar a magnet is a dipole. Close up, the second moment <z^2> - <r^2>/2 of its material counts too. It nearly vanishes for a ring of
-    2.0/1.2 mm that is 2 mm long. Six dipoles on a circle give a wide, short ring the right one: with the ring of 3.5/2.5 x 1 mm, the push
-    on the inner magnet is right to 2 % from 3 mm between the centres on; that of a single dipole is 19 % too large at 8 mm and twice as large
-    at 4 mm."""
-    squared = (spec.outer_diameter_m**2 + spec.inner_diameter_m**2) / 8.0 - spec.length_m**2 / 6.0
-    if squared < (2e-4) ** 2:
-        return np.zeros((1, 3))
-    angle = 2.0 * np.pi * np.arange(6) / 6
-    return np.sqrt(squared) * np.column_stack([np.zeros(6), np.cos(angle), np.sin(angle)])
+CLOSE_M = 4e-3                 # with L_inner - L_outer below this, the magnets get more charges
+ROUNDING_J = 1e-16             # error of the energy: that of the charges close up is what is left of a sum of about 3 mJ of either sign
 
 
-def _tip_magnet(node: int, spec) -> TipMagnet:
-    return TipMagnet(node, spec.length_m, spec.moment_a_m2 * np.asarray(spec.magnetization_axis_body), _spots(spec))
+def end_faces(spec, circles: int, points: int) -> tuple[np.ndarray, np.ndarray]:
+    """A uniformly magnetised ring acts like its two end faces with magnetic charge, positive where the magnetisation leaves it. Here the charge of
+    each face sits on `circles` circles of `points` points. The circles are Gauss points in r^2, so that a few are enough."""
+    x, w = np.polynomial.legendre.leggauss(circles)
+    out, bore = (0.5 * spec.outer_diameter_m) ** 2, (0.5 * spec.inner_diameter_m) ** 2
+    r = np.repeat(np.sqrt(0.5 * (out + bore) + 0.5 * (out - bore) * x), points)
+    charge = np.repeat(0.5 * w, points) * spec.moment_a_m2 / spec.length_m / points
+    angle = np.tile(2.0 * np.pi * np.arange(points) / points, circles)
+    face, end = np.column_stack([0.0 * r, r * np.cos(angle), r * np.sin(angle)]), 0.5 * spec.length_m * np.asarray(spec.magnetization_axis_body)
+    return np.concatenate([face + end, face - end]), np.concatenate([charge, -charge])
 
 
-INNER = _tip_magnet(N_SEG, INNER_MAGNET)
-OUTER = _tip_magnet(N_OVERLAP, OUTER_MAGNET)
+def _tip_magnet(node: int, spec, *counts) -> TipMagnet:
+    return TipMagnet(node, spec.length_m, spec.moment_a_m2 * np.asarray(spec.magnetization_axis_body), tuple(end_faces(spec, *n) for n in counts))
+
+
+INNER = _tip_magnet(N_SEG, INNER_MAGNET, (1, 6), (2, 6))
+OUTER = _tip_magnet(N_OVERLAP, OUTER_MAGNET, (2, 8), (2, 10))
 
 
 def skew(a: np.ndarray) -> np.ndarray:
@@ -117,45 +121,55 @@ def field_curvature(rho: np.ndarray, m: np.ndarray, M: np.ndarray) -> np.ndarray
         + 35.0 * a * b * np.outer(n, n))
 
 
-def _fields(rho: np.ndarray, m: np.ndarray, M: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """B, G and T for a stack of offsets rho (n, 3)."""
-    r = np.linalg.norm(rho, axis=1)
-    n = rho / r[:, None]
-    a, b, c = n @ m, n @ M, m @ M
-    outer = lambda x, y: x[..., :, None] * y[..., None, :]
-    nn, I = outer(n, n), np.eye(3)
-    mn, qn = outer(m, n), outer(a[:, None] * M + b[:, None] * m, n)
-    size = lambda x: x[:, None, None]
-    B = MU0_OVER_4PI * (3.0 * a[:, None] * n - m) / r[:, None] ** 3
-    G = 3.0 * MU0_OVER_4PI / size(r) ** 4 * (size(a) * I + mn + mn.transpose(0, 2, 1) - 5.0 * size(a) * nn)
-    T = 3.0 * MU0_OVER_4PI / size(r) ** 5 * (outer(M, m) + outer(m, M) + c * I - 5.0 * (qn + qn.transpose(0, 2, 1) + c * nn + size(a * b) * I)
-                                             + 35.0 * size(a * b) * nn)
-    return B, G, T
-
-
 @dataclass
 class Load:
-    """A tip magnet in the field of a source, loading segments [first, magnet.node). The source is a dipole m, or several of them, each m."""
-    magnet: TipMagnet
-    first: int
-    source: TipMagnet | None   # None: the external magnet
+    """A tip magnet, M at the place c, in the field of the external magnet m, which is at c - rho. It loads the segments [first, node).
+
+    Every load is described by the same quantities. When its body moves by dc and turns by dphi, the force and the moment on it change by
+    dF = T dc - Q dphi and dtau = -Q' dc + V' dphi."""
+    node: int
     c: np.ndarray
     M: np.ndarray
-    rho: np.ndarray            # from the source: (3,), or (n, 3)
+    rho: np.ndarray
     m: np.ndarray
+    first: int = 0
 
     def __post_init__(self):
-        if self.rho.ndim == 1:
-            self.B, self.G = dipole_field(self.rho, self.m)
-            self.T = field_curvature(self.rho, self.m, self.M)
-        else:                                                                             # their fields add up
-            self.B, self.G, self.T = (x.sum(axis=0) for x in _fields(self.rho, self.m, self.M))
-        self.F = self.G @ self.M
-        self.tau = np.cross(self.M, self.B)
+        self.B, self.G = dipole_field(self.rho, self.m)
+        self.F, self.tau, self.energy = self.G @ self.M, np.cross(self.M, self.B), -float(self.M @ self.B)
+        self.T, self.Q, self.V = field_curvature(self.rho, self.m, self.M), self.G @ skew(self.M), skew(self.M) @ skew(self.B)
+
+
+class Pair:
+    """The inner tip magnet in the field of the outer one. Each charge q of the one at c + rho and each p of the other repel each other like electric
+    charges, with the energy q p / distance. So the load is a sum of forces, each of which changes by T with the place of its charge (Eq. 8)."""
+    node, first = INNER.node, OUTER.node
+
+    def __init__(self, c, R, c_outer, R_outer, close: int, magnets=(INNER, OUTER)):
+        (rho, q), (sigma, p) = (magnet.faces[close] for magnet in magnets)
+        rho, sigma = rho @ R.T, sigma @ R_outer.T
+        d = (c + rho)[:, None] - (c_outer + sigma)
+        r2 = np.sum(d * d, axis=2)
+        energy = MU0_OVER_4PI * q[:, None] * p / np.sqrt(r2)
+        push = energy / r2
+        F, S = np.einsum("ab,abi->ai", push, d), skew(rho)
+        T = np.sum(push, axis=1)[:, None, None] * np.eye(3) - 3.0 * np.einsum("ab,abi,abj->aij", push / r2, d, d)
+        self.c, self.energy = c, float(np.sum(energy))
+        self.F, self.tau, self.T = F.sum(axis=0), np.cross(rho, F).sum(axis=0), T.sum(axis=0)
+        self.Q, self.V = (T @ S).sum(axis=0), (S @ skew(F) - S @ T @ S).sum(axis=0)
+
+
+class Force:
+    """A force on the point c, which is fixed to a node, and how it changes with the place of that point."""
+    first, energy, tau, Q, V = 0, 0.0, np.zeros(3), np.zeros((3, 3)), np.zeros((3, 3))
+
+    def __init__(self, node, c, F, T=np.zeros((3, 3))):
+        self.node, self.c, self.F, self.T = node, c, F, T
 
 
 class Configuration:
     """The pair at strains u and parameters theta = [r_src, m_src, L_inner, L_outer]."""
+    magnets = INNER, OUTER
 
     def __init__(self, u, L_inner, L_outer, r_src, m_src, p0, R0, mutual=True):
         if not 0.0 < L_outer < L_inner:
@@ -178,17 +192,15 @@ class Configuration:
         self.tips = np.stack([self.p[m.node] + m.length_m * self.t[m.node] for m in (INNER, OUTER)])
 
         c, M = self.centre, self.moment
-        self.loads = [Load(m, 0, None, c[m.node], M[m.node], c[m.node] - r_src, np.asarray(m_src, float))
-                      for m in (INNER, OUTER)]
+        self.loads = [Load(m.node, c[m.node], M[m.node], c[m.node] - r_src, np.asarray(m_src, float)) for m in (INNER, OUTER)]
         if mutual:
-            # An internal force pair: it cancels on every segment upstream of both magnets (Eq. 8).
-            self.spots = OUTER.spots @ self.R[OUTER.node].T
-            self.loads.append(Load(INNER, N_OVERLAP, OUTER, c[INNER.node], M[INNER.node],
-                                   c[INNER.node] - c[OUTER.node] - self.spots, M[OUTER.node] / len(self.spots)))
+            # An internal force pair: it cancels on every segment upstream of both magnets (section 6).
+            self.loads.append(Pair(c[INNER.node], self.R[INNER.node], c[OUTER.node], self.R[OUTER.node], int(L_inner - L_outer < CLOSE_M),
+                                   self.magnets))
 
     def energy(self) -> float:
         elastic = 0.5 * np.sum(self.h[:, None] * K_SEG * self.u**2)
-        return float(elastic - sum(ld.M @ ld.B for ld in self.loads))                     # Eq. 4
+        return float(elastic + sum(ld.energy for ld in self.loads))                       # Eq. 4
 
     def lever(self, x: np.ndarray, first: int, node: int) -> np.ndarray:
         """dx/du over segments [first, node), for a point x fixed to `node` (Eq. 3): (3, 3n)."""
@@ -199,7 +211,7 @@ class Configuration:
         """Moment v_j that the magnets transmit through each segment (Eq. 6)."""
         v = np.zeros((N_SEG, 3))
         for ld in self.loads:
-            s = slice(ld.first, ld.magnet.node)
+            s = slice(ld.first, ld.node)
             v[s] += ld.tau + np.cross(ld.c - self.p[1:][s], ld.F)
         return v
 
@@ -213,12 +225,10 @@ class Configuration:
         H = np.zeros((3 * N_SEG, 3 * N_SEG))
         W_all = self.W.transpose(1, 0, 2).reshape(3, -1)
         for ld in self.loads:
-            s = slice(3 * ld.first, 3 * ld.magnet.node)
-            W, C = W_all[:, s], self.lever(ld.c, ld.first, ld.magnet.node)
-            S_M = skew(ld.M)
-            Y = C.T @ ld.G @ S_M @ W
-            H[s, s] += (Y + Y.T - C.T @ ld.T @ C
-                        - W.T @ S_M @ skew(ld.B) @ W - C.T @ skew(ld.F) @ W)
+            s = slice(3 * ld.first, 3 * ld.node)
+            W, C = W_all[:, s], self.lever(ld.c, ld.first, ld.node)
+            Y = C.T @ ld.Q @ W
+            H[s, s] += Y + Y.T - C.T @ ld.T @ C - W.T @ ld.V @ W - C.T @ skew(ld.F) @ W
         full = _LOWER * H + (_STRICT_LOWER * H).T
 
         v = self.magnetic_moment()
@@ -256,18 +266,15 @@ class Configuration:
         v = self.magnetic_moment()
         dv = np.zeros((N_SEG, 3, 8))
         for ld in self.loads:
-            a = ld.magnet.node
-            if ld.source is None:
-                sources = [(ld.rho, np.eye(3, 8), np.eye(3, 8, k=3))]
+            a, b = ld.node, OUTER.node
+            if isinstance(ld, Pair):                                       # it only feels how the inner magnet moves in the frame of the outer one
+                move, turn = dc[a] - dc[b] + skew(ld.c - self.centre[b]) @ phi[b], phi[a] - phi[b]
+                dF, d_tau = -skew(ld.F) @ phi[b], -skew(ld.tau) @ phi[b]
             else:
-                b = ld.source.node
-                sources = [(rho, dc[b] - skew(at) @ phi[b], dM[b] / len(ld.rho)) for rho, at in zip(ld.rho, self.spots)]
-            dF, d_tau = ld.G @ dM[a], -skew(ld.B) @ dM[a]
-            for rho, d_source, d_m in sources:
-                G, G_swapped, d_rho = dipole_field(rho, ld.m)[1], dipole_field(rho, ld.M)[1], dc[a] - d_source
-                dB_dm = np.column_stack([dipole_field(rho, e)[0] for e in np.eye(3)])
-                dF = dF + field_curvature(rho, ld.m, ld.M) @ d_rho + G_swapped @ d_m
-                d_tau = d_tau + skew(ld.M) @ (G @ d_rho + dB_dm @ d_m)
+                move, turn, dm = dc[a] - np.eye(3, 8), phi[a], np.eye(3, 8, k=3)
+                dF = dipole_field(ld.rho, ld.M)[1] @ dm
+                d_tau = skew(ld.M) @ np.column_stack([dipole_field(ld.rho, e)[0] for e in np.eye(3)]) @ dm
+            dF, d_tau = dF + ld.T @ move - ld.Q @ turn, d_tau - ld.Q.T @ move + ld.V.T @ turn
             s = slice(ld.first, a)
             dv[s] += d_tau - skew(ld.F) @ (dc[a] - dp[1:][s]) + skew(ld.c - self.p[1:][s]) @ dF
 
@@ -327,7 +334,7 @@ def solve(L_inner, L_outer, r_src, m_src, p0, q0, u0=None, *, mutual=True,
         while True:
             trial = build(u + fraction * step)
             # Near the solution the energy change drops below rounding error; the allowance lets Newton finish.
-            if trial.energy() <= energy + 1e-4 * fraction * (g @ step) + 1e-12 * abs(energy) or fraction < 1e-8:
+            if trial.energy() <= energy + 1e-4 * fraction * (g @ step) + ROUNDING_J or fraction < 1e-8:
                 break
             fraction *= 0.5
         cfg = trial

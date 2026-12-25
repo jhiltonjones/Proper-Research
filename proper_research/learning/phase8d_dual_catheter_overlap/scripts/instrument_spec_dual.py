@@ -50,10 +50,11 @@ Table II (magnetic components):
   Tube #1 (OD 1.8mm) does not pass through that ring's 1.2mm bore, so it
   cannot sit at the end of Tube #2. Tube #2 therefore carries a ring as wide
   as itself, OD 3.5mm, ID 2.5mm, length 1.0mm (assumed), of the same
-  material; its moment is 1.17 times that of the paper's ring. The first
-  results were made with the paper's ring on both tubes. Set the environment
-  variable DUAL_CATHETER_RING=paper to repeat them. Each ring has its own
-  folder for results.
+  material; its moment is 1.17 times that of the paper's ring. The
+  environment variable DUAL_CATHETER_RING=paper puts the paper's ring back
+  on both tubes. Each ring has its own folder for results. Those of the
+  paper's ring were made with the scripts of commit 5635fd01, in which each
+  tip magnet is a point dipole for the other one.
 
 Table III (EMMM/EPM operating range): EPM effective range 20-100mm,
 EPM effective strength 20-80mT -- this REPLACES the unrelated existing
@@ -147,6 +148,8 @@ OUTER_MAGNET = RingMagnetSpec(
        "paper": dict(outer_diameter_m=2.0e-3, inner_diameter_m=1.2e-3, length_m=ASSUMED_ITM_LENGTH_M)}[RING],
     remanence_t=1.45, magnetization_axis_body=(1.0, 0.0, 0.0),    # REVERSED, per the task
 )
+# Smallest L_inner - L_outer that the two magnets have room for: the inner one slides into a ring with a wide bore, but stops in front of a narrow one.
+CLOSEST_TIPS_M = 0.0 if OUTER_MAGNET.inner_diameter_m > INNER_MAGNET.outer_diameter_m else OUTER_MAGNET.length_m
 
 
 @dataclass(frozen=True)

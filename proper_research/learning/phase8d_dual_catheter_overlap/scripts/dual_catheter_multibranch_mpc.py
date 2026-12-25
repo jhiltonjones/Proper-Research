@@ -627,7 +627,7 @@ def energies(cfg: an.Configuration) -> list[float]:
     """The parts of the total energy (J), in the order of ENERGIES. Their sum is cfg.energy()."""
     strain2 = cfg.h[:, None] * cfg.u**2
     return [0.5 * np.sum(strain2 * an._K_INNER), 0.5 * np.sum(strain2[:an.N_OVERLAP] * an._K_OUTER),
-            *(float(-load.M @ load.B) for load in cfg.loads)]
+            *(load.energy for load in cfg.loads)]
 
 
 def stiffness_parts(cfg: an.Configuration) -> tuple[np.ndarray, list[float]]:
@@ -664,7 +664,7 @@ def energy_well(z, u, reach=0.025, step=0.0005) -> dict:
                 cfg = an.Configuration(bend, z[6], z[7], r, m, SCENE.p0, start.R[0])
                 tip, parts = cfg.tips[0], energies(cfg)
                 D = e @ cfg.lever(tip, 0, an.N_SEG)
-                cfg.loads = cfg.loads + [conf._HeldTip(tip, force * e)]
+                cfg.loads = cfg.loads + [an.Force(an.INNER.node, tip, force * e)]
                 miss, H = np.r_[cfg.gradient(), e @ (tip - start.tips[0]) - push], cfg.hessian()
                 scale = np.r_[1.0 / np.sqrt((cfg.h[:, None] * an.K_SEG).reshape(-1)), 1e-4]
                 move = -scale * np.linalg.solve(scale[:, None] * np.block([[H, -D[:, None]], [D[None], np.zeros((1, 1))]]) * scale, scale * miss)

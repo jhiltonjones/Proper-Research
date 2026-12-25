@@ -20,7 +20,7 @@ from scipy.spatial import cKDTree
 
 import dual_catheter_multisolution_mpc as ms
 from dual_catheter_multisolution_study import FOLDER
-from plot_dual_catheter_modes import GRID, INK, INNER, MUTED, N_OVERLAP, OUTER, RUNS_DIR
+from plot_dual_catheter_modes import GRID, INK, INNER, MUTED, N_OVERLAP, OUTER
 from plot_dual_catheter_multibranch import SKIN, cylinder, spread
 
 HEAD = {"centre": np.array([100.0, 0.0, 0.0]), "semi_axes": np.array([110.0, 76.0, 97.0])}
@@ -250,32 +250,62 @@ def plot_catheters() -> Path:
 
 def plot_tip_magnets() -> Path:
     """What the two tip magnets do to each other, from check_tip_magnets.py: exact, in the model, and with a point dipole for each of them."""
+    from matplotlib.patches import Rectangle
+    import instrument_spec_dual as spec
     data, model, dipole = np.load(FOLDER / "tip_magnets.npz"), "#0B5FA5", "#D55E00"
     curves, poses = data["push"], data["poses"][~np.isnan(data["poses"][:, 1])]
     gaps = np.unique(poses[:, 0])
     per_gap = lambda column, how: np.array([how(x[~np.isnan(x)]) if (~np.isnan(x)).any() else np.nan for x in (poses[poses[:, 0] == g, column] for g in gaps)])
-    fig, axes = plt.subplots(1, 3, figsize=(18, 5.6), layout="constrained")
+    fig = plt.figure(figsize=(18, 9.2))
+    where = lambda ax, x, y, text, **style: ax.annotate(text, (x, y), fontsize=12, **style)
+
+    radii = lambda part: (500.0 * part.inner_diameter_m, 500.0 * part.outer_diameter_m)
+    parts = ((spec.OUTER_SHAFT, OUTER, 0.75, None), (spec.OUTER_MAGNET, INK, 1.0, 0.0), (spec.INNER_SHAFT, INNER, 0.75, None), (spec.INNER_MAGNET, INK, 1.0, 1.0))
+    for n, gap in enumerate((3.0, 1.4, 0.9, 0.5)):
+        ax = fig.add_axes([0.03 + 0.24 * n, 0.67, 0.225, 0.29])
+        for part, color, alpha, magnet in parts:
+            low, high = radii(part)
+            at = 0.0 if part in (spec.OUTER_SHAFT, spec.OUTER_MAGNET) else gap
+            left, width = (-2.5, at + 2.5) if magnet is None else (at, 1e3 * part.length_m)
+            for y in (low, -high):
+                ax.add_patch(Rectangle((left, y), width, high - low, fc=color, ec="white", lw=1.0, alpha=alpha, zorder=2 if magnet is None else 3))
+        force = np.interp(gap, curves[:, 0], curves[:, 1])
+        if abs(force) > 5:
+            ax.annotate("", (gap + 1.0 + (1.3 if force > 0 else -1.3), 0), (gap + 1.0, 0), arrowprops=dict(arrowstyle="-|>", color=dipole, lw=3, mutation_scale=20), zorder=5)
+        ax.set(xlim=(-2.5, 6.4), ylim=(-2.0, 2.6), aspect="equal")
+        ax.axis("off")
+        ax.set_title(f"$L_i - L_o$ = {gap:g} mm: " + (f"pushed out with {force:.0f} mN" if force > 5 else "no push" if abs(force) < 5 else f"pulled in with {-force:.0f} mN"), fontsize=13, loc="left")
+        if n == 0:
+            where(ax, 0.5, 2.0, "ring of the outer catheter", ha="center")
+            where(ax, gap + 1.0, 1.25, "inner tip magnet", ha="center")
+
+    axes = [fig.add_axes([0.05 + 0.33 * n, 0.09, 0.275, 0.47]) for n in range(3)]
     ax = axes[0]
     ax.axhline(0, color=MUTED, lw=1)
-    ax.plot(curves[:, 0], curves[:, 1], color=INK, lw=6, alpha=0.25, label="exact")
-    ax.plot(curves[:, 0], curves[:, 2], color=model, lw=2, label="model: charges on the end faces")
-    ax.plot(curves[:, 0], curves[:, 3], color=dipole, lw=2, ls="--", label="a point dipole for each")
-    ax.set(ylim=(-700, 250), ylabel="push on the inner tip magnet (mN)", title="a  They push each other apart, but the ring\npulls the inner magnet in when it gets close")
-    ax.legend(loc="lower right", frameon=False)
+    ax.plot(curves[:, 0], curves[:, 1], color=INK, lw=7, alpha=0.25)
+    ax.plot(curves[:, 0], curves[:, 2], color=model, lw=2)
+    ax.plot(curves[:, 0], curves[:, 3], color=dipole, lw=2, ls="--")
+    where(ax, 2.9, 170, "a point dipole for each", color=dipole)
+    where(ax, 1.35, -300, "model: charges on the end faces,\non top of the exact push (grey)", color=model, va="center")
+    ax.set(ylim=(-700, 250), ylabel="push on the inner tip magnet (mN)", title="a  They push each other apart, but the ring\npulls the inner magnet in when it is close")
     ax = axes[1]
-    ax.axhline(MIN_RATIO, color=MUTED, lw=1.2, ls="--")
-    ax.annotate("limit of the plans", (9.8, MIN_RATIO), (0, 5), textcoords="offset points", ha="right", color=MUTED)
-    ax.plot(poses[:, 0], poses[:, 1], ".", color=INK, ms=5, alpha=0.25, label="exact, 60 poses of the external magnet")
-    ax.plot(gaps, per_gap(1, np.median), color=INK, lw=6, alpha=0.25, label="exact, median")
-    ax.plot(gaps, per_gap(2, np.median), color=model, lw=2, label="model, median")
+    ax.axhline(MIN_RATIO, color=MUTED, lw=1.4, ls="--")
+    where(ax, 9.8, MIN_RATIO - 0.02, "smallest ratio that a plan may have", ha="right", va="top", color=MUTED)
+    ax.plot(poses[:, 0], poses[:, 1], ".", color=INK, ms=5, alpha=0.25)
+    ax.plot(gaps, per_gap(1, np.median), color=INK, lw=7, alpha=0.25)
+    ax.plot(gaps, per_gap(2, np.median), color=model, lw=2)
+    where(ax, 9.8, 0.13, "dots: exact, 60 poses of the external magnet\ngrey line: their median", ha="right", va="center")
+    where(ax, 9.8, 0.045, "median of the model", ha="right", va="center", color=model)
     ax.set(ylim=(0, 1.05), ylabel="lowest stiffness ratio", title="b  The tube between them gets soft while\nthe inner magnet slides into the ring")
-    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.08), frameon=False)
     ax = axes[2]
-    for column, color, name in ((6, dipole, "point dipoles"), (3, model, "model")):
-        ax.plot(gaps, np.maximum(per_gap(column, np.max), 1e-5), color=color, lw=2, marker="o", ms=5, label=f"{name}, largest")
-        ax.plot(gaps, np.maximum(per_gap(column, np.median), 1e-5), color=color, lw=1.6, ls=":", label=f"{name}, median")
-    ax.set(yscale="log", ylabel="error of the inner tip (mm)", title="c  Dipoles put the tip up to centimetres off,\nthe charges at most 0.2 mm")
-    ax.legend(loc="upper right", frameon=False)
+    for column, color in ((6, dipole), (3, model)):
+        ax.plot(gaps, per_gap(column, np.max), color=color, lw=2, marker="o", ms=5)
+        ax.plot(gaps, per_gap(column, np.median), color=color, lw=2, ls=":")
+    where(ax, 3.3, 4.5, "point dipoles, largest of 60 poses", color=dipole)
+    where(ax, 4.4, 0.021, "their median", color=dipole)
+    where(ax, 2.6, 0.004, "model, largest", color=model)
+    where(ax, 1.8, 0.0002, "median", color=model)
+    ax.set(yscale="log", ylim=(1e-4, 100), ylabel="error of the inner tip (mm)", title="c  Dipoles put the tip up to centimetres off,\nthe charges at most 0.2 mm")
     for ax in axes:
         ax.set(xlim=(0, 10), xlabel="$L_i - L_o$ (mm)")
         ax.grid(color=GRID)

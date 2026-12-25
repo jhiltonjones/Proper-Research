@@ -457,6 +457,7 @@ def believed(z, u) -> fast.Shape | None:
 def simulate(name, truth: Truth, path, task, z0, u0, routes, values, plans, base: fast.Model, seed=0, noise_mm=NOISE_MM) -> dict:
     """The multi-solution MPC on a beam that differs from its model `base`, with one of ADAPTATIONS. `plans` are those made with `base`."""
     ms.BELIEF = ms.Belief(base)
+    ms.fold()                                                              # takes 0.15 s, once: not in the robot's time
     beam, rng = RealBeam(z0, u0, truth, vessel(path)), np.random.default_rng(seed)
     estimator = None if ADAPTATIONS[name] is None else Estimator(base, **ADAPTATIONS[name])
     controller = ms.NonlinearController(task, z0, u0, [copy.copy(p) for p in plans], routes, values, adapt=estimator is not None)

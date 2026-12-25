@@ -220,40 +220,7 @@ def compare(job) -> str:
     return f"{file.stem}: " + ", ".join(f"{c} {one_line(r)}" for c, r in runs.items())
 
 
-RESTARTS = 20                                            # they take about as long as the plans from the map
-
-
-def random_guess(rng, path, task, z0, u0) -> ms.Branch | None:
-    """The magnet goes round the head to a random place near it and turns to a random direction, while the inner catheter is fed along
-    the path and the outer one to a random length. None if the arm or the beam cannot do that."""
-    def between(a, b, part):
-        """The direction that far on the way from a to b."""
-        angle = np.arccos(np.clip(a @ b, -1.0, 1.0))
-        return a if angle < 1e-6 else (np.sin((1.0 - part) * angle) * a + np.sin(part * angle) * b) / np.sin(angle)
-
-    reach = ms.SEMI_AXES + paths.HEAD.clearance + 0.005
-    T, m, _, _ = ms.magnet(z0[:6])
-    place = (ms.to_local(T[:3, 3]) - ms.CENTRE) / reach
-    height, dipole = np.linalg.norm(place), ms.AXES @ m / np.linalg.norm(m)
-    while True:
-        goal, turned = (v / np.linalg.norm(v) for v in rng.normal(size=(2, 3)))
-        end = ms.CENTRE + reach * goal
-        if end[2] > paths.LOWEST_M and np.linalg.norm(end) > ms.mpc.R_KEEPOUT_M:
-            break
-    outer = rng.uniform(ms.Z_MIN[7], min(ms.Z_MAX[7], z0[6] + path.length - 0.005))
-    times, q, Z = task.stage_times(0), z0[:6], []
-    for step in np.minimum(times, path.steps):
-        part = step / path.steps
-        q = ms.joints_near(q, ms.CENTRE + reach * between(place / height, goal, part) * (height + (1.0 - height) * part), between(dipole, turned, part))
-        if q is None:
-            return None
-        Z.append(np.r_[q, z0[6] + path.travelled[step], z0[7] + part * (outer - z0[7])])
-    stages, u = [], u0
-    for z in ms.mb.within_speed(np.clip(Z, ms.Z_MIN, ms.Z_MAX), z0, np.diff(np.r_[0, times]).astype(float)):
-        stages.append(ms.evaluate((z, u, task.head, None)))
-        u = u if stages[-1] is None else stages[-1].u
-    solved = np.array([s is not None for s in stages])
-    return ms.Branch(None, times[solved], [s for s in stages if s is not None]) if solved[-1] else None
+RESTARTS = 20                                            # random first guesses; they take about as long as the plans from the map
 
 
 def restarts(job) -> str:
@@ -268,7 +235,7 @@ def restarts(job) -> str:
     rng, found, usual = np.random.default_rng(0), [], local.cost if ms.usable(local) else np.inf
     for _ in range(RESTARTS):
         clock, cost = time.process_time(), np.inf
-        guess = random_guess(rng, path, task, z0, u0)
+        guess = ms.random_guess(rng, path, task, z0, u0)
         if guess is not None:
             plan = ms.settle(guess, 0, z0, u0, np.zeros(8), task, ms.PLAN_ITERATIONS, min([usual, *(f["cost"] for f in found)]))
             cost = plan.cost if ms.usable(plan) else np.inf

@@ -2,7 +2,7 @@
 
 The multi-solution MPC
     1. looks up the best route to every kind of final pose (which side of the head, attracting or repelling) in the pose
-       map of the path (dual_catheter_paths.py);
+       map of the path (dual_catheter_paths.py). If the map has no route from the start, 20 random first guesses take its place;
     2. turns each route into a branch: joint motions to the end of the path, improved by SQP. Nothing ties a branch to its
        kind. Branches that end up at the same solution are merged;
     3. at every step applies the first motion of the cheapest branch and improves it again from where the robot now is. The
@@ -30,6 +30,7 @@ import contextlib
 import io
 import time
 from dataclasses import dataclass, field, replace
+from functools import lru_cache
 
 import numpy as np
 import scipy.sparse as sp
@@ -43,7 +44,7 @@ import dual_catheter_paths as paths
 from dual_catheter_head_map import AXES, HEAD, SCENE, STABILITY_WEIGHT, to_local, to_world
 from dual_catheter_multibranch_mpc import STEP_LIMIT, TWIST_LIMIT, Z_MAX, Z_MIN, Task, mpc
 from dual_catheter_paths import HOLD, LOWEST_M, MIN_RATIO, TOOL_POINTS_M, TipPath
-from instrument_spec_dual import RING
+from instrument_spec_dual import CLOSEST_TIPS_M
 
 DH, TOOL = fast.arm_parameters()
 DIPOLE_AXIS = mb._DIPOLE_AXIS
@@ -65,8 +66,7 @@ BACKGROUND = 10                                          # steps after which a b
 SWITCH_GAIN = 0.02                                       # change solution only for a cost at least this fraction lower
 DROP = 2.0                                               # forget a branch that costs this many times the best one
 CAUTION = 1.0                                            # the limit on the stiffness ratio also holds for a beam this many standard deviations worse
-FOLD_M4 = 29e-12 if RING == "paper" else 0.0             # the push between two narrow tip magnets takes this / distance^4 off the stiffness ratios.
-                                                         # A wide ring does not fold the tube (check_tip_magnets.py)
+FOLD_TILT = 100.0                                        # 1/m, see `worst_ratios`
 HOPELESS = 4.0                                           # stop improving a first guess that still costs this many times the best plan
 MOST_ITERATIONS = 50                                     # of the beam solver at one stage; it needs 3-10 unless there is no stable shape near
 SUB_STEPS = 5                                            # the beam is followed through this many steps between two control steps
@@ -125,15 +125,35 @@ def theta_of(z, r, m, belief=None) -> np.ndarray:
     return np.r_[r, m, z[6:] + (belief or BELIEF).feed]
 
 
+@lru_cache(maxsize=1)
+def fold() -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+    """What the push between the two tip magnets takes off the stiffness ratio of a straight beam that nothing else acts on: distances between
+    the tips (m), the part taken there, its slope, and the distance where it is largest. At 1 the tube between the tips folds, and more does
+    not count. The part depends on nothing but this distance and the stiffness of the inner catheter, and goes with 1 / that."""
+    def taken(apart):
+        beam = an.Configuration(np.zeros(3 * an.N_SEG), 0.1, 0.1 - apart, np.zeros(3), np.zeros(3), np.zeros(3), np.eye(3))
+        scale = 1.0 / np.sqrt((beam.h[:, None] * an.K_SEG).reshape(-1))
+        return 1.0 - np.linalg.eigvalsh(scale[:, None] * beam.hessian() * scale)[0]
+    apart = np.arange(max(CLOSEST_TIPS_M, 5e-5), 12e-3, 5e-5)
+    part = np.minimum([taken(gap) for gap in apart], 1.0)
+    return apart, part, np.gradient(part, apart), float(apart[part == part.max()][-1])
+
+
 def worst_ratios(ratios, apart) -> tuple[np.ndarray, float]:
     """The stiffness ratios of a beam that is as much worse than the model as `BELIEF` allows for, when the model has the tips `apart` from
-    each other (m), and their slope in that. With narrow rings close together, the tube between the magnets folds all of a sudden: a slope would
-    not show it, but the fourth power does. FOLD_M4 is a fit to the model, within 5 % at 75 poses on three paths."""
+    each other (m), and their slope in that. If the tips are closer together than that, the push between the magnets can be another one all of a
+    sudden. A slope would not show it, so it is looked up in `fold`. Closer than where it takes most, it counts as a little worse still, so that a
+    plan finds its way out."""
     if BELIEF.softer == 1.0 and BELIEF.closer == 0.0:
         return ratios, 0.0
-    fold = FOLD_M4 * an._K_INNER[1] / BELIEF.model.K_inner[1]
-    near = max(apart - BELIEF.closer, an.OUTER.length_m)                   # where the magnets touch
-    return 1.0 - BELIEF.softer * (1.0 - ratios + fold * (near**-4 - apart**-4)), 4.0 * BELIEF.softer * fold * (near**-5 - apart**-5)
+    gaps, part, slopes, most = fold()
+    closest = apart - BELIEF.closer
+    here, there = np.interp((apart, max(closest, most)), gaps, part)
+    climb, climb_there = np.interp((apart, closest), gaps, slopes, left=0.0, right=0.0)
+    if closest < most:
+        there, climb_there = there + FOLD_TILT * (most - closest), -FOLD_TILT
+    weight = BELIEF.softer * an._K_INNER[1] / BELIEF.model.K_inner[1]
+    return 1.0 - BELIEF.softer * (1.0 - ratios) - weight * (there - here), weight * (climb - climb_there)
 
 
 def robot_margins(r, axis) -> tuple[np.ndarray, np.ndarray]:
@@ -620,6 +640,7 @@ def start_state(routes: paths.RouteMap, start: int) -> tuple[np.ndarray, np.ndar
 
 
 PLANS, PLAN_ITERATIONS = 4, 400                          # routes made into plans at the start, and most SQP iterations for each at one price
+GUESSES = 20                                             # first guesses drawn at random where the map has no route from the start
 
 
 def local_plan(z0, u0, task) -> Branch:
@@ -635,15 +656,54 @@ def local_plan(z0, u0, task) -> Branch:
     return best
 
 
+def random_guess(rng, path, task, z0, u0) -> Branch | None:
+    """The magnet goes round the head to a random place near it and turns to a random direction, while the inner catheter is fed along
+    the path and the outer one to a random length. None if the arm or the beam cannot do that."""
+    def between(a, b, part):
+        """The direction that far on the way from a to b."""
+        angle = np.arccos(np.clip(a @ b, -1.0, 1.0))
+        return a if angle < 1e-6 else (np.sin((1.0 - part) * angle) * a + np.sin(part * angle) * b) / np.sin(angle)
+
+    reach = SEMI_AXES + HEAD.clearance + 0.005
+    T, m, _, _ = magnet(z0[:6])
+    place = (to_local(T[:3, 3]) - CENTRE) / reach
+    height, dipole = np.linalg.norm(place), AXES @ m / np.linalg.norm(m)
+    while True:
+        goal, turned = (v / np.linalg.norm(v) for v in rng.normal(size=(2, 3)))
+        end = CENTRE + reach * goal
+        if end[2] > LOWEST_M and np.linalg.norm(end) > mpc.R_KEEPOUT_M:
+            break
+    outer = rng.uniform(Z_MIN[7], min(Z_MAX[7], z0[6] + path.length - 0.005))
+    times, q, Z = task.stage_times(0), z0[:6], []
+    for step in np.minimum(times, path.steps):
+        part = step / path.steps
+        q = joints_near(q, CENTRE + reach * between(place / height, goal, part) * (height + (1.0 - height) * part), between(dipole, turned, part))
+        if q is None:
+            return None
+        Z.append(np.r_[q, z0[6] + path.travelled[step], z0[7] + part * (outer - z0[7])])
+    stages, u = [], u0
+    for z in mb.within_speed(np.clip(Z, Z_MIN, Z_MAX), z0, np.diff(np.r_[0, times]).astype(float)):
+        stages.append(evaluate((z, u, task.head, None)))
+        u = u if stages[-1] is None else stages[-1].u
+    solved = np.array([s is not None for s in stages])
+    return Branch(None, times[solved], [s for s in stages if s is not None]) if solved[-1] else None
+
+
 def first_plans(routes, values, z0, u0, task, local=None) -> tuple[list[Branch], dict]:
     """The distinct solutions at the start, cheapest first, and the cost of each kind on the map. The local plan is always one of the
-    candidates, so the result is never worse than that of an MPC without the map."""
+    candidates, so the result is never worse than that of an MPC without the map. Where the map has no route, random guesses take its place."""
     local = local or local_plan(z0, u0, task)
     found = look_up(routes, values, 0, z0, solve_stage((z0, u0, task.head, None)).a)
     plans, best = [], local.cost if usable(local) else np.inf
     for kind, (_, route) in list(found.items())[:PLANS]:
         plans.append(make_branch(paths.KINDS[kind], routes, route, 0, z0, u0, np.zeros(8), task, PLAN_ITERATIONS, best))
         best = min(best, plans[-1].cost if plans[-1] is not None else np.inf)
+    rng = np.random.default_rng(0)
+    for guess in () if found else (random_guess(rng, routes.path, task, z0, u0) for _ in range(GUESSES)):
+        plan = None if guess is None else settle(guess, 0, z0, u0, np.zeros(8), task, PLAN_ITERATIONS, best)
+        if plan is not None and usable(plan):
+            plan.name = paths.KINDS[int(paths.kind_of(to_local(plan.stages[-1].pose[:3, 3]), plan.stages[-1].a))]
+            plans, best = [*plans, plan], min(best, plan.cost)
     return distinct([*plans, local if usable(local) else None]) or [local], {paths.KINDS[kind]: cost for kind, (cost, _) in found.items()}
 
 

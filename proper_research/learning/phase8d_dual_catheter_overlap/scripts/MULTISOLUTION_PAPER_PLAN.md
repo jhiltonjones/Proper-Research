@@ -11,6 +11,8 @@ while it moves. From 40 starts in repulsion it takes the magnet round to attract
 It is a second paper next to the T-RO draft in `paper/framework_main_v2.tex`, which has one catheter and one solution.
 From that draft it can reuse the delay-aware loop, the rig and the rules for a fair inverse-Jacobian baseline.
 
+**Still to be updated.** All numbers here are for the ring magnet of the paper. The studies are being repeated with a ring that fits.
+
 ## 1. Four claims and how to show them
 
 | Claim | Scenario | Result so far | Figure | State |

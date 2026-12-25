@@ -9,6 +9,12 @@ the inner (delivered) tip along a prescribed path.
 "Result of the test run" and "Update" sections are a history of earlier
 versions and their numbers.
 
+**Which outer ring.** The numbers in this guide are for the ring magnet of the paper on both catheters. That ring does
+not fit over the inner catheter, so the script now uses a wider one (3.5/2.5 mm, 1 mm long; see
+`instrument_spec_dual.py`) and writes to `runs/phase8d_dual_catheter_overlap_wide_ring/mpc_sim/`. With it, the script chooses
+a 6.0 mm square and tracks it with 0.03 mm mean and 0.10 mm maximum error. `DUAL_CATHETER_JACOBIAN_DERIVATION.md` compares both
+rings on squares of 9.5 to 22 mm. `DUAL_CATHETER_RING=paper` repeats the old runs.
+
 ## Current version: overshoot diagnosed and fixed
 
 9.5mm square, 24 steps, 100mm/75mm initial beam, 200mm initial standoff,

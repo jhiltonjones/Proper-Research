@@ -5,6 +5,10 @@ ten times more firmly than others. This MPC plans several of these solutions, mo
 its model from the measured tip on the way. This guide explains how it works and what the simulations show. The plan
 for the paper is in `MULTISOLUTION_PAPER_PLAN.md`.
 
+**Still to be updated.** The numbers below are for the ring magnet of the paper on the outer catheter, which does not fit over the inner one.
+The scripts now use a ring that fits (3.5/2.5 mm, 1 mm long), and the studies are being repeated with it. Their results go to
+`runs/phase8d_dual_catheter_overlap_wide_ring/multisolution/`; `dual_catheter_multisolution_numbers.py` prints the numbers.
+
 | File | What it does |
 |---|---|
 | `dual_catheter_fast.c`, `.py` | the beam model, the robot arm, the head and the vessel walls, compiled |

@@ -69,6 +69,13 @@ achieves its named "variable stiffness").
 | EPM (external magnet) | OD 30mm, length 30mm, cylinder | Table II |
 | EPM effective range | 20-100mm | Table III |
 
+**The outer tube no longer carries this ring.** Its 1.2mm bore does not let the
+inner tube (OD 1.8mm) through. The outer tube now has a ring as wide as itself,
+OD 3.5mm / ID 2.5mm, 1.0mm long (assumed), of the same material, with 1.17 times
+the moment. Results with it go to `runs/phase8d_dual_catheter_overlap_wide_ring`.
+The numbers further down in this guide are for the paper's ring on both tubes;
+`DUAL_CATHETER_RING=paper` brings it back.
+
 **Cross-check performed, not just copied:** Table I also states each
 tube's second moment of area I directly (0.41mm^4 for Tube #1, 5.45mm^4
 for Tube #2). Recomputing I = pi/64*(OD^4-ID^4) independently from the

@@ -85,6 +85,12 @@ def lost(run) -> bool:
     return snapped(run) or errors(run).max() > LOST_MM
 
 
+def closed_up(run) -> bool:
+    """Whether the outer catheter is right behind the inner tip when that leaves its path. The beam can hardly bend then."""
+    before = run["z"][SETTLED + int(np.argmax(errors(run) > LOST_MM)) - 1]
+    return lost(run) and before[6] - before[7] < CLOSE_M
+
+
 def firmest(data) -> dict:
     """The firmest end pose on each path that any controller reached."""
     best = defaultdict(float)
@@ -109,6 +115,8 @@ def comparison() -> None:
               f"from repulsion {sum(lost(some[n]) for n in repelled)}) | within 10 % of the firmest {sum(share(n, r) >= 0.9 for n, r in some.items()):2d} | "
               f"repulsion to attraction {sum(some[n]['alignment'][-1] > 0.5 for n in repelled):2d} | "
               f"tips closer than 3 mm {100 * np.mean(gaps < CLOSE_M):.1f} % of the time | step {spread(1e3 * seconds)} ms")
+        stuck = [r for r in some.values() if closed_up(r)]
+        print(f"  {'':20s} lost with the tips within 3 mm of each other {len(stuck)}, of them still off at the end {sum(r['error_mm'][-1] > LOST_MM for r in stuck)}")
 
     ours, other = runs[OURS], runs[ONE_START]
     gain = np.array([ours[n]["k"][-1] / other[n]["k"][-1] for n in data])
@@ -117,19 +125,27 @@ def comparison() -> None:
     print(f"  against the {ONE_START}: over 10 % firmer at the end in {np.sum(gain > 1.1)} runs, softer in {np.sum(gain < 0.9)}")
     print(f"  tip error below 0.1 mm in {sum(e < 0.1 for e in worst.values())} runs; largest: " + names(f"{n} {worst[n]:.2f} mm" for n in largest))
     soft = {n: share(n, r) for n, r in ours.items() if share(n, r) < 0.9}
-    print("  over 10 % softer than the firmest: " + names(f"{n} ({x:.2f} of it)" for n, x in soft.items()))
+    print("  not within 10 % of the firmest: " + names(f"{n} ({'lost' if x == 0 else f'{x:.2f} of it'})" for n, x in soft.items()))
+    ends = defaultdict(list)                                               # tip stiffness and alignment of all poses that hold the tip at the end
+    for some in runs.values():
+        for n, r in some.items():
+            if max(r["error_mm"][-40:]) < 0.2:
+                ends[data[n]["path"]].append((r["k"][-1], r["alignment"][-1]))
+    times = np.array([max(some)[0] / min(some)[0] for some in ends.values()])
+    print(f"  firmest against softest pose that holds the tip at the end of the same path: {np.median(times):.0f} times (median), over 10 times on "
+          f"{np.sum(times > 10)} paths; lowest alignment of a firmest one {min(max(some)[1] for some in ends.values()):.2f}")
 
     away = {n: d for n, d in data.items() if not d["map_costs"]}
     guessed = [n for n, d in away.items() if min(d["plans"], key=d["plans"].get) != "local plan"]
     print(f"  no route on the map from {len(away)} starts, {sum(n in repelled for n in away)} of them in repulsion; {sum(n not in soft for n in away)} "
-          f"end within 10 % of the firmest. A random guess gives the best plan in: " + names(guessed))
+          "end within 10 % of the firmest. A random guess gives the best plan in: " + names(guessed))
     print(f"  first plans {spread([d['planning_seconds'] for d in data.values()])} s")
     search = 1e3 * np.concatenate([r["seconds_per_step"]["background"] for r in ours.values()])
     print(f"  search beside the control, where there is one: {spread(search[search > 50])} ms")
     for name in ("down 4 0", "side branch 3 0", "S-bend 3 0"):
-        ends = [(1e3 * some[name]["k"][-1], some[name]["snaps"]) for some in runs.values()]
+        last = [(1e3 * some[name]["k"][-1], some[name]["snaps"]) for some in runs.values()]
         print(f"  {name}, tip stiffness at the end: " + ", ".join(f"{k:.1f}" + (f" ({len(s)} snaps, first {s[0]['jump_mm']:.0f} mm)" if s else "")
-                                                                 for k, s in ends) + " mN/m")
+                                                                 for k, s in last) + " mN/m")
 
 
 def restarts() -> None:

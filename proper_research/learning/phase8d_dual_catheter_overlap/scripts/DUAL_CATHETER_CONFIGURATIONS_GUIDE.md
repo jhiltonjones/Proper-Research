@@ -13,6 +13,11 @@ its Jacobian are derived in `DUAL_CATHETER_JACOBIAN_DERIVATION.md`.
 Run them in that order. Results go to `runs/phase8d_dual_catheter_overlap/configurations` and
 `.../mpc_modes`. No existing file or result was changed.
 
+**Which outer ring.** The numbers in this guide are for the ring magnet of the paper on both catheters. That ring
+does not fit over the inner catheter, so the scripts now use a wider one (3.5/2.5 mm, 1 mm long; see
+`instrument_spec_dual.py`) and write to `runs/phase8d_dual_catheter_overlap_wide_ring`. Section 8 has the numbers
+with it, and the conclusions are the same. `DUAL_CATHETER_RING=paper` repeats the old ones.
+
 ## 1. How a pose is described
 
 **Alignment.** With $\mathbf M$ the moment of the inner tip magnet and $\mathbf B$ the external field there,
@@ -172,3 +177,32 @@ Limits:
   length. Other tip positions have other poses, and not every kind exists everywhere.
 - The attracting pose has the magnet 53 mm from the tip. The MPC has the 150 mm keep-out from the
   insertion point but no limit on the distance to the tip.
+
+## 8. With the outer ring that fits
+
+**Preliminary.** These numbers are from before the last correction of the QP solver. The runs are to be repeated.
+
+81 configurations hold the tip instead of 84. The stiffest of each kind, and the current start:
+
+| | current start | attract | torque | repel |
+|---|---|---|---|---|
+| magnet (forward, lateral), mm | (200, 0) | (150, −30) | (170, 0) | (150, 60) |
+| dipole angle from forward | 160° | 7° | 121° | −50° |
+| alignment, inner / outer | −0.43 / +0.92 | +1.00 / −0.96 | +0.49 / +0.62 | −0.91 / +0.85 |
+| **tip stiffness, N/m** | **0.008** | **0.342** | **0.042** | **0.014** |
+| stiffness ratio, in / out of the plane | 0.93 / 0.16 | 0.98 / 0.93 | 0.99 / 0.50 | 0.77 / 0.29 |
+| dipole turn before it snaps | 21° | 142° | 59° | 11° |
+| another stable shape for the same inputs | none | none | none | yes |
+
+The MPC runs of section 4, with the tool of the MPC script:
+
+| Start | Prefers | Tip error mean / max, mm | Tip stiffness start → end (lowest), N/m |
+|---|---|---|---|
+| current | nothing | 0.02 / 0.16 | 0.008 → 0.009 (0.008) |
+| current | attraction | 0.07 / 0.65 | 0.008 → 0.109 (0.008) |
+| current | repulsion | fails | 0.008 → below 0.0001 |
+| current | stability | 0.07 / 0.45 | 0.008 → 0.186 (0.008) |
+| attract | attraction | 0.01 / 0.08 | 0.342 → 0.138 (0.057) |
+| attract | stability | 0.01 / 0.18 | 0.342 → 0.538 (0.262) |
+| repel | repulsion | 0.10 / 0.77 | 0.014 → 0.0002, about to snap |
+| attract | stability, 3D loop | 0.01 / 0.18 | 0.342 → 0.537 (0.316) |

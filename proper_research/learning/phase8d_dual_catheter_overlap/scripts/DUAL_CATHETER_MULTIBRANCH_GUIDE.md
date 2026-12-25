@@ -19,6 +19,11 @@ derived in `DUAL_CATHETER_JACOBIAN_DERIVATION.md`, and the kinds of pose are exp
 Run them in that order. Results and figures go to `runs/phase8d_dual_catheter_overlap/multibranch/`. No
 existing script or result was changed.
 
+**Which outer ring.** The numbers in this guide are for the ring magnet of the paper on both catheters. That ring
+does not fit over the inner catheter, so the scripts now use a wider one (3.5/2.5 mm, 1 mm long; see
+`instrument_spec_dual.py`) and write to `runs/phase8d_dual_catheter_overlap_wide_ring`. Section 8 has preliminary
+numbers with it. `DUAL_CATHETER_RING=paper` repeats the old ones.
+
 ## 1. Results
 
 | Tip stiffness at the end (lowest on the way), N/m | repel, same side | attract, other side |
@@ -191,3 +196,26 @@ Limits:
 - The map only has poses on the surface that the magnet may touch, with the dipole tilted up or down by at most
   49°. The SQP may leave that surface, but it does not look for a different route further out.
 - One head, one start pose and one tip path were studied.
+
+## 8. With the outer ring that fits
+
+**Preliminary.** These numbers are from before the last correction of the QP solver. The runs are to be repeated.
+
+| Tip stiffness at the end (lowest on the way), N/m | repel, same side | attract, other side |
+|---|---|---|
+| with the head | 0.019 (0.019) | **0.051** (0.029) |
+| without a head | 0.028 (0.028) | **0.514** (0.026) |
+
+Cost of the best plan with the head:
+
+| Steps for the tip to arrive | 48 | 64 | 80 | 96 | 112 | 128 | 160 | 192 |
+|---|---|---|---|---|---|---|---|---|
+| repel | **3.42** | 3.80 | 4.29 | 4.58 | 4.98 | 5.36 | 6.12 | 6.88 |
+| attract | not possible | **3.60** | **3.63** | **3.73** | **3.89** | **4.08** | **4.51** | **5.01** |
+
+- The end poses are the same as before, to 5 mm in the place of the magnet, and all runs stay within 0.05 mm of the path.
+- **The tube between the tips no longer folds.** The push of a ring this wide straightens it. The lowest stiffness ratio of the MPC's
+  run around the head is 0.57 instead of 0.43.
+- **The two tips can come closer**, because the inner magnet fits into the ring. Four of the seven runs bring them to 0.5 mm. The beam
+  stays stable on the way there (`check_tip_magnets.py`). The plain MPC without a head stays there until the end: with both tubes up
+  to the tip, it is stiffer (0.054 N/m).

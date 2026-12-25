@@ -412,7 +412,9 @@ def plot_choice(data) -> Path:
         ax.plot(runs[name]["k"], color=color, lw=2.3, ls=ls, zorder=4)
     for head in (True, False):
         ax.plot(data["cases"][head, "attract"]["k"], **case_style((head, "attract")))
-    for value, text in ((runs["Head, plain MPC"]["k"][-1], "6 steps ahead, head"), (runs["No head, plain MPC"]["k"][-1], "6 steps ahead, no head"),
+    lost = lambda name: ", loses the path" if max(runs[name]["error_mm"]) > 1.0 else ""
+    for value, text in ((runs["Head, plain MPC"]["k"][-1], "6 steps ahead, head" + lost("Head, plain MPC")),
+                        (runs["No head, plain MPC"]["k"][-1], "6 steps ahead, no head" + lost("No head, plain MPC")),
                         (data["cases"][True, "attract"]["k"][-1], "with branches, head"), (data["cases"][False, "attract"]["k"][-1], "with branches, no head")):
         ax.annotate(text, (238, value * 1.1), ha="right", va="bottom", **boxed(fontsize=10.5))
     ax.set_yscale("log")
@@ -423,7 +425,7 @@ def plot_choice(data) -> Path:
     ax.set_xticks(range(0, 241, 48))
     ax.set_xlabel("MPC step (0.1 s)")
     ax.set_ylabel("tip stiffness (N/m, log scale)")
-    ax.set_title("A short-sighted MPC stays in the repelling pose")
+    ax.set_title("A short-sighted MPC does not find the firm pose")
     return save(fig, "choice")
 
 

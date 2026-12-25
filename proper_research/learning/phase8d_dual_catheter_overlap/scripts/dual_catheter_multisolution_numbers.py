@@ -1,0 +1,312 @@
+"""The numbers in DUAL_CATHETER_MULTISOLUTION_GUIDE.md, worked out from the results of the studies.
+
+    python3 dual_catheter_multisolution_numbers.py [comparison restarts weights snaps learning elsewhere checks contact]
+
+comparison   section 3: how often each controller loses the tip, and how firmly the tip is held at the end
+restarts     section 3: random first guesses instead of the map
+weights      section 3: stability counts four times less or more
+snaps        section 4: what a stronger magnet does, and what comes before a snap
+learning     section 5: what each level of learning brings
+elsewhere    section 5: predictions at poses where the robot has never been
+checks       section 6: the closed loops again with the model in Python, and the limits of the robot (1 minute)
+contact      section 8: the learning with contact.py as the real wall, and the Jacobian in contact
+
+Without a name it goes through all of them. It only reads the results; DUAL_CATHETER_RING=paper takes those with the ring of the paper. Errors
+count from step `SETTLED` (1.6 s) on, because the tip of a beam that is not the modelled one can start several mm off its path.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from collections import defaultdict
+from multiprocessing import Pool
+
+import numpy as np
+from scipy.stats import binomtest, wilcoxon
+
+import dual_catheter_analytic as an
+import dual_catheter_head_map as hm
+import dual_catheter_multibranch_mpc as mb
+from dual_catheter_multisolution_mpc import ALONG_TOOL, CONTROLLERS, LOWEST_M, SETTLED, STEP_LIMIT
+from dual_catheter_multisolution_study import FOLDER, LEVELS
+
+ONE_START, OURS = CONTROLLERS[-2:]
+BEST_LEVEL = "parameters + offset"
+LOST_MM, FAR_MM = 1.0, 5.0                               # from here on the tip counts as lost: with a perfect model, and with a beam that differs from it
+CLOSE_M = 0.003 - 1e-5                                   # tips closer than 3 mm
+TOUCHES_MN = 0.05                                        # push of the walls from which the beam counts as touching them
+GROUPS = "no vessel", "vessel not in the model", "vessel in the model"
+
+
+# ---------------------------------------------------------------------------
+# What all parts need
+# ---------------------------------------------------------------------------
+def results(study) -> dict:
+    return {f.stem: json.loads(f.read_text()) for f in sorted((FOLDER / study).glob("*.json"))}
+
+
+def errors(run, until=None) -> np.ndarray:
+    return np.array(run["error_mm"][SETTLED:until])
+
+
+def moving(run) -> float:
+    """Tip error (rms, mm) until the path ends."""
+    return float(np.sqrt(np.mean(errors(run, run["path_steps"]) ** 2)))
+
+
+def snapped(run) -> bool:
+    """A jump in the first step does not count: there, a beam that is not the modelled one takes its own shape."""
+    return any(s["step"] > 0 for s in run["snaps"])
+
+
+def lowest(run) -> float:
+    return min(run["stiffness_ratio"][SETTLED:])
+
+
+def spread(values, shares=(50, 95, 100), digits=0) -> str:
+    return " / ".join(f"{x:.{digits}f}" for x in np.percentile(np.asarray(values, float), shares))
+
+
+def names(some) -> str:
+    return ", ".join(some) or "none"
+
+
+def compared(a, b) -> str:
+    """In how many pairs b is smaller than a, and how likely that is by chance."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    chance = wilcoxon(np.log(a), np.log(b)).pvalue
+    return f"smaller in {np.sum(b < a)} of {len(a)}, by {100 * (1 - np.median(b / a)):.0f} % (median), p = {chance:.2g}"
+
+
+# ---------------------------------------------------------------------------
+# Section 3
+# ---------------------------------------------------------------------------
+def lost(run) -> bool:
+    return snapped(run) or errors(run).max() > LOST_MM
+
+
+def firmest(data) -> dict:
+    """The firmest end pose on each path that any controller reached."""
+    best = defaultdict(float)
+    for d in data.values():
+        for run in d["runs"].values():
+            if not lost(run):
+                best[d["path"]] = max(best[d["path"]], run["k"][-1])
+    return best
+
+
+def comparison() -> None:
+    data = results("compare")
+    best, repelled = firmest(data), [name for name, d in data.items() if "repel" in d["kind"]]
+    poses = [d["poses_on_map"] for d in data.values()]
+    print(f"{len(data)} runs on {len(best)} paths, {len(repelled)} start in repulsion; {min(poses)} to {max(poses)} poses on a map")
+    runs = {c: {name: d["runs"][c] for name, d in data.items()} for c in CONTROLLERS}
+    share = lambda name, run: 0.0 if lost(run) else run["k"][-1] / best[data[name]["path"]]             # of the firmest end pose
+    for c, some in runs.items():
+        gaps = np.concatenate([np.array(r["z"])[:, 6] - np.array(r["z"])[:, 7] for r in some.values()])
+        seconds = np.concatenate([r["seconds_per_step"]["main"] for r in some.values()])
+        print(f"  {c:20s} lost or snapped {sum(map(lost, some.values())):2d} (snapped {sum(map(snapped, some.values()))}; "
+              f"from repulsion {sum(lost(some[n]) for n in repelled)}) | within 10 % of the firmest {sum(share(n, r) >= 0.9 for n, r in some.items()):2d} | "
+              f"repulsion to attraction {sum(some[n]['alignment'][-1] > 0.5 for n in repelled):2d} | "
+              f"tips closer than 3 mm {100 * np.mean(gaps < CLOSE_M):.1f} % of the time | step {spread(1e3 * seconds)} ms")
+
+    ours, other = runs[OURS], runs[ONE_START]
+    gain = np.array([ours[n]["k"][-1] / other[n]["k"][-1] for n in data])
+    worst = {n: errors(r).max() for n, r in ours.items()}
+    largest = sorted(worst, key=worst.get)[-3:]
+    print(f"  against the {ONE_START}: over 10 % firmer at the end in {np.sum(gain > 1.1)} runs, softer in {np.sum(gain < 0.9)}")
+    print(f"  tip error below 0.1 mm in {sum(e < 0.1 for e in worst.values())} runs; largest: " + names(f"{n} {worst[n]:.2f} mm" for n in largest))
+    soft = {n: share(n, r) for n, r in ours.items() if share(n, r) < 0.9}
+    print("  over 10 % softer than the firmest: " + names(f"{n} ({x:.2f} of it)" for n, x in soft.items()))
+
+    away = {n: d for n, d in data.items() if not d["map_costs"]}
+    guessed = [n for n, d in away.items() if min(d["plans"], key=d["plans"].get) != "local plan"]
+    print(f"  no route on the map from {len(away)} starts, {sum(n in repelled for n in away)} of them in repulsion; {sum(n not in soft for n in away)} "
+          f"end within 10 % of the firmest. A random guess gives the best plan in: " + names(guessed))
+    print(f"  first plans {spread([d['planning_seconds'] for d in data.values()])} s")
+    search = 1e3 * np.concatenate([r["seconds_per_step"]["background"] for r in ours.values()])
+    print(f"  search beside the control, where there is one: {spread(search[search > 50])} ms")
+    for name in ("down 4 0", "side branch 3 0", "S-bend 3 0"):
+        ends = [(1e3 * some[name]["k"][-1], some[name]["snaps"]) for some in runs.values()]
+        print(f"  {name}, tip stiffness at the end: " + ", ".join(f"{k:.1f}" + (f" ({len(s)} snaps, first {s[0]['jump_mm']:.0f} mm)" if s else "")
+                                                                 for k, s in ends) + " mN/m")
+
+
+def restarts() -> None:
+    routes = {name: bool(d["map_costs"]) for name, d in results("compare").items()}
+    for wanted, title, planned in ((True, "with a route on the map", "map"), (False, "without a route", "local_plan")):
+        data = {n: d for n, d in results("restarts").items() if routes[n] == wanted}
+        usual, local = (np.array([float(d[key]) for d in data.values()]) for key in (planned, "local_plan"))
+        costs = np.array([[r["cost"] for r in d["restarts"]] for d in data.values()], float)
+        best = np.minimum(local, costs.min(axis=1))                        # of the guesses and of what an ordinary MPC plans
+        gain = {n: 100 * (1 - b / u) for n, b, u in zip(data, best, usual) if b < 0.98 * u}
+        print(f"{len(data)} starts {title}, the best of {costs.shape[1]} random guesses and the ordinary plan against the plan from the "
+              f"{'map' if wanted else 'ordinary MPC'}:\n  over 10 % more expensive in {np.sum(best > 1.1 * usual)}; cheaper in: "
+              + names(f"{n} ({x:.0f} %)" for n, x in gain.items()))
+        print(f"  the ordinary plan alone is over 10 % more expensive than the best in {np.sum(local > 1.1 * np.minimum(usual, best))}; "
+              f"{100 * np.mean(np.isfinite(costs)):.0f} % of the guesses lead to a plan; the guesses take "
+              f"{spread([sum(r['seconds'] for r in d['restarts']) for d in data.values()])} s, the first plans {spread([d['map_seconds'] for d in data.values()])} s")
+
+
+def weights() -> None:
+    data = results("weights").values()
+    for factor in sorted({d["factor"] for d in data}):
+        some = [d for d in data if d["factor"] == factor]
+        before, after = (sum(d[which]["alignment"] >= 0.5 for d in some) for which in ("usual", "new"))
+        softer = [d for d in some if d["new"]["k"] < 0.9 * d["usual"]["k"]]
+        print(f"stability counts {factor:g} times as much: {after} instead of {before} of {len(some)} first plans from repulsion end in attraction; over 10 % "
+              f"softer at the end in {len(softer)}: " + names(f"{d['path']} {d['start']} {1e3 * d['usual']['k']:.0f} -> {1e3 * d['new']['k']:.0f} mN/m" for d in softer))
+
+
+# ---------------------------------------------------------------------------
+# Section 4
+# ---------------------------------------------------------------------------
+def snaps() -> None:
+    data = json.loads((FOLDER / "equilibria.json").read_text())
+    most = lambda places: max(len(e["stable"]) for e in places)
+    print("Plans from the start: cost | tip stiffness at the start and the end, mN/m | with a magnet 0, 1, 2 and 3 times as strong | stable shapes")
+    for p in data["predictions"]:
+        k = {round(s["strength"], 2): f"{1e3 * s['k']:.1f}" if "k" in s else "snaps" for s in p["strength"]}
+        print(f"  {p['path']:12s} {p['name']:16s} {p['cost']:6.2f} | {1e3 * p['k'][0]:.1f} -> {1e3 * p['k'][-1]:.1f} | "
+              + ", ".join(k.get(float(n), "-") for n in range(4)) + f" | {most(p['places'])}")
+    for r in data["runs"]:
+        print(f"{r['path']}, {r['controller']}: {len(r['snaps'])} snaps, at most {most(r['places'])} stable shapes")
+        if not r["snaps"]:
+            continue
+        first = min(r["snaps"], key=lambda s: s["step"])
+        before = [e for e in r["places"] if first["step"] - 14 <= e["step"] <= first["step"]]
+        one = max((e["step"] for e in before if len(e["stable"]) == 1), default=None)
+        print(f"  first snap in step {first['step']}, over {first['jump_mm']:.0f} mm; one stable shape up to step {one}; then the energy that keeps the beam in its "
+              "shape, nJ: " + ", ".join(f"{1e3 * e['barrier_uJ']:.2g}" for e in before if e["barrier_uJ"] is not None))
+
+
+# ---------------------------------------------------------------------------
+# Section 5
+# ---------------------------------------------------------------------------
+def group_of(d) -> str:
+    return GROUPS[0] if d["truth_name"] in ("parameters", "feed", "softer") else GROUPS[2 if d["vessel_known"] else 1]
+
+
+def cases_of(study) -> dict:
+    """(group, path, errors of the beam, start) -> level of learning -> run"""
+    cases = defaultdict(dict)
+    for d in results(study).values():
+        if "run" in d:
+            cases[group_of(d), d["path"], d["truth_name"], str(d.get("start"))][d["level"]] = d["run"]
+    return cases
+
+
+def learning(study="adapt", levels=LEVELS) -> None:
+    cases, away = cases_of(study), lambda run: bool(errors(run).max() > FAR_MM)
+    groups = [g for g in GROUPS if any(key[0] == g for key in cases)]
+    print(f"{len(cases)} cases. Numbers in brackets: " + ", ".join(f"{g} ({sum(key[0] == g for key in cases)})" for g in groups))
+    for level in levels:
+        parts = [[case[level] for key, case in cases.items() if key[0] == g] for g in groups]
+        each = lambda value, digits=0: "[" + ", ".join(f"{value(p):.{digits}f}" for p in parts) + "]"
+        every = [run for part in parts for run in part]
+        print(f"  {level:20s} lost {sum(map(away, every)):2d} {each(lambda p: sum(map(away, p)))} | snapped {sum(map(snapped, every))} | "
+              f"tip error {each(lambda p: np.median(list(map(moving, p))), 2)} mm, most {max(errors(r).max() for r in every):.1f} | "
+              f"lowest ratio {each(lambda p: min(map(lowest, p)), 2)}, below 0 in {each(lambda p: sum(lowest(r) < 0 for r in p))} | step "
+              + "; ".join(spread(1e3 * np.concatenate([r["seconds_per_step"]["main"] for r in p]), (50, 95)) for p in parts) + " ms")
+    for a, b in (("offset", BEST_LEVEL), ("offset", "offset + dJ"), (BEST_LEVEL, "all")):
+        if a in levels and b in levels:
+            only = [sum(away(c[x]) and not away(c[y]) for c in cases.values()) for x, y in ((a, b), (b, a))]
+            chance = f" (p = {binomtest(only[0], sum(only)).pvalue:.2g})" if sum(only) else ""
+            print(f"  {a} -> {b}: only the first loses the tip in {only[0]}, only the second in {only[1]}{chance}; tip error "
+                  + compared(*([moving(c[x]) for c in cases.values()] for x in (a, b))))
+
+    best = {key: case[BEST_LEVEL] for key, case in cases.items()}
+    title = lambda key: f"{key[1]} ({key[0]}, {key[2]})"
+    top = lambda value, some: sorted(((value(r), title(key)) for key, r in some.items()), reverse=True)
+    vessels = {key: r for key, r in best.items() if key[0] != GROUPS[0]}
+    push = np.concatenate([r["wall_mN"] for r in vessels.values()])
+    touching = [share for r in vessels.values() if (share := np.mean(np.array(r["wall_mN"]) > TOUCHES_MN)) > 0.01]
+    print(f"  {BEST_LEVEL}: {len(touching)} of {len(vessels)} runs in a vessel touch it, for {100 * np.median(touching):.0f} % of the time (median); "
+          f"push {spread(push, (95, 99, 100), 1)} mN (95 %, 99 %, most)")
+    print("    hardest: " + "; ".join(f"{what} {x:.0f} mN" for x, what in top(lambda r: max(r["wall_mN"]), vessels)[:3])
+          + "; longest above 10 mN: " + "; ".join(f"{what} {x:.1f} s" for x, what in top(lambda r: 0.1 * np.sum(np.array(r["wall_mN"]) > 10), vessels)[:1]))
+    print("    farthest off: " + "; ".join(f"{what} {x:.1f} mm" for x, what in top(lambda r: errors(r).max(), best)[:4]))
+    restless = top(lambda r: 1e3 * np.abs(np.diff(np.array(r["z"])[r["path_steps"]:, 7])).sum(), best)
+    print("    travel of the outer catheter while the tip is held, where it is over 20 mm: " + names(f"{what} {x:.0f} mm" for x, what in restless if x > 20))
+
+
+def elsewhere() -> None:
+    data = [d for d in results("adapt").values() if "levels" in d]
+    kinds = {"tip stiffness, %": lambda x: 100 * abs(x["k"][0] / x["k"][1] - 1), "stiffness ratio": lambda x: abs(np.subtract(*x["stiffness_ratio"])),
+             "tip, mm": lambda x: x["tip_error_mm"]}
+    print("Error of the model with an offset -> with parameters and offset, median of the runs")
+    for g in GROUPS:
+        some = [d["levels"] for d in data if group_of(d) == g]
+        there = [d for d in some if d["offset"]["elsewhere"]]
+        for kind, value in kinds.items():
+            a, b = (np.array([np.median(list(map(value, d[level]["elsewhere"]))) for d in there]) + 1e-9 for level in ("offset", BEST_LEVEL))
+            print(f"  {g:24s} {kind:17s} {np.median(a):.3g} -> {np.median(b):.3g}; {compared(a, b)}")
+        last = lambda d: np.nanmedian([p["error_mm"][-1] for p in d["ahead"] if p["error_mm"][-1] is not None])
+        a, b = ([last(d[level]) for d in some] for level in ("offset", BEST_LEVEL))
+        print(f"  {g:24s} {'4.8 s ahead, mm':17s} {np.median(a):.2g} -> {np.median(b):.2g}; {compared(a, b)}")
+
+
+# ---------------------------------------------------------------------------
+# Section 6
+# ---------------------------------------------------------------------------
+def check_run(job) -> tuple:
+    """How far the tip (mm) and the tip stiffness of a stored run are from the model in Python at every 48th step, and by how much the run breaks a
+    limit of the robot at worst: distance to the head, keep-out and table (mm), and speeds (share of the limit)."""
+    name, run, exact = job
+    Z, off = np.array(run["z"]), [(0.0, 0.0)]
+    for i, u in zip(range(0, len(Z), 48), run["u"]) if exact else ():
+        r, m, _ = mb.magnet_pose(Z[i, :6])
+        shape = an.solve(Z[i, 6], Z[i, 7], r, m, hm.SCENE.p0, hm.SCENE.q0, np.array(u).reshape(-1)).configuration
+        S = shape.tip_strain_jacobian()[:3]
+        k = 1.0 / np.linalg.eigvalsh(S @ np.linalg.solve(shape.hessian(), S.T))[-1]
+        off.append((np.linalg.norm(1e3 * hm.to_local(shape.tips[0]) - run["tip_mm"][i]), abs(k / run["k"][i] - 1)))
+    broken = []
+    for z in Z[1:]:                                                        # some starts are a little too close to the head
+        r, _, tool = mb.magnet_pose(z[:6])
+        head = min(hm.HEAD.distance(hm.to_local(r - a * tool))[0] - hm.HEAD.clearance for a in ALONG_TOOL)
+        broken.append((-1e3 * head, 150 - 1e3 * np.linalg.norm(r - hm.SCENE.p0), 1e3 * (LOWEST_M - hm.to_local(r)[2])))
+    return name, np.max(off, axis=0), np.max(broken, axis=0), float(np.abs(np.diff(Z, axis=0) / STEP_LIMIT).max())
+
+
+def checks() -> None:
+    jobs = [(c, run, True) for d in results("compare").values() for c, run in d["runs"].items()]
+    jobs += [("runs with learning", d["run"], False) for d in results("adapt").values() if "run" in d]
+    with Pool(8) as pool:
+        rows = pool.map(check_run, jobs, chunksize=4)
+    for name in dict.fromkeys(row[0] for row in rows):
+        off, broken, speed = (np.array([row[i] for row in rows if row[0] == name]) for i in (1, 2, 3))
+        model = f"tip within {off[:, 0].max():.1g} mm of the model in Python, tip stiffness within {100 * off[:, 1].max():.1g} % | " if off.any() else ""
+        print(f"  {name:20s} {len(off)} runs | {model}beyond a limit by at most: head {broken[:, 0].max():.3f}, keep-out {broken[:, 1].max():.3f}, "
+              f"table {broken[:, 2].max():.3f} mm; fastest {speed.max():.4f} of the speed limit")
+
+
+# ---------------------------------------------------------------------------
+# Section 8
+# ---------------------------------------------------------------------------
+def contact() -> None:
+    learning("contact", [level for level in LEVELS if level != "all"])
+    cases, springs = cases_of("contact"), {key[:3]: case for key, case in cases_of("adapt").items()}
+    pairs = [(moving(run), moving(springs[key[:3]][level])) for key, case in cases.items() for level, run in case.items() if level != "none"]
+    print(f"  against the springs of section 5, run by run, the tip error changes by {np.median(np.abs(np.diff(pairs))):.2f} mm (median)")
+    touching = defaultdict(dict)                                           # rms error while the beam touches the wall
+    for (group, path, truth, _), case in cases.items():
+        run = case[BEST_LEVEL]
+        on = np.array(run["wall_mN"][SETTLED:]) > TOUCHES_MN
+        if on.sum() >= 8:
+            touching[path, truth][group] = np.sqrt(np.mean(errors(run)[on] ** 2))
+    a, b = np.array([[both[g] for g in GROUPS[1:]] for both in touching.values() if len(both) == 2]).T
+    print(f"  tip error in contact, vessel not in the model -> in the model: {np.median(a):.2f} -> {np.median(b):.2f} mm; {compared(a, b)}")
+    poses = [p for d in json.loads((FOLDER / "contact_slopes.json").read_text()) for p in d["poses"]]
+    print(f"  {len(poses)} poses in contact. What the model knows of the vessel: error of its Jacobian, and of the tip predicted for 0.1 and 1.6 s later")
+    for model in ("no vessel", "vessel of the image", "true vessel"):
+        rows = [p[model] for p in poses if model in p]
+        ahead = np.nanmedian(np.array([r["ahead_mm"] for r in rows], float), axis=0)
+        print(f"    {model:20s} {100 * np.median([r['jacobian'] for r in rows]):.0f} % | {ahead[0]:.2g} mm, {ahead[-1]:.2g} mm")
+
+
+PARTS = {part.__name__: part for part in (comparison, restarts, weights, snaps, learning, elsewhere, checks, contact)}
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or PARTS:
+        print(f"\n== {name}")
+        PARTS[name]()

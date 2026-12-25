@@ -58,7 +58,7 @@ def _version(*files) -> str:
 # Maps and first plans take minutes and can always be made again, so they are kept with the temporary files until the code changes.
 CACHE = Path(tempfile.gettempdir()) / f"dual_catheter_study_{os.getuid()}"
 MAP_VERSION = _version("paths.py", "analytic.py", "fast.py", "fast.c")
-PLAN_VERSION = _version("paths.py", "analytic.py", "fast.py", "fast.c", "multisolution_mpc.py", "adaptive.py")
+PLAN_VERSION = _version("paths.py", "analytic.py", "fast.py", "fast.c", "multibranch_mpc.py", "multisolution_mpc.py", "adaptive.py")
 
 
 # ---------------------------------------------------------------------------

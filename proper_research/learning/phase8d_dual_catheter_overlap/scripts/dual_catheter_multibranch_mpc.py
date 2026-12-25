@@ -237,10 +237,11 @@ def evaluate(job) -> Stage | None:
 # ---------------------------------------------------------------------------
 # QP solver
 # ---------------------------------------------------------------------------
-def solve_qp(H, c, A, low, high, soft=None, band=3 * mpc.NZ - 1, iterations=60, plain=0) -> np.ndarray | None:
+def solve_qp(H, c, A, low, high, soft=None, band=3 * mpc.NZ - 1, iterations=60, plain=30) -> np.ndarray | None:
     """min 1/2 x'Hx + c'x with low <= Ax <= high, by a primal-dual interior-point method (Mehrotra's).
     Rows marked `soft` may be broken, at a cost of 1 per unit, so there is always a solution. Very rarely the
-    method goes round in circles close to it; up to `plain` simpler steps then lead there.
+    method goes round in circles close to it; up to `plain` simpler steps then lead there. Or rounding errors
+    keep it a little above its tolerance; then the best point that it found is taken.
 
     A stage of a plan only touches its neighbours, so every linear system is banded and takes well under 1 ms.
     OSQP needs over 10,000 iterations on these problems, because holding the tip weighs so much more than the rest."""
@@ -249,6 +250,7 @@ def solve_qp(H, c, A, low, high, soft=None, band=3 * mpc.NZ - 1, iterations=60, 
     G, h = sp.vstack([A, -A]).tocsr()[used], bounds[used]
     soft = np.zeros(len(h)) if soft is None else np.r_[soft, soft][used].astype(float)
     Gt, scale, count = G.T.tocsr(), 1.0 + np.abs(c).max(), len(h) + soft.sum()
+    best, closest = None, 1000.0                                           # further from the solution than this many tolerances is none
 
     def factor(weight):
         K = (H + Gt @ G.multiply(weight[:, None]).tocsr()).tocoo()
@@ -265,8 +267,11 @@ def solve_qp(H, c, A, low, high, soft=None, band=3 * mpc.NZ - 1, iterations=60, 
         t, w = np.maximum(-gap, 0.01) * soft, 1.0 - 0.5 * soft
         for n in range(iterations + plain):
             dual, primal, mu = H @ x + c + Gt @ y, G @ x + s - t - h, (s @ y + t @ w) / count
-            if np.abs(dual).max() < 1e-9 * scale and np.abs(primal).max() < 1e-9 and mu < 1e-11 * scale:
+            off = max(np.abs(dual).max() / scale, np.abs(primal).max(), 100.0 * mu / scale) / 1e-9
+            if off < 1.0:
                 return x
+            if off < closest:
+                best, closest = x, off
             D = 1.0 / (s / y + t / w)
             chol = factor(D)
 
@@ -284,7 +289,7 @@ def solve_qp(H, c, A, low, high, soft=None, band=3 * mpc.NZ - 1, iterations=60, 
             x, s, y, t, w = (v + size * dv for v, dv in zip((x, s, y, t, w), change))
     except (LinAlgError, ValueError):
         pass
-    return None
+    return best
 
 
 # ---------------------------------------------------------------------------
@@ -591,7 +596,7 @@ def within_speed(Z, z0, dt):
     M, n = Z.shape
     back = sp.kron(sp.diags([np.ones(M), -np.ones(M - 1)], [0, -1]), sp.eye(n))
     first, limit = np.r_[z0 / STEP_LIMIT, np.zeros((M - 1) * n)], 0.98 * np.repeat(dt, n)
-    return solve_qp(sp.eye(M * n), -(Z / STEP_LIMIT).reshape(-1), back, first - limit, first + limit, plain=30).reshape(M, n) * STEP_LIMIT
+    return solve_qp(sp.eye(M * n), -(Z / STEP_LIMIT).reshape(-1), back, first - limit, first + limit).reshape(M, n) * STEP_LIMIT
 
 
 def make_branch(mode, routes, route, now, z0, v_prev, task, iterations, run=map) -> Branch | None:
@@ -804,6 +809,23 @@ def start_joints(routes: Routes, start: int, found: list) -> np.ndarray:
     return options[min(range(len(options)), key=lambda i: scores[i])]
 
 
+def costs_by_time(plans, routes, start, z0, run) -> dict:
+    """How the choice depends on the time there is: the cost of each kind of plan with the tip path made shorter and shorter. It is
+    the better of two: the plan for the next longer path, made shorter, and a new one from the map."""
+    costs, v = {mode: {PATHS["slow"]: b.cost} for mode, b in plans.items()}, np.zeros(mpc.NZ)
+    for mode, branch in plans.items():
+        for steps in TIME_SCAN:
+            path, laterals = tip_path(0.0, END_LATERAL_M, steps)
+            task, found = Task(path, steps, hm.HEAD), best_routes(routes, start, laterals, [mode])
+            tries = [branch and converge(for_task(branch, task, run), 0, z0, v, task, 80, run),
+                     found and make_branch(mode, routes, found[mode][1], 0, z0, v, task, 240, run)]
+            tries = [b for b in tries if b and np.isfinite(b.cost) and b.parts["limits"] + b.parts["tracking"] <= 0.1]
+            branch = min(tries, key=lambda b: b.cost, default=None)
+            costs[mode][steps] = branch.cost if branch else np.inf
+        print(f"Cost of {mode} by path length: " + ", ".join(f"{t}: {c:.2f}" for t, c in costs[mode].items()), flush=True)
+    return costs
+
+
 def _simulate(job):
     name, arguments = job
     return name, simulate(*arguments)
@@ -847,17 +869,8 @@ def main() -> None:
                       f"{k[0]:.4f} -> {k[-1]:.4f}, lowest {k.min():.4f} N/m | worst tip error {1e3 * np.linalg.norm(miss, axis=1).max():.3f} mm", flush=True)
         print(f"All plans: {time.perf_counter() - clock:.0f} s", flush=True)
 
-        # How the choice depends on the time there is: both slow plans, with the tip path made shorter and shorter.
-        clock, by_time = time.perf_counter(), {mode: {PATHS["slow"]: b.cost} for mode, b in plans["slow", True].items()}
-        for mode, branch in plans["slow", True].items():
-            for steps in TIME_SCAN:
-                task = Task(tip_path(0.0, END_LATERAL_M, steps)[0], steps, hm.HEAD)
-                branch = converge(for_task(branch, task, run), 0, z0, np.zeros(mpc.NZ), task, 80, run)
-                broken = branch.parts.get("limits", np.inf) + branch.parts.get("tracking", np.inf) > 0.1
-                by_time[mode][steps] = np.inf if broken else branch.cost
-                if broken:
-                    break
-            print(f"Cost of {mode} by path length: " + ", ".join(f"{t}: {c:.2f}" for t, c in by_time[mode].items()), flush=True)
+        clock = time.perf_counter()
+        by_time = costs_by_time(plans["slow", True], routes, start, z0, run)
         print(f"Path lengths: {time.perf_counter() - clock:.0f} s", flush=True)
 
         jobs = []

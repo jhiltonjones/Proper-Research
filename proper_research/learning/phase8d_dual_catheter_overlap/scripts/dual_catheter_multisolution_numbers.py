@@ -323,7 +323,7 @@ def check_run(job) -> tuple:
 
 
 def checks() -> None:
-    jobs = [(c, run, True) for d in results("compare").values() for c, run in d["runs"].items() if "failed" not in run]
+    jobs = [(c, run, True) for study in ("compare", "unseen") for d in results(study).values() for c, run in d["runs"].items() if "failed" not in run]
     jobs += [("runs with learning", d["run"], False) for d in results("adapt").values() if "failed" not in d.get("run", {"failed": 0})]
     with Pool(8) as pool:
         rows = pool.map(check_run, jobs, chunksize=4)

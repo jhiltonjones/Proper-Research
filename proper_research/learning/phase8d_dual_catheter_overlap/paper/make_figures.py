@@ -601,7 +601,7 @@ def plans() -> None:
             ax.plot(*unrolled(found["A"]["magnet_mm"][0])[0], "o", color=INK, ms=5, mec="white", mew=0.8, zorder=7)
             for text, x, y in (("above", 0, ax.get_ylim()[1]), ("left", 0.72 * ax.get_xlim()[0], ax.get_ylim()[0] - 2), ("right", 0.72 * ax.get_xlim()[1], ax.get_ylim()[0] - 2)):
                 ax.text(x, y, text, fontsize=6.6, color=MUTED, ha="center", va="bottom" if x == 0 else "top")
-        ax.set_title(("now", f"after {0.1 * step:.0f} s", f"after {0.1 * step:.0f} s")[n], fontsize=7, fontweight="normal", loc="center", y=-0.06, va="top")
+        ax.set_title(("now", f"after {0.1 * step:.0f} s", f"after {0.1 * step:.0f} s")[n], fontsize=7, fontweight="normal", loc="center", y=-0.13, va="top")
     bar = fig.colorbar(ScalarMappable(LogNorm(2, 100), FIRM), cax=fig.add_axes([0.462, 0.560, 0.010, 0.330]), ticks=[2, 5, 10, 20, 50, 100])
     bar.ax.set_yticklabels(["2", "5", "10", "20", "50", "100"])
     bar.ax.minorticks_off()
@@ -686,7 +686,7 @@ def legend(fig, y, reference=False, **kw) -> None:
 
 
 def loops() -> None:
-    fig = plt.figure(figsize=(PAGE, 3.35))
+    fig = plt.figure(figsize=(PAGE, 3.2))
     rows = (("side branch any 0", "50mm", 1, (70, 114), (29, -32), "Side branch"), ("down any 1", "30mm_weightless", 2, (99, 114), (-17.5, 3.3), "Down, balanced"))
     for n, (name, setup, across, x, y, title) in enumerate(rows):
         data, low = load(f"compare/{name}.json", setup), 0.612 - 0.470 * n
@@ -714,7 +714,7 @@ def loops() -> None:
         ax.set(xlim=x, ylim=y, aspect="equal", xlabel="$x$ (mm)")
         ax.set_ylabel("$y$ (mm)" if across == 1 else "$z$ (mm)", labelpad=0)
         ax.set_title(f"({'bf'[n]}) Tip, " + ("from above" if across == 1 else "from the right"))
-        ax.annotate("reference", line[250, [0, across]], xytext=(-14, 9) if n == 0 else (15, 6), textcoords="offset points", ha="right" if n == 0 else "left", va="center", fontsize=6.8,
+        ax.annotate("reference", line[250, [0, across]], xytext=(-9, 8) if n == 0 else (15, 6), textcoords="offset points", ha="right" if n == 0 else "left", va="center", fontsize=6.8,
                     arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6, shrinkA=0, shrinkB=2))
 
         for m, (key, scale, limits, what, ticks) in enumerate((("k", 1e3, (0.7, 170), "Tip stiffness (mN/m)", [1, 3, 10, 30, 100]), ("stiffness_ratio", 1.0, (0, 1), r"Stiffness ratio $\rho$", [0, 0.25, 0.5, 0.75, 1.0]))):
@@ -736,7 +736,7 @@ def loops() -> None:
                 print(title, {c: (round(1e3 * r["k"][-1], 1), f"{len(r['snaps'])} snaps", f"lowest ratio {min(r['stiffness_ratio']):.2f}", f"off by {max(r['error_mm'][old.ms.SETTLED:]):.2f} mm") for c, r in data["runs"].items()})
                 for value in ([110, 3] if n == 0 else [28.7, 9.4, 1.0]):
                     ax.text(23.8, value * (1.13 if value > 5 or n else 1.5), f"{value:.0f}" if value > 9.5 else f"{value:.{1 if value > 5 else 0}f}", ha="right", va="bottom", fontsize=7, fontweight="bold" if value > 20 else "normal")
-    legend(fig, 0.0, reference=True)
+    legend(fig, -0.018, reference=True)
     save(fig, "loops")
 
 

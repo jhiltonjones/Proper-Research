@@ -1,6 +1,7 @@
-"""Step 22. Letting go of the tip and taking hold of it again. Where the two tip magnets are about 5.5 mm apart, their
-opposite moments cancel each other: the external magnet can turn as it likes, and the tip hardly moves. So while the
-tip waits at the start of its path, the robot can get from any pose to the best one of the map. Run it with LIGHT=1."""
+"""Step 22. Letting go of the tip and taking hold of it again. Where the two tip magnets are about 5.5 mm
+apart, their opposite moments cancel each other: the external magnet can turn as it likes, and the tip hardly
+moves. So while the tip waits at the start of its path, the robot can get from any pose to the best one of the
+map. Run it with LIGHT=1."""
 import os
 import pickle
 import tempfile
@@ -18,22 +19,22 @@ from step17_map import KINDS
 from step18_multi_solution import good
 
 OFF = 0.0055  # m between the two tip magnets: the catheter is switched off
-LOGS = os.path.join(tempfile.gettempdir(), "from_scratch_regrasp.pkl")  # what the example does, for the figures
+LOGS = os.path.join(tempfile.gettempdir(), "from_scratch_regrasp.pkl")  # the example, for the figures
 
 
 def moved_by_turning(apart):
-    """The magnet above the head turns into six directions. Returns the largest distance between two of the six
-    places of the tip (m), if the tip magnets are `apart` from each other."""
-    place = to_world(HEAD.touching([0.3, 0.0, 1.0]))
-    beams = [solve(np.r_[place, SOURCE * d, 0.080, 0.080 - apart]) for d in np.vstack([np.eye(3), -np.eye(3)])]
+    """The magnet above the head turns into six directions. Returns the largest distance between two of the
+    six places of the tip (m), if the tip magnets are `apart` from each other."""
+    place, six = to_world(HEAD.touching([0.3, 0.0, 1.0])), np.vstack([np.eye(3), -np.eye(3)])
+    beams = [solve(np.r_[place, SOURCE * d, 0.080, 0.080 - apart]) for d in six]
     tips = np.array([beam.tips[0] for beam in beams])
     return np.linalg.norm(tips[:, None] - tips, axis=2).max()
 
 
 def switched_off(z, place, dipole, L_inner, L_outer):
-    """z at every step on a way to another pose of the magnet: the outer catheter is fed until the tip magnets are
-    OFF apart, the external magnet goes round the head while it turns, and the outer catheter is drawn back. None
-    if the arm cannot do that."""
+    """z at every step on a way to another pose of the magnet: the outer catheter is fed until the tip magnets
+    are OFF apart, the external magnet goes round the head while it turns, and the outer catheter is drawn
+    back. None if the arm cannot do that."""
     r, R, _ = arm(z[:6])
     ends, dipoles = np.array([to_local(r), place]), np.array([R @ DIPOLE, dipole])
     sides = np.array([HEAD.distance(p)[1] for p in ends])  # where the skin faces at both ends of the way,
@@ -61,8 +62,8 @@ def switched_off(z, place, dipole, L_inner, L_outer):
 
 
 def regrasp(the_map, z, u, run):
-    """The plan that lets go of the tip and takes hold of it where the cheapest of all ways on the map starts. None
-    if there is no good one."""
+    """The plan that lets go of the tip and takes hold of it where the cheapest of all ways on the map starts.
+    None if there is no good one."""
     V = min(run(the_map.value, [(kind,) for kind in range(len(KINDS))]), key=lambda V: V[0].min())
     best = int(np.argmin(V[0]))  # from this pose, the whole path costs least
     if not np.isfinite(V[0, best]):
@@ -75,7 +76,7 @@ def regrasp(the_map, z, u, run):
     first = first[np.minimum(np.arange(wait), len(first) - 1)]
     there[:6] = first[-1, :6]  # the last joint may have made a turn more
     then, strains = the_map.motion(the_map.route(V, there, the_map.a[best])[1], there, the_map.u[best])
-    part = (np.arange(wait) / wait)[:, None, None]  # while it is switched off, the solver starts from a straight beam
+    part = (np.arange(wait) / wait)[:, None, None]  # switched off, the solver starts from a straight beam
     before = np.where(part < 0.1, u, np.where(part > 0.9, the_map.u[best], 0.0))
     path = replace(the_map.path, wait=wait)
     plan = plan_from(path, np.vstack([first, then]), np.concatenate([before, strains]), "regrasp")
@@ -95,7 +96,8 @@ if __name__ == "__main__":
 
     gaps = 0.003, 0.004, 0.005, 0.006, 0.007, 0.010, 0.020
     print("tip magnets apart (mm):   " + "".join(f"{1e3 * gap:6.0f}" for gap in gaps))
-    print("turning moves the tip by  " + "".join(f"{1e3 * moved_by_turning(gap):6.2f}" for gap in gaps) + " mm")
+    moved = [1e3 * moved_by_turning(gap) for gap in gaps]
+    print("turning moves the tip by  " + "".join(f"{distance:6.2f}" for distance in moved) + " mm")
 
     path = Path(((87, 0, 0), (92, -11, 3), (104, -13, 2), (113, -5, 6), (115, 3, 12)))
     z, u = start_state(np.array([0.165, 0.0675, 0.0638]), path.at([0.0])[0], 0.075, pull=False)
@@ -103,7 +105,8 @@ if __name__ == "__main__":
     with Pool() as pool:
         run_all = lambda job, jobs: pool.starmap(job, jobs, chunksize=1)
         the_map = Map(path, run_all)
-        print(f"another path, and a start that pushes. Map: {len(the_map.cost)} poses ({perf_counter() - clock:.0f} s)")
+        print(f"another path, and a start that pushes. Map: {len(the_map.cost)} poses "
+              f"({perf_counter() - clock:.0f} s)")
         plans, logs = [local_plan(path, z, u), regrasp(the_map, z, u, run_all)], {}
     for plan in plans:
         print(f"{plan.name}: {describe(plan)}")
@@ -112,8 +115,9 @@ if __name__ == "__main__":
         logs[plan.name] = wait, log
         told = f"\n   {summary(log)}"
         if wait:
-            told += (f"\n   the tip waits for {0.1 * wait:.1f} s, and moves by {1e3 * log['error'][:wait].max():.2f} mm "
-                     f"meanwhile; the tip magnets come as close as {gap[:wait].min():.1f} mm")
+            moved = 1e3 * log["error"][:wait].max()
+            told += (f"\n   the tip waits for {0.1 * wait:.1f} s, and moves by {moved:.2f} mm meanwhile; "
+                     f"the tip magnets come as close as {gap[:wait].min():.1f} mm")
         print(told[1:])
     pickle.dump(logs, open(LOGS, "wb"))
     print(f"({perf_counter() - clock:.0f} s)")

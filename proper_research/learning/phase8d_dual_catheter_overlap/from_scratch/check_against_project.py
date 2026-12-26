@@ -3,8 +3,9 @@
     python3 check_against_project.py            all steps
     python3 check_against_project.py 6 7 8      only these
 
-Each line gives the largest relative difference. Steps 17, 18 and 21 are left out: the first two are
-simpler than the project's and do not give the same numbers, and the last one compares itself with steps 7 to 9."""
+Each line gives the largest relative difference. Steps 17, 18, 21 and 22 are left out: step 21 compares itself with
+steps 7 to 9, and the others are simpler than the project's and do not give the same numbers. The Jacobian in contact
+(step 19) may differ by up to 1 % in a sharp bend of the vessel, where the two versions smooth it differently."""
 import contextlib
 import io
 import os

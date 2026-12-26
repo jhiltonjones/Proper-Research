@@ -1,6 +1,6 @@
 # Code the dual-catheter project yourself
 
-<p class="lead">This guide builds the whole project in 21 small files. You type each file, run it, and compare what it prints. In the end you have your own version of everything: the model of the two catheters with its Jacobian, the five controllers, vessel walls, and a controller that learns. It gives the same numbers as the project's code.</p>
+<p class="lead">This guide builds the whole project in 22 small files. You type each file, run it, and compare what it prints. In the end you have your own version of everything: the model of the two catheters with its Jacobian, the five controllers, vessel walls, and a controller that learns. It gives the same numbers as the project's code.</p>
 
 The theory is in the companion, `STUDY_GUIDE.md`: every derivation, every controller, exercises and self-tests. Equation numbers are the same in both guides and in `DUAL_CATHETER_JACOBIAN_DERIVATION.md`.
 
@@ -28,6 +28,7 @@ The theory is in the companion, `STUDY_GUIDE.md`: every derivation, every contro
 - [Step 19: Vessel walls](#step-19-vessel-walls)
 - [Step 20: A beam that the controller does not know](#step-20-a-beam-that-the-controller-does-not-know)
 - [Step 21: The model in C](#step-21-the-model-in-c)
+- [Step 22: Letting go of the tip](#step-22-letting-go-of-the-tip)
 - [From your steps to the project](#from-your-steps-to-the-project)
 - [Changing things](#changing-things)
 - [When something does not work](#when-something-does-not-work)
@@ -55,7 +56,7 @@ Keep the file names, because each file imports from the ones before it. You need
 1. Read the idea and the equations at the start of the chapter.
 2. Type the code. Its blocks follow each other: together, the blocks of a chapter are the complete file.
 3. Run it. Every file checks itself, and the chapter shows what it should print. Your last digits may differ, and so will the times.
-4. Compare it with the project's own code: `python3 check_against_project.py 7` does this for step 7. (Steps 17, 18 and 21 have no such comparison, see there.)
+4. Compare it with the project's own code: `python3 check_against_project.py 7` does this for step 7. (Steps 17, 18, 21 and 22 have no such comparison, see there.)
 
 If a step does not want to work, copy the finished file and go on. Each step only uses what the earlier ones define, so you can come back to it.
 
@@ -95,6 +96,7 @@ All checks print `off`: the largest difference, divided by the largest number. R
 | 18 | The multi-solution MPC, the core of the project |
 | 20 | Vessel walls, and a controller that learns a beam it does not know |
 | 21 | The same with the compiled model, up to 40 times faster |
+| 22 | A robot that lets go of the tip where that is better |
 
 ### How long the programs run
 
@@ -109,6 +111,7 @@ On a laptop with an M-series chip, one core per program:
 | 17 | 23 s | 5 s |
 | 18 | 1.5 min | 25 s |
 | 20 | 1 min | 10 s |
+| 22 | 3 min | 35 s |
 
 `COMPILED=1 python3 step18_multi_solution.py` uses the project's model in C (step 21) in place of your steps 7, 8 and 9. To use it before you get to step 21, copy the finished `step21_compiled.py` into your folder. It needs a C compiler; on a Mac, `xcode-select --install` provides one.
 
@@ -203,6 +206,7 @@ $e_j$ is the tip error, $h$ is its square up to 0.5 mm and grows only linearly b
 | `step19_walls.py` | 95 | Vessel walls | 1, 5 |
 | `step20_adapt.py` | 149 | The real beam, and learning it | 1, 2, 6 to 8, 10, 14 to 16, 18 |
 | `step21_compiled.py` | 110 | The model in C | 1, 2, 6 |
+| `step22_regrasp.py` | 123 | Letting go of the tip, and taking hold of it again | 1, 7, 10, 11, 14, 16 to 18 |
 
 ## Conventions
 
@@ -3654,7 +3658,7 @@ The cheapest ends on the − side with 64 mN/m, and the other one above the head
 3. **If neither is good, wait.** Try again with a tip that waits 0.8 s, then 1.6 s, and so on. If even 12.8 s do not help, the robot must not start from this pose at all.
 4. **Follow the plan** exactly like the one-start MPC: one round of SQP in every step.
 
-All that is new happens *before* the robot moves. The first version of this project did more. It kept up to four plans, brought all of them up to date while it moved, looked at the map again and again, and could change its plan on the way. It was twice as long, and its tips ended no firmer: if the best way is known at the start, there is nothing left to choose later.
+All that is new happens *before* the robot moves. (Step 22 adds a third candidate, for which the robot lets go of the tip while it waits.) The first version of this project did more. It kept up to four plans, brought all of them up to date while it moved, looked at the map again and again, and could change its plan on the way. It was twice as long, and its tips ended no firmer: if the best way is known at the start, there is nothing left to choose later.
 
 ### The code
 
@@ -3814,17 +3818,17 @@ In the light scene the map is what saves the tip. The local plan is not usable, 
 
 ### When does the map pay?
 
-The project ran all five controllers from 100 starts on 20 paths, in three settings. In how many of them was the tip lost?
+The project ran all five controllers from 100 starts on 20 paths, in four settings. In two of them the tip magnets have their weight, in the other two they are balanced, as if small floats carried them. In how many runs was the tip lost?
 
-| Tips lost, of 100 | 50 mm magnet | 30 mm magnet | 30 mm magnet, without weight |
-|---|---|---|---|
-| Inverse Jacobian | 10 | 77 | 30 |
-| Linear MPC | 9 | 77 | 28 |
-| Linear MPC that knows about stability | 0 | 5 | 11 |
-| Nonlinear MPC, one solution | 0 | 3 | 5 |
-| Multi-solution MPC | 0 | 0 | 0 |
+| Tips lost, of 100 | 50 mm magnet, weight | 50 mm, balanced | 30 mm, weight | 30 mm, balanced |
+|---|---|---|---|---|
+| Inverse Jacobian | 10 | 28 | 77 | 30 |
+| Linear MPC | 9 | 24 | 77 | 28 |
+| Linear MPC that knows about stability | 0 | 6 | 5 | 11 |
+| Nonlinear MPC, one solution | 0 | 4 | 3 | 5 |
+| Multi-solution MPC | 0 | 0 | 0 | 0 |
 
-Knowing about stability makes most of the difference. The map takes care of the rest: the starts from which local plans run into a dead end. Without the comparison you would not know which ones these are.
+Knowing about stability makes most of the difference. The map, the wait and the regrasp of step 22 take care of the rest: the starts from which local plans run into a dead end. Without the comparison you would not know which ones these are.
 
 ### Try it yourself
 
@@ -4004,7 +4008,7 @@ A push of 2.4 mN moves the tip by 23 mm, and the Jacobian without the walls is o
 - Leaving out the part of $T$ with $\varphi$. In a straight vessel it is small, on the inside of a bend it is not.
 - Testing derivatives where a point just begins to touch. There the slope jumps, and differences show the average of both sides.
 
-**In the project:** `touch_walls` in `dual_catheter_fast.c`, `Model.set_walls` in `dual_catheter_fast.py`. It adds up the loads from the tip to the start (Eq. 18), so that a contact costs almost nothing. It also returns how the total push changes with the inputs (Eq. 17), which lets the MPC limit it. The simulated *real* wall is another one, the project's own `contact.py` (`dual_catheter_lumen_contact.py`).
+**In the project:** `touch_walls` in `dual_catheter_fast.c`, `Model.set_walls` in `dual_catheter_fast.py`. It adds up the loads from the tip to the start (Eq. 18), so that a contact costs almost nothing. It also returns how the total push changes with the inputs (Eq. 17), which lets the MPC limit it. The simulated *real* wall is another one, the project's own `contact.py` (`dual_catheter_lumen_contact.py`). (`check_against_project.py 19` finds one pose in which the two Jacobians differ by 0.6 %. Each is right for its own vessel. The project smooths the centre line a little differently, and in a sharp bend that changes its curvature.)
 
 ## Step 20: A beam that the controller does not know
 
@@ -4251,7 +4255,7 @@ learnt        -8.2  +5.3    +3.5  -1.6    +0.3  -1.0    +0.8  -0.7
 
 The learnt parameters are not the true ones. The inner tube is learnt as 8 % softer, and really is 22 % softer; the standard deviation says ±22 %. That is honest: these tips cannot tell more. And it is enough, because the estimate is right in the combinations that matter for the tip.
 
-One run is an example and no proof. In the project the same comparison has 60 cases. There, learning only the offset loses 2 tips with the magnet of 50 mm and 12 with that of 30 mm, and learning the parameters as well loses none.
+One run is an example and no proof. In the project the same comparison has 240 cases, 60 in each of the four settings. There, learning only the offset loses 18 tips, 12 of them with the magnet of 30 mm and weight. Learning the parameters as well loses none.
 
 ### Easy to get wrong
 
@@ -4421,6 +4425,206 @@ Two programs that share no code agree to about 14 digits. That is the strongest 
 - `COMPILED=1` uses the project's tubes and tip magnets. After you have changed those in step 1, or a formula in steps 3 to 6, stay with Python.
 - Do not mix the two in one file of plans. `FILE` in step 18 therefore has a different name for each.
 
+## Step 22: Letting go of the tip
+
+**You write** the last piece of the controller: a plan for which the robot lets go of the tip, and takes hold of it again in a better pose.
+
+### The idea
+
+Some starts have no good way out. The magnet pushes at the tip, all firm poses pull, and the way through a gate is long or does not exist. (If the tip lies on the axis of the tubes and nothing weighs it down, it takes no force to hold it. Then the share of the dipole is 0 wherever the magnet is, and the two ways never meet.)
+
+But must the magnet hold the tip all the time? While the tip waits at the start of its path, the tubes can hold it alone, if only the external magnet does not move it. For that, the magnet need not go far away. The two tip magnets point in opposite directions, so what a field does to the tip through one of them, it partly undoes through the other. With the tips about 5.5 mm apart, the two effects cancel. The catheter is **switched off**: the magnet can turn as it likes, and the tip hardly moves. (Chapter 27 of the study guide has the calculation.)
+
+This gives a new kind of first guess, the **regrasp**:
+
+1. Feed the outer catheter until the tip magnets are 5.5 mm apart.
+2. Take the magnet round the head to the pose from which the cheapest of all ways on the map starts, and turn it on the way.
+3. Draw the outer catheter back to where that pose wants it, and follow the map.
+
+The tip waits for as long as this takes. Every step of waiting costs as much as holding the pose, so a regrasp has to be worth it. SQP then improves the whole motion, as it does with every other first guess.
+
+### The code
+
+*step22_regrasp.py, lines 1 to 31*
+
+```python
+"""Step 22. Letting go of the tip and taking hold of it again. Where the two tip magnets are about 5.5 mm
+apart, their opposite moments cancel each other: the external magnet can turn as it likes, and the tip hardly
+moves. So while the tip waits at the start of its path, the robot can get from any pose to the best one of the
+map. Run it with LIGHT=1."""
+import os
+import pickle
+import tempfile
+from dataclasses import replace
+
+import numpy as np
+
+from step01_instrument import SOURCE, to_local, to_world
+from step07_solve import solve
+from step10_arm import DIPOLE, arm, joints_for
+from step11_limits import HEAD, MAGNET_STEP, STEP
+from step14_state import Path
+from step16_plan import plan_from, settle
+from step17_map import KINDS
+from step18_multi_solution import good
+
+OFF = 0.0055  # m between the two tip magnets: the catheter is switched off
+LOGS = os.path.join(tempfile.gettempdir(), "from_scratch_regrasp.pkl")  # the example, for the figures
+
+
+def moved_by_turning(apart):
+    """The magnet above the head turns into six directions. Returns the largest distance between two of the
+    six places of the tip (m), if the tip magnets are `apart` from each other."""
+    place, six = to_world(HEAD.touching([0.3, 0.0, 1.0])), np.vstack([np.eye(3), -np.eye(3)])
+    beams = [solve(np.r_[place, SOURCE * d, 0.080, 0.080 - apart]) for d in six]
+    tips = np.array([beam.tips[0] for beam in beams])
+    return np.linalg.norm(tips[:, None] - tips, axis=2).max()
+```
+
+`moved_by_turning` is an experiment. The controller does not need it, but it shows that the place exists, and where.
+
+*step22_regrasp.py, lines 34 to 61*
+
+```python
+def switched_off(z, place, dipole, L_inner, L_outer):
+    """z at every step on a way to another pose of the magnet: the outer catheter is fed until the tip magnets
+    are OFF apart, the external magnet goes round the head while it turns, and the outer catheter is drawn
+    back. None if the arm cannot do that."""
+    r, R, _ = arm(z[:6])
+    ends, dipoles = np.array([to_local(r), place]), np.array([R @ DIPOLE, dipole])
+    sides = np.array([HEAD.distance(p)[1] for p in ends])  # where the skin faces at both ends of the way,
+    more = ends - [HEAD.touching(side) for side in sides]  # and how far they are from touching it there
+    heading, rise = np.arctan2(dipoles[:, 1], dipoles[:, 0]), np.arcsin(dipoles[:, 2])
+    turn = (heading[1] - heading[0] + np.pi) % (2 * np.pi) - np.pi  # about the vertical, the short way
+    mix = lambda pair, part: (1.0 - part) * pair[0] + part * pair[1]
+    stops = [z, np.r_[z[:7], max(z[7], z[6] - OFF)]]
+    steps = [0.0, (stops[1][7] - z[7]) / STEP[7]]
+    for part in np.linspace(0.025, 1.0, 40):
+        along, up, inner = heading[0] + part * turn, mix(rise, part), mix((z[6], L_inner), part)
+        d = np.array([np.cos(up) * np.cos(along), np.cos(up) * np.sin(along), np.sin(up)])
+        q = joints_for(stops[-1][:6], to_world(HEAD.touching(mix(sides, part)) + mix(more, part)), d)
+        if q is None:
+            return None
+        before, now = arm(stops[-1][:6]), arm(q)
+        turned = np.arccos(np.clip((before[1] @ DIPOLE) @ (now[1] @ DIPOLE), -1.0, 1.0))
+        steps.append(max(np.abs(q - stops[-1][:6]).max() / STEP[0], turned / MAGNET_STEP[3],
+                         np.abs(now[0] - before[0]).max() / MAGNET_STEP[0]))
+        stops.append(np.r_[q, inner, max(inner - OFF, mix((z[7], L_outer), part))])
+    steps.append((stops[-1][7] - L_outer) / STEP[7])
+    stops.append(np.r_[stops[-1][:7], L_outer])
+    when = np.cumsum(1.05 * np.array(steps))
+    return np.column_stack([np.interp(np.arange(np.ceil(when[-1]) + 1), when, c) for c in np.array(stops).T])
+```
+
+`switched_off` is geometry only; no beam is solved. The magnet has to go round the head and not through it. So the function does not mix the two places, but the directions in which the skin faces there. The dipole turns about the vertical and nods up or down, because the tool has to stay upright. And each of the 40 pieces of the way gets as many steps as the slowest part of the robot needs for it.
+
+*step22_regrasp.py, lines 64 to 84*
+
+```python
+def regrasp(the_map, z, u, run):
+    """The plan that lets go of the tip and takes hold of it where the cheapest of all ways on the map starts.
+    None if there is no good one."""
+    V = min(run(the_map.value, [(kind,) for kind in range(len(KINDS))]), key=lambda V: V[0].min())
+    best = int(np.argmin(V[0]))  # from this pose, the whole path costs least
+    if not np.isfinite(V[0, best]):
+        return None
+    there = np.r_[the_map.q[best], the_map.L_inner[best], the_map.L_outer[best]]
+    first = switched_off(z, the_map.place[best], the_map.dipole[best], *there[6:])
+    if first is None:
+        return None
+    wait = 8 * int(np.ceil((len(first) - 1) / 8))  # so long the tip has to wait
+    first = first[np.minimum(np.arange(wait), len(first) - 1)]
+    there[:6] = first[-1, :6]  # the last joint may have made a turn more
+    then, strains = the_map.motion(the_map.route(V, there, the_map.a[best])[1], there, the_map.u[best])
+    part = (np.arange(wait) / wait)[:, None, None]  # switched off, the solver starts from a straight beam
+    before = np.where(part < 0.1, u, np.where(part > 0.9, the_map.u[best], 0.0))
+    path = replace(the_map.path, wait=wait)
+    plan = plan_from(path, np.vstack([first, then]), np.concatenate([before, strains]), "regrasp")
+    plan = plan and settle(plan, 0, z, np.zeros(8))
+    return plan if plan and good(plan) else None
+```
+
+`regrasp` finds its goal in the tables of step 17. `V[0]` is what the whole path costs from each pose, so the smallest entry belongs to the best pose to start from, wherever the robot is now. The rest is known: `route`, `motion`, `plan_from`, `settle` and `good` treat this first guess like any other.
+
+*step22_regrasp.py, lines 87 to 123*
+
+```python
+if __name__ == "__main__":
+    from multiprocessing import Pool
+    from time import perf_counter
+
+    from step13_hold import start_state
+    from step15_linear import RealBeam, run, summary
+    from step16_plan import PlanController, local_plan
+    from step17_map import Map
+    from step18_multi_solution import describe
+
+    gaps = 0.003, 0.004, 0.005, 0.006, 0.007, 0.010, 0.020
+    print("tip magnets apart (mm):   " + "".join(f"{1e3 * gap:6.0f}" for gap in gaps))
+    moved = [1e3 * moved_by_turning(gap) for gap in gaps]
+    print("turning moves the tip by  " + "".join(f"{distance:6.2f}" for distance in moved) + " mm")
+
+    path = Path(((87, 0, 0), (92, -11, 3), (104, -13, 2), (113, -5, 6), (115, 3, 12)))
+    z, u = start_state(np.array([0.165, 0.0675, 0.0638]), path.at([0.0])[0], 0.075, pull=False)
+    clock = perf_counter()
+    with Pool() as pool:
+        run_all = lambda job, jobs: pool.starmap(job, jobs, chunksize=1)
+        the_map = Map(path, run_all)
+        print(f"another path, and a start that pushes. Map: {len(the_map.cost)} poses "
+              f"({perf_counter() - clock:.0f} s)")
+        plans, logs = [local_plan(path, z, u), regrasp(the_map, z, u, run_all)], {}
+    for plan in plans:
+        print(f"{plan.name}: {describe(plan)}")
+        log = run(PlanController(plan.path, plan), plan.path, RealBeam(z, u))
+        wait, gap = plan.path.wait, 1e3 * (log["z"][:, 6] - log["z"][:, 7])
+        logs[plan.name] = wait, log
+        told = f"\n   {summary(log)}"
+        if wait:
+            moved = 1e3 * log["error"][:wait].max()
+            told += (f"\n   the tip waits for {0.1 * wait:.1f} s, and moves by {moved:.2f} mm meanwhile; "
+                     f"the tip magnets come as close as {gap[:wait].min():.1f} mm")
+        print(told[1:])
+    pickle.dump(logs, open(LOGS, "wb"))
+    print(f"({perf_counter() - clock:.0f} s)")
+```
+
+### Run it
+
+```text
+$ LIGHT=1 COMPILED=1 python3 step22_regrasp.py
+tip magnets apart (mm):        3     4     5     6     7    10    20
+turning moves the tip by    0.69  0.65  0.59  0.74  1.10  2.30  7.23 mm
+another path, and a start that pushes. Map: 2046 poses (5 s)
+local plan: cost  9.58; in the end magnet at [217.  24. -47.] mm, k 12.9 mN/m, alignment -0.23
+   tip error up to 0.00 mm, in the end 0.00 mm; in the end k 13.2 mN/m, alignment -0.25; lowest ratio 0.50
+regrasp: cost  6.05; in the end magnet at [213.  18.  58.] mm, k 36.5 mN/m, alignment +0.98
+   tip error up to 0.00 mm, in the end 0.00 mm; in the end k 36.7 mN/m, alignment +0.98; lowest ratio 0.83
+   the tip waits for 4.8 s, and moves by 0.00 mm meanwhile; the tip magnets come as close as 3.5 mm
+(37 s)
+```
+
+![Top left: how far the magnet above the head can move the tip by turning. The others: the run of the example with the local plan and with the regrasp. While the tip waits (grey), the two tips come close together, and the magnet swings round from pushing to pulling.](figures/regrasped.svg)
+
+The magnet pushes at the start. The local plan stays with that, and holds the tip with 13 mN/m at the end. The regrasp takes 4.8 s first. In the first two of them the tip magnets come to 4 mm from each other, and the magnet swings round until it pulls. The tip moves by less than 0.01 mm meanwhile. Then it follows its path, and is held nearly three times as firmly at the end.
+
+### When does it pay?
+
+In the project, this plan is the third candidate, next to the best way on the map and the local plan. It is only made if it has a chance to be cheaper than those two. With tip magnets that carry themselves, it was the best plan in 52 of 400 runs, and in 7 of them the only one. With weight it was never the best. There are good regrasps there as well, but a tip that nobody holds sags by 7 mm. So the magnet has to carry it all the time, and the detour costs more than it brings.
+
+### Try it yourself
+
+- **With weight.** Use the start of the S-bend, `example()` of step 15, without `LIGHT=1`. The regrasp exists. It ends in the same pose as the local plan, waits 3.2 s for it, and costs 4.03 instead of 3.64.
+- **A shorter wait.** The first guess sets the wait, and SQP cannot change it. But the figure shows that the magnet has arrived after 2.3 s. Make the wait shorter by 0.8 s at a time, start SQP from the plan before, and see how much cheaper it gets.
+- **As in the project.** Let `plan_ahead` of step 18 call `regrasp` and put its plan into the list.
+
+### Easy to get wrong
+
+- Taking the joints of the map for the end of the way. The last joint may arrive there one full turn further, which is the same pose, but not for the speed limits. That is why `there[:6]` is replaced.
+- Starting the solver with the strains of the first pose all the way. When the catheter is switched off, it is nearly straight, and Newton's method finds that shape best from zero.
+- Leaving out the price of waiting. Then the robot would let go of the tip for every small gain.
+
+**In the project:** `switched_off`, `regrasp` and `plan_ahead` in `dual_catheter_multisolution_mpc.py`. There, the magnet may turn either way about the vertical, and the shorter way is taken.
+
 ## From your steps to the project
 
 You now have everything that the project has, in its simplest form. This chapter is the bridge to the real files in `scripts/`.
@@ -4435,7 +4639,7 @@ You now have everything that the project has, in its simplest form. This chapter
 | 10, 12 | `dual_catheter_multibranch_mpc.py` |
 | 11 | `dual_catheter_head_map.py` (the head), `dual_catheter_multisolution_mpc.py` (the margins) |
 | 13, 17 | `dual_catheter_paths.py` |
-| 14, 15, 16, 18 | `dual_catheter_multisolution_mpc.py` |
+| 14, 15, 16, 18, 22 | `dual_catheter_multisolution_mpc.py` |
 | 19 | `dual_catheter_fast.c` |
 | 20 | `dual_catheter_adaptive.py` |
 
@@ -4455,8 +4659,8 @@ A good order for reading: `dual_catheter_analytic.py` first. You will recognise 
 
 | File | What it does |
 |---|---|
-| `dual_catheter_multisolution_study.py` | The studies behind the paper: all controllers on 20 paths, random first guesses, weights, learning |
-| `dual_catheter_two_sheets.py` | How often there are two ways, one, or none to hold the tip (the census), and how good the first guesses for them are |
+| `dual_catheter_multisolution_study.py` | The studies behind the paper: all controllers on 20 paths, starts that were never used before, random first guesses, weights, learning |
+| `dual_catheter_two_sheets.py` | How often there are two ways, one, or none to hold the tip (the census), how good the first guesses for them are, and where the two rings cancel each other |
 | `dual_catheter_route_search.py` | Whether several plans, waiting, or other ways to choose bring anything |
 | `dual_catheter_snap_margin.py` | How much has to go wrong before a held tip snaps |
 | `dual_catheter_equilibria.py` | All stable shapes and ridges along a path, energies, snaps |
@@ -4474,22 +4678,23 @@ A good order for reading: `dual_catheter_analytic.py` first. You will recognise 
 | Setting | External magnet | Weight | Segments bend | What for |
 |---|---|---|---|---|
 | `50mm` (usual) | 50 × 50 mm | Yes | In the middle | The recommended rig |
+| `50mm_weightless` | 50 × 50 mm | No | In the middle | The same, if the tip magnets are balanced |
 | `30mm` | 30 × 30 mm | Yes | In the middle | The present magnet |
-| `30mm_weightless` | 30 × 30 mm | No | In the middle | Shows what the weight changes |
+| `30mm_weightless` | 30 × 30 mm | No | In the middle | The present magnet with balanced tip magnets |
 | `first_round` | 30 × 30 mm | No | At the end | The first round of results, now replaced |
 
 ```bash
 cd proper_research/learning/phase8d_dual_catheter_overlap/scripts
 export DUAL_CATHETER_SETUP=50mm
-python3 dual_catheter_multisolution_study.py compare tuned restarts weights adapt 10
+python3 dual_catheter_multisolution_study.py compare unseen tuned restarts weights adapt 10
 python3 dual_catheter_equilibria.py 6
-python3 dual_catheter_two_sheets.py census guesses changes 10
+python3 dual_catheter_two_sheets.py census guesses changes neutral 10
 python3 dual_catheter_snap_margin.py 10
 python3 dual_catheter_multisolution_numbers.py
 python3 plot_dual_catheter_multisolution.py
 ```
 
-The first of these takes one to two hours on 10 cores for each setting. Every run is stored as soon as it is done, so you can stop and go on. To repeat a study, delete its folder in `runs/phase8d_dual_catheter_overlap_wide_ring_weight_50mm/multisolution/`.
+The first of these takes one to two hours on 10 cores for each setting. Every run is stored as soon as it is done, so you can stop and go on. To repeat a study, delete its folder in `runs/phase8d_dual_catheter_overlap_wide_ring_weight_50mm/multisolution/`. (The other settings have folders of their own, with `weight_30mm`, `no_weight_50mm` and `no_weight_30mm` at the end.)
 
 ## Changing things
 
@@ -4569,7 +4774,7 @@ The order matters: `Estimator.update` with the new tip, then `controller.step`, 
 | SQP stops at once | Cost and QP do not belong together. Print `good`: it should be near 1 for small steps | Step 16 |
 | SQP creeps | Full weight on the tip error from the start, or curvature not learnt | `settle`, `learn_bend` |
 | `usable` rejects a good plan | The beam reaches the pose by another shape. Look at where the tip first differs | Step 16 |
-| "No way there" for all six kinds | The magnet cannot get to the next good pose in time. Let the tip wait, or try another `L_outer`, or more lengths in `OUTER` | Steps 17, 18 |
+| "No way there" for all six kinds | The magnet cannot get to the next good pose in time. Let the tip wait, let go of it, or try another `L_outer`, or more lengths in `OUTER` | Steps 17, 18, 22 |
 | The robot stands still, the error grows | The plan goes through a limit, `allowed` stops it. Or a dead end, as in the light scene | `improved` in step 16, `plan_ahead` in step 18 |
 | Learning makes it worse | Steps standing still (see above); measured tip and `z` not from the same moment | Step 20 |
 | Different numbers with `COMPILED=1` | You changed the Python model, but not the C code | Step 21 |
@@ -4606,7 +4811,6 @@ Three habits save most of the time:
 | Head | 220 × 152 × 194 mm, 36 mm (light scene: 22 mm) from skin to the middle of the magnet | 11 |
 | Lowest height of the magnet | 60 mm below the insertion point | 11 |
 | Least stiffness ratio | 0.5 | 11 |
-
 | Path / hold | 192 (loop: 256) / 48 steps | 14 |
 | Weights: tip error, motion, its change, stability | $4\cdot10^6$ m⁻², 1, 4, 0.002 | 15 |
 | Knee of the tip error | 0.5 mm | 15 |
@@ -4619,3 +4823,4 @@ Three habits save most of the time:
 | Stiffness of a wall | 60 N/m at each point | 19 |
 | Samples of the estimator | 13, 8 steps apart | 20 |
 | Assumed spread: stiffness, angle, shift, length | 25 %, 3.4°, 1.5 mm, 2 mm | 20 |
+| Distance of the tip magnets at which the catheter is switched off | 5.5 mm | 22 |

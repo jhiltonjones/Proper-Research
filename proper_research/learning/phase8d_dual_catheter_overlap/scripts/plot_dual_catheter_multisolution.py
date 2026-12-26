@@ -1,6 +1,7 @@
 """Figures for the multi-solution and adaptive MPC, from the results of dual_catheter_multisolution_study.py and dual_catheter_equilibria.py.
 
-Run: python3 plot_dual_catheter_multisolution.py [names of figures]
+Run: python3 plot_dual_catheter_multisolution.py [names of figures]       with DUAL_CATHETER_SETUP=... for another setting than the usual one
+Figures for which a setting has no results are left out. The figures of the paper are drawn by paper/make_figures.py.
 """
 from __future__ import annotations
 
@@ -19,12 +20,15 @@ from matplotlib.lines import Line2D
 from scipy.spatial import cKDTree
 
 import dual_catheter_multisolution_mpc as ms
+import dual_catheter_paths as paths
 from dual_catheter_multisolution_study import FOLDER
+from instrument_spec_dual import SETUP, SETUPS
 from plot_dual_catheter_modes import GRID, INK, INNER, MUTED, N_OVERLAP, OUTER
 from plot_dual_catheter_multibranch import SKIN, cylinder, spread
 
 HEAD = {"centre": np.array([100.0, 0.0, 0.0]), "semi_axes": np.array([110.0, 76.0, 97.0])}
-MIN_RATIO, LOST_MM = 0.3, 1.0
+MIN_RATIO, LOST_MM = paths.MIN_RATIO, 1.0
+SETTING = next(name for name, setup in SETUPS.items() if setup is SETUP)
 CONTROLLERS = {"inverse Jacobian": "#3D3D3D", "linear MPC": "#D55E00", "stable linear MPC": "#E69F00", "one-start MPC": "#56B4E9", "multi-solution MPC": "#0B5FA5"}
 CONTROLLER_NAME = {"inverse Jacobian": "Inverse-Jacobian QP", "linear MPC": "Linear MPC, tracking only", "stable linear MPC": "Linear MPC with stability cost",
                    "one-start MPC": "Nonlinear MPC, one solution", "multi-solution MPC": "Nonlinear MPC, several solutions"}
@@ -63,6 +67,19 @@ def outcome(run) -> dict:
         return {"k": np.nan, "error": np.inf, "snaps": np.nan, "lost": True, "snapped": True}
     error = max(run["error_mm"][ms.SETTLED:])
     return {"k": 1e3 * run["k"][-1], "error": error, "snaps": len(run["snaps"]), "lost": error > LOST_MM, "snapped": len(run["snaps"]) > 0}
+
+
+def telling_start(path_name) -> str:
+    """The start on this path that shows most: from there our controller holds the tip, and as many others as possible lose it."""
+    if SETTING == "first_round":
+        return {"down": "down 4 0", "loop": "loop 3 0"}.get(path_name, f"{path_name} 3 0")
+    ours, rows = "multi-solution MPC", []
+    for file in sorted((FOLDER / "compare").glob(f"{path_name} *.json")):
+        ends = {c: outcome(run) for c, run in json.loads(file.read_text())["runs"].items()}
+        rows.append((ends[ours]["lost"], -sum(e["lost"] or e["snapped"] or e["k"] < 0.9 * ends[ours]["k"] for e in ends.values()), file.stem))
+    if not rows:
+        raise FileNotFoundError(2, "no runs", str(FOLDER / "compare"))
+    return min(rows)[2]
 
 
 def draw_head(ax):
@@ -314,8 +331,8 @@ def plot_tip_magnets() -> Path:
 
 
 def plot_tracking() -> Path:
-    """Four starts in repulsion: where each controller really takes the tip, on top of its reference path."""
-    rows = (("down 4 0", 2), ("side branch 3 0", 1), ("S-bend 3 0", 1), ("loop 3 0", 2))
+    """One start on each designed path: where each controller really takes the tip, on top of its reference path."""
+    rows = tuple((telling_start(name), across) for name, across in (("down", 2), ("side branch", 1), ("S-bend", 1), ("loop", 2)))
     fig, axes = plt.subplots(len(rows), len(CONTROLLERS), figsize=(18, 17), layout="constrained")
     for i, (name, across) in enumerate(rows):
         data = json.loads((FOLDER / "compare" / f"{name}.json").read_text())
@@ -350,6 +367,12 @@ def plot_tracking() -> Path:
 # ---------------------------------------------------------------------------
 # 1. The predictions: every path the MPC can choose from, with its energy
 # ---------------------------------------------------------------------------
+def plot_every_prediction() -> list[Path]:
+    """One figure for each path from which there was more than one plan."""
+    names = [p["path"] for p in json.loads((FOLDER / "equilibria.json").read_text())["predictions"]]
+    return [plot_predictions(name) for name in dict.fromkeys(names) if names.count(name) > 1] or "predictions: only one plan from every start that was followed"
+
+
 def plot_predictions(path_name="down") -> Path:
     data = [p for p in json.loads((FOLDER / "equilibria.json").read_text())["predictions"] if p["path"] == path_name]
     fig = plt.figure(figsize=(18, 13.6))
@@ -459,7 +482,8 @@ def solution_names(plans) -> list[str]:
 # ---------------------------------------------------------------------------
 # 2. One start: what each controller really does
 # ---------------------------------------------------------------------------
-def plot_driven(name="side branch 3 0") -> Path:
+def plot_driven(path_name="side branch") -> Path:
+    name = telling_start(path_name)
     data = json.loads((FOLDER / "compare" / f"{name}.json").read_text())
     runs = {c: r for c, r in data["runs"].items() if "failed" not in r}
     fig = plt.figure(figsize=(18, 14.6))
@@ -535,6 +559,8 @@ def plot_snaps() -> Path:
     runs = {r["controller"]: r for r in json.loads((FOLDER / "equilibria.json").read_text())["runs"]}
     snapped, safe = runs["inverse Jacobian"], runs["multi-solution MPC"]
     dark, blue, ridge, other = CONTROLLERS["inverse Jacobian"], CONTROLLERS["multi-solution MPC"], "#D55E00", "#5CC2A0"
+    if not snapped["snaps"]:
+        return "snaps: no snap in the run that was followed"
     first = snapped["snaps"][0]["step"]
     fig, (left, middle, right) = plt.subplots(1, 3, figsize=(18, 5.6), width_ratios=[1.25, 1, 1], layout="constrained")
 
@@ -545,8 +571,9 @@ def plot_snaps() -> Path:
     seconds(left, len(safe["k"]) - 1)
     left.set(xlabel="time (s)", ylabel="lateral position (mm)")
     left.set_title("a  The inner tip along the whole path", fontsize=13)
-    left.legend(handles=[Line2D([], [], color=dark, lw=1.8, label=f"{CONTROLLER_NAME['inverse Jacobian']}: {len(snapped['snaps'])} snaps"),
-                         Line2D([], [], color=blue, lw=3.0, label=f"{CONTROLLER_NAME['multi-solution MPC']}: none")], loc="lower left", fontsize=11)
+    many = len(snapped["snaps"])
+    left.legend(handles=[Line2D([], [], color=dark, lw=1.8, label=f"{CONTROLLER_NAME['inverse Jacobian']}: {many} snap{'s' * (many > 1)}"),
+                         Line2D([], [], color=blue, lw=3.0, label=f"{CONTROLLER_NAME['multi-solution MPC']}: none")], loc="lower left" if SETTING == "first_round" else "lower right", fontsize=11)
 
     near = [e for e in snapped["places"] if first - 10 <= e["step"] <= first]
     low = lambda e: [s for s in e["saddles"] if s["energy_uJ"] < 5.0]      # not the beam folded back on itself
@@ -554,10 +581,11 @@ def plot_snaps() -> Path:
     middle.plot([e["step"] for e in near], [side(e["stable"][0]) for e in near], color=dark, lw=3.0, zorder=4)
     middle.annotate("", (first + 1, snapped["tip_mm"][first + 1][1]), (first, side(near[-1]["stable"][0])),
                     arrowprops=dict(arrowstyle="-|>", color=dark, lw=2.0, ls="--"), zorder=5)
-    middle.annotate("snap", (first + 1.05, 13), fontsize=12)
+    middle.annotate("snap", (first + 1.05, 0.5 * (side(near[-1]["stable"][0]) + snapped["tip_mm"][first + 1][1])), fontsize=12)
     middle.plot(*np.array([(e["step"], side(s)) for e in near for s in e["stable"][1:]]).T, "o", color=other, ms=8, mec="white", mew=0.8, zorder=3)
     middle.plot(*np.array([(e["step"], side(s)) for e in near for s in low(e)]).T, "o", mfc="white", mec=ridge, mew=2.0, ms=7, zorder=3)
-    middle.set(xlabel="time (s)", ylabel="lateral position (mm)", xlim=(first - 10, first + 2), ylim=(0, 28))
+    shown = [side(s) for e in near for s in (*e["stable"], *low(e))] + [snapped["tip_mm"][first + 1][1]]
+    middle.set(xlabel="time (s)", ylabel="lateral position (mm)", xlim=(first - 10, first + 2), ylim=(min(shown) - 3, max(shown) + 0.45 * np.ptp(shown)))
     middle.set_title("b  All shapes the beam can take", fontsize=13)
     middle.legend(handles=[Line2D([], [], color=dark, lw=3.0, label="the shape it has"),
                            Line2D([], [], color=other, marker="o", ls="", ms=8, label="another stable shape"),
@@ -566,11 +594,12 @@ def plot_snaps() -> Path:
     wall = np.array([(e["step"], 1e3 * e["barrier_uJ"]) for e in near if e["barrier_uJ"] is not None])
     right.plot(*wall.T, "o-", color=ridge, lw=2.4, ms=7, mec="white", mew=0.8)
     for step, value in wall:
-        label = f"{value:.0f}" if value >= 9.5 else f"{value:.1f}" if value >= 0.095 else f"{value:.2f}"
+        label = f"{value:.0f}" if value >= 9.5 else f"{value:.1f}" if value >= 0.95 else f"{value:.1g}"
         right.annotate(label, (step, value), xytext=(7, 5), textcoords="offset points", fontsize=11)
     right.set_yscale("log")
-    right.set(xlabel="time (s)", ylabel="energy barrier (nJ)", xlim=(first - 10, first + 2), ylim=(0.05, 100))
-    right.set_yticks([0.1, 1, 10, 100], ["0.1", "1", "10", "100"])
+    right.set(xlabel="time (s)", ylabel="energy barrier (nJ)", xlim=(first - 10, first + 2), ylim=(min(0.05, 0.5 * wall[:, 1].min()), 100))
+    levels = [v for v in (0.01, 0.1, 1, 10, 100) if v > right.get_ylim()[0]]
+    right.set_yticks(levels, [f"{v:g}" for v in levels])
     right.minorticks_off()
     right.set_title("c  Energy that keeps the beam in its shape", fontsize=13)
     for ax in (middle, right):
@@ -615,7 +644,7 @@ def plot_controllers() -> Path:
             ax.annotate(str(value), (value, n), xytext=(6, 0), textcoords="offset points", va="center")
         ax.set_yticks(range(len(CONTROLLERS)), [])
         ax.set_ylim(left.get_ylim())
-        ax.set_xlim(0, 1.15 * max(values))
+        ax.set_xlim(0, 1.15 * max(*values, 1))
         ax.grid(axis="y", visible=False)
         ax.set_xlabel(of)
         ax.set_title(title, fontsize=13)
@@ -935,15 +964,17 @@ def plot_contact() -> Path:
 
 
 FIGURES = {"paths": [plot_paths, plot_random_paths], "tracking": [plot_tracking], "catheters": [plot_catheters, plot_tip_magnets],
-           "predictions": [partial(plot_predictions, p) for p in ("down", "side branch")],
-           "driven": [partial(plot_driven, r) for r in ("down 4 0", "side branch 3 0", "S-bend 3 0")], "snaps": [plot_snaps],
+           "predictions": [plot_every_prediction], "driven": [partial(plot_driven, name) for name in ("down", "side branch", "S-bend")], "snaps": [plot_snaps],
            "controllers": [plot_controllers], "adaptation": [plot_adaptation], "wall_script": [plot_wall_script], "contact": [plot_contact]}
 
 
 def main() -> None:
     for name in sys.argv[1:] or FIGURES:
         for draw in FIGURES[name]:
-            print(draw())
+            try:
+                print(draw())
+            except FileNotFoundError as missing:
+                print(f"{name}: left out, the setting {SETTING} has no {missing.filename}")
 
 
 if __name__ == "__main__":

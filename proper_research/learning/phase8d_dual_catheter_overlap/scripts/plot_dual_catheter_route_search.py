@@ -19,15 +19,27 @@ from plot_dual_catheter_multisolution import SKIN, plt, save
 PUSH, PULL = "#D55E00", "#0B5FA5"
 
 
+def both_ways(natural, place, target) -> bool:
+    """Can the magnet both pull and push from this place, with two different directions of its dipole?"""
+    pull, push = natural.poses(place, target)
+    return pull is not None and push is not None and pull[0] @ push[0] < np.cos(np.radians(10))
+
+
 def plot_two_ways():
     """Why there are two ways to hold the tip at most, how fast they are found, and where a run changes from one to the other."""
     fig, axes = plt.subplots(2, 2, figsize=(12.4, 9.6))
     fig.subplots_adjust(left=0.07, right=0.98, top=0.95, bottom=0.07, wspace=0.20, hspace=0.34)
     scene, circle, tries, change = axes.flat
 
-    # a, b: one place of the magnet in the mid plane, where the picture is flat
-    place, target, outer = PLACES[np.argmin(np.linalg.norm(PLACES - [0.159, 0.0, 0.107], axis=1))], np.array([0.1065, 0.0, -0.0075]), 0.050
-    natural = NaturalShape(target, outer)
+    # a, b: one place of the magnet in the mid plane, where the picture is flat, and from which it can both pull and push
+    middle = sorted(PLACES[abs(PLACES[:, 1]) < 1e-6], key=lambda place: np.linalg.norm(place - [0.159, 0.0, 0.107]))
+    both = ((place, target, outer, natural) for target in np.array([[0.1065, 0.0, -0.0075], [0.105, 0.0, 0.001], [0.108, 0.0, -0.015]]) for outer in (0.050, 0.060, 0.070, 0.040)
+            for natural in [NaturalShape(target, outer)] for place in middle if both_ways(natural, place, target))
+    found = next(both, None)
+    if found is None:
+        plt.close(fig)
+        return "ways: left out, no place in the mid plane both pulls and pushes in this setting"
+    place, target, outer, natural = found
     d, share, _, _ = natural.two_ways(place)
     ways = [(color, name, pose, paths.fast.solve(paths.MODEL, pose[2].theta, pose[2].u)) for color, name, pose in
             zip((PULL, PUSH), ("pulls", "pushes"), natural.poses(place, target))]
@@ -115,12 +127,15 @@ def plot_margin():
     ax.set_yticks([1, 2, 5, 10, 20, 50, 72], ["1", "2", "5", "10", "20", "50", "none\nwithin 60"])
     ax.minorticks_off()
     ax.set_xlim(0.28, 1.02)
-    for x, text in ((0.3, "limit now"), (0.5, "suggested limit")):
+    low = min(1.0, 0.8 * shift.min())
+    ax.set_ylim(low, 90)
+    for x, text in {0.3: "limit in the first round", paths.MIN_RATIO: "limit in the plans"}.items():
         ax.axvline(x, color=INK, lw=1.3, ls=(0, (4, 3)), zorder=2)
-        ax.text(x + 0.006, 1.12, text, fontsize=10.5, color=INK, va="bottom")
+        ax.text(x + 0.006, 1.12 * low, text, fontsize=10.5, color=INK, va="bottom")
     ax.set_xlabel("stiffness ratio (1: as firm as without magnets, 0: snap)")
     ax.set_ylabel("least shift of the magnet that makes the tip snap (mm)")
-    ax.set_title("Below a ratio of 0.5, a magnet error of 1.5 mm can be enough for a snap", pad=32)
+    above = ratio >= 0.5
+    ax.set_title(f"The closest snap is {shift[~above].min():.1f} mm away below a ratio of 0.5, and {shift[above].min():.1f} mm above it", pad=32)
     ax.legend(loc="lower left", bbox_to_anchor=(-0.01, 1.0), ncol=2, frameon=False, fontsize=11, handletextpad=0.2, columnspacing=1.4, borderaxespad=0.3, markerscale=1.5)
     return save(fig, "snap_margin")
 

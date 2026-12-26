@@ -19,7 +19,7 @@ The theory is in the companion, `STUDY_GUIDE.md`: every derivation, every contro
 - [Step 10: The robot arm](#step-10-the-robot-arm)
 - [Step 11: What the robot may do](#step-11-what-the-robot-may-do)
 - [Step 12: A solver for quadratic programs](#step-12-a-solver-for-quadratic-programs)
-- [Step 13: One tip, many ways to hold it](#step-13-one-tip-many-ways-to-hold-it)
+- [Step 13: One tip, and two ways to hold it from each place](#step-13-one-tip-and-two-ways-to-hold-it-from-each-place)
 - [Step 14: The path, and the state of the robot](#step-14-the-path-and-the-state-of-the-robot)
 - [Step 15: Linear controllers, and the closed loop](#step-15-linear-controllers-and-the-closed-loop)
 - [Step 16: A plan over the whole path](#step-16-a-plan-over-the-whole-path)
@@ -33,7 +33,7 @@ The theory is in the companion, `STUDY_GUIDE.md`: every derivation, every contro
 - [When something does not work](#when-something-does-not-work)
 - [All numbers in one place](#all-numbers-in-one-place)
 
-**Would you like a smaller start?** `one_variable.py` in the same folder is the whole project with a single variable: a compass needle on a spring, 80 lines. It has several positions of rest, a snap, a Jacobian, and one controller that fails and one that does not. The study guide begins with it.
+**Would you like a smaller start?** `one_variable.py` in the same folder is the whole project with a single variable: a compass needle on a spring, 93 lines. It has several positions of rest, a snap, a Jacobian, two ways to hold it, and one controller that fails and one that does not. The study guide begins with it.
 
 ## How to work with this guide
 
@@ -59,6 +59,16 @@ Keep the file names, because each file imports from the ones before it. You need
 
 If a step does not want to work, copy the finished file and go on. Each step only uses what the earlier ones define, so you can come back to it.
 
+### Two scenes
+
+Most of the guide uses one scene: the weight of the tip magnets counts, the external magnet is a strong one of 50 × 50 mm, and the path is an S-bend. From step 15 on there is a second one, which you get with `LIGHT=1` in front of a command:
+
+```bash
+LIGHT=1 python3 step15_linear.py
+```
+
+It has the smaller magnet of 30 × 30 mm, tip magnets without weight, and a path into a side branch. The project needs both. In the first scene, a controller that knows about stability does well by itself. In the second, that knowledge leads it into a dead end, and only the map of step 17 finds the way out.
+
 ### What the checks tell you
 
 Nearly every check compares a formula with finite differences: it changes an input by a small $h$ up and down, and divides the change of the output by $2h$. That is not exact either, as the figure shows for the Jacobian of step 8. With $h$ too large the curvature of the function spoils it, with $h$ too small the rounding of the computer does.
@@ -79,8 +89,8 @@ All checks print `off`: the largest difference, divided by the largest number. R
 | After step | You have |
 |---|---|
 | 9 | A beam that bends, is held firmly or loosely, and snaps |
-| 13 | A robot that holds the tip at one place in several ways |
-| 15 | The first closed loops. Two of the three controllers lose the tip |
+| 13 | A formula for the two ways to hold the tip from any place of the magnet, and a robot that uses them |
+| 15 | The first closed loops. Two of the three controllers lose the tip in one scene, the third in the other |
 | 16 | A plan over the whole path, and the nonlinear MPC that follows it |
 | 18 | The multi-solution MPC, the core of the project |
 | 20 | Vessel walls, and a controller that learns a beam it does not know |
@@ -123,16 +133,20 @@ and it has to control three numbers: the place of the inner tip.
 ![The parts of the project, and the steps in which you write them.](figures/chain.svg)
 
 1. The arm turns joint angles into the place $r$ and the dipole $m$ of the external magnet (step 10).
-2. For this magnet and these lengths, the beam takes the shape in which its energy is lowest: the energy of bending, plus that of the two tip magnets in the field, plus that of the two tip magnets pushing each other (steps 1 to 7). The shape is a list of 24 small bends $u$.
+2. For this magnet and these lengths, the beam takes the shape in which its energy is lowest: the energy of bending, plus that of the two tip magnets in the field, plus that of the push between them, plus that of their weight (steps 1 to 7). The shape is a list of 24 small bends $u$.
 3. From the shape follow the tip, and how firmly it is held (step 9).
 4. The Jacobian says how the tip changes with the eight inputs. It comes from a formula, without solving the beam again (step 8).
 5. The controller uses all of this to choose the next change of $z$, ten times per second (steps 12 to 18).
 
 ### Why ordinary tracking is not enough
 
-There are eight inputs for three outputs, so the same tip can be held in many ways. They are not equally good:
+There are eight inputs for three outputs, so the same tip can be held in many ways. First of all, the magnet can be in many places. They are not equally good:
 
-![The same tip, 15 mm lower than at first, held in two ways. The magnet above the head pushes the tip down. The magnet past the crown pulls it there, and holds it three times as firmly.](figures/two_ways.svg)
+![The same tip, held by the magnet from two places round the head. In one the tip is held softly, and a small disturbance makes it snap. In the other it is held five times as firmly.](figures/the_dip.svg)
+
+And even from one place there are two ways: the magnet can pull the tip or push it.
+
+![Two ways to hold the tip from the same place of the magnet. Right: the magnet is lifted off the head. It gets weaker, and the two ways come together until they are the same. This point is called the gate.](figures/two_ways.svg)
 
 Three numbers describe how good a way is. All of them come from step 9:
 
@@ -142,9 +156,9 @@ Three numbers describe how good a way is. All of them come from step 9:
 | $\rho$ | Stiffness ratio | How much of the beam's own stiffness the magnets leave. 1: all of it. 0: the beam snaps into another shape |
 | $a$ | Alignment | Cosine between the tip magnet and the field. +1: attracted, −1: repelled, near 0: only turned |
 
-A controller that only looks at the tip error does not see any of these. On the path in the figure above, two of the five controllers below follow the path perfectly until $\rho$ reaches zero. Then the tip jumps by 28 mm.
+A controller that only looks at the tip error does not see any of these. On the S-bend, two of the five controllers below follow the path perfectly until $\rho$ reaches zero. Then the tip jumps by up to 5 cm.
 
-The good ways lie far apart. To get from pushing to pulling, the magnet has to go round the head, and at first the way there gets worse, not better. A controller that improves its commands little by little never finds it. This is why the last controller first searches a map of all possible ways, then plans along several of them, and then picks the best.
+A controller that knows about them can still go wrong. It takes the next small step to a firmer hold, and this may lead away from the good ways: they lie far apart, and the way between them can get worse before it gets better. This is why the last controller first makes a map of all ways to hold the tip along the path. It compares the best way through the map with what it would do without it, and takes the better one.
 
 ### The five controllers
 
@@ -154,7 +168,7 @@ The good ways lie far apart. To get from pushing to pulling, the magnet has to g
 | Linear MPC | 15 | 15 steps | No | The one it is in |
 | Linear MPC with stability | 15 | 15 steps | Yes | The one it is in |
 | One-start nonlinear MPC | 16 | The whole path | Yes | The one it is in |
-| Multi-solution MPC | 18 | The whole path | Yes | All that the map has |
+| Multi-solution MPC | 18 | The whole path | Yes | The one it is in, and all that the map has |
 
 The last three minimise the same cost over the steps $j$ of their horizon:
 
@@ -162,33 +176,33 @@ The last three minimise the same cost over the steps $j$ of their horizon:
 J = \sum_j \Delta_j\Big(4\cdot 10^6\, h(e_j) + 0.002\,(\ln k_j)^2 + |v_j|^2\Big) + 4\sum_j |v_j - v_{j-1}|^2 \qquad (19)
 ```
 
-$e_j$ is the tip error, $h$ is its square up to 0.5 mm and grows only linearly beyond, $k_j$ is the tip stiffness in N/m, $v_j$ the change of the eight inputs in one step (rad and m), and $\Delta_j$ the number of steps that stage $j$ stands for. In words: stay on the path, prefer a firm hold, and move little and smoothly. The limits come on top: speeds, joints, head, table, keep-out circle, and $\rho \ge 0.3$.
+$e_j$ is the tip error, $h$ is its square up to 0.5 mm and grows only linearly beyond, $k_j$ is the tip stiffness in N/m, $v_j$ the change of the eight inputs in one step (rad and m), and $\Delta_j$ the number of steps that stage $j$ stands for. In words: stay on the path, prefer a firm hold, and move little and smoothly. The limits come on top: speeds, joints, head, table, keep-out circle, and $\rho \ge 0.5$.
 
 ### The files
 
 | File | Lines | What is in it | Uses steps |
 |---|---|---|---|
-| `step01_instrument.py` | 83 | All numbers: tubes, magnets, scene | |
+| `step01_instrument.py` | 100 | All numbers: tubes, magnets, scene | |
 | `step02_rotations.py` | 48 | Rotations and their derivative | |
-| `step03_rod.py` | 46 | The shape for given bends | 1, 2 |
+| `step03_rod.py` | 49 | The shape for given bends | 1, 2 |
 | `step04_dipole.py` | 39 | The field of a magnet and its derivatives | 1 |
-| `step05_loads.py` | 101 | Forces and torques on the tip magnets | 1, 2, 4 |
-| `step06_beam.py` | 115 | Energy, gradient, Hessian | 1, 2, 3, 5 |
+| `step05_loads.py` | 108 | Forces and torques on the tip magnets | 1, 2, 4 |
+| `step06_beam.py` | 118 | Energy, gradient, Hessian | 1, 2, 3, 5 |
 | `step07_solve.py` | 63 | The shape in balance | 1, 6 |
-| `step08_jacobian.py` | 77 | The Jacobian | 1, 2, 4, 6, 7 |
-| `step09_stability.py` | 75 | $k$, $\rho$, $a$ and their slopes | 1, 6, 7, 8 |
+| `step08_jacobian.py` | 80 | The Jacobian | 1, 2, 4, 6, 7 |
+| `step09_stability.py` | 84 | $k$, $\rho$, $a$ and their slopes | 1, 6, 7, 8 |
 | `step10_arm.py` | 104 | The robot arm | 1, 2 |
 | `step11_limits.py` | 89 | Head, table, speeds | 1, 2, 10 |
 | `step12_qp.py` | 79 | A solver for quadratic programs | |
-| `step13_hold.py` | 85 | Ways to hold one tip | 1, 6 to 11 |
-| `step14_state.py` | 140 | The path; everything a controller needs to know about one state | 1, 6 to 11 |
-| `step15_linear.py` | 187 | Three linear controllers, the closed loop | 7, 9 to 14 |
+| `step13_hold.py` | 150 | The two ways to hold one tip, and a formula for them | 1, 6 to 11 |
+| `step14_state.py` | 143 | The path; everything a controller needs to know about one state | 1, 6 to 11, 13 |
+| `step15_linear.py` | 189 | Three linear controllers, the closed loop | 1, 7, 9 to 14 |
 | `step16_plan.py` | 283 | Plans by SQP, the one-start MPC | 10 to 12, 14, 15 |
-| `step17_map.py` | 180 | The map and the best ways through it | 1, 9 to 11, 13 to 16 |
-| `step18_multi_solution.py` | 111 | The multi-solution MPC | 1, 10, 14 to 17 |
-| `step19_walls.py` | 91 | Vessel walls | 1, 5 |
-| `step20_adapt.py` | 143 | The real beam, and learning it | 1, 2, 6 to 8, 10, 14, 15, 18 |
-| `step21_compiled.py` | 109 | The model in C | 1, 2, 6 |
+| `step17_map.py` | 186 | The map and the best way through it | 1, 9 to 11, 13 to 16 |
+| `step18_multi_solution.py` | 94 | The multi-solution MPC | 1, 14 to 17 |
+| `step19_walls.py` | 95 | Vessel walls | 1, 5 |
+| `step20_adapt.py` | 149 | The real beam, and learning it | 1, 2, 6 to 8, 10, 14 to 16, 18 |
+| `step21_compiled.py` | 110 | The model in C | 1, 2, 6 |
 
 ## Conventions
 
@@ -226,12 +240,14 @@ A Jacobian always has one row per output and one column per input. "Slopes" mean
 | Code | Equations | |
 |---|---|---|
 | `h`, `w` | $h_j$, $w_j = h_j u_j$ | Length of a segment, and by how much it turns |
+| `pivot` | $\bar p_j$ | The point in the middle of segment $j$ about which it turns |
 | `W`, `C` | $W_j$, $C_j$ | How the end of the beam turns, and how a point moves, when bend $j$ changes |
 | `c`, `F`, `tau` | $c_a$, $F_a$, $\tau_a$ | Place, force and torque of a load |
 | `T`, `Q`, `V` | $T_a$, $Q_a$, $V_a$ | How $F$ and $\tau$ change when the load moves or turns |
 | `v` | $v_j$ | Moment that all loads send through segment $j$ |
 | `S`, `du` | $P_u$, $du/d\theta$ | Tips against bends, bends against inputs |
 | `k`, `ratio`, `a` | $k$, $\rho$, $a$ | Tip stiffness, stiffness ratio, alignment |
+| `share` | $\lvert m_0\rvert$ | Share of the external magnet's strength that is needed to hold the beam at one tip |
 | `rho` | $\rho$ of Eq. 5 | A place seen from a magnet. Not the stiffness ratio |
 
 ## Step 1: The numbers of the instrument and the scene
@@ -256,17 +272,30 @@ h_j = \frac{L_o}{14} \quad (j < 14), \qquad h_j = \frac{L_i - L_o}{10} \quad (j 
 
 The matrix `DH_DL` holds these factors. It is used twice: here for the lengths, and in step 8 for their derivatives.
 
-**Magnets.** The strength of a magnet is its remanence times its volume, $B_r V/\mu_0$, in A m². The two tip magnets are rings with opposite signs. That sign is the whole difference between them.
+**Magnets.** The strength of a magnet is its remanence times its volume, $B_r V/\mu_0$, in A m². The two tip magnets are rings with opposite signs. That sign is the whole difference between them. The magnet of the robot is a cylinder of 50 × 50 mm. The project began with one of 30 × 30 mm, and step 13 shows why that is too weak. With `LIGHT=1` you get the smaller magnet back, and rings without weight. That is the second scene, which steps 15 to 18 need.
+
+**Weight.** The rings are made of an alloy that is seven times as dense as blood. In blood, each one weighs
+
+```math
+G = (7500 - 1060)\,\tfrac{\text{kg}}{\text{m}^3}\cdot 9.81\,\tfrac{\text{m}}{\text{s}^2}\cdot V
+```
+
+which is 0.25 mN for the inner ring and 0.30 mN for the outer one. That sounds like nothing, but the external magnet acts on them with forces of the same size. The tubes are left out: silicone rubber has 1030 kg/m³, almost the density of blood. (They even float a little, which would lift the tip by about 5 % of what the rings lower it.)
+
+> **In air the tubes do not float.** There the inner one weighs 14 µN and the outer one 48 µN for every millimetre, several times as much as the rings. A test on the bench needs the beam in water.
 
 ### The code
 
-*step01_instrument.py, lines 1 to 20*
+*step01_instrument.py, lines 1 to 23*
 
 ```python
 """Step 1. Every number of the instrument and the scene, in SI units (m, N, Pa, T, A m^2)."""
+import os
 from dataclasses import dataclass
 
 import numpy as np
+
+LIGHT = "LIGHT" in os.environ  # LIGHT=1: a second scene for step 18, with a smaller magnet and rings without weight
 
 KAPPA = 1e-7  # mu_0 / (4 pi), T m / A
 MU_0 = 4.0 * np.pi * KAPPA
@@ -287,12 +316,13 @@ K_INNER, K_OUTER = tube(1.8e-3, 1.2e-3), tube(3.5e-3, 2.5e-3)
 
 Stiffnesses are in the order twist, bending, bending, because the beam runs along the $x$ axis of its own frames.
 
-*step01_instrument.py, lines 22 to 28*
+*step01_instrument.py, lines 25 to 32*
 
 ```python
 # --- how the beam is cut into segments ---------------------------------------------------------
 N_OVERLAP, N_EXPOSED = 14, 10  # where both tubes are, and where only the inner one is
 N = N_OVERLAP + N_EXPOSED
+BEND_AT = 0.5  # a segment runs straight, turns at this part of its length, and runs straight again
 E = np.array([-1.0, 0.0, 0.0])  # towards the tip, in the frame of a segment
 # Eq. 1: the lengths of the 24 segments are DH_DL @ [L_inner, L_outer]
 DH_DL = np.vstack([np.tile([0.0, 1.0 / N_OVERLAP], (N_OVERLAP, 1)),
@@ -301,16 +331,22 @@ DH_DL = np.vstack([np.tile([0.0, 1.0 / N_OVERLAP], (N_OVERLAP, 1)),
 
 `E` points along $-x$, so the beam runs backwards along the $x$ axis of its frames. That is how the frames of the earlier single-catheter code lie. All steps use `E`, so you never need to think about it again.
 
-*step01_instrument.py, lines 30 to 55*
+*step01_instrument.py, lines 34 to 71*
 
 ```python
 # --- the magnets -------------------------------------------------------------------------------
 REMANENCE = 1.45  # T
+MAGNET_DENSITY, BLOOD_DENSITY, GRAVITY = 7500.0, 1060.0, 0.0 if LIGHT else 9.81  # kg/m^3, kg/m^3, m/s^2
+
+
+def volume(outside, inside, length):
+    """Of a ring or a cylinder, m^3."""
+    return np.pi / 4.0 * (outside**2 - inside**2) * length
 
 
 def magnet_moment(outside, inside, length):
-    """Strength of a ring or a cylinder: B_r / mu_0 times its volume, A m^2."""
-    return REMANENCE / MU_0 * np.pi / 4.0 * (outside**2 - inside**2) * length
+    """Its strength as a magnet: B_r / mu_0 times its volume, A m^2."""
+    return REMANENCE / MU_0 * volume(outside, inside, length)
 
 
 @dataclass(frozen=True)
@@ -326,15 +362,21 @@ class TipMagnet:
         """In the frame of its node."""
         return self.sign * magnet_moment(self.outside, self.inside, self.length) * E
 
+    @property
+    def weight(self):
+        """In blood, N: less the weight of the blood whose place it takes."""
+        return (MAGNET_DENSITY - BLOOD_DENSITY) * GRAVITY * volume(self.outside, self.inside, self.length)
+
 
 INNER = TipMagnet(2.0e-3, 1.2e-3, 2.0e-3, node=N, sign=+1.0)
 OUTER = TipMagnet(3.5e-3, 2.5e-3, 1.0e-3, node=N_OVERLAP, sign=-1.0)
-SOURCE = magnet_moment(30e-3, 0.0, 30e-3)  # the external magnet that the robot holds
+SIZE = 30e-3 if LIGHT else 50e-3  # m, diameter and length of the external magnet that the robot holds
+SOURCE = magnet_moment(SIZE, 0.0, SIZE)  # and its strength
 ```
 
-`node` says where on the beam a magnet sits: the outer ring at node 14, where the outer tube ends, and the inner one at node 24, the last.
+`node` says where on the beam a magnet sits: the outer ring at node 14, where the outer tube ends, and the inner one at node 24, the last. `BEND_AT` is a matter of step 3.
 
-*step01_instrument.py, lines 57 to 83*
+*step01_instrument.py, lines 73 to 100*
 
 ```python
 # --- the scene, in the frame of the robot's base --------------------------------------------------
@@ -363,6 +405,7 @@ if __name__ == "__main__":
     print("EI inner, outer (N mm^2):", 1e6 * K_INNER[1], 1e6 * K_OUTER[1])
     print("the overlap is", (K_INNER + K_OUTER)[1] / K_INNER[1], "times stiffer than the inner tube alone")
     print("moments of the tip magnets (mA m^2):", 1e3 * INNER.moment[0], 1e3 * OUTER.moment[0])
+    print("their weights in blood (mN):", 1e3 * INNER.weight, 1e3 * OUTER.weight)
     print("moment of the external magnet (A m^2):", SOURCE)
 ```
 
@@ -375,17 +418,27 @@ $ python3 step01_instrument.py
 EI inner, outer (N mm^2): 0.9924291192690157 13.076879420567517
 the overlap is 14.176638176638178 times stiffer than the inner tube alone
 moments of the tip magnets (mA m^2): -4.64 5.437500000000002
-moment of the external magnet (A m^2): 24.46875
+their weights in blood (mN): 0.25404737807392025 0.2977117711803754
+moment of the external magnet (A m^2): 113.28125000000001
 ```
 
-The outer magnet is a little stronger than the inner one, and points the other way. The magnet of the robot is about 5000 times stronger than either.
+The outer magnet is a little stronger than the inner one, and points the other way. The magnet of the robot is over 20,000 times stronger than either.
 
 ### Easy to get wrong
 
 - Millimetres. A stiffness that is off by $10^{12}$ comes from a diameter in mm.
 - The polar moment $J = 2I$ holds for round tubes only.
 
-**In the project:** `instrument_spec_dual.py`. It can also bring back the smaller ring of the paper that the project started from (`DUAL_CATHETER_RING=paper`). That ring does not fit over the inner catheter.
+**In the project:** `instrument_spec_dual.py`. There, the environment variable `DUAL_CATHETER_SETUP` chooses what is simulated:
+
+| `DUAL_CATHETER_SETUP=` | External magnet | Weight of the rings | Segments bend |
+|---|---|---|---|
+| `50mm` (if you say nothing) | 50 × 50 mm | yes | in the middle |
+| `30mm` | 30 × 30 mm | yes | in the middle |
+| `30mm_weightless` | 30 × 30 mm | no | in the middle |
+| `first_round` | 30 × 30 mm | no | at the end |
+
+The last one is the first round of studies of this project. Every setup has its own folder for results.
 
 ## Step 2: Rotations
 
@@ -504,18 +557,18 @@ The second check turns by $w + dw$, takes away the turn by $w$, and reads the sm
 
 ### The idea
 
-Walk along the beam. Each segment goes straight ahead by its length $h_j$, and then turns by its bend $w_j = h_j u_j$:
+Walk along the beam. Each segment runs straight for half of its length $h_j$, turns by its bend $w_j = h_j u_j$, and runs straight again. With $\bar p_j$ for the point in the middle:
 
 ```math
-p_{j+1} = p_j + h_j R_j e, \qquad R_{j+1} = R_j \exp\left([h_j u_j]_\times\right) \qquad (2)
+\bar p_j = p_j + \tfrac{1}{2}h_j R_j e, \qquad R_{j+1} = R_j \exp\left([h_j u_j]_\times\right), \qquad p_{j+1} = \bar p_j + \tfrac{1}{2}h_j R_{j+1} e \qquad (2)
 ```
 
-Now change one bend $u_j$ a little. Everything before it stays. Everything after it turns as one rigid body, about the point $p_{j+1}$ where the segment ends. So a point $x$ further along moves like the end of a lever:
+Now change one bend $u_j$ a little. Everything before $\bar p_j$ stays. Everything after it turns as one rigid body, about $\bar p_j$. So a point $x$ further along moves like the end of a lever:
 
-![Changing bend $j$ turns all that follows about $p_{j+1}$. The point $x$ moves at a right angle to its lever, and the longer the lever, the further it moves.](figures/rod.svg)
+![Changing bend $j$ turns all that follows about $\bar p_j$. The point $x$ moves at a right angle to its lever, and the longer the lever, the further it moves.](figures/rod.svg)
 
 ```math
-\frac{\partial \phi}{\partial u_j} = W_j = h_j R_j J_l(h_j u_j), \qquad \frac{\partial x}{\partial u_j} = -[x - p_{j+1}]_\times W_j \qquad (3)
+\frac{\partial \phi}{\partial u_j} = W_j = h_j R_j J_l(h_j u_j), \qquad \frac{\partial x}{\partial u_j} = -[x - \bar p_j]_\times W_j \qquad (3)
 ```
 
 The first formula is how the frames turn, the second how points move. Both are zero for bends beyond the point. The minus sign comes from $d\phi \times r = -r \times d\phi$.
@@ -524,13 +577,13 @@ Everything else in the model rests on these two formulas. The forces of step 6 a
 
 ### The code
 
-*step03_rod.py, lines 1 to 25*
+*step03_rod.py, lines 1 to 28*
 
 ```python
 """Step 3. The shape of the beam for given strains, and how every point of it moves when a strain changes."""
 import numpy as np
 
-from step01_instrument import DH_DL, E, INNER, N, OUTER, P0, R0, off
+from step01_instrument import BEND_AT, DH_DL, E, INNER, N, OUTER, P0, R0, off
 from step02_rotations import rotation, skew
 
 
@@ -547,29 +600,32 @@ class Rod:
         for j in range(N):
             self.R[j + 1] = self.R[j] @ turn[j]  # Eq. 2
         self.t = self.R @ E  # direction of the beam at each node
-        # Eq. 2: places of the nodes
-        self.p = np.vstack([p0, p0 + np.cumsum(self.h[:, None] * self.t[:-1], axis=0)])
+        before = BEND_AT * self.h[:, None] * self.t[:-1]  # the straight part of each segment before its turn,
+        after = (1.0 - BEND_AT) * self.h[:, None] * self.t[1:]  # and the one after it
+        # Eq. 2: places of the nodes, and of the points where the segments turn
+        self.p = np.vstack([p0, p0 + np.cumsum(before + after, axis=0)])
+        self.pivot = self.p[:-1] + before
         # Eq. 3: how strain j turns all that comes after it
         self.W = self.h[:, None, None] * (self.R[:-1] @ left_jacobian)
         self.tips = np.array([self.p[m.node] + m.length * self.t[m.node] for m in (INNER, OUTER)])
 ```
 
-`cumsum` does the walk of Eq. 2 for the places. The frames need a loop, because each one depends on the last. `W` has one 3 × 3 matrix for each segment. A tip lies one magnet length ahead of its node, so that the front of the magnet counts as the tip.
+`cumsum` does the walk of Eq. 2 for the places. The frames need a loop, because each one depends on the last. `pivot` holds the points $\bar p_j$, and `W` has one 3 × 3 matrix for each segment. A tip lies one magnet length ahead of its node, so that the front of the magnet counts as the tip.
 
-*step03_rod.py, lines 27 to 32*
+*step03_rod.py, lines 30 to 35*
 
 ```python
     def lever(self, x, node):
         """dx/du (3, 72) for a point x that is fixed to `node` (Eq. 3). Segments behind the node do not
         move it."""
         C = np.zeros((3, N, 3))
-        C[:, :node] = (-skew(x - self.p[1:node + 1]) @ self.W[:node]).transpose(1, 0, 2)
+        C[:, :node] = (-skew(x - self.pivot[:node]) @ self.W[:node]).transpose(1, 0, 2)
         return C.reshape(3, 3 * N)
 ```
 
-`self.p[1:node + 1]` are the points $p_{j+1}$ for all segments before the node, `self.W[:node]` their $W_j$. The result has 72 columns: three bends for each of 24 segments.
+`self.pivot[:node]` are the points $\bar p_j$ of all segments before the node, `self.W[:node]` their $W_j$. The result has 72 columns: three bends for each of 24 segments.
 
-*step03_rod.py, lines 35 to 46*
+*step03_rod.py, lines 38 to 49*
 
 ```python
 if __name__ == "__main__":
@@ -592,16 +648,16 @@ The second check changes all 72 bends at once, in a random direction `du`. If on
 
 ```text
 $ python3 step03_rod.py
-quarter circle: end at [-65.75852391  61.06582504   0.        ] mm; a true circle ends at 63.66197723675813
-inner tip: d(tip)/du off by 2.935313295171046e-08
-outer tip: d(tip)/du off by 3.389043959383107e-08
+quarter circle: end at [-63.6266431   63.63565294   0.        ] mm; a true circle ends at 63.66197723675813
+inner tip: d(tip)/du off by 2.0432974742520378e-08
+outer tip: d(tip)/du off by 4.0808580069518095e-08
 ```
 
-**The first line is worth a thought.** A quarter of a circle should end at 63.7 mm in both directions, and this one is up to 2.6 mm off. That is not a mistake in your code. Eq. 2 lets every segment run straight and bend at its end, which is right only for infinitely many segments. The project does the same. At the end of this guide ([Changing things](#changing-things)) there is a better rule with the same effort, and what difference it makes.
+**The first line is worth a thought.** A quarter of a circle should end at 63.66 mm in both directions, and this one is 0.04 mm off, with only 24 straight pieces. That is because the errors of the two halves of each segment cancel. Set `BEND_AT = 1.0` in step 1, and each segment runs straight and turns at its *end*. That rule looks just as good, and all checks pass with it, but the quarter circle is 2.6 mm off. The first round of the project used it. It was wrong about the stiffness of the hold as well, and most where the beam is soft: by a third in the worst case of the table at the end of this guide.
 
 ### Easy to get wrong
 
-- Using $p_j$ instead of $p_{j+1}$ in the lever. The check then says 0.08 and 0.11.
+- Using $p_j$ or $p_{j+1}$ instead of $\bar p_j$ in the lever. The check then says 0.04 and 0.05.
 - Using `rotation(self.u)` instead of `rotation(self.w)`: the bend is per metre, the turn is not.
 
 **In the project:** the first part of `Configuration` in `dual_catheter_analytic.py`; the levers are in `lever` and `tip_strain_jacobian`.
@@ -627,7 +683,7 @@ T = \frac{\partial F}{\partial \rho} = \frac{3\kappa}{r^5}\Big(M m^T + m M^T + (
 
 with $q = (m\cdot n)M + (M\cdot n)m$. These three are Eq. 5. Note the powers: twice as far away, the field is 8 times weaker, the force 16 times, and its slope 32 times.
 
-For the magnet of this project (30 mm wide and long) the dipole is 0.9 % off at 100 mm, and 1.3 % at 80 mm.
+For the magnet of this project (50 mm wide and long) the dipole is at most 3 % off at 100 mm, and 1.2 % at 150 mm. (For one of 30 mm it is 1 % and 0.5 %.)
 
 ### The code
 
@@ -682,9 +738,9 @@ if __name__ == "__main__":
 
 ```text
 $ python3 step04_dipole.py
-field 100 mm in front of the external magnet: 4.893749999999999 mT
-G off by 6.86481123977633e-10  T off by 1.1729725430921063e-09
-div B = 0, so the trace of G is 4.363688816564862e-16
+field 100 mm in front of the external magnet: 22.65625 mT
+G off by 6.875351014453291e-10  T off by 1.171900654418989e-09
+div B = 0, so the trace of G is -3.7702271375120387e-16
 curl B = 0, so G is symmetric, but for 0.0
 ```
 
@@ -698,7 +754,7 @@ The last two lines are physics rather than programming. A magnetic field has no 
 
 ## Step 5: The loads on the beam
 
-**You write** one description that fits all loads on the beam, and two of the three kinds: a tip magnet in the external field, and the push between the two tip magnets.
+**You write** one description that fits all loads on the beam, and three of the four kinds: a tip magnet in the external field, its weight, and the push between the two tip magnets.
 
 ### The idea
 
@@ -717,6 +773,10 @@ T = \text{Eq. 5}, \qquad Q = G[M]_\times, \qquad V = [M]_\times[B]_\times
 ```
 
 To see the second one: a turn changes the moment by $dM = d\phi \times M = -[M]_\times d\phi$, so the force changes by $G\,dM = -G[M]_\times d\phi$.
+
+**The weight of a tip magnet** is the simplest load of all: a constant force at its centre, whatever the beam does. So $\tau$, $T$, $Q$ and $V$ are zero. Simple does not mean unimportant:
+
+![Left: without the external magnet, the two rings pull the tip down by 15 mm. Right: the most that the external magnet can pull at the inner ring, against its weight. With the 30 mm magnet the two are equal at 128 mm, and the magnet works at 100 to 150 mm.](figures/weight.svg)
 
 **The two tip magnets.** They sit only millimetres apart, so they are not dipoles for each other. But a uniformly magnetised ring has exactly the field of magnetic charge on its two end faces, positive where the magnetisation comes out and negative where it goes in. Charges are easy: each one pushes each other one along the line between them.
 
@@ -739,7 +799,7 @@ Q = \sum_a T_a[\rho_a]_\times, \qquad V = \sum_a [\rho_a]_\times\left([F_a]_\tim
 *step05_loads.py, lines 1 to 32*
 
 ```python
-"""Step 5. The three kinds of load on the beam, all described by the same quantities.
+"""Step 5. The loads on the beam, all described by the same quantities.
 
 When the place of a load moves by dc and its body turns by dphi, the force and the moment change by
     dF = T dc - Q dphi,        dtau = -Q' dc + V' dphi.
@@ -757,7 +817,7 @@ none = lambda *shape: field(default_factory=lambda: np.zeros(shape))
 
 @dataclass
 class Load:
-    kind: str  # "field": a tip magnet in the external field, "pair": the push between them, "wall"
+    kind: str  # "field": a tip magnet in the external field, "weight", "pair": the push between them, "wall"
     node: int  # it is fixed to this node of the beam,
     ahead: float  # this far ahead of it (m)
     c: np.ndarray  # its place
@@ -777,7 +837,7 @@ class Load:
 
 `first` says which segments a load bends. For most loads that is all segments before its node, but the outer magnet is pushed back exactly as hard as it pushes. On the segments before both magnets the two cancel, so this load only acts between node 14 and node 24.
 
-*step05_loads.py, lines 35 to 43*
+*step05_loads.py, lines 35 to 50*
 
 ```python
 def magnet_in_field(magnet, rod, source_place, source_moment) -> Load:
@@ -789,11 +849,18 @@ def magnet_in_field(magnet, rod, source_place, source_moment) -> Load:
     return Load("field", magnet.node, ahead, c, F=G @ M, tau=cross(M, B),
                 T=curvature(rho, source_moment, M), Q=G @ skew(M),
                 V=skew(M) @ skew(B), energy=-float(M @ B), M=M, rho=rho)
+
+
+def weight_of(magnet, rod) -> Load:
+    """The same force wherever the magnet is and however it is turned: so T, Q and V are zero."""
+    ahead, F = 0.5 * magnet.length, np.array([0.0, 0.0, -magnet.weight])
+    c = rod.p[magnet.node] + ahead * rod.t[magnet.node]
+    return Load("weight", magnet.node, ahead, c, F=F, energy=-float(F @ c))
 ```
 
-A magnet acts at its centre, half its length ahead of its node.
+A magnet acts at its centre, half its length ahead of its node, and so does its weight. The energy of a weight is minus force times place: it grows when the magnet is lifted.
 
-*step05_loads.py, lines 46 to 58*
+*step05_loads.py, lines 53 to 65*
 
 ```python
 def end_charges(magnet, circles, points):
@@ -813,7 +880,7 @@ def end_charges(magnet, circles, points):
 
 The charge is spread evenly over a ring-shaped face. An integral over the radius, $\int f\,r\,dr$, is $\frac{1}{2}\int f\,d(r^2)$, so Gauss points in $r^2$ need very few circles: one or two are enough.
 
-*step05_loads.py, lines 61 to 82*
+*step05_loads.py, lines 68 to 89*
 
 ```python
 CLOSE = 4e-3  # with the two tips closer together than this, more charges are needed
@@ -842,7 +909,7 @@ def push_between_magnets(rod, charges) -> Load:
 
 `d` holds the lines between all pairs of charges, and `einsum` adds up Eq. 8. `T` has one 3 × 3 matrix for every charge of the inner magnet, until the last line adds them up.
 
-*step05_loads.py, lines 85 to 101*
+*step05_loads.py, lines 92 to 108*
 
 ```python
 if __name__ == "__main__":
@@ -876,8 +943,8 @@ push on the inner magnet, straight beam (positive: away from the outer one)
    tips  2.0 mm apart:     69.7 mN
    tips  1.2 mm apart:   -117.2 mN
    tips  0.9 mm apart:   -428.4 mN
-dF  off by 1.0292537395796984e-08
-dtau off by 5.02027937174719e-08
+dF  off by 1.0519721726969223e-08
+dtau off by 4.5223120874598555e-08
 ```
 
 The last two lines test $T$, $Q$ and $V$. The check bends the beam a little, so that the magnet moves and turns at the same time, and compares the change of $F$ and $\tau$ with the interface formula.
@@ -888,7 +955,7 @@ The last two lines test $T$, $Q$ and $V$. The check bends the beam a little, so 
 - $V$ transposed: `dtau off by 1.2`, and the Hessian is no longer symmetric.
 - An even number of points on each circle keeps the charges mirror-symmetric. With an odd number, a magnet in the plane of the beam would push it slightly out of that plane.
 
-**In the project:** `Load`, `Pair` and `end_faces` in `dual_catheter_analytic.py`. How many circles are enough was tested in `check_tip_magnets.py`: the tip is right to 0.001 mm down to 3 mm between the tips.
+**In the project:** `Load`, `Pair`, `weight_loads` and `end_faces` in `dual_catheter_analytic.py`. How many circles are enough was tested in `check_tip_magnets.py`: the tip is right to 0.001 mm down to 3 mm between the tips.
 
 ## Step 6: Energy, gradient and Hessian
 
@@ -899,15 +966,17 @@ The last two lines test $T$, $Q$ and $V$. The check bends the beam a little, so 
 **The energy** is that of the bent tubes, plus that of every load:
 
 ```math
-E = \frac{1}{2}\sum_j h_j u_j^T K_j u_j \;-\; M_i\cdot B(c_i) \;-\; M_o\cdot B(c_o) \;+\; E_{io} \qquad (4)
+E = \frac{1}{2}\sum_j h_j u_j^T K_j u_j \;-\; M_i\cdot B(c_i) \;-\; M_o\cdot B(c_o) \;+\; E_{io} \;-\; G_i\cdot c_i \;-\; G_o\cdot c_o \qquad (4)
 ```
+
+The last two terms are the weights $G_i$ and $G_o$ of the two rings, as vectors that point down.
 
 The beam rests where the energy cannot fall any further. There its slope is zero, and its curvature is positive in every direction.
 
 **The gradient** compares two moments at every segment: the one with which the tube resists its bend, and the one that the loads send through it.
 
 ```math
-g_j = \frac{\partial E}{\partial u_j} = h_j K_j u_j - W_j^T v_j, \qquad v_j = \sum_a \left(\tau_a + (c_a - p_{j+1}) \times F_a\right) \qquad (6)
+g_j = \frac{\partial E}{\partial u_j} = h_j K_j u_j - W_j^T v_j, \qquad v_j = \sum_a \left(\tau_a + (c_a - \bar p_j) \times F_a\right) \qquad (6)
 ```
 
 $v_j$ is what you would compute by hand: each torque, plus each force times its lever, for all loads further along the beam. Where the two moments are equal at every segment, the beam is in balance.
@@ -954,15 +1023,15 @@ from step01_instrument import (AXES, INNER, K_INNER, K_OUTER, N, N_EXPOSED, N_OV
                                off, to_world)
 from step02_rotations import cross, skew
 from step03_rod import Rod
-from step05_loads import CLOSE, CLOSE_CHARGES, FAR_CHARGES, magnet_in_field, push_between_magnets
+from step05_loads import CLOSE, CLOSE_CHARGES, FAR_CHARGES, magnet_in_field, push_between_magnets, weight_of
 
 LOWER = np.kron(np.tril(np.ones((N, N))), np.ones((3, 3)))               # segments k >= j,
 STRICTLY_LOWER = np.kron(np.tril(np.ones((N, N)), -1), np.ones((3, 3)))  # and k > j
 ```
 
-`Model` holds everything that one can be wrong about. In step 20 the controller learns these numbers from the measured tip.
+`Model` holds everything that one can be wrong about. In step 20 the controller learns some of these numbers from the measured tip. `weight=False` gives the beam of the first round of the project, whose rings weighed nothing.
 
-*step06_beam.py, lines 17 to 33*
+*step06_beam.py, lines 17 to 34*
 
 ```python
 @dataclass(frozen=True)
@@ -971,7 +1040,8 @@ class Model:
     stiffness: tuple = (1.0, 1.0)  # of the inner and the outer tube, as a factor
     p0: np.ndarray = field(default_factory=lambda: P0)
     R0: np.ndarray = field(default_factory=lambda: R0)
-    push: bool = True     # whether the two tip magnets push each other
+    push: bool = True     # whether the two tip magnets push each other,
+    weight: bool = True   # and whether they have a weight
     walls: object = None  # a vessel (step 19)
 
     @property
@@ -984,7 +1054,7 @@ class Model:
 NOMINAL = Model()
 ```
 
-*step06_beam.py, lines 36 to 52*
+*step06_beam.py, lines 37 to 55*
 
 ```python
 class Beam(Rod):
@@ -998,6 +1068,8 @@ class Beam(Rod):
         if model.push:
             charges = CLOSE_CHARGES if theta[6] - theta[7] < CLOSE else FAR_CHARGES
             self.loads.append(push_between_magnets(self, charges))
+        if model.weight:
+            self.loads += [weight_of(magnet, self) for magnet in (INNER, OUTER)]
         if model.walls is not None:
             self.loads += model.walls.push(self)
 
@@ -1008,7 +1080,7 @@ class Beam(Rod):
 
 A `Beam` is a `Rod` with loads. Making one computes the shape and all loads, for bends that need not be in balance.
 
-*step06_beam.py, lines 54 to 65*
+*step06_beam.py, lines 57 to 68*
 
 ```python
     def moments(self):
@@ -1016,7 +1088,7 @@ A `Beam` is a `Rod` with loads. Making one computes the shape and all loads, for
         v = np.zeros((N, 3))
         for load in self.loads:
             s = slice(load.first, load.node)
-            v[s] += load.tau + cross(load.c - self.p[1:][s], load.F)
+            v[s] += load.tau + cross(load.c - self.pivot[s], load.F)
         return v
 
     def gradient(self):
@@ -1027,7 +1099,7 @@ A `Beam` is a `Rod` with loads. Making one computes the shape and all loads, for
 
 Now the Hessian. The formula holds for $k \ge j$ only, so the code computes it for all pairs, keeps the lower half, and mirrors it. `LOWER` and `STRICTLY_LOWER` are masks made of 3 × 3 blocks.
 
-*step06_beam.py, lines 67 to 84*
+*step06_beam.py, lines 70 to 87*
 
 ```python
     def hessian(self, firm=True):
@@ -1052,7 +1124,7 @@ Now the Hessian. The formula holds for $k \ge j$ only, so the code computes it f
 
 `firm=False` is for step 19: a wall pushes, but how firm it is must not count as firmness of the beam. For now, leave it at `True`.
 
-*step06_beam.py, lines 86 to 94*
+*step06_beam.py, lines 89 to 97*
 
 ```python
     def _turning_of_W(self, v):
@@ -1066,15 +1138,15 @@ Now the Hessian. The formula holds for $k \ge j$ only, so the code computes it f
         return self.h[:, None, None] ** 2 * D
 ```
 
-*step06_beam.py, lines 97 to 115*
+*step06_beam.py, lines 100 to 118*
 
 ```python
 def example_theta(degrees=180.0):
-    """The external magnet 100 mm beside the tip, at the same height, with its dipole this far turned from
+    """The external magnet 140 mm beside the tip, at the same height, with its dipole this far turned from
     the forward direction."""
     turn = np.radians(degrees)
     dipole = np.array([np.cos(turn), np.sin(turn), 0.0]) @ AXES
-    return np.r_[to_world([0.100, 0.100, 0.0]), SOURCE * dipole, 0.100, 0.075]
+    return np.r_[to_world([0.100, 0.140, 0.0]), SOURCE * dipole, 0.100, 0.075]
 
 
 if __name__ == "__main__":
@@ -1097,13 +1169,13 @@ if __name__ == "__main__":
 ```text
 $ python3 step06_beam.py
 tips 25 mm apart:
-   gradient off by 3.129522769863607e-10
-   Hessian off by 1.1177095307719886e-10
-   Hessian not symmetric by 6.124573750856554e-18
+   gradient off by 4.976067312050083e-10
+   Hessian off by 1.34296913843206e-10
+   Hessian not symmetric by 6.8248788128606676e-18
 tips 2 mm apart:
-   gradient off by 1.027653250085754e-07
-   Hessian off by 3.442647348390213e-10
-   Hessian not symmetric by 4.187665219653021e-18
+   gradient off by 1.04009399031573e-07
+   Hessian off by 4.0869729374749195e-10
+   Hessian not symmetric by 8.378704914430506e-18
 ```
 
 The check uses random bends, twist included, once with the tips 25 mm apart and once with 2 mm, where the push between the tip magnets is strong.
@@ -1114,16 +1186,17 @@ It is the hardest formula of the project. These are the numbers that typical mis
 
 | What is wrong | Gradient off | Hessian off | Not symmetric by |
 |---|---|---|---|
-| Nothing | 3e-10 | 1e-10 | 6e-18 |
-| $D_j$ left out | 3e-10 | 0.004 | 0.009 |
-| $W^T[v]_\times W$ left out | 3e-10 | 0.009 | 0.02 |
-| $C^T[F]_\times W$ left out | 3e-10 | 0.01 | 0.006 |
-| Sign of $Q$ (step 5) | 3e-10 | 0.07 | 5e-18 |
-| $V$ transposed (step 5) | 3e-10 | 0.01 | 0.006 |
-| Mirrored with the diagonal counted twice | 3e-10 | 0.05 | 0.009 |
-| The push of the tip magnets on all segments | 0.002 | 0.01 | 8e-18 |
+| Nothing | 5e-10 | 1e-10 | 7e-18 |
+| $D_j$ left out | 5e-10 | 0.009 | 0.02 |
+| $W^T[v]_\times W$ left out | 5e-10 | 0.02 | 0.04 |
+| $C^T[F]_\times W$ left out | 5e-10 | 0.02 | 0.02 |
+| Sign of $Q$ (step 5) | 5e-10 | 0.06 | 7e-18 |
+| $V$ transposed (step 5) | 5e-10 | 0.02 | 0.007 |
+| Mirrored with the diagonal counted twice | 5e-10 | 0.04 | 0.02 |
+| The push of the tip magnets on all segments | 0.002 | 0.01 | 5e-18 |
+| Lever from $p_{j+1}$ instead of $\bar p_j$ in $v_j$ | 0.008 | 0.005 | 6e-4 |
 
-A Hessian that is not symmetric lacks one of the terms for levers that turn. One that is symmetric but wrong has a mistake in $T$, $Q$ or $V$.
+A Hessian that is not symmetric lacks one of the terms for levers that turn. One that is symmetric but wrong has a mistake in $T$, $Q$ or $V$. A gradient that is off means that a force or a lever is wrong, and then the Hessian is wrong too.
 
 **In the project:** `Configuration.energy`, `gradient`, `hessian` and `_rotation_curvature` in `dual_catheter_analytic.py`.
 
@@ -1231,15 +1304,17 @@ if __name__ == "__main__":
 
 ```text
 $ python3 step07_solve.py
-5 iterations, 8 ms
-what is left of the gradient: 8e-22 N m^2
-inner tip (forward, sideways, up): [100.43059678  15.52967747   0.        ] mm
-outer tip                        : [75.33779081  8.74011886  0.        ] mm
-energy (uJ): -3.3714129671900603 ; of the loads: -17.955440064882715 9.51142918734697 0.3010863878551827
-stiffness ratios: [0.37866179 0.88577886]
+5 iterations, 5 ms
+what is left of the gradient: 1e-21 N m^2
+inner tip (forward, sideways, up): [100.30020914  13.44748877  -9.58471626] mm
+outer tip                        : [75.19778096  7.58253099 -6.2212254 ] mm
+energy (uJ): -25.80554013236196 ; of the loads: -24.73288504800115 19.403209668284234 0.3009950805309763 -12.47274420343341 -13.63064452475912
+stiffness ratios: [0.51018803 0.87307947]
 ```
 
-Five iterations from a straight beam. The energy of the inner magnet in the field is negative (it is attracted), that of the outer one is positive (it is repelled), as it must be with two opposite magnets. The magnets have taken away 62 % of the beam's own stiffness: the ratio is 0.38.
+Five iterations from a straight beam. The energies of the loads come in the order of step 6: the two magnets in the field, the push between them, the two weights. That of the inner magnet in the field is negative (it is attracted), that of the outer one is positive (it is repelled), as it must be with two opposite magnets. The magnets have taken away half of the beam's own stiffness: the ratio is 0.51.
+
+The external magnet is at the same height as the beam, and yet the tip hangs 9.6 mm lower. That is the weight of the rings. The magnetic forces alone keep the beam in its plane: with `Model(weight=False)` the last number of each tip is exactly zero.
 
 ### The starting shape matters
 
@@ -1280,14 +1355,17 @@ dF = G(\rho; M)\,dm, \qquad d\tau = M \times dB, \quad dB = \frac{\kappa}{r^3}\l
 
 ```math
 \begin{aligned}
-\phi'_{j+1} &= \phi'_j + h'_j R_j u_j, \qquad p'_{j+1} = p'_j + h'_j R_j e + h_j \phi'_j \times R_j e \\
+\phi'_{j+1} &= \phi'_j + h'_j R_j u_j \\
+\bar p\,'_j &= p'_j + \tfrac{1}{2}\left(h'_j t_j + h_j \phi'_j \times t_j\right), \qquad p'_{j+1} = \bar p\,'_j + \tfrac{1}{2}\left(h'_j t_{j+1} + h_j \phi'_{j+1} \times t_{j+1}\right) \\
 \frac{\partial g_j}{\partial L} &= h'_j\left(K_j u_j - R_{j+1}^T v_j\right) - W_j^T\left(v'_j - \phi'_j \times v_j\right)
 \end{aligned} \qquad (10)
 ```
 
+with $t_j = R_j e$, the direction of the beam at node $j$. The first half of a segment lies along $t_j$, the second along $t_{j+1}$.
+
 ### The code
 
-*step08_jacobian.py, lines 1 to 22*
+*step08_jacobian.py, lines 1 to 25*
 
 ```python
 """Step 8. How shape and tips change with the inputs: the Jacobian, without solving the beam again."""
@@ -1295,7 +1373,7 @@ import os
 
 import numpy as np
 
-from step01_instrument import DH_DL, INNER, KAPPA, N, OUTER
+from step01_instrument import BEND_AT, DH_DL, INNER, KAPPA, N, OUTER
 from step02_rotations import skew
 from step04_dipole import dipole
 from step06_beam import example_theta
@@ -1309,21 +1387,24 @@ def slopes_of_gradient(beam):
     phi, dp = np.zeros((N + 1, 3, 8)), np.zeros((N + 1, 3, 8))
     phi[1:] = np.cumsum((beam.R[:-1] @ beam.u[:, :, None]) * dh[:, None, :], axis=0)
     dt = -skew(beam.t) @ phi
-    dp[1:] = np.cumsum(beam.t[:-1, :, None] * dh[:, None, :] + beam.h[:, None, None] * dt[:-1], axis=0)
+    stretch = lambda part, t, dt: part * (t[:, :, None] * dh[:, None, :] + beam.h[:, None, None] * dt)
+    before = stretch(BEND_AT, beam.t[:-1], dt[:-1])
+    dp[1:] = np.cumsum(before + stretch(1.0 - BEND_AT, beam.t[1:], dt[1:]), axis=0)
+    d_pivot = dp[:-1] + before
     at = lambda node, ahead: dp[node] + ahead * dt[node]  # the same for a point ahead of a node
     d_tips = np.vstack([at(m.node, m.length) for m in (INNER, OUTER)])
 ```
 
 `phi` and `dp` have eight columns, one for each input, although only the last two are not zero here. This way the lengths, the place and the moment of the magnet go through the same lines below.
 
-*step08_jacobian.py, lines 24 to 44*
+*step08_jacobian.py, lines 27 to 47*
 
 ```python
     v, dv, turn_of_source = beam.moments(), np.zeros((N, 3, 8)), np.eye(3, 8, k=3)
     for load in beam.loads:
         a, dc = load.node, at(load.node, load.ahead)
-        if load.part:  # a point between two nodes also moves on when its segment grows
-            dc = dc + load.part * np.outer(beam.t[a], dh[a])
+        if load.part:  # a point between two nodes also moves when its segment grows
+            dc = dc + load.part * np.outer(beam.t[a], dh[a if load.part > 0.0 else a - 1])
         if load.kind == "field":
             move, turn = dc - np.eye(3, 8), phi[a]  # what counts is its place, seen from the external magnet
             n, r = load.rho / np.linalg.norm(load.rho), np.linalg.norm(load.rho)
@@ -1335,16 +1416,16 @@ def slopes_of_gradient(beam):
             c_outer = beam.p[b] + 0.5 * OUTER.length * beam.t[b]
             move, turn = dc - at(b, 0.5 * OUTER.length) + skew(load.c - c_outer) @ phi[b], phi[a] - phi[b]
             dF, dtau = -skew(load.F) @ phi[b], -skew(load.tau) @ phi[b]
-        else:  # a wall (step 19) stays where it is
+        else:  # a weight, or a wall (step 19): the magnet and the lengths do not change it
             move, turn, dF, dtau = dc, phi[a], 0.0, 0.0
         dF, dtau = dF + load.T @ move - load.Q @ turn, dtau - load.Q.T @ move + load.V.T @ turn
         s = slice(load.first, a)
-        dv[s] += dtau - skew(load.F) @ (dc - dp[1:][s]) + skew(load.c - beam.p[1:][s]) @ dF
+        dv[s] += dtau - skew(load.F) @ (dc - d_pivot[s]) + skew(load.c - beam.pivot[s]) @ dF
 ```
 
-Read the loop as "how do $F$ and $\tau$ of this load change, and what does that do to $v_j$". For the magnet in the external field, `dc - np.eye(3, 8)` is the motion seen from the external magnet: the first three inputs move that magnet, so they count negative. For the push between the tip magnets, only the motion of the inner one *in the frame of the outer one* counts. The outer one also turns, and takes the force along: that is the first `dF, dtau`.
+Read the loop as "how do $F$ and $\tau$ of this load change, and what does that do to $v_j$". For the magnet in the external field, `dc - np.eye(3, 8)` is the motion seen from the external magnet: the first three inputs move that magnet, so they count negative. For the push between the tip magnets, only the motion of the inner one *in the frame of the outer one* counts. The outer one also turns, and takes the force along: that is the first `dF, dtau`. A weight does not change at all. Only its lever does.
 
-*step08_jacobian.py, lines 46 to 60*
+*step08_jacobian.py, lines 49 to 63*
 
 ```python
     dg = (beam.K * beam.u - np.einsum("jba,jb->ja", beam.R[1:], v))[:, :, None] * dh[:, None, :]
@@ -1364,7 +1445,7 @@ def add_slopes(beam):
     return beam
 ```
 
-*step08_jacobian.py, lines 63 to 77*
+*step08_jacobian.py, lines 66 to 80*
 
 ```python
 if os.environ.get("COMPILED"):  # step 21: the same in C
@@ -1389,23 +1470,24 @@ if __name__ == "__main__":
 ```text
 $ python3 step08_jacobian.py
 d(inner tip)/d[place of the magnet, its moment, L_inner, L_outer]
- [[ 0.071 -0.327  0.     0.     0.     0.    -0.589 -0.175]
- [ 0.288 -1.7    0.     0.001  0.     0.     2.109 -0.879]
- [ 0.    -0.     0.155  0.     0.    -0.    -0.     0.   ]]
-each column off by ['2e-07', '2e-06', '6e-08', '9e-09', '5e-09', '1e-09', '2e-06', '2e-07']
+ [[ 0.012 -0.105 -0.019  0.     0.     0.    -0.792 -0.107]
+ [-0.001 -0.72  -0.058  0.    -0.     0.     1.228 -0.739]
+ [-0.006 -0.113  0.085  0.     0.    -0.    -0.067 -0.174]]
+each column off by ['5e-08', '4e-07', '2e-08', '3e-10', '8e-10', '4e-09', '2e-07', '7e-08']
 ```
 
-Row by row: forward, sideways and up, in the robot frame. The last two columns are worth a look. Feeding the inner catheter by 1 mm moves the tip 2.1 mm sideways: soft tube is added where the magnet bends it. Feeding the outer catheter by 1 mm moves the tip *back* by 0.9 mm, because it replaces soft tube by stiff tube.
+The rows are the three axes of the robot frame, in which forward is the negative first axis. The last two columns are worth a look. Feeding the inner catheter by 1 mm moves the tip 0.8 mm forward and 1.2 mm sideways, towards the magnet: soft tube is added where the magnet bends it. Feeding the outer catheter by 1 mm moves the tip *back* by 0.7 mm, because it replaces soft tube by stiff tube.
 
-The rows and columns that are exactly zero say that a magnet in the plane of the beam moves the beam in that plane only.
+Without the weight, moving the magnet within the plane of the beam would not move the tip up or down at all. Here it does, because the tip hangs below that plane.
 
 ### Easy to get wrong
 
 | What is wrong | The check says |
 |---|---|
-| $P_\theta$ left out (`J = S @ du`) | Columns 7 and 8 off by 0.5 and 0.9 |
-| The loads do not move with the lengths (`dc - dp` left out) | Columns 7 and 8 off by 0.2 |
-| The push does not turn with the outer magnet | Column 8 off by 2e-4 instead of 2e-7 |
+| $P_\theta$ left out (`J = S @ du`) | Columns 7 and 8 off by 0.8 and 1 |
+| The loads do not move with the lengths (`dc - d_pivot` left out) | Columns 7 and 8 off by 0.2 |
+| The pivots do not move (`dc` instead of `dc - d_pivot`) | Columns 7 and 8 off by 0.05 |
+| The push does not turn with the outer magnet | Column 8 off by 2e-4 instead of 7e-8 |
 
 $R_{j+1}$ in Eq. 10 is not a slip of the pen. With $R_j$ instead, this check does not notice: in balance, each bend is nearly parallel to the moment that causes it, and a turn about that axis changes nothing. `check_against_project.py 8` compares $G_\theta$ for shapes that are not in balance, and says 0.04.
 
@@ -1413,7 +1495,7 @@ $R_{j+1}$ in Eq. 10 is not a slip of the pen. With $R_j$ instead, this check doe
 
 ## Step 9: How firmly the beam is held
 
-**You write** the three measures of stability, their slopes, and a small experiment in which the beam snaps.
+**You write** the three measures of stability, their slopes, the distance to a snap, and a small experiment in which the beam snaps.
 
 ### The idea
 
@@ -1433,13 +1515,21 @@ Why two numbers? $k$ is what you feel at the tip, and what the cost should impro
 
 **Slopes.** A controller that is to improve the stiffness needs $d\ln k/d\theta$ and $d\rho/d\theta$. The formula for $dH$ would be long. But moving along the way of stable shapes is cheap, because step 8 gives $du/d\theta$: take a tiny step there, compute $H$ once, and compare. This needs no new solve.
 
+**Distance to a snap.** $\rho$ says that a snap is near, but not how near in millimetres and degrees. The slope of $\rho$ does. Close to a snap, $\rho$ falls like a square root: $\rho^2 = c\,(x_{\text{snap}} - x)$, where $x$ is how far the magnet has moved or turned. The slope of both sides gives $2\rho\,|\rho'| = c$, and so
+
+```math
+x_{\text{snap}} - x = \frac{\rho}{2\,|\nabla\rho|} \qquad (33)
+```
+
+$|\nabla\rho|$ is the slope in the direction in which $\rho$ falls fastest, so this is the *shortest* way to a snap. A straight line through $\rho$ would promise twice as much.
+
 ### The code
 
 *step09_stability.py, lines 1 to 29*
 
 ```python
-"""Step 9. How firmly the beam is held: tip stiffness, stiffness ratio and alignment, how they change, and
-what a snap is."""
+"""Step 9. How firmly the beam is held: tip stiffness, stiffness ratio and alignment, how they change, what a
+snap is, and how far away it is."""
 import os
 
 import numpy as np
@@ -1491,20 +1581,34 @@ def stability_slopes(beam):
 
 The trick here is that $k$ and $\rho$ sit at the top and bottom of something. $1/k$ is the *largest* softness over all directions, and $\rho$ the *smallest* stiffness. At a maximum or minimum, a small error of the direction does not matter to first order. So the old direction `e` and the old `modes` are good enough, and there is no new eigenvalue problem.
 
-*step09_stability.py, lines 49 to 75*
+*step09_stability.py, lines 49 to 58*
 
 ```python
 if os.environ.get("COMPILED"):  # step 21: the same in C
     from step21_compiled import alignment, stability_slopes, tip_stiffness
 
 
+def distance_to_snap(beam):
+    """About how little the external magnet has to move (m), or its dipole to turn (rad), for a snap (Eq. 33).
+    Close to one, the ratio falls like the square root of the distance, so that is ratio / (2 |slope|)."""
+    slope, m = stability_slopes(beam)[1], beam.theta[3:6]
+    for_turning = np.linalg.norm(np.cross(m, slope[3:6]))  # only what is across the dipole turns it
+    return beam.ratios[0] / 2.0 / np.linalg.norm(slope[:3]), beam.ratios[0] / 2.0 / for_turning
+```
+
+`distance_to_snap` is Eq. 33, once for moving the magnet and once for turning its dipole. A change of the dipole along itself makes the magnet stronger and does not turn it, so only the part across it counts.
+
+*step09_stability.py, lines 61 to 84*
+
+```python
 if __name__ == "__main__":
     from step01_instrument import off, to_local
 
     def describe(beam):
         sideways, k = 1e3 * to_local(beam.tips[0])[1], 1e3 * tip_stiffness(beam)[0]
-        return (f"tip {sideways:+6.1f} mm sideways, k {k:6.1f} mN/m, ratio {beam.ratios[0]:.2f}, "
-                f"alignment {alignment(beam):+.2f}")
+        shift, turn = distance_to_snap(add_slopes(beam))
+        return (f"tip {sideways:+6.1f} mm sideways, k {k:5.1f} mN/m, ratio {beam.ratios[0]:.2f}, alignment "
+                f"{alignment(beam):+.2f}, snap about {1e3 * shift:3.0f} mm or {np.degrees(turn):3.0f} deg away")
 
     beam = add_slopes(solve(example_theta()))
     measured = np.empty((3, 8))
@@ -1527,48 +1631,53 @@ if __name__ == "__main__":
 
 ```text
 $ python3 step09_stability.py
-slopes of ln k and of the two ratios, off by ['1e-04', '1e-05', '5e-05']
+slopes of ln k and of the two ratios, off by ['4e-05', '2e-05', '2e-05']
 The same magnet, turned slowly. The beam follows:
-   dipole at   0 deg: tip   -6.9 mm sideways, k   29.6 mN/m, ratio 0.70, alignment -0.98
-   dipole at  15 deg: tip   -6.1 mm sideways, k   30.2 mN/m, ratio 0.72, alignment -0.92
-   dipole at  30 deg: tip   -2.6 mm sideways, k   21.7 mN/m, ratio 0.43, alignment -0.56
-   dipole at  45 deg: tip  +60.4 mm sideways, k  398.3 mN/m, ratio 0.77, alignment +1.00
-   dipole at  60 deg: tip  +59.5 mm sideways, k  390.3 mN/m, ratio 0.77, alignment +1.00
-   dipole at  75 deg: tip  +58.1 mm sideways, k  353.5 mN/m, ratio 0.77, alignment +1.00
-   dipole at  90 deg: tip  +56.3 mm sideways, k  291.8 mN/m, ratio 0.77, alignment +1.00
-   dipole at 105 deg: tip  +53.7 mm sideways, k  212.1 mN/m, ratio 0.77, alignment +1.00
-   dipole at 120 deg: tip  +50.0 mm sideways, k  125.2 mN/m, ratio 0.68, alignment +1.00
-   dipole at 135 deg: tip  +43.9 mm sideways, k   47.7 mN/m, ratio 0.37, alignment +1.00
-   dipole at 150 deg: tip  +30.2 mm sideways, k   11.2 mN/m, ratio 0.17, alignment +1.00
-   dipole at 165 deg: tip  +19.2 mm sideways, k   14.7 mN/m, ratio 0.31, alignment +1.00
-   dipole at 180 deg: tip  +15.5 mm sideways, k   18.5 mN/m, ratio 0.38, alignment +0.96
-   dipole at 195 deg: tip  +15.0 mm sideways, k   20.1 mN/m, ratio 0.36, alignment +0.82
-   dipole at 210 deg: tip  +16.2 mm sideways, k   20.2 mN/m, ratio 0.29, alignment +0.66
-   dipole at 225 deg: tip  +17.2 mm sideways, k   21.9 mN/m, ratio 0.27, alignment +0.56
-   dipole at 240 deg: tip  +15.9 mm sideways, k   27.4 mN/m, ratio 0.32, alignment +0.49
-   dipole at 255 deg: tip  +12.6 mm sideways, k   34.2 mN/m, ratio 0.41, alignment +0.43
-   dipole at 270 deg: tip   +8.6 mm sideways, k   33.0 mN/m, ratio 0.50, alignment +0.35
-   dipole at 285 deg: tip   +4.6 mm sideways, k   31.8 mN/m, ratio 0.51, alignment +0.25
-   dipole at 300 deg: tip   +0.9 mm sideways, k   30.9 mN/m, ratio 0.54, alignment +0.12
-   dipole at 315 deg: tip   -2.2 mm sideways, k   30.3 mN/m, ratio 0.57, alignment -0.08
-   dipole at 330 deg: tip   -4.7 mm sideways, k   29.8 mN/m, ratio 0.60, alignment -0.35
-   dipole at 345 deg: tip   -6.3 mm sideways, k   29.5 mN/m, ratio 0.65, alignment -0.70
-   dipole at 360 deg: tip   -6.9 mm sideways, k   29.6 mN/m, ratio 0.70, alignment -0.98
+   dipole at   0 deg: tip   -7.9 mm sideways, k  24.5 mN/m, ratio 0.52, alignment -0.90, snap about  38 mm or  65 deg away
+   dipole at  15 deg: tip   -4.3 mm sideways, k  19.5 mN/m, ratio 0.38, alignment -0.82, snap about   7 mm or   5 deg away
+   dipole at  30 deg: tip  +44.9 mm sideways, k  48.1 mN/m, ratio 0.48, alignment +0.94, snap about  31 mm or 114 deg away
+   dipole at  45 deg: tip  +43.0 mm sideways, k  45.4 mN/m, ratio 0.51, alignment +0.96, snap about  34 mm or 161 deg away
+   dipole at  60 deg: tip  +40.9 mm sideways, k  42.6 mN/m, ratio 0.53, alignment +0.97, snap about  39 mm or 213 deg away
+   dipole at  75 deg: tip  +38.3 mm sideways, k  39.6 mN/m, ratio 0.54, alignment +0.98, snap about  55 mm or 245 deg away
+   dipole at  90 deg: tip  +35.1 mm sideways, k  36.3 mN/m, ratio 0.55, alignment +0.98, snap about  80 mm or 230 deg away
+   dipole at 105 deg: tip  +31.3 mm sideways, k  33.1 mN/m, ratio 0.56, alignment +0.97, snap about  35 mm or 214 deg away
+   dipole at 120 deg: tip  +26.9 mm sideways, k  29.9 mN/m, ratio 0.57, alignment +0.97, snap about  22 mm or 240 deg away
+   dipole at 135 deg: tip  +22.2 mm sideways, k  27.0 mN/m, ratio 0.58, alignment +0.96, snap about  19 mm or 307 deg away
+   dipole at 150 deg: tip  +17.8 mm sideways, k  25.1 mN/m, ratio 0.58, alignment +0.97, snap about  17 mm or 412 deg away
+   dipole at 165 deg: tip  +14.5 mm sideways, k  24.3 mN/m, ratio 0.57, alignment +0.99, snap about  15 mm or 143 deg away
+   dipole at 180 deg: tip  +13.4 mm sideways, k  23.8 mN/m, ratio 0.51, alignment +0.97, snap about  10 mm or  43 deg away
+   dipole at 195 deg: tip  +15.6 mm sideways, k  21.6 mN/m, ratio 0.39, alignment +0.84, snap about   5 mm or  19 deg away
+   dipole at 210 deg: tip  +21.8 mm sideways, k  17.8 mN/m, ratio 0.24, alignment +0.71, snap about   2 mm or  20 deg away
+   dipole at 225 deg: tip  +27.4 mm sideways, k  25.5 mN/m, ratio 0.28, alignment +0.63, snap about   8 mm or  18 deg away
+   dipole at 240 deg: tip  +26.7 mm sideways, k  33.6 mN/m, ratio 0.34, alignment +0.60, snap about   7 mm or  68 deg away
+   dipole at 255 deg: tip  +22.9 mm sideways, k  31.6 mN/m, ratio 0.31, alignment +0.56, snap about   6 mm or 400 deg away
+   dipole at 270 deg: tip  +17.3 mm sideways, k  29.9 mN/m, ratio 0.32, alignment +0.51, snap about   8 mm or 117 deg away
+   dipole at 285 deg: tip  +11.0 mm sideways, k  28.9 mN/m, ratio 0.35, alignment +0.42, snap about  11 mm or  79 deg away
+   dipole at 300 deg: tip   +4.9 mm sideways, k  28.1 mN/m, ratio 0.39, alignment +0.30, snap about  17 mm or  80 deg away
+   dipole at 315 deg: tip   -0.4 mm sideways, k  27.3 mN/m, ratio 0.42, alignment +0.12, snap about  25 mm or  87 deg away
+   dipole at 330 deg: tip   -4.5 mm sideways, k  26.4 mN/m, ratio 0.46, alignment -0.16, snap about  32 mm or  93 deg away
+   dipole at 345 deg: tip   -7.2 mm sideways, k  25.5 mN/m, ratio 0.50, alignment -0.56, snap about  38 mm or  95 deg away
+   dipole at 360 deg: tip   -7.9 mm sideways, k  24.5 mN/m, ratio 0.52, alignment -0.90, snap about  38 mm or  65 deg away
 ```
 
-This is the most important output so far. The magnet stays in its place, and its dipole turns once round, slowly. At 0° the tip is pushed away a little. Between 30° and 45° it jumps by 63 mm. When the dipole has gone all the way round, everything is back where it began.
+This is the most important output so far. The magnet stays in its place, and its dipole turns once round, slowly. At 0° the tip is pushed away a little. Between 15° and 30° it jumps by 49 mm. When the dipole has gone all the way round, everything is back where it began.
 
-![Left: the way of the tip. After the snap, turning the magnet back does not bring the beam back. It stays attracted down to 0°. Right: the energy of the beam with its tip held at one place. The beam rests in the hollow on the left. As the dipole turns, the hollow gets shallower, and at 36° it is gone.](figures/snap.svg)
+![Left: the way of the tip. After the snap, turning the magnet back does not bring the beam back. It stays attracted down to 0°. Right: the energy of the beam with its tip held at one place. The beam rests in the hollow on the left. As the dipole turns, the hollow gets shallower, and at 19.7° it is gone.](figures/snap.svg)
 
-The figure shows why. A stable shape is a hollow in the energy. Turning the magnet does not lift the beam out of its hollow. It makes the hollow disappear. Just before that, the hollow is flat: $\rho$ goes to zero, and the tip gets soft. This is what the limit $\rho \ge 0.3$ guards against.
+The figure shows why. A stable shape is a hollow in the energy. Turning the magnet does not lift the beam out of its hollow. It makes the hollow disappear. Just before that, the hollow is flat: $\rho$ goes to zero, and the tip gets soft. This is what the limit $\rho \ge 0.5$ guards against.
+
+Now read the last numbers of the line at 15°: a snap is about 5° away. The snap comes at 19.7°, that is 4.7° further. The estimate used nothing but the slope of $\rho$ at 15°.
+
+Two more things are in this list. At 0° and at 195° the ratios are 0.52 and 0.39, which does not look very different. But at 0° the magnet may move by 38 mm before anything happens, and at 195° by 5 mm. And from 195° to 300° the tip is attracted ($a > 0$), and the ratio is still below 0.4. **Being attracted is not the same as being safe.**
 
 ### Easy to get wrong
 
 - Use `np.linalg.solve(H, ...)`, not an inverse of $H$. Close to a snap the inverse loses digits.
 - `beam.lever(beam.tips[0], N)`: the tip belongs to the last node.
-- Two shapes can both be right for the same `theta`: at 0° in the figure, the tip can be at −7 mm or at +61 mm. Always say which one you mean, by passing `u`.
+- Two shapes can both be right for the same `theta`: at 0° in the figure, the tip can be at −8 mm or at +49 mm. Always say which one you mean, by passing `u`.
+- Far from a snap, Eq. 33 is only a rough number. It says 412° at one place, which means no more than "not near".
 
-**In the project:** `alignment`, `tip_stiffness` and `scaled_hessian` in `dual_catheter_configurations.py`, `stability_slopes` in `dual_catheter_multibranch_mpc.py`. The energy landscape of the figure, and the barrier between two shapes, come from `energy_map` and `barrier` in the first of these files.
+**In the project:** `alignment`, `tip_stiffness` and `scaled_hessian` in `dual_catheter_configurations.py`, `stability_slopes` in `dual_catheter_multibranch_mpc.py`. The energy landscape of the figure, and the barrier between two shapes, come from `energy_map` and `barrier` in the first of these files. `dual_catheter_snap_margin.py` compares Eq. 33 with the true distance for hundreds of poses.
 
 ## Step 10: The robot arm
 
@@ -1707,7 +1816,7 @@ if __name__ == "__main__":
     place = lambda q: arm(q)[0]
     measured = np.column_stack([(place(POSTURE + e) - place(POSTURE - e)) / 2e-6 for e in 1e-6 * np.eye(6)])
     print("Jacobian of the arm off by", off(J[:3], measured))
-    q = joints_for(POSTURE, to_world([0.10, 0.10, 0.0]), np.array([-1.0, 0.0, 0.0]) @ AXES)
+    q = joints_for(POSTURE, to_world([0.10, 0.14, 0.0]), np.array([-1.0, 0.0, 0.0]) @ AXES)
     print("joints for the example of step 6:", np.degrees(q), "deg")
     z = np.r_[q, 0.100, 0.075]
     beam = add_slopes(solve(theta_of(z)))
@@ -1724,15 +1833,15 @@ if __name__ == "__main__":
 $ python3 step10_arm.py
 magnet at (forward, sideways, up) [209.221   2.83   -7.368] mm, dipole along [-0.943  0.333 -0.002]
 Jacobian of the arm off by 1.5512120016468646e-10
-joints for the example of step 6: [120.693 -50.277  64.936  75.338  89.952  55.165] deg
+joints for the example of step 6: [122.169 -53.165  69.815  73.348  89.951  56.647] deg
 d(inner tip)/d[six joints] in mm per degree, and /d[L_inner, L_outer]:
-[[ -2.447  -1.219  -3.829  -3.023   1.009  -0.035  -0.589  -0.175]
- [-13.701  -6.188 -19.429 -15.341   5.928  -0.113   2.109  -0.879]
- [ -0.001  -2.204  -1.144   0.354   0.052  -0.      0.     -0.   ]]
-off by 1.8161324456460665e-06
+[[-0.92  -0.106 -1.045 -0.954  0.43  -0.007 -0.792 -0.107]
+ [-7.202 -1.549 -7.135 -5.939  3.646  0.027  1.228 -0.739]
+ [-1.16  -1.509 -1.755 -0.682  0.654 -0.026 -0.067 -0.174]]
+off by 2.311140910662507e-07
 ```
 
-The last table is the full Jacobian of the project: how the tip moves when a single joint turns by one degree. The third joint moves it by 19 mm per degree. This is why the controller may turn a joint by at most 0.02 rad (1.1°) in one step.
+The last table is the full Jacobian of the project: how the tip moves when a single joint turns by one degree. The first and the third joint move it by 7 mm per degree. This is why the controller may turn a joint by at most 0.02 rad (1.1°) in one step.
 
 ### Easy to get wrong
 
@@ -1769,7 +1878,7 @@ That is one equation for one unknown. Its left side falls steadily and is curved
 and the insertion point."""
 import numpy as np
 
-from step01_instrument import AXES, P0, to_local
+from step01_instrument import AXES, P0, SIZE, to_local
 from step02_rotations import cross
 from step10_arm import arm
 
@@ -1784,10 +1893,10 @@ LEAST_GAP = 5e-4  # m: the outer catheter has to stay the shorter one
 TABLE = -0.060  # m: the magnet stays above this height
 # m up the tool: points that must clear the head. The first is the magnet itself
 TOOL_POINTS = np.array([0.0, 0.04, 0.08, 0.14, 0.22])
-LEAST_RATIO = 0.3  # the magnets may take at most 70 % of the beam's own stiffness away
+LEAST_RATIO = 0.5  # the loads may take at most half of the beam's own stiffness away
 ```
 
-`STEP` and `MAGNET_STEP` are the largest changes in one step of 0.1 s. They serve as units as well: a change of 1 means "as fast as allowed".
+`STEP` and `MAGNET_STEP` are the largest changes in one step of 0.1 s. They serve as units as well: a change of 1 means "as fast as allowed". `LEAST_RATIO` is the limit on $\rho$: the magnets may take away at most half of the beam's own stiffness. The project found this number by asking how far away a snap is (Eq. 33). With a ratio of 0.5 to 0.6, the external magnet may move by 8 mm or turn by 7° in the worst direction (median), and with 0.3 to 0.4 by 1.6 mm or 2.5°. The first is more than a robot arm is wrong by, the second is not.
 
 *step11_limits.py, lines 23 to 46*
 
@@ -1796,7 +1905,7 @@ class Head:
     """An ellipsoid that the magnet may not enter. Places are (forward, sideways, up)."""
     # m: a head of 220 x 152 x 194 mm
     centre, axes = np.array([0.100, 0.0, 0.0]), np.array([0.110, 0.076, 0.097])
-    clearance = 0.022  # m from the skin to the middle of the magnet
+    clearance = 1e-3 * np.ceil(1e3 * np.hypot(SIZE, SIZE) / 2)  # 36 mm from the skin to the middle of the magnet
 
     def distance(self, place):
         """Distance to the skin, negative inside, and the direction away from it. The closest point of the
@@ -1877,12 +1986,12 @@ if __name__ == "__main__":
 
 ```text
 $ python3 step11_limits.py
-closest place above the head (mm): [100.   0. 119.]  from the skin: 21.999999999999993
-margins (mm): [ 26.615   0.     35.087  72.353 129.992 208.249 162.167  24.5  ]
-slopes off by 1.0152959362131905e-10
+closest place above the head (mm): [100.   0. 133.]  from the skin: 36.00000000000001
+margins (mm): [ 37.911   0.     34.905  71.894 129.183 207.116 173.794  24.5  ]
+slopes off by 1.9039191556659995e-10
 ```
 
-The second margin is 0: the magnet touches the head, as asked.
+The second margin is 0: the magnet touches the head, as asked. "Touches" means that its middle is 36 mm from the skin, so that not even a corner of the 50 mm magnet gets there.
 
 ### Easy to get wrong
 
@@ -2046,31 +2155,58 @@ Work the first two lines out by hand once. They are in the study guide, with the
 
 **In the project:** `solve_qp` in `dual_catheter_multibranch_mpc.py`. The method is the same. Very rarely it goes round in circles close to the solution; the project's version then takes simpler steps, and returns the best point it has found. A general solver (OSQP) was tried too. It needs over 10,000 iterations on these problems, because the tip error weighs so much more than everything else.
 
-## Step 13: One tip, many ways to hold it
+## Step 13: One tip, and two ways to hold it from each place
 
-**You write** a function that lets the tip stay where it is while everything else changes. This is the observation on which the whole project rests.
+**You write** the observation on which the whole project rests: one place for the tip, and all ways to hold it there.
 
 ### The idea
 
-Put the magnet at some place, and fix the length of the outer catheter. Which direction of the dipole, and which length of the inner catheter, bring the tip to a wanted place? That is three unknowns (two angles, one length) for three equations. The Jacobian of step 8 is there, so Newton's method solves it in a few steps.
+Put the magnet at some place, and fix the length of the outer catheter. Which direction of the dipole, and which length of the inner catheter, bring the tip to a wanted place? That is three unknowns (two angles, one length) for three equations. The Jacobian of step 8 is there, so Newton's method solves it in a few steps, if it starts close to an answer.
 
-The equations are not linear, so there can be several answers. One dipole may attract the tip to the wanted place, another may repel it there. And there are answers for many places of the magnet.
+So where should it start, and how many answers are there? You could try random dipoles. There is something better: a formula.
+
+**The natural shape.** Forget the external magnet for a moment. Take the beam whose tip is at the target because somebody *pushes* it there, with a small force across its end. All shapes that hold the tip at the same place look nearly like this one, so its slopes will do for all of them.
+
+**What a dipole must do.** Now put the magnet back, with a dipole direction $d$ of length 1. In this shape, the slope of the energy is $g_0 - G d$: $g_0$ is what the beam, its weight and the push between the tips want, and $G d$ is what the magnet does. It is linear in $d$, because the field is. The beam gives way by $\delta u = H^{-1}(G d - g_0)$, and the tip moves by $S\,\delta u$. That must be nothing, except in the direction in which feeding the inner catheter moves the tip (nearly the direction of the beam's end). There, the feed can make up for it. This leaves two equations for the three numbers of $d$:
+
+```math
+A\,d = b, \qquad A = X G, \quad b = X g_0, \quad X = \begin{bmatrix} n_1^T \\ n_2^T \end{bmatrix} S H^{-1}
+```
+
+with $n_1$ and $n_2$ at a right angle to that direction.
+
+**A line meets a sphere.** Two equations for three numbers are a straight line: its point closest to zero, $m_0 = A^+ b$, plus any multiple of the direction $n$ in which $A$ does nothing. But the magnet always has its full strength, so $|d| = 1$, and that is a sphere. A line meets a sphere twice:
+
+```math
+d = m_0 \pm \sqrt{1 - |m_0|^2}\; n \qquad (32)
+```
+
+This is worth a pause. $|m_0|$ is **the share of the dipole that holds the beam**. The rest of the dipole has to go somewhere without moving the tip, and there are exactly two directions for it, $+n$ and $-n$. One of them gives a field along the tip magnet: the pose that *pulls*. The other gives a field against it: the pose that *pushes*.
+
+- $|m_0| < 1$: two ways to hold the tip from this place.
+- $|m_0| > 1$: none. The magnet is too weak, or too far away.
+- $|m_0| = 1$: both are the same pose. This is **the gate**. To get from pushing to pulling without letting go of the tip, the magnet has to pass a place where it can only just hold the beam.
+
+![Left and middle: the two ways from one place. Right: the magnet is lifted off the head. It needs more and more of its dipole to hold the beam, the two ways come together, and at 98 % they are one. The estimate is not exact, or it would be 100 %.](figures/two_ways.svg)
+
+**In balance is not stable.** Eq. 32 gives shapes in which all forces cancel. That can also be on a ridge of the energy. So each answer is only a start for Newton's method, which brings the tip exactly to the target and says whether the beam stays there.
 
 ### The code
 
-*step13_hold.py, lines 1 to 40*
+*step13_hold.py, lines 1 to 41*
 
 ```python
-"""Step 13. One place for the tip, many ways to hold it: the idea behind the whole controller."""
+"""Step 13. One place for the tip, and the two ways to hold it from each place of the magnet: the idea behind the
+whole controller."""
 import numpy as np
 
-from step01_instrument import AXES, SOURCE, to_local, to_world
-from step06_beam import NOMINAL
+from step01_instrument import AXES, INNER, N, SOURCE, to_local, to_world
+from step06_beam import NOMINAL, Beam
 from step07_solve import solve
-from step08_jacobian import add_slopes
+from step08_jacobian import add_slopes, slopes_of_gradient
 from step09_stability import alignment, tip_stiffness
 from step10_arm import POSTURE, joints_for
-from step11_limits import HEAD
+from step11_limits import HEAD, LEAST_RATIO
 
 
 def hold_tip(place, dipole, L_inner, L_outer, target, u=None, model=NOMINAL, iterations=15):
@@ -2105,35 +2241,92 @@ def hold_tip(place, dipole, L_inner, L_outer, target, u=None, model=NOMINAL, ite
 
 `across` holds two directions at a right angle to the dipole, in which it can turn. The loop gives up when the error does not halve any more. This is not a flaw: at some places there simply is no answer.
 
-*step13_hold.py, lines 43 to 50*
+*step13_hold.py, lines 44 to 66*
 
 ```python
-def ways_to_hold(place, target, L_outer, tries=60, seed=0):
-    """All different ways that are found from random dipole directions: firmest first."""
-    rng, found = np.random.default_rng(seed), []
-    for _ in range(tries):
-        pose = hold_tip(place, rng.normal(size=3), 1.02 * np.linalg.norm(to_local(target)), L_outer, target)
-        if pose is not None and not any(pose[0] @ other[0] > np.cos(np.radians(4)) for other in found):
-            found.append(pose)
-    return sorted(found, key=lambda pose: -tip_stiffness(pose[2])[0])
+class NaturalShape:
+    """The beam with its tip at `target` because a force pushes there, across the end of the beam, and with no
+    external magnet. This is close to every shape that holds the tip there, so its slopes tell which dipoles
+    can do it."""
+    NOWHERE = np.r_[0.0, 0.0, 50.0, np.zeros(3)]  # for the external magnet: far away, and without strength
+
+    def __init__(self, target, L_outer, model=NOMINAL):
+        u, L_inner = np.zeros(3 * N), 1.02 * np.linalg.norm(target - model.p0)
+        for _ in range(30):
+            beam = Beam(u, np.r_[self.NOWHERE, L_inner, L_outer], model)
+            S, along = beam.lever(beam.tips[0], INNER.node), slopes_of_gradient(beam)[1][:3, 6]
+            # what the strains do: `free` if nothing pushes at the tip, and `soft` for each newton there
+            H, miss = beam.hessian(), target - beam.tips[0]
+            soft, free = np.linalg.solve(H, S.T), -np.linalg.solve(H, beam.gradient())
+            # unknown: the force (3), and how far the catheter is fed. The force is across the end of the beam
+            A = np.block([[S @ soft, along[:, None]], [along[None], np.zeros((1, 1))]])
+            answer = np.linalg.solve(A, np.r_[miss - S @ free, 0.0])
+            du = free + soft @ answer[:3]
+            if np.abs(du).max() < 1e-6 and np.abs(miss).max() < 1e-8:
+                break
+            part = min(1.0, 8.0 / np.abs(du).max())
+            u, L_inner = u + part * du, L_inner + part * answer[3]
+        self.beam, self.S, self.H, self.along, self.g = beam, S, H, along, beam.gradient()
 ```
 
-Newton's method finds the answer closest to where it starts. Sixty random dipoles find (nearly) all.
+The natural shape is found by Newton's method as well. Unknown are the force at the tip, and how far the catheter is fed. The last row says that the force has no part in the direction of the feed: feeding does that job.
 
-*step13_hold.py, lines 53 to 60*
+*step13_hold.py, lines 68 to 92*
 
 ```python
-def start_state(place, target, L_outer, attract):
-    """z and the strains for the firmest way with this magnet place (forward, sideways, up) that attracts,
-    or repels, the tip."""
-    for dipole, L_inner, beam in ways_to_hold(to_world(place), to_world(target), L_outer):
-        q = joints_for(POSTURE, to_world(place), dipole)
-        if (alignment(beam) > 0) == attract and beam.ratios[0] > 0.3 and q is not None:
-            return np.r_[q, L_inner, L_outer], beam.u
-    raise ValueError("there is no such pose")
+    def two_ways(self, place):
+        """Eq. 32, for a magnet at `place`: how much of the dipole it takes to hold the beam in this shape. Then,
+        for the dipole that pulls at the tip and for the one that pushes: its direction, the length of the inner
+        catheter, and the strains."""
+        beam, (L_inner, L_outer) = self.beam, self.beam.theta[6:]
+        slope = lambda d: Beam(beam.u, np.r_[place, SOURCE * d, L_inner, L_outer], beam.model).gradient()
+        G = np.column_stack([self.g - slope(d) for d in np.eye(3)])  # the slope is linear in the dipole d
+        # the tip stays, across the end of the beam, if A d = b: two equations
+        across = np.linalg.svd(self.along[None])[2][1:]
+        X = across @ np.linalg.solve(self.H, self.S.T).T
+        A, b = X @ G, X @ self.g
+        m0, n = np.linalg.pinv(A) @ b, np.cross(A[0], A[1])  # the shortest solution, and what may be added
+        share, n = np.linalg.norm(m0), n / np.linalg.norm(n)
+        if share >= 1.0:  # the magnet is too weak. The best that it can do
+            dipoles = [m0 / share]
+        else:  # a line meets a sphere in two points
+            dipoles = [m0 + np.sqrt(1.0 - share**2) * n, m0 - np.sqrt(1.0 - share**2) * n]
+        ways = []
+        for d in dipoles:
+            du = np.linalg.solve(self.H, G @ d - self.g)
+            feed = -self.along @ (self.S @ du) / (self.along @ self.along)
+            ways.append((d, L_inner + feed, beam.u + du.reshape(N, 3)))
+        # the one that pulls first: there the energy of the tip magnet in the field is lower
+        energy = lambda d: Beam(beam.u, np.r_[place, SOURCE * d, L_inner, L_outer], beam.model).loads[0].energy
+        return share, sorted(ways, key=lambda way: energy(way[0]))
 ```
 
-*step13_hold.py, lines 63 to 85*
+`G` has one column for each axis of the dipole: the slope of the energy without the magnet, minus that with it. If the magnet is too weak, the function returns the one direction that comes closest.
+
+*step13_hold.py, lines 95 to 110*
+
+```python
+def ways_to_hold(place, target, L_outer):
+    """The share of the dipole that holds the beam, and the poses that pull and push, made exact. There is None
+    in place of a pose that no stable beam can take."""
+    share, ways = NaturalShape(target, L_outer).two_ways(place)
+    return share, [hold_tip(place, d, L_inner, L_outer, target, u) for d, L_inner, u in ways]
+
+
+def start_state(place, target, L_outer, pull=True):
+    """z and the strains for the pose that pulls at the tip, or the one that pushes it, with the magnet at this
+    place (forward, sideways, up)."""
+    _, poses = ways_to_hold(to_world(place), to_world(target), L_outer)
+    pose = poses[0 if pull else -1]
+    if pose is None or pose[2].ratios[0] < LEAST_RATIO:
+        raise ValueError("there is no such pose")
+    q = joints_for(POSTURE, to_world(place), pose[0])
+    return np.r_[q, pose[1], L_outer], pose[2].u
+```
+
+`start_state` gives the starting poses of all later steps.
+
+*step13_hold.py, lines 113 to 150*
 
 ```python
 if __name__ == "__main__":
@@ -2149,44 +2342,77 @@ if __name__ == "__main__":
                 f"ratio {beam.ratios[0]:.2f}, alignment {alignment(beam):+.2f}")
 
     for name, place in places.items():
-        for dipole, L_inner, beam in ways_to_hold(to_world(place), to_world(way_down[0]), L_OUTER):
-            print(f"magnet {name}: {describe(dipole, beam)}")
+        share, poses = ways_to_hold(to_world(place), to_world(way_down[0]), L_OUTER)
+        print(f"magnet {name}: {share:.0%} of its dipole holds the beam")
+        for way, pose in zip(("pull", "push"), poses):
+            if pose is None:
+                print(f"   {way}: not stable")
+                continue
+            dipole, L_inner, beam = pose
+            print(f"   {way}: {describe(dipole, beam)}")
             for target in way_down[1:]:  # the magnet stays where it is, and turns
                 pose = hold_tip(to_world(place), dipole, L_inner, L_OUTER, to_world(target), beam.u)
                 if pose is None:
-                    print(f"   cannot follow the tip below {1e3 * to_local(beam.tips[0])[2]:.1f} mm")
+                    print(f"      cannot follow the tip below {1e3 * to_local(beam.tips[0])[2]:.1f} mm")
                     break
                 dipole, L_inner, beam = pose
             else:
-                print(f"   15 mm lower: {describe(dipole, beam)}")
+                print(f"      15 mm lower: {describe(dipole, beam)}")
+
+    print("another tip, 78 mm straight ahead, and a magnet above the head that is lifted off:")
+    away = np.array([0.3, 0.0, 1.0])
+    for lift in np.arange(0.0, 0.031, 0.005):
+        place = HEAD.touching(away) + lift * away / np.linalg.norm(away)
+        share, poses = ways_to_hold(to_world(place), to_world(np.array([0.078, 0.0, 0.0])), 0.060)
+        told = [f"{way} " + ("-" if pose is None else f"{alignment(pose[2]):+.2f} (ratio {pose[2].ratios[0]:.2f})")
+                for way, pose in zip(("pull", "push"), poses)]
+        print(f"   {1e3 * lift:2.0f} mm: {share:4.0%} of the dipole; alignment: {', '.join(told)}")
 ```
 
 ### Run it
 
 ```text
 $ python3 step13_hold.py
-magnet above the head: dipole [-0.59  0.   -0.81], k 10.0 mN/m, ratio 0.73, alignment +0.58
-   15 mm lower: dipole [ 0.85 -0.   -0.52], k 6.4 mN/m, ratio 0.59, alignment -0.14
-magnet beside the head: dipole [-0.09 -1.    0.  ], k 7.4 mN/m, ratio 0.41, alignment +0.52
-   cannot follow the tip below -13.5 mm
-magnet past the crown, 60 mm lower: dipole [ 0.19 -0.   -0.98], k 17.7 mN/m, ratio 0.99, alignment +0.99
-   15 mm lower: dipole [0.97 0.   0.24], k 18.7 mN/m, ratio 0.88, alignment +0.95
+magnet above the head: 27% of its dipole holds the beam
+   pull: dipole [-0.49 -0.   -0.87], k 9.6 mN/m, ratio 0.42, alignment +0.76
+      15 mm lower: dipole [ 0.11 -0.   -0.99], k 6.8 mN/m, ratio 0.39, alignment +0.72
+   push: not stable
+magnet beside the head: 39% of its dipole holds the beam
+   pull: not stable
+   push: not stable
+magnet past the crown, 60 mm lower: 38% of its dipole holds the beam
+   pull: dipole [-0.23 -0.   -0.97], k 20.4 mN/m, ratio 0.78, alignment +0.79
+      15 mm lower: dipole [ 0.69 -0.   -0.73], k 38.8 mN/m, ratio 0.91, alignment +0.99
+   push: not stable
+another tip, 78 mm straight ahead, and a magnet above the head that is lifted off:
+    0 mm:  68% of the dipole; alignment: pull +0.88 (ratio 0.79), push +0.03 (ratio 0.56)
+    5 mm:  77% of the dipole; alignment: pull +0.83 (ratio 0.78), push +0.17 (ratio 0.66)
+   10 mm:  87% of the dipole; alignment: pull +0.76 (ratio 0.76), push +0.32 (ratio 0.72)
+   15 mm:  98% of the dipole; alignment: pull +0.60 (ratio 0.74), push +0.60 (ratio 0.74)
+   20 mm: 109% of the dipole; alignment: pull -
+   25 mm: 122% of the dipole; alignment: pull -
+   30 mm: 135% of the dipole; alignment: pull -
 ```
 
-Read this output slowly, because the rest of the guide only automates it. The tip has to dip by 15 mm.
+Read this output slowly, because the rest of the guide only automates it. In the first part, the tip has to dip by 15 mm.
 
-- **Magnet above the head.** At first it attracts the tip a little (alignment +0.58). To push the tip down, it has to turn until it repels it (−0.14), and the tip gets softer: 10.0 → 6.4 mN/m.
-- **Magnet beside the head.** It gets the tip down by 13.5 mm, and then there is no answer any more.
-- **Magnet past the crown.** It pulls the tip down, and holds it firmly all the way.
+- **Magnet above the head.** It takes 27 % of the dipole to hold the beam. Only the pose that pulls is stable, and it is a soft one. To push the tip down, the dipole turns nearly straight down, and only 39 % of the beam's own stiffness is left.
+- **Magnet beside the head.** The formula has two answers, and neither of them is stable.
+- **Magnet past the crown.** It pulls the tip down, and holds it nearly six times as firmly as the magnet above the head.
 
 A controller that starts with the magnet above the head has to bring it past the crown *in time*, before the tip gets there. The Jacobian at the start does not say so.
+
+The second part lifts the magnet off the head: the picture on the right in the figure above. At 0 mm there are two very different ways, at 15 mm both are the same, at 20 mm there is none.
+
+**Why the external magnet has 50 mm.** With one of 30 mm the field at the same distance is less than a quarter, so the share is over four times as large. The project tried 29,760 combinations of a place on the head, a point on a path and an outer length. With 50 mm the magnet is too weak in 18 % of them, with 30 mm in 79 %.
 
 ### Easy to get wrong
 
 - Restarting from a straight beam at every Newton step. Pass `u`, or the beam may settle in another shape halfway.
 - The target must be further away than the outer catheter is long, or the inner one would have to be shorter than the outer.
+- Taking the sign of the alignment for the way. Close to a gate, both ways have the same sign. Which of the two poses has the lower energy in the field is always clear.
 
-**In the project:** `hold_tip` in `dual_catheter_paths.py`. `dual_catheter_configurations.py` was the first study of this question, with all ways to hold one tip and their energies.
+**In the project:** `hold_tip` and `NaturalShape` in `dual_catheter_paths.py`. `dual_catheter_two_sheets.py` counts the ways for thousands of places, and compares the formula with random guesses: starting from its two answers finds 99 % of the poses that random starts find.
 
 ## Step 14: The path, and the state of the robot
 
@@ -2232,21 +2458,24 @@ def trapezoid(x, ramp=0.25):
     return np.where(x < ramp, first, np.where(x > 1.0 - ramp, last, top * (x - 0.5 * ramp)))
 ```
 
-*step14_state.py, lines 26 to 46*
+*step14_state.py, lines 26 to 49*
 
 ```python
 @dataclass
 class Path:
-    """A smooth curve through corners (forward, sideways, up) in mm, travelled in `steps` steps, then held."""
+    """A smooth curve through corners (forward, sideways, up) in mm. The tip waits at its start for `wait` steps,
+    travels in `steps` steps, and is held at the end."""
     corners: tuple
     steps: int = 192
+    wait: int = 0
 
     def __post_init__(self):
         corners = 1e-3 * np.array(self.corners, float)
         chord = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(corners, axis=0), axis=1))]
         self.curve = CubicSpline(chord, corners, bc_type="natural")(np.linspace(0, chord[-1], 4001))
         self.s = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(self.curve, axis=0), axis=1))]
-        self.travelled = self.s[-1] * np.r_[trapezoid(np.linspace(0, 1, self.steps + 1)), np.ones(HOLD)]
+        way = np.r_[np.zeros(self.wait), trapezoid(np.linspace(0, 1, self.steps + 1)), np.ones(HOLD)]
+        self.travelled, self.last = self.s[-1] * way, len(way) - 1  # the way at every step, and the last step
         # where the tip has to be at every step, in the robot's frame
         self.goals = to_world(self.at(self.travelled))
 
@@ -2260,7 +2489,7 @@ class Path:
 
 The spline gives a dense curve, and `s` its length up to each point. `at` finds the place after a given way, `goals` the place at every step.
 
-*step14_state.py, lines 49 to 53*
+*step14_state.py, lines 52 to 56*
 
 ```python
 PATHS = {"down": Path(((105, 0, 0), (106, 0, -5), (107, 0, -10), (108, 0, -15))),
@@ -2270,9 +2499,9 @@ PATHS = {"down": Path(((105, 0, 0), (106, 0, -5), (107, 0, -10), (108, 0, -15)))
                        (113, -14, 10)), steps=256)}
 ```
 
-These paths are made up. "Side branch" is the example of this guide.
+These paths are made up. The S-bend is the example of this guide.
 
-*step14_state.py, lines 56 to 65*
+*step14_state.py, lines 59 to 68*
 
 ```python
 @dataclass
@@ -2289,7 +2518,7 @@ class Belief:
 
 `Belief` is empty for now: the controller believes in the model as it is. In step 20 it gets another stiffness, a start of the beam that is turned, and an offset of the tip.
 
-*step14_state.py, lines 68 to 90*
+*step14_state.py, lines 71 to 93*
 
 ```python
 BELIEF = Belief()
@@ -2317,7 +2546,7 @@ class State:
     margin_slopes: np.ndarray = None
 ```
 
-*step14_state.py, lines 93 to 107*
+*step14_state.py, lines 96 to 110*
 
 ```python
 def look(z, u=None, belief=BELIEF) -> State | None:
@@ -2339,11 +2568,11 @@ def look(z, u=None, belief=BELIEF) -> State | None:
 
 Three details in `look`:
 
-- The limit $\rho \ge 0.3$ becomes a margin too, in units of 0.01.
+- The limit $\rho \ge 0.5$ becomes a margin too, in units of 0.01.
 - $\ln k$ is cut off at $k$ = 1 N/m. The cost punishes $(\ln k)^2$, so without the cut it would start to punish a beam that is held *too* firmly.
 - All margins of the robot are made 0.05 mm smaller. A QP takes curved limits for straight ones, and this makes up for the difference.
 
-*step14_state.py, lines 110 to 116*
+*step14_state.py, lines 113 to 119*
 
 ```python
 def slopes(state) -> State:
@@ -2355,7 +2584,7 @@ def slopes(state) -> State:
     return state
 ```
 
-*step14_state.py, lines 119 to 140*
+*step14_state.py, lines 122 to 143*
 
 ```python
 if __name__ == "__main__":
@@ -2364,10 +2593,10 @@ if __name__ == "__main__":
     from step01_instrument import off
     from step11_limits import HEAD
     from step13_hold import start_state
-    path = PATHS["side branch"]
+    path = PATHS["S-bend"]
     speed = 1e4 * np.diff(path.travelled).max()
-    print(f"side branch: {1e3 * path.s[-1]:.0f} mm in {path.steps / 10:.1f} s; fastest {speed:.1f} mm/s")
-    z, u = start_state(HEAD.touching([0.2, 1.0, 0.0]), path.at([0.0])[0], 0.050, attract=False)
+    print(f"S-bend: {1e3 * path.s[-1]:.0f} mm in {path.steps / 10:.1f} s; fastest {speed:.1f} mm/s")
+    z, u = start_state(HEAD.touching([0.3, 0.0, 1.0]), path.at([0.0])[0], 0.060, pull=False)
     clock = perf_counter()
     state = slopes(look(z, u))
     print(f"one state with all slopes: {1e3 * (perf_counter() - clock):.0f} ms")
@@ -2386,13 +2615,13 @@ if __name__ == "__main__":
 
 ```text
 $ python3 step14_state.py
-side branch: 46 mm in 19.2 s; fastest 3.2 mm/s
-one state with all slopes: 7 ms
-slopes off by: tip 3e-07, ln k 4e-05, limits 3e-05
-start: k 26.4 mN/m, alignment -0.82, ratio 0.43, z = [ 2.066 -0.911  1.19   1.292  1.569  3.526  0.078  0.05 ]
+S-bend: 63 mm in 19.2 s; fastest 4.4 mm/s
+one state with all slopes: 8 ms
+slopes off by: tip 5e-07, ln k 7e-06, limits 1e-05
+start: k 47.2 mN/m, alignment +0.03, ratio 0.56, z = [ 1.993 -0.825  0.818  1.57   1.552 -2.293  0.076  0.06 ]
 ```
 
-The start of the example: the magnet stands beside the head and repels the tip (alignment −0.82). It holds it quite firmly, at 26 mN/m, but less than half of the beam's own stiffness is left.
+The start of the example: the magnet stands above the head, in the pose that pushes. The weight of the rings takes so much of the dipole that the field is almost at a right angle to the tip magnet (alignment +0.03). The pose holds the tip quite firmly, at 47 mN/m, but nearly half of the beam's own stiffness is gone.
 
 ### Easy to get wrong
 
@@ -2425,7 +2654,7 @@ The limits are linear too: margin + slope · $x_j \ge 0$ for each one, and $|v_j
 
 ### The code
 
-*step15_linear.py, lines 1 to 27*
+*step15_linear.py, lines 1 to 28*
 
 ```python
 """Step 15. The closed loop, and three controllers that follow the slopes of the model at the present state:
@@ -2438,12 +2667,13 @@ import numpy as np
 import scipy.sparse as sp
 from scipy.spatial.transform import Rotation
 
+from step01_instrument import LIGHT
 from step07_solve import solve
 from step09_stability import alignment, tip_stiffness
 from step10_arm import arm, theta_of
 from step11_limits import HEAD, MAGNET_STEP, STEP, Z_MAX, Z_MIN, robot_margins
 from step12_qp import solve_qp
-from step14_state import BELIEF, HOLD, PATHS, look, slopes
+from step14_state import BELIEF, PATHS, look, slopes
 
 # weights: tip error^2 (m), change of z^2, change of that^2, (ln k)^2
 W_TRACK, W_SPEED, W_RATE, W_STABLE = 4e6, 1.0, 4.0, 0.002
@@ -2457,7 +2687,7 @@ def pull(miss):
     return np.minimum(1.0, KNEE / np.maximum(np.linalg.norm(miss, axis=1), 1e-12))
 ```
 
-*step15_linear.py, lines 30 to 52*
+*step15_linear.py, lines 31 to 53*
 
 ```python
 class LinearController:
@@ -2487,7 +2717,7 @@ class LinearController:
 
 The unknowns are the changes *from now* to each stage. `back` is the matrix that subtracts neighbours: multiplied by the changes it gives the speeds, and once more, the changes of the speeds. `sp.kron` repeats an 8 × 8 pattern for every stage.
 
-*step15_linear.py, lines 53 to 74*
+*step15_linear.py, lines 54 to 75*
 
 ```python
         margins, rows = state.margins, state.margin_slopes * STEP
@@ -2514,7 +2744,7 @@ The unknowns are the changes *from now* to each stage. `back` is the matrix that
         return self.v_last
 ```
 
-*step15_linear.py, lines 77 to 104*
+*step15_linear.py, lines 78 to 105*
 
 ```python
 def allowed(z, v):
@@ -2547,7 +2777,7 @@ def allowed(z, v):
     return z + low * (new - z)
 ```
 
-*step15_linear.py, lines 107 to 144*
+*step15_linear.py, lines 108 to 145*
 
 ```python
 SNAP = 0.001  # m: a tip that moves further than this within 1/100 of a step has snapped
@@ -2592,19 +2822,19 @@ class RealBeam:
 
 `move` first goes a fifth of the step at a time. If the tip moves suspiciously far, it goes back and repeats that part in 20 smaller steps. A fast but smooth motion gets smaller with the step size; a snap does not.
 
-*step15_linear.py, lines 147 to 166*
+*step15_linear.py, lines 148 to 168*
 
 ```python
 def run(controller, path, real, measure=None):
     """The closed loop until the end of the hold. `measure(now, real)` can change what the controller believes
     (step 20)."""
     log = []
-    for now in range(path.steps + HOLD + 1):
+    for now in range(path.last + 1):
         b = real.beam
         log.append(dict(z=real.z, u=b.u, tip=b.tips[0], error=np.linalg.norm(b.tips[0] - path.goal(now)),
                         k=tip_stiffness(b)[0], ratio=b.ratios[0], alignment=alignment(b), beam=b.p,
                         magnet=arm(real.z[:6])[0]))
-        if now < path.steps + HOLD:
+        if now < path.last:
             u, belief = (b.u, BELIEF) if measure is None else measure(now, real)
             real.move(allowed(real.z, controller.step(now, real.z, u, belief)))
     return {**{name: np.array([entry[name] for entry in log]) for name in log[0]}, "jumps": real.jumps}
@@ -2612,20 +2842,21 @@ def run(controller, path, real, measure=None):
 
 def summary(log):
     error = 1e3 * log["error"][16:]  # after the first moments, in which the tip has to find the path
+    snaps = f"; {len(log['jumps'])} SNAPS of up to {1e3 * max(log['jumps']):.0f} mm" if log["jumps"] else ""
     return (f"tip error up to {error.max():.2f} mm, in the end {error[-1]:.2f} mm; in the end k "
             f"{1e3 * log['k'][-1]:.1f} mN/m, alignment {log['alignment'][-1]:+.2f}; lowest ratio "
-            f"{log['ratio'].min():.2f}" + "".join(f"; SNAP of {1e3 * jump:.0f} mm" for jump in log["jumps"]))
+            f"{log['ratio'].min():.2f}{snaps}")
 ```
 
-*step15_linear.py, lines 169 to 187*
+*step15_linear.py, lines 171 to 189*
 
 ```python
 def example():
-    """The path and the start that the next steps share: side branch, the magnet beside the head,
-    repelling."""
+    """The path and the start that the next steps share, with the magnet above the head: the S-bend, in the pose that
+    pushes. With LIGHT=1 (step 1) it is the side branch, in the pose that pulls."""
     from step13_hold import start_state
-    path = PATHS["side branch"]
-    return path, *start_state(HEAD.touching([0.2, 1.0, 0.0]), path.at([0.0])[0], 0.050, attract=False)
+    path = PATHS["side branch" if LIGHT else "S-bend"]
+    return path, *start_state(HEAD.touching([0.3, 0.0, 1.0]), path.at([0.0])[0], 0.060, pull=LIGHT)
 
 
 def try_out(name, options):
@@ -2645,14 +2876,31 @@ if __name__ == "__main__":
 
 ```text
 $ python3 step15_linear.py
-inverse Jacobian: tip error up to 27.33 mm, in the end 0.00 mm; in the end k 2.7 mN/m, alignment -0.81; lowest ratio 0.01; SNAP of 27 mm
-linear MPC: tip error up to 28.31 mm, in the end 0.00 mm; in the end k 2.9 mN/m, alignment -0.73; lowest ratio 0.01; SNAP of 28 mm
-linear MPC, stability: tip error up to 0.19 mm, in the end 0.18 mm; in the end k 3.0 mN/m, alignment -0.38; lowest ratio 0.32
+inverse Jacobian: tip error up to 47.58 mm, in the end 0.00 mm; in the end k 2.7 mN/m, alignment +0.59; lowest ratio 0.01; 52 SNAPS of up to 51 mm
+linear MPC: tip error up to 55.44 mm, in the end 0.00 mm; in the end k 4.5 mN/m, alignment +0.77; lowest ratio 0.01; 16 SNAPS of up to 53 mm
+linear MPC, stability: tip error up to 0.14 mm, in the end 0.02 mm; in the end k 82.0 mN/m, alignment +1.00; lowest ratio 0.56
 ```
 
-This is the first main result. The first two controllers follow the path with no visible error, right up to the moment when they lose the tip. Nothing in their cost told them what was coming: the stiffness ratio fell to 0.01, and the tip jumped by 27 and 28 mm. The third one sees $\rho$ fall and avoids the snap. But in the end it holds the tip no more firmly than the others, at 3 mN/m. To do better, it would have to look further than its slopes.
+This is the first main result. Nothing in the cost of the first two controllers tells them what is coming. After 4 s the stiffness ratio has fallen to 0.01, and the tip snaps by up to 5 cm, again and again. In the end both are back on the path, by luck, and hold the tip at 3 and 5 mN/m. The third one sees $\rho$ fall and turns the magnet away from the snap, from the pose that pushes into one that pulls. It ends at 82 mN/m, thirty times as firm as the first.
 
-**Try it:** set `W_STABLE` to 0.02, ten times its value. On this path the third controller then does find the other side of the head, and ends at 74 mN/m. Is it just a question of tuning? No: over the 100 starts of the project, a higher weight helps some and harms others, and more tips are lost than before (study guide, chapter 35).
+![The first moments of the third controller. At every moment there are two ways to hold the tip from where the magnet is (step 13). The robot starts in the one that pushes. After 0.8 s the two are the same, and it goes on in the one that pulls. That is the gate.](figures/through_the_gate.svg)
+
+### The other scene
+
+Is it enough, then, to know about stability? Run the same file with `LIGHT=1`. It takes the smaller magnet and rings without weight (step 1), and the side branch as the path. The start is as good as it gets: the magnet above the head pulls, and holds the tip at 71 mN/m. (`COMPILED=1` needs step 21. Without it, the same takes about a minute.)
+
+```text
+$ LIGHT=1 COMPILED=1 python3 step15_linear.py
+inverse Jacobian: tip error up to 0.00 mm, in the end 0.00 mm; in the end k 26.1 mN/m, alignment +0.80; lowest ratio 0.64
+linear MPC: tip error up to 0.01 mm, in the end 0.00 mm; in the end k 26.4 mN/m, alignment +0.80; lowest ratio 0.65
+linear MPC, stability: tip error up to 24.05 mm, in the end 24.00 mm; in the end k 23.7 mN/m, alignment -0.22; lowest ratio 0.43
+```
+
+Now it is the other way round. The first two follow without trouble, if softly. The third one, which knows about stability, loses the tip by 24 mm. Print its lengths, and you see why. Within 1.6 s it feeds the outer catheter from 60 to 75 mm, until that ends right behind the inner tip. This makes the hold firmer, and that is what it was told to do. But then the tip is as stiff as the outer tube, and this magnet cannot bend it into the branch any more. The controller has walked into a dead end, one small improvement after the other. (The first two do the opposite. They pull the outer catheter back, which makes the tip soft and easy to bend.)
+
+To avoid that, a controller has to look at the whole path before it starts. That is what the next three steps are for.
+
+**Try it:** set `W_STABLE` to 0.001, half its value. In the light scene the third controller now finds its way, and ends at 74 mN/m. So is it just a question of tuning? You can only tell afterwards, and for each path anew. The project tried four other weights from all of its 100 starts (study guide, chapter 35).
 
 ### Easy to get wrong
 
@@ -2716,7 +2964,7 @@ from scipy.spatial.transform import Rotation
 from step10_arm import arm
 from step11_limits import MAGNET_STEP, STEP, Z_MAX, Z_MIN
 from step12_qp import solve_qp
-from step14_state import BELIEF, HOLD, Path, look, slopes
+from step14_state import BELIEF, Path, look, slopes
 from step15_linear import (KNEE, PRICE_RATIO, W_RATE, W_SPEED, W_STABLE, W_TRACK, LinearController, RealBeam,
                            pull, run)
 
@@ -2751,7 +2999,7 @@ A `Plan` is a list of states with their times. The other fields are the memory o
 def stage_times(path, now):
     """Every one of the next 6 steps, then every 8th up to 64 steps ahead, and then every 16th until the
     end of the hold."""
-    end = 16 * int(np.ceil((max(path.steps, now) + HOLD) / 16))
+    end = 16 * int(np.ceil(max(path.last, now + 16) / 16))
     later = np.arange(now + 7, end + 1)
     return np.r_[now + np.arange(1, 7), later[(later % 16 == 0) | (later % 8 == 0) & (later <= now + 64)]]
 
@@ -2962,18 +3210,18 @@ def usable(plan, belief=BELIEF):
 *step16_plan.py, lines 212 to 223*
 
 ```python
-def plan_from(path, now, motion, strains, name, belief=BELIEF):
-    """A plan from z at every step from `now` on (n, 8), with strains to start the beam solver from. None
-    if the beam has no stable shape at some stage."""
-    times = stage_times(path, now)
-    states = [look(motion[i], strains[i], belief) for i in np.minimum(times - now, len(motion) - 1)]
+def plan_from(path, motion, strains, name):
+    """A plan from z at every step (n, 8), with strains to start the beam solver from. None if the beam has no
+    stable shape at some stage."""
+    times = stage_times(path, 0)
+    states = [look(motion[i], strains[i]) for i in np.minimum(times, len(motion) - 1)]
     return None if any(s is None for s in states) else Plan(path, times, [slopes(s) for s in states], name)
 
 
 def local_plan(path, z, u):
     """The plan that SQP finds from what the linear MPC with stability does."""
     log = run(LinearController(path, stable=True), path, RealBeam(z, u))
-    return settle(plan_from(path, 0, log["z"], log["u"], "local plan"), 0, z, np.zeros(8))
+    return settle(plan_from(path, log["z"], log["u"], "local plan"), 0, z, np.zeros(8))
 ```
 
 A plan needs a first guess. For the local plan, that is what the linear MPC with stability does: SQP starts from its motion.
@@ -3049,23 +3297,34 @@ if __name__ == "__main__":
           f"  ({perf_counter() - clock:.0f} s)")
     clock = perf_counter()
     log = run(PlanController(path, plan), path, RealBeam(z, u))
-    print(f"one-start nonlinear MPC: {summary(log)}  ({perf_counter() - clock:.0f} s)")
+    print(f"one-start MPC: {summary(log)}  ({perf_counter() - clock:.0f} s)")
 ```
 
 ### Run it
 
 ```text
 $ python3 step16_plan.py
-local plan: cost 11.91 = 0.00 (tracking) + 11.86 (stability) + 0.05 (motion) + 0.00 (limits)
-   k in the end 3.0 mN/m, usable: True  (24 s)
-one-start nonlinear MPC: tip error up to 0.00 mm, in the end 0.00 mm; in the end k 3.1 mN/m, alignment -0.67; lowest ratio 0.41  (32 s)
+local plan: cost 3.64 = 0.00 (tracking) + 3.60 (stability) + 0.04 (motion) + 0.00 (limits)
+   k in the end 82.8 mN/m, usable: True  (22 s)
+one-start MPC: tip error up to 0.03 mm, in the end 0.00 mm; in the end k 82.8 mN/m, alignment +1.00; lowest ratio 0.56  (46 s)
 ```
 
-The whole cost of the local plan is stability: the tip is held at only 3 mN/m in the end. SQP cannot do better from here. Every small change makes things worse, and that is what "local" means. The MPC that follows this plan tracks perfectly, avoids the snap, and stays in the poor solution.
+Nearly the whole cost of the local plan is stability: it counts, at every step, how softly the tip is held. In the end that is 83 mN/m. The MPC that follows this plan keeps the tip within 0.03 mm of its path, and the stiffness ratio never falls below that of the start.
+
+And the light scene?
+
+```text
+$ LIGHT=1 COMPILED=1 python3 step16_plan.py
+local plan: cost 54168.81 = 8427.62 (tracking) + 6.85 (stability) + 0.09 (motion) + 45734.25 (limits)
+   k in the end 31.1 mN/m, usable: False  (22 s)
+one-start MPC: tip error up to 39.42 mm, in the end 36.10 mm; in the end k 67.0 mN/m, alignment -0.09; lowest ratio 0.94  (21 s)
+```
+
+SQP starts from what the linear MPC with stability does, and here that is a dead end. No small change of the motion leads out of it: every one of them makes things worse at first. That is what "local" means. The plan is far off the path and breaks limits, so `usable` rejects it. The MPC follows it all the same, `allowed` stops the robot before it does any harm, and the tip stays behind while its path goes on.
 
 ### Easy to get wrong
 
-- Comparing costs of plans that have different weights or prices. `settle` always ends with the full weight, and `different` in step 18 relies on it.
+- Comparing costs of plans that have different weights or prices. `settle` always ends with the full weight, and step 18 relies on it when it compares two plans.
 - Keeping $B$ from the loose phase for the tight one. It has learnt a different cost.
 - Forgetting the strains `s.u` when you look at a changed state. The beam may then settle in another shape, and the cost jumps.
 
@@ -3084,7 +3343,7 @@ The whole cost of the local plan is stability: the tip is held at only 3 mN/m in
 
 SQP finds the bottom of the valley in which it starts. To find other valleys, look from above. Step 13 showed how: hold the tip at one point, and collect all poses that do it.
 
-**Poses.** Take a point every 6 mm along the path, 102 places of the magnet round the head, and three lengths of the outer catheter. For each combination, find the dipoles and inner lengths that hold the tip there. Most have none, some have several. Starting `hold_tip` from random dipoles everywhere would take very long. But poses form families: if a dipole works at one place, a similar one works next to it. So start with 60 random attempts, and carry every pose that is found on to its neighbours, until nothing new turns up.
+**Poses.** Take a point every 6 mm along the path, 114 places of the magnet round the head, and four lengths of the outer catheter. For each combination Eq. 32 says where the two ways to hold the tip are, if there are any. `hold_tip` makes them exact, and a pose goes on the map if it is stable enough and the arm can reach it. (Without the formula, one would have to try random dipoles everywhere. In the project's test, two tries with the formula find as many poses as sixteen random ones.)
 
 **Moves.** Two poses are neighbours if the robot can go from one to the other without surprises: at the same or the next point of the path, not too far apart, with similar dipoles, and with a similar angle between tip magnet and field. The number of steps for a move follows from the speed limits.
 
@@ -3098,30 +3357,35 @@ Start at the end, where nothing is left to pay, and work back to now. One pass t
 
 ![The same idea with three poses and five steps. The number in each circle is the least cost from there to the end. From the soft pose, the best way first goes through an even softer one, because the firm pose on the other side saves more later. A controller that only compares neighbours would stay where it is.](figures/bellman.svg)
 
-**Six ends.** One table gives one best route. But the project wants different solutions. So make six tables, each allowing only one kind of pose at the end: the magnet on the + side, above, or on the − side, attracting or repelling.
+**Six ends.** One table gives one best route. But it is good to know the different solutions. So make six tables, each allowing only one kind of pose at the end: the magnet on the + side, above, or on the − side, attracting or repelling.
+
+**Waiting.** Sometimes there is no route at all, because the tip sets off too early: the magnet would need more time to get to a better place. Then the tip can wait at the start of its path. The poses and the moves do not depend on time. Only the table of when each pose may be used does, so a map with a wait costs next to nothing.
 
 ### The code
 
-*step17_map.py, lines 1 to 32*
+*step17_map.py, lines 1 to 35*
 
 ```python
-"""Step 17. The map: all ways to hold the tip at points along its path, the moves between them, and the
-cheapest way through by dynamic programming."""
+"""Step 17. The map: both ways to hold the tip from every place of the magnet, at points along its path; the moves
+between them; and the cheapest way through by dynamic programming."""
+from copy import copy
+from dataclasses import replace
+
 import numpy as np
 
 from step01_instrument import to_local, to_world
 from step09_stability import alignment, tip_stiffness
 from step10_arm import DIPOLE, POSTURE, arm, joints_for
 from step11_limits import HEAD, KEEP_OUT, LEAST_RATIO, MAGNET_STEP, STEP, Z_MAX, Z_MIN, robot_margins
-from step13_hold import hold_tip
+from step13_hold import NaturalShape, hold_tip
 from step15_linear import W_STABLE
 from step16_plan import END_WEIGHT, within_speed
 
 SPACING = 0.006              # m along the path between two points of the map
-OUTER = 0.040, 0.050, 0.060  # m, lengths of the outer catheter that are tried
+OUTER = 0.040, 0.050, 0.060, 0.070  # m, lengths of the outer catheter that are tried
 TURN = np.radians(15)        # round the head between two places of the magnet
 # between neighbours: magnet place, its dipole, L_outer, and the field on the tip magnet
-FURTHEST = 0.045, np.radians(50), 0.0151, np.radians(30)
+FURTHEST = 0.050, np.radians(50), 0.0151, np.radians(30)
 MOVE_COST = 2e-4  # of each step of a move, so that the robot does not move for nothing
 KINDS = ("+ side, attract", "above, attract", "- side, attract",
          "+ side, repel", "above, repel", "- side, repel")
@@ -3141,7 +3405,7 @@ def magnet_places():
 
 `FURTHEST` says what counts as neighbours. The dipole gets 50° although two places are only 15° apart, for a good reason. When a magnet goes round the tip and keeps the field there the same, its dipole has to turn about twice as fast as it goes round.
 
-*step17_map.py, lines 35 to 39*
+*step17_map.py, lines 38 to 66*
 
 ```python
 def kind_of(place, a):
@@ -3149,35 +3413,24 @@ def kind_of(place, a):
     angle = np.degrees(np.arctan2(place[..., 2] - HEAD.centre[2], place[..., 1] - HEAD.centre[1]))
     side = np.where((angle > 60) & (angle < 120), 1, np.where((angle >= 120) | (angle < -90), 2, 0))
     return side + 3 * (np.asarray(a) < 0)
-```
 
-*step17_map.py, lines 42 to 71*
 
-```python
 def poses_for(point, target, L_outer):
-    """The ways to hold the tip at `target` with this outer length: a few from random places and dipoles, and
-    then each one is carried on to the places next to its own, until nothing new is found."""
+    """The poses that hold the tip at `target` with this outer length: from every place the one that pulls and the
+    one that pushes, if they are stable enough and within reach of the arm."""
     if np.linalg.norm(target) < L_outer + 0.004:  # too close to the insertion point for this outer length
         return []
-    places, rng, queue, poses = magnet_places(), np.random.default_rng(0), [], []
-    found, near = [[] for _ in places], np.linalg.norm(places[:, None] - places, axis=2) < 0.036
-
-    def add(n, dipole, L_inner, u):
-        pose = hold_tip(to_world(places[n]), dipole, L_inner, L_outer, to_world(target), u, iterations=10)
-        if pose is not None and not any(pose[0] @ other[0] > np.cos(np.radians(4)) for other in found[n]):
-            found[n].append(pose)
-            queue.append((n, pose))
-
-    for n in rng.integers(len(places), size=60):
-        add(n, rng.normal(size=3), 1.02 * np.linalg.norm(target), None)
-    while queue:
-        n, (dipole, L_inner, beam) = queue.pop()
-        for other in np.flatnonzero(near[n]):
-            if not any(dipole @ pose[0] > np.cos(np.radians(45)) for pose in found[other]):
-                add(other, dipole, L_inner, beam.u)
-    for place, ways in zip(places, found):
-        for dipole, L_inner, beam in ways:
-            q = joints_for(POSTURE, to_world(place), dipole) if beam.ratios[0] >= LEAST_RATIO else None
+    natural, poses = NaturalShape(to_world(target), L_outer), []
+    for place in magnet_places():
+        share, ways = natural.two_ways(to_world(place))
+        for dipole, L_inner, u in ways if share < 1.1 else []:  # Eq. 32 is not exact, so try a little beyond
+            pose = hold_tip(to_world(place), dipole, L_inner, L_outer, to_world(target), u, iterations=10)
+            if pose is None or pose[2].ratios[0] < LEAST_RATIO:
+                continue
+            dipole, L_inner, beam = pose
+            if any(place is other[0] and dipole @ other[1] > np.cos(np.radians(4)) for other in poses):
+                continue  # both have become the same
+            q = joints_for(POSTURE, to_world(place), dipole)
             if q is None or np.any(np.abs(q[:5]) >= Z_MAX[:5]):
                 continue
             if robot_margins(np.r_[q, L_inner, L_outer])[0].min() > -0.6:  # 3 mm are forgiven
@@ -3186,9 +3439,9 @@ def poses_for(point, target, L_outer):
     return poses
 ```
 
-`near` are places less than 36 mm apart. A pose is only tried at a neighbour if none that is found there has a similar dipole. The poses that remain must be in reach of the arm, and firm enough.
+`poses_for` does the work for one point of the path and one outer length: the natural shape once, and the two ways from every place. The formula is not exact, so a share of up to 1.1 still gets a try.
 
-*step17_map.py, lines 74 to 96*
+*step17_map.py, lines 69 to 100*
 
 ```python
 class Map:
@@ -3196,7 +3449,6 @@ class Map:
 
     def __init__(self, path, run):
         """`run` is itertools.starmap, or that of a pool."""
-        self.path = path
         self.points = np.linspace(0.0, path.s[-1], int(round(path.s[-1] / SPACING)) + 1)
         targets = path.at(self.points)
         jobs = [(point, targets[point], L_outer) for L_outer in OUTER for point in range(len(targets))]
@@ -3205,8 +3457,7 @@ class Map:
          self.u) = (np.array(column) for column in zip(*poses))
         self.cost = W_STABLE * self.log_k**2  # of holding a pose for one step
         self.kind = kind_of(self.place, self.a)
-        # (steps, poses): the tip is near there
-        self.open = np.abs(self.points[self.point] - path.travelled[:, None]) <= 0.7 * self.points[1]
+        self.set_times(path)
         links = []
         for i in range(len(poses)):  # from each pose to its neighbours at the same or at the next point
             n = self.steps_to(self.q[i], self.place[i], self.dipole[i], self.L_outer[i], self.a[i])
@@ -3214,11 +3465,22 @@ class Map:
             j = np.flatnonzero((n > 0) & ((self.point == self.point[i]) | (self.point == self.point[i] + 1)))
             links.append(np.array([np.full(len(j), i), j, n[j]]))
         self.links = np.hstack(links)
+
+    def set_times(self, path):
+        # (steps, poses): the tip is near there
+        self.path = path
+        self.open = np.abs(self.points[self.point] - path.travelled[:, None]) <= 0.7 * self.points[1]
+
+    def waiting(self, wait):
+        """The same map for a tip that waits so many steps at the start of its path."""
+        later = copy(self)
+        later.set_times(replace(self.path, wait=wait))
+        return later
 ```
 
-`open` is a table of steps and poses. It says at which steps a pose can be used, which is whenever the tip should be near its point. `links` has three rows: from, to, and steps needed.
+`links` has three rows: from, to, and steps needed. `open` is a table of steps and poses. It says at which steps a pose can be used, which is whenever the tip should be near its point. `waiting` makes a copy of the map in which only this table is new.
 
-*step17_map.py, lines 98 to 109*
+*step17_map.py, lines 102 to 113*
 
 ```python
     def steps_to(self, q, place, dipole, L_outer, a):
@@ -3235,13 +3497,13 @@ class Map:
         return np.where(near, np.maximum(1, np.ceil(steps)), 0).astype(int)
 ```
 
-*step17_map.py, lines 111 to 122*
+*step17_map.py, lines 115 to 145*
 
 ```python
     def value(self, kind):
         """V[t, i]: the least cost from pose i at step t to the end of the hold, if the last pose is of this
         kind. From the end backwards: the best of waiting for one step, and of moving to a neighbour."""
-        T, (i, j, n) = len(self.path.travelled) - 1, self.links
+        T, (i, j, n) = self.path.last, self.links
         V = np.full((T + 1, len(self.cost)), np.inf)
         V[T] = np.where(self.open[T] & (self.kind == kind), END_WEIGHT * self.cost, np.inf)
         for t in range(T - 1, -1, -1):
@@ -3250,24 +3512,18 @@ class Map:
             np.minimum.at(V[t], i[go], V[t + n[go], j[go]] + n[go] * (self.cost[j[go]] + MOVE_COST))
             V[t, ~self.open[t]] = np.inf
         return V
-```
 
-This is Eq. 25, for all poses at once. `np.minimum.at` handles the case that many moves start at the same pose.
-
-*step17_map.py, lines 124 to 141*
-
-```python
-    def route(self, V, now, z, a):
-        """The cheapest way from where the robot is now: its cost, and the steps and poses along it. None if
-        there is none."""
+    def route(self, V, z, a):
+        """The cheapest way from where the robot is: its cost, and the steps and poses along it. None if there is
+        none."""
         (r, R, _), T, (i, j, n) = arm(z[:6]), len(V) - 1, self.links
         steps = self.steps_to(z[:6], to_local(r), R @ DIPOLE, z[7], a)
-        then = V[np.minimum(now + steps, T), np.arange(len(steps))]
-        cost = np.where((steps > 0) & (now + steps <= T), then + steps * (self.cost + MOVE_COST), np.inf)
+        then = V[np.minimum(steps, T), np.arange(len(steps))]
+        cost = np.where((steps > 0) & (steps <= T), then + steps * (self.cost + MOVE_COST), np.inf)
         here = int(np.argmin(cost))
         if not np.isfinite(cost[here]):
             return None
-        t, way = now + steps[here], [(now + steps[here], here)]
+        t, way = steps[here], [(steps[here], here)]
         while t < T:  # at each pose, do what gave V its value
             on = (i == here) & (t + n <= T)
             wait = V[t + 1, here] + self.cost[here]
@@ -3277,17 +3533,17 @@ This is Eq. 25, for all poses at once. `np.minimum.at` handles the case that man
         return cost.min(), way
 ```
 
-`route` reads the table from the present state: find the best first pose, and then, at each pose, do whatever gave it its value.
+`value` is Eq. 25, for all poses at once. `np.minimum.at` handles the case that many moves start at the same pose. `route` reads the table from the present state: find the best first pose, and then, at each pose, do whatever gave it its value.
 
-*step17_map.py, lines 143 to 154*
+*step17_map.py, lines 147 to 158*
 
 ```python
-    def motion(self, way, now, z, u):
-        """z at every step from `now` on along a way, with its corners rounded off and within the speed
-        limits, and strains to start the solver from."""
+    def motion(self, way, z, u):
+        """z at every step along a way, with its corners rounded off and within the speed limits, and strains to
+        start the solver from."""
         t, i = (np.array(c) for c in zip(*way))
         q = np.unwrap(np.vstack([z[:6], self.q[i]]), axis=0)  # the last joint goes the short way
-        known, steps = np.r_[now, t], np.arange(now, len(self.path.travelled))
+        known, steps = np.r_[0, t], np.arange(self.path.last + 1)
         corners = np.column_stack([q, np.r_[z[6], self.L_inner[i]], np.r_[z[7], self.L_outer[i]]])
         x = np.column_stack([np.interp(steps, known, column) for column in corners.T])
         padded = np.vstack([2 * x[0] - x[4:0:-1], x, np.tile(x[-1], (4, 1))])
@@ -3298,7 +3554,7 @@ This is Eq. 25, for all poses at once. `np.minimum.at` handles the case that man
 
 `motion` makes a smooth motion of it. The last joint can turn by more than a full turn, so `unwrap` makes it go the short way. The corners of the route are rounded with a moving average, and the result is held back wherever it is faster than the robot.
 
-*step17_map.py, lines 157 to 180*
+*step17_map.py, lines 161 to 186*
 
 ```python
 if __name__ == "__main__":
@@ -3312,18 +3568,20 @@ if __name__ == "__main__":
     with Pool() as pool:
         the_map = Map(path, lambda job, jobs: pool.starmap(job, jobs, chunksize=1))
         print(f"{len(magnet_places())} magnet places, {len(the_map.points)} points of the path, "
-              f"{len(the_map.cost)} poses, {the_map.links.shape[1]} moves ({perf_counter() - clock:.0f} s)")
-        values = pool.map(the_map.value, range(6))
-    a = look(z, u).alignment
-    for kind, V in enumerate(values):
-        found = the_map.route(V, 0, z, a)
-        if found is None:
-            print(f"   {KINDS[kind]:15s}: no way there")
-        else:
-            cost, way = found
-            end = way[-1][1]
-            place, k = np.round(1e3 * the_map.place[end]), 1e3 * np.exp(the_map.log_k[end])
-            print(f"   {KINDS[kind]:15s}: cost {cost:5.2f}; in the end magnet at {place} mm, k {k:.1f} mN/m")
+              f"{len(the_map.cost)} poses ({np.sum(the_map.a < 0)} repel the tip), {the_map.links.shape[1]} moves "
+              f"({perf_counter() - clock:.0f} s)")
+        for wait in (0, 16):
+            print(f"if the tip waits for {0.1 * wait:.1f} s:")
+            later = the_map.waiting(wait)
+            for kind, V in enumerate(pool.map(later.value, range(len(KINDS)))):
+                found = later.route(V, z, look(z, u).alignment)
+                if found is None:
+                    print(f"   {KINDS[kind]:15s}: no way there")
+                    continue
+                cost, way = found
+                end = way[-1][1]
+                place, k = np.round(1e3 * later.place[end]), 1e3 * np.exp(later.log_k[end])
+                print(f"   {KINDS[kind]:15s}: cost {cost:5.2f}; in the end magnet at {place} mm, k {k:.1f} mN/m")
     print(f"({perf_counter() - clock:.0f} s in all)")
 ```
 
@@ -3331,19 +3589,51 @@ if __name__ == "__main__":
 
 ```text
 $ python3 step17_map.py
-102 magnet places, 9 points of the path, 1973 poses, 66481 moves (18 s)
-   + side, attract: cost 11.51; in the end magnet at [229.  14.  20.] mm, k 3.7 mN/m
-   above, attract : cost  9.49; in the end magnet at [200. -28.  70.] mm, k 8.2 mN/m
-   - side, attract: cost  7.94; in the end magnet at [182. -77.   0.] mm, k 45.2 mN/m
-   + side, repel  : cost 11.62; in the end magnet at [229.  20. -20.] mm, k 3.1 mN/m
+114 magnet places, 12 points of the path, 1424 poses (2 repel the tip), 45932 moves (36 s)
+if the tip waits for 0.0 s:
+   + side, attract: no way there
+   above, attract : no way there
+   - side, attract: no way there
+   + side, repel  : no way there
    above, repel   : no way there
-   - side, repel  : cost 10.63; in the end magnet at [229. -20.   0.] mm, k 4.2 mN/m
-(18 s in all)
+   - side, repel  : no way there
+if the tip waits for 1.6 s:
+   + side, attract: cost  5.99; in the end magnet at [242.  16.  22.] mm, k 15.5 mN/m
+   above, attract : cost  4.78; in the end magnet at [230. -23.  54.] mm, k 36.7 mN/m
+   - side, attract: cost  4.25; in the end magnet at [214. -59.  47.] mm, k 73.6 mN/m
+   + side, repel  : no way there
+   above, repel   : no way there
+   - side, repel  : no way there
+(36 s in all)
 ```
 
-![The map at the last point of the path, unrolled round the head. Grey: places of the magnet that cannot hold the tip there. The darker, the firmer the tip is held. The line is the way of the magnet in the best plan of step 18.](figures/the_map.svg)
+![The map at the start of the S-bend, unrolled round the head. Left: the places from which the magnet can hold the tip by pulling. Right: by pushing. The darker, the firmer. From most places the magnet is too weak to hold the beam at all.](figures/the_map.svg)
 
-There is a route to five of the six kinds of end. The firmest is on the − side, attracting, with 45 mN/m. The controllers of step 15 and 16 stay on the + side, where no pose of the map is firmer than 3.7 mN/m at the end of the path. The costs are only estimates. They count the stiffness of the poses, and leave out tip errors and real motions. SQP makes proper plans of them in the next step.
+There is no route from the start, unless the tip waits. The robot starts in a pose that pushes, and nearly all poses of the map pull. So it has to pass a gate first, and on this coarse map, with 15° between two places, the first moves take four seconds. With 1.6 s of waiting there are three routes. The firmest ends on the − side, with 74 mN/m.
+
+In the light scene there are routes at once, and they are very different:
+
+```text
+$ LIGHT=1 COMPILED=1 python3 step17_map.py
+102 magnet places, 9 points of the path, 2217 poses (562 repel the tip), 77950 moves (6 s)
+if the tip waits for 0.0 s:
+   + side, attract: no way there
+   above, attract : cost  7.10; in the end magnet at [173. -35.  89.] mm, k 8.5 mN/m
+   - side, attract: cost  4.36; in the end magnet at [145. -88.  35.] mm, k 63.6 mN/m
+   + side, repel  : no way there
+   above, repel   : no way there
+   - side, repel  : no way there
+if the tip waits for 1.6 s:
+   + side, attract: no way there
+   above, attract : cost  7.24; in the end magnet at [200. -28.  70.] mm, k 8.9 mN/m
+   - side, attract: cost  4.56; in the end magnet at [145. -88.  35.] mm, k 63.6 mN/m
+   + side, repel  : no way there
+   above, repel   : no way there
+   - side, repel  : no way there
+(6 s in all)
+```
+
+The cheapest ends on the − side with 64 mN/m, and the other one above the head with 9 mN/m. The costs are only estimates. They count the stiffness of the poses, and leave out tip errors and real motions. SQP makes proper plans of the routes in the next step.
 
 ### Easy to get wrong
 
@@ -3351,7 +3641,7 @@ There is a route to five of the six kinds of end. The firmest is on the − side
 - Forgetting the angle between tip magnet and field in the test for neighbours. Two poses can look alike and belong to different shapes of the beam, with a snap in between.
 - Judging the table by eye. Test it: follow a route, add up its costs by hand, and compare with $V$.
 
-**In the project:** `dual_catheter_paths.py` (`magnet_grid`, `_poses_for`, `build_map`, `RouteMap`). The map is finer: 8° between the places, 4 mm along the path, five outer lengths from 30 to 75 mm. That gives 3,444 to 16,528 poses for each path.
+**In the project:** `dual_catheter_paths.py` (`magnet_grid`, `_poses_for`, `build_map`, `RouteMap`). The map is finer: 8° between the places, 4 mm along the path, five outer lengths from 30 to 75 mm. That gives 3,200 to 10,800 poses for each path.
 
 ## Step 18: The multi-solution MPC
 
@@ -3359,21 +3649,21 @@ There is a route to five of the six kinds of end. The firmest is on the − side
 
 ### The idea
 
-1. **Before the start,** make a plan along the best route to each of the six kinds of end, and the local plan as well. SQP improves each of them, and `usable` tests it.
-2. **Sort them.** Several plans may have run into the same valley. Keep the cheapest of those that end alike, and forget plans that cost more than twice as much as the best.
-3. **At every step,** improve the plan that is followed by one round of SQP, and make its first move.
-4. **Every 8 steps,** update the others too. If one of them is now at least 2 % cheaper, change to it. The 2 % keep the controller from changing back and forth.
-5. **Every 48 steps,** look at the map again, from where the robot is now, for kinds of end that no plan has.
+1. **Two candidates.** The cheapest way on the map that SQP can make into a plan, and the local plan of step 16.
+2. **Take the cheaper one** of those that are good: a good plan keeps all limits, and the tip never leaves its path by more than 0.5 mm. So this controller never sets off with a worse plan than the one-start MPC.
+3. **If neither is good, wait.** Try again with a tip that waits 0.8 s, then 1.6 s, and so on. If even 12.8 s do not help, the robot must not start from this pose at all.
+4. **Follow the plan** exactly like the one-start MPC: one round of SQP in every step.
 
-Changing the plan is safe at any time, because every plan starts at the present state: `refresh` makes sure of that.
+All that is new happens *before* the robot moves. The first version of this project did more. It kept up to four plans, brought all of them up to date while it moved, looked at the map again and again, and could change its plan on the way. It was twice as long, and its tips ended no firmer: if the best way is known at the start, there is nothing left to choose later.
 
 ### The code
 
-*step18_multi_solution.py, lines 1 to 33*
+*step18_multi_solution.py, lines 1 to 39*
 
 ```python
-"""Step 18. The multi-solution MPC: one plan for each way to hold the tip that the map finds. The cheapest is
-followed, and the others are kept up to date."""
+"""Step 18. The multi-solution MPC. Before the robot moves, the map tells which ways to hold the tip there are at the
+end of the path, and how to get to each of them. The cheapest becomes a plan. The robot follows it if it costs less
+than the local plan of step 16. If neither is good, the tip waits."""
 import os
 import pickle
 import tempfile
@@ -3383,164 +3673,172 @@ from time import perf_counter
 
 import numpy as np
 
-from step01_instrument import to_local
-from step10_arm import DIPOLE
-from step14_state import BELIEF, look
-from step15_linear import RealBeam, example, run, summary
-from step16_plan import KEPT, PlanController, local_plan, plan_from, settle, usable
+from step01_instrument import LIGHT, to_local
+from step14_state import look
+from step15_linear import KNEE, RealBeam, example, run, summary
+from step16_plan import PlanController, local_plan, plan_from, settle, usable
 from step17_map import KINDS, Map
 
-# steps between updates of the plans that are not followed, and between look-ups in the map
-UPDATE, LOOK_UP = 8, 48
-WORTH = 2.0  # a plan that costs more than this many times the one that is followed is forgotten
-SWITCH_GAIN = 0.02  # change to another plan only if it costs at least this part less
+WAITS = 0, 8, 16, 24, 32, 48, 64, 96, 128  # steps for which the tip may wait at the start of its path
 
 
-def plan_along(the_map, V, kind, now, z, u, v_last, a, iterations=200, belief=BELIEF):
-    """The cheapest way on the map to a last pose of this kind, as a plan. None if there is no way, or if SQP
-    does not make a good plan of it."""
-    found = the_map.route(V, now, z, a)
-    plan = found and plan_from(the_map.path, now, *the_map.motion(found[1], now, z, u), KINDS[kind], belief)
-    if plan is None:
-        return None
-    plan = settle(plan, now, z, v_last, iterations, belief)
-    return plan if usable(plan, belief) else None
+def routes_from(the_map, z, a, run):
+    """(cost, kind, way) for every kind of last pose that the robot can get to, the cheapest first."""
+    values = run(the_map.value, [(kind,) for kind in range(len(KINDS))])
+    found = [(kind, the_map.route(V, z, a)) for kind, V in enumerate(values)]
+    return sorted((route[0], kind, route[1]) for kind, route in found if route is not None)
+
+
+def good(plan):
+    """A plan can keep all limits by letting the tip go. So look at the tip as well."""
+    off = np.array([s.tip for s in plan.states]) - plan.path.goal(plan.times)
+    return np.linalg.norm(off, axis=1).max() < KNEE and usable(plan)
+
+
+def plan_along(the_map, kind, way, z, u):
+    """A way on the map as a plan. None if SQP does not make a good plan of it."""
+    plan = plan_from(the_map.path, *the_map.motion(way, z, u), KINDS[kind])
+    plan = plan and settle(plan, 0, z, np.zeros(8))
+    return plan if plan and good(plan) else None
 ```
 
-*step18_multi_solution.py, lines 36 to 49*
+`routes_from` asks the map for its six tables and sorts the routes by their cost. `plan_along` turns one of them into a plan. `good` looks at the tip as well as at the limits. This is not the same: SQP can keep all limits of the robot and pay with a tip that falls behind.
+
+*step18_multi_solution.py, lines 42 to 57*
 
 ```python
-def same_solution(a, b):
-    """Whether two plans end with the magnet at nearly the same place, with nearly the same dipole."""
-    (r, R), (r2, R2) = a.states[-1].magnet, b.states[-1].magnet
-    return np.linalg.norm(r - r2) < 0.020 and (R @ DIPOLE) @ (R2 @ DIPOLE) > np.cos(np.radians(20))
-
-
-def different(plans):
-    """The cheapest first, and none twice."""
-    kept, limit = [], np.inf
-    for plan in sorted((p for p in plans if p is not None), key=lambda p: p.cost):
-        if plan.cost < limit and not any(same_solution(plan, other) for other in kept):
-            kept.append(plan)
-            limit = WORTH * kept[0].cost
-    return kept
+def plan_ahead(the_map, z, u, run):
+    """The local plan, and the cheapest way on the map that makes a plan: those of them that are good, the cheapest
+    first. The robot follows that one. If there is none, the tip waits, as briefly as possible. If that does not help
+    either, the list is empty, and the robot must not start from here."""
+    a, plans = look(z, u).alignment, []
+    for wait in WAITS:
+        later = the_map.waiting(wait)
+        plans = [plan for plan in [local_plan(later.path, z, u)] if good(plan)]
+        for _, kind, way in routes_from(later, z, a, run):
+            plan = plan_along(later, kind, way, z, u)
+            if plan is not None:
+                plans.append(plan)
+                break
+        if plans:
+            break
+    return sorted(plans, key=lambda plan: plan.cost)
 ```
 
-Compare the *dipoles* at the end, not the whole frames of the tool. The tool can be turned about the dipole without any effect on the beam.
+This function is the whole multi-solution MPC. What it returns goes to the `PlanController` of step 16.
 
-*step18_multi_solution.py, lines 52 to 76*
-
-```python
-class MultiSolutionMPC(PlanController):
-    def __init__(self, path, plans, the_map, values):
-        super().__init__(path, plans[0])
-        self.others, self.map, self.values, self.switches = plans[1:], the_map, values, []
-
-    def step(self, now, z, u, belief=BELIEF):
-        command = super().step(now, z, u, belief)  # one SQP iteration for the plan that is followed
-        if not now or now % UPDATE or now >= self.path.steps:
-            return command
-        here = look(z, u, belief)
-        if now % LOOK_UP == 0 and here:  # is there another way by now?
-            known = [plan.name for plan in [self.plan, *self.others]]
-            for kind, V in enumerate(self.values):
-                if KINDS[kind] not in known:
-                    new = plan_along(self.map, V, kind, now, z, u, command, here.alignment, 16, belief)
-                    self.others += [new] if new else []
-        plans = [self.improved(plan, now, z, belief, 2, 3) for plan in self.others]
-        plans = [plan for plan in plans if plan.parts and plan.parts["robot"] < KEPT]
-        plans = [plan for plan in different([self.plan, *plans]) if plan is not self.plan]
-        if plans and plans[0].cost < (1.0 - SWITCH_GAIN) * self.plan.cost:
-            self.switches.append((now, self.plan.name, plans[0].name))
-            self.plan, plans = plans[0], [self.plan, *plans[1:]]
-            command = self.command(now, z)
-        self.others = plans
-        return command
-```
-
-The class builds on `PlanController`: its `step` is the one-start MPC, and all that is new comes after it.
-
-*step18_multi_solution.py, lines 79 to 111*
+*step18_multi_solution.py, lines 60 to 94*
 
 ```python
-# the map and the plans of the example, for step 20
-FILE = Path(tempfile.gettempdir()) / f"from_scratch_plans{os.environ.get('COMPILED', '')}.pkl"
+# the plan and the map of the example, for step 20 and for the figures
+FILE = Path(tempfile.gettempdir()) / f"from_scratch_plan{'_light' * LIGHT}{os.environ.get('COMPILED', '')}.pkl"
 
 
-def first_plans(path, z, u):
-    """The map, the values of its poses for each kind of end, and the plans from the start, on all cores."""
-    with Pool() as pool:
-        the_map = Map(path, lambda job, jobs: pool.starmap(job, jobs, chunksize=1))
-        values, a = pool.map(the_map.value, range(len(KINDS))), look(z, u).alignment
-        local = pool.apply_async(local_plan, (path, z, u))
-        jobs = [(the_map, V, kind, 0, z, u, np.zeros(8), a) for kind, V in enumerate(values)]
-        plans = pool.starmap(plan_along, jobs, chunksize=1)
-        return the_map, values, [plan for plan in plans if plan is not None] + [local.get()]
+def describe(plan):
+    end = plan.states[-1]
+    return (f"cost {plan.cost:5.2f}; in the end magnet at {np.round(1e3 * to_local(end.magnet[0]))} mm, "
+            f"k {1e3 * np.exp(end.log_k):.1f} mN/m, alignment {end.alignment:+.2f}")
 
 
 if __name__ == "__main__":
     path, z, u = example()
     clock = perf_counter()
-    the_map, values, found = first_plans(path, z, u)
-    pickle.dump((path, z, u, the_map, values, found), open(FILE, "wb"))
-    print(f"{len(found)} plans ({perf_counter() - clock:.0f} s):")
-    for plan in found:
-        end = plan.states[-1]
-        print(f"   {plan.name:15s}: cost {plan.cost:5.2f}; in the end magnet at "
-              f"{np.round(1e3 * to_local(end.magnet[0]))} mm, k {1e3 * np.exp(end.log_k):.1f} mN/m, "
-              f"alignment {end.alignment:+.2f}")
-    plans, clock = different(found), perf_counter()
-    print("different from each other, and worth keeping:", [plan.name for plan in plans])
-    controller = MultiSolutionMPC(path, plans, the_map, values)
-    log = run(controller, path, RealBeam(z, u))
+    with Pool() as pool:
+        run_all = lambda job, jobs: pool.starmap(job, jobs, chunksize=1)
+        the_map = Map(path, run_all)
+        print(f"map: {len(the_map.cost)} poses ({perf_counter() - clock:.0f} s)")
+        clock = perf_counter()
+        plans = plan_ahead(the_map, z, u, run_all)
+        plan = plans[0]
+        print(f"plans if the tip waits for {0.1 * plan.path.wait:.1f} s ({perf_counter() - clock:.0f} s):")
+        for found in plans:
+            print(f"   {found.name:15s}: {describe(found)}")
+        pickle.dump((plan.path, z, u, plan, the_map), open(FILE, "wb"))
+        print("all ways on the map, made into plans:")
+        for wait in sorted({plan.path.wait, 16}):
+            later = the_map.waiting(wait)
+            routes = routes_from(later, z, look(z, u).alignment, run_all)
+            ways = run_all(plan_along, [(later, kind, way, z, u) for _, kind, way in routes])
+            print(f"   wait {0.1 * wait:.1f} s:" + " none" * (not routes))
+            for (_, kind, _), found in zip(routes, ways):
+                print(f"      {KINDS[kind]:15s}: {describe(found) if found else 'SQP finds no plan'}")
+    clock = perf_counter()
+    log = run(PlanController(plan.path, plan), plan.path, RealBeam(z, u))
     print(f"multi-solution MPC: {summary(log)}  ({perf_counter() - clock:.0f} s)")
-    for now, old, new in controller.switches:
-        print(f"   changed from '{old}' to '{new}' at step {now}")
 ```
 
-`first_plans` spreads the work over all cores. The file with the results is what step 20 and the figures start from.
+The six tables are made side by side, on all cores. The file with the results is what step 20 and the figures start from.
 
 ### Run it
 
 ```text
 $ python3 step18_multi_solution.py
-6 plans (55 s):
-   + side, attract: cost  4.08; in the end magnet at [160. -86.  24.] mm, k 69.1 mN/m, alignment +1.00
-   above, attract : cost  4.08; in the end magnet at [154. -88.  19.] mm, k 74.4 mN/m, alignment +1.00
-   - side, attract: cost  4.08; in the end magnet at [156. -87.  21.] mm, k 74.1 mN/m, alignment +1.00
-   + side, repel  : cost  4.08; in the end magnet at [161. -85.  23.] mm, k 72.6 mN/m, alignment +1.00
-   - side, repel  : cost  4.07; in the end magnet at [154. -88.  19.] mm, k 74.4 mN/m, alignment +1.00
-   local plan     : cost 11.91; in the end magnet at [144.  91. -19.] mm, k 3.0 mN/m, alignment -0.46
-different from each other, and worth keeping: ['- side, repel', '+ side, attract']
-multi-solution MPC: tip error up to 0.05 mm, in the end 0.00 mm; in the end k 74.4 mN/m, alignment +1.00; lowest ratio 0.43  (83 s)
-   changed from '- side, repel' to '- side, attract' at step 48
+map: 1424 poses (43 s)
+plans if the tip waits for 0.0 s (28 s):
+   local plan     : cost  3.64; in the end magnet at [196. -76.  44.] mm, k 82.8 mN/m, alignment +1.00
+all ways on the map, made into plans:
+   wait 0.0 s: none
+   wait 1.6 s:
+      - side, attract: cost  3.84; in the end magnet at [197. -76.  43.] mm, k 82.9 mN/m, alignment +1.00
+      above, attract : cost  3.86; in the end magnet at [197. -76.  43.] mm, k 82.9 mN/m, alignment +1.00
+      + side, attract: cost  3.85; in the end magnet at [196. -75.  47.] mm, k 82.5 mN/m, alignment +1.00
+multi-solution MPC: tip error up to 0.08 mm, in the end 0.00 mm; in the end k 82.8 mN/m, alignment +1.00; lowest ratio 0.56  (44 s)
 ```
 
-Look at the plans first. All five routes end in the same place: the − side, attracting, about 70 mN/m, at a third of the cost of the local plan. SQP has pulled them into one valley. The name of a plan only says on which route it started.
+On the S-bend, the local plan wins. The map has no route without a wait, and with one, all three routes become the same plan in the hands of SQP. It ends exactly where the local plan ends. The map has not brought a better plan here, but something else: now you *know* that there is none.
 
-Then the closed loop: the tip never leaves the path by more than 0.05 mm, and is held 24 times as firmly as by the one-start MPC.
+```text
+$ LIGHT=1 COMPILED=1 python3 step18_multi_solution.py
+map: 2217 poses (6 s)
+plans if the tip waits for 0.0 s (26 s):
+   - side, attract: cost  4.19; in the end magnet at [154. -87.  26.] mm, k 72.3 mN/m, alignment +1.00
+all ways on the map, made into plans:
+   wait 0.0 s:
+      - side, attract: cost  4.19; in the end magnet at [154. -87.  26.] mm, k 72.3 mN/m, alignment +1.00
+      above, attract : cost  4.24; in the end magnet at [140. -92.  18.] mm, k 70.0 mN/m, alignment +0.98
+   wait 1.6 s:
+      - side, attract: cost  4.40; in the end magnet at [154. -87.  26.] mm, k 72.3 mN/m, alignment +1.00
+      above, attract : cost  4.71; in the end magnet at [169. -81.  27.] mm, k 65.0 mN/m, alignment +1.00
+multi-solution MPC: tip error up to 0.00 mm, in the end 0.00 mm; in the end k 73.9 mN/m, alignment +1.00; lowest ratio 0.90  (10 s)
+```
 
-![The five controllers on the same path. Left: the first two lose the tip at 5 s. Middle: they and the next two end at 3 mN/m, the multi-solution MPC at 74. Right: what they should have seen coming.](figures/controllers.svg)
+In the light scene the map is what saves the tip. The local plan is not usable, and the map has two ways that are. The tip never leaves its path by a visible distance, and is held at 74 mN/m, three times as firmly as by the simple controllers.
 
-![Why it works: only one of the five takes the magnet round to the other side of the head.](figures/round_the_head.svg)
+![The S-bend. The first two controllers lose the tip after 4 s and after 16 s. The other three know about stability and never do. The one-start and the multi-solution MPC follow the same plan here, so their lines are the same.](figures/controllers.svg)
 
-![The same from the point of view of the map. Dark: the tip can be held firmly from there. In the beginning every place is good. In the end only a narrow band on the − side is left, and the magnet has to be on its way there long before that shows.](figures/landscape.svg)
+![The light scene. Now the two that know about stability, but not about the map, lose the tip. The two simple ones hold it three times less firmly than the multi-solution MPC.](figures/controllers_light.svg)
+
+![The way of the magnet in the light scene. The multi-solution MPC first takes the magnet to the + side, although it has to end on the − side.](figures/round_the_head_light.svg)
+
+![The same from the point of view of the map. Dark: the tip can be held firmly from there. In the beginning every place is good. In the end only a band on the − side is left.](figures/landscape_light.svg)
+
+### When does the map pay?
+
+The project ran all five controllers from 100 starts on 20 paths, in three settings. In how many of them was the tip lost?
+
+| Tips lost, of 100 | 50 mm magnet | 30 mm magnet | 30 mm magnet, without weight |
+|---|---|---|---|
+| Inverse Jacobian | 10 | 77 | 30 |
+| Linear MPC | 9 | 77 | 28 |
+| Linear MPC that knows about stability | 0 | 5 | 11 |
+| Nonlinear MPC, one solution | 0 | 3 | 5 |
+| Multi-solution MPC | 0 | 0 | 0 |
+
+Knowing about stability makes most of the difference. The map takes care of the rest: the starts from which local plans run into a dead end. Without the comparison you would not know which ones these are.
 
 ### Try it yourself
 
-- **Another path.** In `example` (step 15), take `PATHS["down"]`, and start above the head, attracting: `start_state(HEAD.touching([0.3, 0.0, 1.0]), path.at([0.0])[0], 0.050, attract=True)`. Then run step 18 again. Now there are seven plans that really are different, with costs from 7.4 to 8.8 and the tip held at 11 to 17 mN/m. The controller changes between them four times, and ends with 26 mN/m.
-- **Turn off the choice.** Pass only `[found[-1]]` as plans, and `values=[]`. You have the one-start MPC back.
+- **Another path.** In `example` (step 15), take `PATHS["down"]` and an outer length of 0.050, and run steps 16 and 18 with `LIGHT=1`. The local plan is usable this time, but it stays in front of the head and ends with 16 mN/m. The map finds the way down past the crown, and 27 mN/m.
+- **Turn off the map.** Let `routes_from` return an empty list. You have the one-start MPC back, only that its tip may wait.
 
 ### Easy to get wrong
 
 - Running it with a file from an older version of the code. Run step 18 again after every change of steps 1 to 17.
-- Expecting the same plans every time. Small differences in rounding can lead SQP into the same valley by another way, so the names and the third digit change. Compare the end and the stiffness.
+- Expecting the same plans every time. Small differences in rounding can lead SQP into the same valley by another way, so the third digit changes. Compare the end and the stiffness.
 
-**In the project:** `along_route`, `make_branch`, `distinct`, `look_up`, `new_branches`, `first_plans` and `NonlinearController` in `dual_catheter_multisolution_mpc.py`. What it does beyond this step:
+**In the project:** `plan_ahead`, `look_up`, `make_branch`, `local_plan` and `NonlinearController` in `dual_catheter_multisolution_mpc.py`. What it does beyond this step:
 
-- It keeps at most four plans, and updates the others every 4 steps.
-- It searches the map every 16 steps, and works on one new plan at a time while the robot moves on.
-- Where the map has no route, it tries 20 random first guesses.
+- It can still keep several plans and search on the way (`first_plans`, `new_branches`). `dual_catheter_route_search.py` uses this to show that it brings nothing.
 - It can take vessel walls into account, and limit the push on them (`MOST_PUSH`, off by default).
 
 ## Step 19: Vessel walls
@@ -3573,30 +3871,34 @@ with $t$ the direction of the vessel. A wall applies no torque, so $\tau = Q = V
 
 ### The code
 
-*step19_walls.py, lines 1 to 16*
+*step19_walls.py, lines 1 to 20*
 
 ```python
 """Step 19. Vessel walls: one more load on the beam, so the Jacobian knows what a wall does to the tip."""
 import numpy as np
 from scipy.interpolate import CubicSpline
 
-from step01_instrument import INNER, N, N_OVERLAP, OUTER, to_local, to_world
+from step01_instrument import BEND_AT, INNER, N, N_OVERLAP, OUTER, to_local, to_world
 from step05_loads import Load
 
 STIFFNESS = 60.0  # N/m at each point of the beam: 100 to 1000 times stiffer than the tip
 PARTS = 6  # points per segment that can touch the wall
-# The points: 144 along the beam, and the front ends of the two magnets. Each is fixed to a node, and lies a
-# part of the way to the next node, or some length ahead of it
+# The points: 144 along the beam, and the front ends of the two magnets. Each is fixed to a node: it lies some part
+# of a segment ahead of the node before it, or behind the one after it if the segment turns in between (then the
+# part is negative), or some length ahead of it
 COUNT = np.arange(1, PARTS * N + 1)
-NODE = np.r_[COUNT // PARTS, INNER.node, OUTER.node]
-PART = np.r_[COUNT % PARTS / PARTS, 0.0, 0.0]
+SEGMENT, WHERE = (COUNT - 1) // PARTS, 1.0 - (-COUNT % PARTS) / PARTS  # the segment, and how far along it (0 to 1)
+AFTER = WHERE > BEND_AT
+NODE = np.r_[SEGMENT + AFTER, INNER.node, OUTER.node]
+PART = np.r_[WHERE - AFTER, 0.0, 0.0]
+LENGTH_OF = np.r_[SEGMENT, 0, 0]  # the segment whose length counts
 AHEAD = np.r_[np.zeros(PARTS * N), INNER.length, OUTER.length]
 RADIUS = np.r_[np.where(COUNT <= PARTS * N_OVERLAP, 1.75e-3, 0.9e-3), 0.9e-3, 1.75e-3]  # of the tube there
 ```
 
 The beam can touch the wall between two nodes as well, so 146 points are checked: 6 for each segment, and the front ends of the two magnets. `PART` says how far a point is on its way to the next node. When a catheter is fed, that distance grows, which is what `load.part` in step 8 is for.
 
-*step19_walls.py, lines 19 to 49*
+*step19_walls.py, lines 23 to 53*
 
 ```python
 class Vessel:
@@ -3609,7 +3911,7 @@ class Vessel:
 
     def push(self, beam):
         """A Load for every point of the beam that is pressed into the wall (Eq. 14-16)."""
-        ahead = np.where(NODE < N, PART * beam.h[np.minimum(NODE, N - 1)], 0.0) + AHEAD
+        ahead = PART * beam.h[LENGTH_OF] + AHEAD
         x = beam.p[NODE] + ahead[:, None] * beam.t[NODE]
         apart = np.linalg.norm(x[:, None] - self.points, axis=2)
         loads = []
@@ -3634,7 +3936,7 @@ class Vessel:
 
 The closest sample of the line is the first guess, and Newton's method finds the exact point on the curve.
 
-*step19_walls.py, lines 52 to 61*
+*step19_walls.py, lines 56 to 65*
 
 ```python
 def vessel_along(path, radius):
@@ -3649,7 +3951,7 @@ def vessel_along(path, radius):
     return Vessel(smooth, radius)
 ```
 
-*step19_walls.py, lines 64 to 91*
+*step19_walls.py, lines 68 to 95*
 
 ```python
 if __name__ == "__main__":
@@ -3686,16 +3988,16 @@ if __name__ == "__main__":
 
 ```text
 $ python3 step19_walls.py
-inner tip without the vessel: [ 97.68 -15.8    0.01] mm
-inner tip in the vessel     : [99.76 -4.22  2.34] mm
-2 points touch the wall, with 0.4 mN in all; the deepest is 0.003 mm in the wall
-tip stiffness without the vessel 10.1 mN/m, in it (not counting the wall) 2.9 mN/m
-in the vessel, the Jacobian with the walls is off by 7e-06, and the one without them by 37%
+inner tip without the vessel: [85.08  0.   30.73] mm
+inner tip in the vessel     : [92.98  9.94 11.53] mm
+4 points touch the wall, with 2.4 mN in all; the deepest is 0.016 mm in the wall
+tip stiffness without the vessel 65.0 mN/m, in it (not counting the wall) 0.0 mN/m
+in the vessel, the Jacobian with the walls is off by 3e-05, and the one without them by 89%
 ```
 
 ![The inner catheter is fed by 20 mm at the start of the path. Pale: without a vessel, dark: with it. The arrows show how the tip moves when it is fed further. The model without the wall gets the direction wrong.](figures/vessel.svg)
 
-A push of less than half a millinewton moves the tip by 12 mm, and changes the Jacobian by a third. A controller that leaves the vessel out of its model steers in a wrong direction. On its own, the beam would be held at 2.9 mN/m here: the wall has pushed it into a softer shape.
+A push of 2.4 mN moves the tip by 23 mm, and the Jacobian without the walls is off by 89 %. A controller that leaves the vessel out of its model steers in a wrong direction. And look at the last number of the tip stiffness: 0.0 mN/m. Without the wall, the beam would not stay in this shape at all. Only the wall holds it there.
 
 ### Easy to get wrong
 
@@ -3742,7 +4044,7 @@ $C$ also says how sure the estimate is. That becomes a safety margin: the limit 
 
 ### The code
 
-*step20_adapt.py, lines 1 to 25*
+*step20_adapt.py, lines 1 to 26*
 
 ```python
 """Step 20. Adaptation: a real beam that is not like the model, and an estimator that learns the difference
@@ -3761,7 +4063,8 @@ from step08_jacobian import add_slopes
 from step10_arm import theta_of
 from step14_state import Belief
 from step15_linear import RealBeam, run, summary
-from step18_multi_solution import FILE, MultiSolutionMPC, different
+from step16_plan import PlanController
+from step18_multi_solution import FILE
 
 # The eight parameters x: ln of the two stiffnesses, relative to the model; the start of the beam turned
 # sideways and up (rad), and shifted sideways and up (m); how much longer the two catheters are (m)
@@ -3772,7 +4075,7 @@ WINDOW, SPACING = 13, 8  # samples that the fit uses, and steps between them
 TURNS = np.column_stack([cross(AXES[0], AXES[1]), cross(AXES[0], AXES[2])])
 ```
 
-*step20_adapt.py, lines 28 to 31*
+*step20_adapt.py, lines 29 to 32*
 
 ```python
 def belief_for(x) -> Belief:
@@ -3781,7 +4084,7 @@ def belief_for(x) -> Belief:
     return Belief(Model(tuple(np.exp(x[:2])), P0 + x[4:6] @ AXES[1:], turned @ R0), feed=x[6:8].copy())
 ```
 
-*step20_adapt.py, lines 34 to 49*
+*step20_adapt.py, lines 35 to 55*
 
 ```python
 def slopes_in_x(beam, x):
@@ -3790,10 +4093,15 @@ def slopes_in_x(beam, x):
     K = np.stack([np.tile(np.exp(x[0]) * K_INNER, (N, 1)), np.tile(np.exp(x[1]) * K_OUTER, (N, 1))], axis=2)
     K[N_OVERLAP:, :, 1] = 0.0  # the outer tube ends there
     elastic = (beam.h[:, None] * beam.u)[:, :, None] * K  # dg/d(ln stiffness)
-    stiffer = -beam.S[:3] @ np.linalg.solve(beam.H, elastic.reshape(3 * N, 2))
-    # Moving the start of the beam is the same as moving everything, and then the external magnet back
+    soft = np.linalg.solve(beam.H, beam.S[:3].T).T  # d(tip)/d(force on the strains)
+    stiffer = -soft @ elastic.reshape(3 * N, 2)
+    # Moving the start of the beam is the same as moving everything, and then the external magnet back. Turning it
+    # is the same too, but then the direction of the weights also has to be turned back
     shift = np.eye(3) - J[:, :3]
     turn = -skew(beam.tips[0] - p0) + J[:, :3] @ skew(r - p0) + J[:, 3:6] @ skew(m)
+    for load in beam.loads:
+        if load.kind == "weight":
+            turn = turn + soft @ beam.lever(load.c, load.node).T @ skew(load.F)
     turned = rotation((TURNS @ x[2:4])[None])[1][0] @ TURNS
     return np.column_stack([stiffer, turn @ turned, shift @ AXES[1:].T, J[:, 6:]])
 
@@ -3804,7 +4112,7 @@ if os.environ.get("COMPILED"):  # step 21: the same in C
 
 `TURNS` holds the two axes for turning the start sideways and up. They come from cross products in the *robot* frame. In the left-handed local frame their signs would be wrong.
 
-*step20_adapt.py, lines 52 to 71*
+*step20_adapt.py, lines 58 to 77*
 
 ```python
 class Estimator:
@@ -3829,7 +4137,7 @@ class Estimator:
         return np.concatenate(miss), np.vstack(slopes) if with_slopes else None
 ```
 
-*step20_adapt.py, lines 73 to 87*
+*step20_adapt.py, lines 79 to 93*
 
 ```python
     def fit(self):
@@ -3851,7 +4159,7 @@ class Estimator:
 
 `noise2` is the mean squared error that is left, but at least (0.1 mm)². If something disturbs the beam that is not among the eight parameters, the errors stay large, the tips count less, and the parameters stay near what was assumed.
 
-*step20_adapt.py, lines 89 to 104*
+*step20_adapt.py, lines 95 to 110*
 
 ```python
     def update(self, now, z, tip, u):
@@ -3872,7 +4180,7 @@ class Estimator:
         return beam.u, self.belief
 ```
 
-*step20_adapt.py, lines 107 to 125*
+*step20_adapt.py, lines 113 to 131*
 
 ```python
 # how the real beam differs
@@ -3881,7 +4189,7 @@ REAL = np.array([-0.25, 0.10, np.radians(3.0), np.radians(-2.0), 1.0e-3, -0.5e-3
 
 def closed_loop(learns):
     """The multi-solution MPC of step 18 on a beam that it does not know."""
-    path, z, u, the_map, values, found = pickle.load(open(FILE, "rb"))
+    path, z, u, plan, _ = pickle.load(open(FILE, "rb"))
     real, estimator = RealBeam(z, u, belief_for(REAL)), Estimator(learns == "parameters and offset")
     rng, strains = np.random.default_rng(0), u
 
@@ -3892,13 +4200,13 @@ def closed_loop(learns):
             strains, _ = estimator.update(now, real.z, tip, strains)
         return strains, estimator.belief
 
-    log = run(MultiSolutionMPC(path, different(found), the_map, values), path, real, measure)
+    log = run(PlanController(path, plan), path, real, measure)
     return learns, log, estimator
 ```
 
 Every 8 steps a new sample comes in and the parameters are fitted; the offset is renewed at every step.
 
-*step20_adapt.py, lines 128 to 143*
+*step20_adapt.py, lines 134 to 149*
 
 ```python
 if __name__ == "__main__":
@@ -3925,25 +4233,25 @@ Run step 18 first: this step starts from its plans.
 
 ```text
 $ COMPILED=1 python3 step20_adapt.py
-slopes in the parameters off by ['3e-09', '4e-08', '3e-08', '2e-10', '5e-06', '1e-08', '2e-05', '1e-05']
-learns nothing: mean tip error 5.17 mm; tip error up to 6.34 mm, in the end 3.97 mm; in the end k 63.2 mN/m, alignment +1.00; lowest ratio 0.29
-learns offset: mean tip error 0.48 mm; tip error up to 6.35 mm, in the end 0.06 mm; in the end k 72.6 mN/m, alignment +1.00; lowest ratio 0.20; SNAP of 33 mm
-learns parameters and offset: mean tip error 0.40 mm; tip error up to 6.24 mm, in the end 0.07 mm; in the end k 72.9 mN/m, alignment +1.00; lowest ratio 0.40
+slopes in the parameters off by ['2e-09', '4e-09', '2e-10', '5e-10', '1e-09', '1e-08', '5e-07', '1e-07']
+learns nothing: mean tip error 3.92 mm; tip error up to 4.95 mm, in the end 3.27 mm; in the end k 75.9 mN/m, alignment +1.00; lowest ratio 0.56
+learns offset: mean tip error 0.08 mm; tip error up to 0.20 mm, in the end 0.07 mm; in the end k 83.3 mN/m, alignment +1.00; lowest ratio 0.38
+learns parameters and offset: mean tip error 0.08 mm; tip error up to 0.20 mm, in the end 0.07 mm; in the end k 83.5 mN/m, alignment +1.00; lowest ratio 0.56
             stiffness (%)  turned (deg)  shifted (mm)  longer (mm)
 real beam    -22.1 +10.5    +3.0  -2.0    +1.0  -0.5    +1.0  -0.5 
-learnt       -13.0  +9.3    +3.2  -1.5    +0.2  -0.9    +0.6  -0.1 
-1 sigma      +20.2 +11.3    +0.7  +0.8    +1.2  +0.9    +0.5  +1.8 
+learnt        -8.2  +5.3    +3.5  -1.6    +0.3  -1.0    +0.8  -0.7 
+1 sigma      +21.9  +8.9    +0.8  +1.2    +1.1  +1.2    +0.2  +1.0 
 ```
 
 ![Left: the tip error with three levels of learning. Middle and right: two of the eight learnt parameters with one standard deviation, and the true values (dashed).](figures/learning.svg)
 
-- **Without learning** the tip stays 4 to 6 mm off its path, as far as the wrong model puts it.
-- **With an offset only** the tip soon follows the path. But the model still has the wrong stiffness, so it also has the wrong idea of where the beam snaps. In this run it snaps at the very beginning, by 33 mm.
-- **With parameters and offset** the tip error is as small, and nothing snaps.
+- **Without learning** the tip stays about 4 mm off its path, as far as the wrong model puts it.
+- **With an offset only** the tip soon follows the path. But the model still has the wrong stiffness, so it also has the wrong idea of where the beam snaps. The stiffness ratio of the real beam falls to 0.38, and the controller, which wants to keep it above 0.5, does not know.
+- **With parameters and offset** the tip error is as small, and the limit holds.
 
-The learnt parameters are not the true ones. The inner tube is learnt as 13 % softer, and really is 22 % softer; the standard deviation says ±20 %. That is honest: these tips cannot tell more. And it is enough, because the estimate is right in the combinations that matter for the tip.
+The learnt parameters are not the true ones. The inner tube is learnt as 8 % softer, and really is 22 % softer; the standard deviation says ±22 %. That is honest: these tips cannot tell more. And it is enough, because the estimate is right in the combinations that matter for the tip.
 
-One run is an example and no proof. In the project the same comparison has 60 cases, and there an offset alone loses 6 runs, parameters and offset none.
+One run is an example and no proof. In the project the same comparison has 60 cases, and there ADAPT_LOST.
 
 ### Easy to get wrong
 
@@ -3959,7 +4267,7 @@ One run is an example and no proof. In the project the same comparison has 60 ca
 
 ### The idea
 
-Your model takes about 10 ms for a shape with all its slopes. A plan has 25 stages, SQP takes about 150 rounds for a new plan, and there are seven plans. The project therefore has the same model a second time in C (`dual_catheter_fast.c`, 886 lines). It is worth reading next to your steps: `build` is steps 3 to 5, `hessian_of` is step 6, `solve` step 7, `parameter_slopes` and `describe` steps 8 and 9.
+Your model takes about 10 ms for a shape with all its slopes. A plan has 25 stages, and SQP takes about 150 rounds for a new plan. The project therefore has the same model a second time in C (`dual_catheter_fast.c`, 899 lines). It is worth reading next to your steps: `build` is steps 3 to 5, `hessian_of` is step 6, `solve` step 7, `parameter_slopes` and `describe` steps 8 and 9.
 
 Three things make it fast, besides being compiled:
 
@@ -3971,7 +4279,7 @@ The adapter is what lets the two exist side by side. Every step only uses `solve
 
 ### The code
 
-*step21_compiled.py, lines 1 to 27*
+*step21_compiled.py, lines 1 to 28*
 
 ```python
 """Step 21. The same beam in C: the project's compiled model (dual_catheter_fast.c) behind the names of steps
@@ -3983,7 +4291,7 @@ from pathlib import Path
 
 import numpy as np
 
-from step01_instrument import AXES, N
+from step01_instrument import AXES, BEND_AT, INNER, N, OUTER
 from step02_rotations import cross, rotation
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -3996,14 +4304,17 @@ def translated(model):
     """The Model of step 6 as the structure that the C code reads."""
     if id(model) not in TRANSLATED:
         struct = fast.Model.nominal(model.p0, [1.0, 0.0, 0.0, 0.0], model.stiffness)
-        struct.set(R0=model.R0)
+        struct.set(R0=model.R0, weight=[[0.0, 0.0, -model.weight * m.weight] for m in (INNER, OUTER)])
+        struct.bend_at = BEND_AT
         if model.walls is not None:
             struct.set_walls(model.walls.points, model.walls.radius)
         TRANSLATED[id(model)] = struct, model  # the model is kept too, so that its id is not used again
     return TRANSLATED[id(model)][0]
 ```
 
-*step21_compiled.py, lines 30 to 74*
+`translated` hands over what can differ from the project's own numbers: stiffness, start of the beam, weights, the place where a segment bends, and walls.
+
+*step21_compiled.py, lines 31 to 75*
 
 ```python
 class CompiledBeam:
@@ -4055,7 +4366,7 @@ def slopes_in_x(beam, x):
 
 A `CompiledBeam` offers the parts of `Beam` that later steps use, but nothing else: there is no `gradient()` or `hessian()`. If you need those, leave `COMPILED` out.
 
-*step21_compiled.py, lines 77 to 109*
+*step21_compiled.py, lines 78 to 110*
 
 ```python
 if __name__ == "__main__":
@@ -4097,9 +4408,9 @@ if __name__ == "__main__":
 
 ```text
 $ python3 step21_compiled.py
-58 shapes; Python and C differ by {'tips': '6e-16', 'Jacobian': '8e-14', 'k': '4e-14', 'ratios': '2e-09', 'their slopes': '1e-03'}
-a shape: 5.89 ms in Python, 0.74 ms in C
-its slopes: 4.83 ms in Python, 0.12 ms in C
+39 shapes; Python and C differ by {'tips': '1e-15', 'Jacobian': '3e-13', 'k': '1e-13', 'ratios': '1e-09', 'their slopes': '3e-04'}
+a shape: 22.26 ms in Python, 4.74 ms in C
+its slopes: 6.22 ms in Python, 0.17 ms in C
 ```
 
 Two programs that share no code agree to about 14 digits. That is the strongest check of the whole model, because a mistake would have to be made twice.
@@ -4107,7 +4418,7 @@ Two programs that share no code agree to about 14 digits. That is the strongest 
 ### Easy to get wrong
 
 - The first import compiles the C code and takes some seconds. `python3 ../scripts/dual_catheter_fast.py` checks it on its own.
-- After a change in your steps 1 to 6, `COMPILED=1` still uses the old model. Change both, or stay with Python.
+- `COMPILED=1` uses the project's tubes and tip magnets. After you have changed those in step 1, or a formula in steps 3 to 6, stay with Python.
 - Do not mix the two in one file of plans. `FILE` in step 18 therefore has a different name for each.
 
 ## From your steps to the project
@@ -4134,9 +4445,8 @@ A good order for reading: `dual_catheter_analytic.py` first. You will recognise 
 
 | Where | More |
 |---|---|
-| Map | 8° instead of 15° between the places, 4 instead of 6 mm along the path, five outer lengths |
-| Plans | Four prices for the limits, second attempts for a step that failed, more stages where the magnet moves far, 20 random guesses where the map has no route |
-| Multi-solution MPC | Looks at the map every 16 steps; a new plan is computed beside the running controller and used 10 steps later |
+| Map | 8° instead of 15° between the places, 4 instead of 6 mm along the path, five outer lengths. It also keeps softer poses, down to a ratio of 0.3, for comparison |
+| Plans | Four prices for the limits, second attempts for a step that failed, more stages where the magnet moves far |
 | Vessels | The plan follows the beam from its present shape, because in a vessel there can be several; a limit on the push on the wall |
 | Real beam | Slack and lost feed at the groin, friction, a weaker magnet, vessels that are not where the image shows them, `contact.py` as another wall |
 | Estimator | Lengths that drift, a learnt correction of the Jacobian, an extra margin for the push between the tip magnets |
@@ -4146,25 +4456,40 @@ A good order for reading: `dual_catheter_analytic.py` first. You will recognise 
 | File | What it does |
 |---|---|
 | `dual_catheter_multisolution_study.py` | The studies behind the paper: all controllers on 20 paths, random first guesses, weights, learning |
+| `dual_catheter_two_sheets.py` | How often there are two ways, one, or none to hold the tip (the census), and how good the first guesses for them are |
+| `dual_catheter_route_search.py` | Whether several plans, waiting, or other ways to choose bring anything |
+| `dual_catheter_snap_margin.py` | How much has to go wrong before a held tip snaps |
 | `dual_catheter_equilibria.py` | All stable shapes and ridges along a path, energies, snaps |
 | `dual_catheter_lumen_contact.py` | The learning runs again with `contact.py` as the real wall |
 | `check_lumen_contact.py`, `check_tip_magnets.py`, `validate_dual_catheter_analytic.py` | Checks of `contact.py`, of the push between the tip magnets, and of all derivatives |
-| `dual_catheter_multisolution_numbers.py` | Every number of the results guide, from the stored runs |
-| `plot_dual_catheter_multisolution.py` | The figures |
+| `dual_catheter_multisolution_numbers.py` | Every number of the results, from the stored runs |
+| `plot_dual_catheter_multisolution.py`, `plot_dual_catheter_route_search.py` | The figures |
 | `dual_catheter_model.py`, `dual_catheter_mpc_sim.py`, `dual_catheter_mpc_modes.py` | How the project began: the first model, the first MPC on a square, and the preference for attracting or repelling |
 | `dual_catheter_multibranch_mpc.py` | The version with two branches and one path. Parts of it are still in use |
 
 ### Running the studies
 
+`DUAL_CATHETER_SETUP` says in which setting everything is computed. The results of each setting are in a folder of their own, so nothing is overwritten:
+
+| Setting | External magnet | Weight | Segments bend | What for |
+|---|---|---|---|---|
+| `50mm` (usual) | 50 × 50 mm | Yes | In the middle | The recommended rig |
+| `30mm` | 30 × 30 mm | Yes | In the middle | The present magnet |
+| `30mm_weightless` | 30 × 30 mm | No | In the middle | Shows what the weight changes |
+| `first_round` | 30 × 30 mm | No | At the end | The first round of results, now replaced |
+
 ```bash
 cd proper_research/learning/phase8d_dual_catheter_overlap/scripts
-python3 dual_catheter_multisolution_study.py compare restarts weights adapt 10
+export DUAL_CATHETER_SETUP=50mm
+python3 dual_catheter_multisolution_study.py compare tuned restarts weights adapt 10
 python3 dual_catheter_equilibria.py 6
+python3 dual_catheter_two_sheets.py census guesses changes 10
+python3 dual_catheter_snap_margin.py 10
 python3 dual_catheter_multisolution_numbers.py
 python3 plot_dual_catheter_multisolution.py
 ```
 
-The first line takes about an hour on 10 cores. Every run is stored as soon as it is done, so you can stop and go on. To repeat a study, delete its folder in `runs/phase8d_dual_catheter_overlap_wide_ring/multisolution/`. The results are explained in `DUAL_CATHETER_MULTISOLUTION_GUIDE.md`.
+The first of these takes one to two hours on 10 cores for each setting. Every run is stored as soon as it is done, so you can stop and go on. To repeat a study, delete its folder in `runs/phase8d_dual_catheter_overlap_wide_ring_weight_50mm/multisolution/`.
 
 ## Changing things
 
@@ -4173,11 +4498,13 @@ The first line takes about an hour on 10 cores. Every run is stored as soon as i
 | You want | Change | Then |
 |---|---|---|
 | Another path | Add corners in mm to `PATHS` (step 14). The first one must be at least 4 mm further out than the outer catheter is long | Run steps 15 and 18 with it in `example` |
-| Other tubes or magnets | The numbers in step 1 | Run the checks of steps 1 to 9. The comparison with the project no longer applies |
+| Another external magnet | `SIZE` in step 1. Its strength and the distance from the head follow | All steps from 13 on. The map tells you whether it is strong enough |
+| Other tubes or tip magnets | The numbers in step 1 | Run the checks of steps 1 to 9. The comparison with the project no longer applies |
 | Another head, or none | `Head` in step 11. For none, make its axes very small | Step 18: the map has to be made again |
 | Another weight | The constants at the top of step 15 | Compare `parts` of the plans: they show which term the controller pays for |
 | A slower robot | `STEP` and `MAGNET_STEP` in step 11 | Give the path more steps as well |
 | More steps ahead for the linear MPC | `horizon` in step 15 | It still cannot see round the head. Try it |
+| No weight | `GRAVITY` in step 1, or `Model(weight=False)` for one beam | The map finds many more poses that push. See the next section |
 
 ### A new limit
 
@@ -4187,90 +4514,33 @@ Add a row to `robot_margins` (step 11): a distance that is positive while the li
 
 Say you want the controllers to prefer attraction, with a term $(1 - a)^2$. You need its value and its slope for every state (`look` and `slopes` in step 14), and then the same line in three places of step 16: `cost_of` (the value), `best_change` (value times slope, and slope times slope for the curvature), and `slope` inside `learn_bend`. If the first two do not match, the QP promises gains that never come, `good` gets small, and SQP stops early. That is the sign to look for.
 
-### A new load: the weight of the magnets
+### A new load
 
-Step 5 promised that a new load needs no change anywhere else. Here is a useful example, because the project leaves it out: the weight of the two tip magnets, less that of the blood that they replace. In step 6, add this function (and `Load` to the import from step 5),
-
-```python
-def weights(beam, fluid=1060.0):
-    """A constant force on each tip magnet: its weight, less that of the blood that it takes the place of."""
-    loads = []
-    for magnet in (INNER, OUTER):
-        volume = np.pi / 4.0 * (magnet.outside**2 - magnet.inside**2) * magnet.length  # m^3
-        force = (7500.0 - fluid) * volume * 9.81 * np.array([0.0, 0.0, -1.0])
-        ahead = 0.5 * magnet.length
-        c = beam.p[magnet.node] + ahead * beam.t[magnet.node]
-        loads.append(Load("weight", magnet.node, ahead, c, F=force, energy=-float(force @ c)))
-    return loads
-```
-
-and in `Beam.__init__` the line `self.loads += weights(self)`. A constant force has $T = Q = V = 0$, so that is all. The checks of steps 6 and 8 pass at once, including the Jacobian.
-
-> **This load is not small.** The two magnets weigh 0.25 and 0.30 mN in blood. The external magnet, 80 to 150 mm away, pulls or pushes the inner one with 0.1 to 1.2 mN. In the start pose of the example, the weight lowers the tip by 7 mm.
-
-To keep the tip up, the magnet then needs most of its strength for the weight alone, and many ways to hold the tip are gone. These are the poses in the map of step 17:
-
-| Path | Without weight | With weight | Repelling ones among them |
-|---|---|---|---|
-| down | 814 | 599 | 39 → 7 |
-| side branch | 1973 | 85 | 576 → 0 |
-| S-bend | 1429 | 68 | 312 → 0 |
-| loop | 1543 | 99 | 346 → 0 |
-
-In *down* the weight helps, because the tip has to go down anyway. On the other three paths over 90 % of the ways disappear. The start of the example (repelling, beside the head) does not exist any more. From a start above the head, attracting, the controllers of steps 15 and 18 still reach the end of *side branch*. The inverse Jacobian comes close to a snap on the way ($\rho$ = 0.07) and ends at 10 mN/m, the MPCs that know about stability at 66 mN/m.
-
-**So this is the first thing to add to the project.** All its studies so far are without weight.
-
-### A stronger external magnet
-
-The moment and the weight of a ring both grow with its volume, so bigger or smaller rings do not change which of the two forces wins. Only the field can. These four changes give the robot a magnet of 50 × 50 mm instead of 30 × 30 mm:
-
-| Step | Line | Why |
-|---|---|---|
-| 1 | `SOURCE = magnet_moment(50e-3, 0.0, 50e-3)` | 113 instead of 24.5 A m² |
-| 11 | `clearance = 0.036` | the corners of the bigger magnet are 35 mm from its middle |
-| 17 | `0.042` instead of `0.036` in `poses_for` | the places around the head now lie further apart |
-| 17 | `0.050` instead of `0.045` in `FURTHEST` | the same |
-
-With weight, the map then has 655 poses for *down*, 1267 for *side branch*, 1258 for *S-bend* and 1331 for *loop*. With the present magnet these were 599, 85, 68 and 99.
-
-Do not expect the choice between solutions to pay off again, though. From 25 starts on the four paths, the linear MPC with stability (step 15) and the plan from the local start alone (step 18) ended as firmly as the best of several plans. Without weight, the choice paid off from starts that repel the tip strongly. With weight there are a few of these again (6 on *S-bend*, 5 on *loop*), but none has a way to the end of its path.
-
-### A better rule for the segments
-
-Step 3 noted that each segment runs straight and bends at its end, and that a quarter circle then ends 2.6 mm off. The cure costs nothing: let each segment bend in its *middle*. All formulas stay, with the middle of the segment in place of $p_{j+1}$ as the point about which everything turns:
-
-```math
-p_{j+1} = p_j + \tfrac{1}{2}h_j\,(R_j + R_{j+1})\,e, \qquad \frac{\partial x}{\partial u_j} = -\Big[x - \big(p_j + \tfrac{1}{2}h_jR_je\big)\Big]_\times W_j
-```
-
-In step 3, replace the line for `self.p`, and use `self.pivot[:node]` in `lever`:
+Step 5 promised that a new load needs no change anywhere else. Try it with a steady pull on the tip, from the blood that streams past, or from a thread with which you measure the tip stiffness on the rig. In step 6, add this function (and `Load` to the import from step 5),
 
 ```python
-half = 0.5 * self.h[:, None]
-self.p = np.vstack([p0, p0 + np.cumsum(half * (self.t[:-1] + self.t[1:]), axis=0)])
-self.pivot = self.p[:-1] + half * self.t[:-1]  # the middle of each segment
+def steady_pull(beam, force):
+    """A constant force (N, in the robot's frame) on the front end of the inner catheter."""
+    c = beam.p[INNER.node] + INNER.length * beam.t[INNER.node]
+    return Load("pull", INNER.node, INNER.length, c, F=force, energy=-float(force @ c))
 ```
 
-In step 6, `moments` uses `self.pivot[s]` instead of `self.p[1:][s]`. In step 8, the lengths move the middle points as well:
+and in `Beam.__init__`, before the walls, `self.loads.append(steady_pull(self, np.array([0.0, 2e-4, 0.0])))`. A constant force does not change when the beam moves, so $T = Q = V = 0$, and that is all. The checks of steps 6 and 8 pass at once, including the Jacobian. In the example of step 7, this pull of 0.2 mN to the side moves the tip by 8 mm.
 
-```python
-stretch = lambda t, dt: 0.5 * (t[:, :, None] * dh[:, None, :] + beam.h[:, None, None] * dt)
-before, after = stretch(beam.t[:-1], dt[:-1]), stretch(beam.t[1:], dt[1:])
-dp[1:] = np.cumsum(before + after, axis=0)
-d_pivot = dp[:-1] + before
-```
+The weight of the tip magnets came into the project in the same way. It was left out at first, because it looked small: 0.25 and 0.30 mN in blood. But the external magnet only pushes or pulls the inner tip magnet with 0.1 to 1.2 mN. With the weight, most poses that push the tip away can no longer hold it, and all studies had to be done again. **Before you leave something out, compare it with the forces that are there.**
 
-and in the line for `dv`, `d_pivot[s]` replaces `dp[1:][s]`, and `beam.pivot[s]` replaces `beam.p[1:][s]`. All checks pass. This is how far the tip then is from that of a very finely cut beam:
+### Another rule for the segments
 
-| State | Bends at the end (now) | Bends in the middle | $k$ now | $k$ then | $k$ exactly |
+A smooth beam is not made of 24 straight pieces, so the pieces need a rule: where in each segment does the bend sit? The first version of this project had it at the end, `BEND_AT` = 1. Now it is in the middle, 0.5. Change that one number, and all checks still pass, because each rule has its own exact derivatives. But only one of them is close to a real beam. This is how far the tip is from that of a beam with six times as many segments:
+
+| State | Tip off, bend at the end | Tip off, bend in the middle | $k$, at the end | $k$, in the middle | $k$, fine beam |
 |---|---|---|---|---|---|
-| Start of the example | 0.07 mm | 0.005 mm | 26.4 | 22.4 | 22.4 mN/m |
-| End of the best plan | 1.0 mm | 0.04 mm | 74.4 | 76.6 | 76.6 mN/m |
-| End of the local plan | 1.9 mm | 0.03 mm | 3.0 | 2.6 | 2.6 mN/m |
-| `example_theta(210)`, soft and strongly bent | 4.9 mm | 0.14 mm | 20.2 | 12.9 | 12.6 mN/m |
+| Start of the example | 0.04 mm | 0.005 mm | 54.1 | 47.2 | 47.2 mN/m |
+| End of the best plan | 0.6 mm | 0.03 mm | 81.7 | 82.8 | 82.6 mN/m |
+| `example_theta(180)` | 1.3 mm | 0.02 mm | 26.8 | 23.8 | 23.7 mN/m |
+| `example_theta(210)`, soft and strongly bent | 3.8 mm | 0.08 mm | 23.3 | 17.8 | 17.6 mN/m |
 
-In the simulations of the project this does not matter much, because the controlled beam is cut into the same 24 segments as the model. Steps 15 to 18 give the same picture with the better rule: the first two controllers snap by 27 and 28 mm, the third ends at 3.1 mN/m, and the multi-solution MPC at 74 mN/m. (The map then needs one more outer length, 70 mm, or there is no way out of this start.) For a real catheter it does matter. The project still has the old rule. (The walls of step 19 would need the same change for points between two nodes.)
+The difference costs nothing to compute. **Exact derivatives do not make a model right.** They are exact for the model that you have. That is why you should compare it with a finer one as well.
 
 ### To the real robot
 
@@ -4299,10 +4569,11 @@ The order matters: `Estimator.update` with the new tip, then `controller.step`, 
 | SQP stops at once | Cost and QP do not belong together. Print `good`: it should be near 1 for small steps | Step 16 |
 | SQP creeps | Full weight on the tip error from the start, or curvature not learnt | `settle`, `learn_bend` |
 | `usable` rejects a good plan | The beam reaches the pose by another shape. Look at where the tip first differs | Step 16 |
-| "No way there" for all six kinds | The start pose has no neighbour in the map. Try another `L_outer`, or more lengths in `OUTER` | Step 17 |
-| The robot stands still, the error grows | The plan goes through a limit, `allowed` stops it | `improved` in step 16 |
+| "No way there" for all six kinds | The magnet cannot get to the next good pose in time. Let the tip wait, or try another `L_outer`, or more lengths in `OUTER` | Steps 17, 18 |
+| The robot stands still, the error grows | The plan goes through a limit, `allowed` stops it. Or a dead end, as in the light scene | `improved` in step 16, `plan_ahead` in step 18 |
 | Learning makes it worse | Steps standing still (see above); measured tip and `z` not from the same moment | Step 20 |
 | Different numbers with `COMPILED=1` | You changed the Python model, but not the C code | Step 21 |
+| Everything is as before, although you changed a step | An old file with the plan or the map in the temporary folder | Run step 18 again |
 
 Three habits save most of the time:
 
@@ -4321,7 +4592,9 @@ Three habits save most of the time:
 | Segments: overlap / inner tube alone | 14 / 10 | 1 |
 | Inner tip magnet, ring | 2.0 / 1.2 mm, 2 mm long, 4.64 mA m² | 1 |
 | Outer tip magnet, ring | 3.5 / 2.5 mm, 1 mm long, 5.44 mA m², opposite | 1 |
-| External magnet, cylinder | 30 × 30 mm, 24.5 A m² | 1 |
+| Weight of the inner / outer tip magnet in blood | 0.254 / 0.298 mN | 1 |
+| External magnet, cylinder | 50 × 50 mm, 113 A m² (light scene: 30 × 30 mm, 24.5 A m²) | 1 |
+| Where a segment bends | In its middle, 0.5 | 1 |
 | Start of the beam in the robot frame | (0.6706, −0.7197, −0.0396) m | 1 |
 | Charges per face, tips over / under 4 mm apart | 6 and 16 / 12 and 20 | 5 |
 | Magnet below the flange | 0.43 m | 10 |
@@ -4330,17 +4603,19 @@ Three habits save most of the time:
 | Speed limits of the magnet, per axis | 5 mm / 0.03 rad per step | 11 |
 | Lengths, inner / outer | 40 to 150 / 30 to 135 mm | 11 |
 | Keep-out round the insertion point | 150 mm | 11 |
-| Head | 220 × 152 × 194 mm, 22 mm from skin to the middle of the magnet | 11 |
+| Head | 220 × 152 × 194 mm, 36 mm (light scene: 22 mm) from skin to the middle of the magnet | 11 |
 | Lowest height of the magnet | 60 mm below the insertion point | 11 |
-| Least stiffness ratio | 0.3 | 11 |
+| Least stiffness ratio | 0.5 | 11 |
+
 | Path / hold | 192 (loop: 256) / 48 steps | 14 |
 | Weights: tip error, motion, its change, stability | $4\cdot10^6$ m⁻², 1, 4, 0.002 | 15 |
 | Knee of the tip error | 0.5 mm | 15 |
 | Horizon of the linear MPC | 15 steps | 15 |
 | Extra weight of the last stage | 24 steps | 16 |
 | Prices of the robot's limits | 1, then 1000 per 5 mm | 16 |
-| Map: along the path / round the head / outer lengths | 6 mm / 15° / 40, 50, 60 mm | 17 |
-| Update of other plans / look at the map / gain for a change | 8 steps / 48 steps / 2 % | 18 |
+| Map: along the path / round the head / outer lengths | 6 mm / 15° / 40, 50, 60, 70 mm | 17 |
+| Largest share of the dipole that still gets a try | 1.1 | 17 |
+| Waiting times that are tried | 0, 0.8, 1.6, 2.4, 3.2, 4.8, 6.4, 9.6, 12.8 s | 18 |
 | Stiffness of a wall | 60 N/m at each point | 19 |
 | Samples of the estimator | 13, 8 steps apart | 20 |
 | Assumed spread: stiffness, angle, shift, length | 25 %, 3.4°, 1.5 mm, 2 mm | 20 |

@@ -35,7 +35,7 @@ from instrument_spec_dual import SETUP
 
 # Path and start of the predictions that the figures show, and path, start and controller of the runs.
 PREDICTED = (("side branch", ("any", 0)), ("S-bend", ("any", 0))) if SETUP.weight else (("down", ("any", 1)), ("side branch", "stiffest"))
-DRIVEN = tuple((*PREDICTED[0], controller) for controller in ("inverse Jacobian", "multi-solution MPC"))
+DRIVEN = tuple((*(("random 11", ("any", 3)) if SETUP.weight else PREDICTED[0]), controller) for controller in ("inverse Jacobian", "multi-solution MPC"))
 STAGES = 24                                              # places along a plan at which the energy well is worked out
 STRENGTHS = np.r_[np.arange(0.0, 2.0, 0.1), np.arange(2.0, 6.01, 0.25)]       # of the external magnet, 1 is the real one
 SAME_TIP_M = 1e-4                                        # two shapes with tips and strains closer than this are one

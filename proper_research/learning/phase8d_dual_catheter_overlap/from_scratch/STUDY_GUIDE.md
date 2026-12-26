@@ -51,7 +51,7 @@ The companion, `IMPLEMENTATION_GUIDE.md`, turns the same ideas into code, step b
   - [34. How sure is the controller?](#34-how-sure-is-the-controller)
 - **[Part VIII: The evidence](#part-viii-the-evidence)**
   - [35. What the studies show, and how to read them](#35-what-the-studies-show-and-how-to-read-them)
-  - [36. What is not shown yet](#36-what-is-not-shown-yet)
+  - [36. What changed, and what is not shown yet](#36-what-changed-and-what-is-not-shown-yet)
 - **[Part IX: Practice](#part-ix-practice)**
   - [37. Exercises](#37-exercises)
   - [38. Solutions](#38-solutions)
@@ -70,7 +70,7 @@ The companion, `IMPLEMENTATION_GUIDE.md`, turns the same ideas into code, step b
 | III. Shape and stability | Which shape does the beam take, and how firmly? | 6, 7, 9 |
 | IV. The Jacobian | How does the tip answer to the robot? | 8, 10, 19 |
 | V. Optimisation | How does one compute the best motion? | 12, 15, 16 |
-| VI. The controllers | What do the five controllers do, and why do four of them fail? | 13 to 18 |
+| VI. The controllers | What do the five controllers do, and when does each of them fail? | 13 to 18 |
 | VII. Learning | What if the real beam is another one? | 20 |
 | VIII. Evidence | What did the studies show, and what not? | |
 | IX. Practice | Exercises, solutions, questions you may be asked, all equations | |
@@ -88,8 +88,8 @@ A robot arm holds a magnet next to a patient's head. In the head are two soft tu
 The whole project follows from three facts:
 
 1. **The beam takes the shape of least energy.** Bending costs energy, and magnets give or take some. From the energy follow the shape, the tip, how firmly it is held, and how all of this changes with the inputs. (Parts I to IV)
-2. **There are eight inputs for three outputs.** So the same tip can be held in many ways. They are not equally good: some hold the tip twenty times as firmly as others, and some end in a snap. (Part VI)
-3. **The good ways lie far apart.** To get from one to another, the magnet has to go round the head, and at first this looks worse, not better. A controller that only follows slopes never goes there. Ours plans several ways to the end, and takes the cheapest. (Parts V and VI)
+2. **There are eight inputs for three outputs.** So the same tip can be held in many ways: from many places of the magnet, and from each of them by pulling the tip or by pushing it. They are not equally good. Some hold the tip fifty times as firmly as others, and some end in a snap. (Part VI)
+3. **The good ways lie far apart.** A controller that only looks at the tip may follow its path straight into a snap. One that also knows about stability avoids that, but it takes one small step after the other, and can walk into a dead end. Ours first makes a map of all ways to hold the tip along the path. It takes the best one if that is better than its own plan. (Parts V and VI)
 
 And because no model is right, the controller learns the difference between the beam in its model and the real one from the measured tip. (Part VII)
 
@@ -115,6 +115,14 @@ E = \tfrac{1}{2}\varphi^2 - b\cos\delta
 \rho = 1 \pm\sqrt{b^2 - \varphi^2}, \qquad \text{for } \varphi = 0.4,\ b = 1:\quad \rho = 1.92 \text{ or } 0.08
 ```
 
+**The gate.** Now make the field weaker, while the needle stays at $\varphi = 0.4$. The two ways come together:
+
+| Strength $b$ | 0.60 | 0.45 | 0.41 | 0.40 | below 0.40 |
+|---|---|---|---|---|---|
+| Angle between needle and field | 42° or 138° | 63° or 117° | 77° or 103° | 90° | none |
+
+At $b = \varphi$ both are the same. The whole field is needed to hold the needle, and none of it is left to make the hold firmer or softer. This is the only place where one can go from one way to the other without moving the needle. Remember it: it is the *gate* of chapter 27.
+
 **The Jacobian.** The needle is at rest before *and* after a small change of the inputs, so $E'$ does not change: $\rho\,d\varphi - b\cos\delta\,d\theta - \sin\delta\,db = 0$. Hence
 
 ```math
@@ -125,11 +133,13 @@ The softer the needle, the more strongly it answers. At a snap it answers withou
 
 **Freedom.** Two inputs, one output. Along $(d\theta, db) = (-\sin\delta,\ b\cos\delta)$ the needle does not move (put it in), but $\rho$ changes, at the rate $b$. So one can make the hold firmer without anyone seeing it from the angle.
 
+**How far is the snap?** $\rho$ alone does not say. But near a snap, $\rho^2$ falls along a straight line as the field turns. So with the slope $\rho'$ one knows where it will be zero: after a further turn of $\rho/2|\rho'|$. For the needle at $\theta = 3.0$, $b = 1.15$ this gives 0.17 rad. If you really turn the field, the needle flips after 0.19 rad.
+
 **Two controllers.** The needle starts repelled. Its angle has to go from 0.9 up to 1.3 and then down to 0.2 rad. The first controller makes the smallest motion that brings $\varphi$ to the next goal. The second does the same, but also counts a soft needle as a cost.
 
 ![Middle: every point is a way to hold the needle. Along a grey line its angle is the same. On the pink line it snaps. Both controllers start at the circle and hold the same angles at the same times.](figures/needle.svg)
 
-The first one follows the path perfectly, until the needle flips by 81° at step 118. Nothing in its cost said that $\rho$ was falling. The second one uses its freedom early, turns the field until it attracts the needle, and ends with $\rho = 2.2$.
+The first one follows the path perfectly, until the needle flips by 81° at step 118. Nothing in its cost said that $\rho$ was falling. The second one uses its freedom early. It passes the gate while $\varphi$ is large, so that the field attracts the needle afterwards, and ends with $\rho = 2.2$.
 
 | Here | In the project |
 |---|---|
@@ -138,16 +148,19 @@ The first one follows the path perfectly, until the needle flips by 81° at step
 | $\rho = 1 + b\cos\delta$ | The smallest eigenvalue of the Hessian |
 | $\cos\delta$ | The alignment $a$ |
 | A grey line | All ways to hold the tip at one point: the map |
+| The two halves of a grey line | The pose that pushes, and the pose that pulls |
+| Its lowest point, $b = \varphi$ | The gate |
 | The black and the yellow line | Inverse Jacobian and linear MPC with stability |
 
-**What one variable cannot show.** Here, the way of rising $\rho$ always leads to the best hold. In the full problem it does not. The head is in the way, and on the way round it the tip first gets *softer*. That is why the project also needs a map and several plans.
+**What one variable cannot show.** Here, the way of rising $\rho$ always leads to the best hold. In the full problem it can lead into a dead end: a pose that is firm, but from which the tip cannot follow its path any further. And the head can be in the way, so that a tip has to be held *more softly* for a while to be held firmly in the end. That is why the project also needs a map.
 
-The whole chapter is a program of 80 lines, `from_scratch/one_variable.py`. Run it, and change the path, the limits of $b$ and the weights.
+The whole chapter is a program of 93 lines, `from_scratch/one_variable.py`. Run it, and change the path, the limits of $b$ and the weights.
 
 > **Check yourself**
 > 1. How strong must the field be for a snap to be possible at all?
 > 2. The needle is repelled and held at $\varphi = 0.5$. At which $b$ does it snap?
 > 3. Verify that $\rho$ changes at the rate $b$ along $(-\sin\delta,\ b\cos\delta)$ if $\varphi$ stays.
+> 4. The field can only be made as weak as $b = 1.1$. At which angles of the needle can the controller change from pushing to pulling?
 
 ## Symbols
 
@@ -157,10 +170,13 @@ The whole chapter is a program of 80 lines, `from_scratch/one_variable.py`. Run 
 | $h_j$ | Length of segment $j$, for $j = 0 \ldots 23$ | m |
 | $u_j$ | Its strains: twist, and bending in two directions | rad/m |
 | $p_j,\ R_j$ | Place and frame of node $j$, for $j = 0 \ldots 24$ | m, – |
+| $\bar p_j$ | The middle of segment $j$, about which it turns | m |
 | $e = (-1,0,0)$ | Direction of the beam, seen in the frame of a node | – |
 | $K_j$ | Stiffness of segment $j$: $\text{diag}(GJ, EI, EI)$ | N m² |
 | $r,\ m$ | Place and moment of the external magnet | m, A m² |
 | $M_i,\ M_o$ | Moments of the two tip magnets | A m² |
+| $G_i,\ G_o$ | Their weights in blood, pointing down (chapter 9) | N |
+| $d,\ m_0$ | Direction of the external dipole, and the part of it that holds the beam (chapter 27) | – |
 | $\rho,\ n$ | A place seen from a magnet, and its direction (chapters 5 to 8 only) | m, – |
 | $B,\ G$ | Field, and how it changes from place to place | T, T/m |
 | $F,\ \tau$ | Force and torque of a load | N, N m |
@@ -285,13 +301,15 @@ Now cut the beam into 24 segments, 14 where both tubes are and 10 where only the
 h_j = \frac{L_o}{14}\ (j < 14), \qquad h_j = \frac{L_i - L_o}{10}\ (j \ge 14) \qquad (1)
 ```
 
+Each segment runs straight to its middle $\bar p_j$, turns there, and runs straight on:
+
 ```math
-p_{j+1} = p_j + h_j R_j e, \qquad R_{j+1} = R_j\exp([h_ju_j]_\times) \qquad (2)
+\bar p_j = p_j + \tfrac{1}{2}h_j R_j e, \qquad R_{j+1} = R_j\exp([h_ju_j]_\times), \qquad p_{j+1} = \bar p_j + \tfrac{1}{2}h_j R_{j+1} e \qquad (2)
 ```
 
 Feeding a catheter makes segments longer and does not add any. This is a trick: the lengths become ordinary inputs, with ordinary derivatives.
 
-> **Eq. 2 is exact for the frames, but not for the places.** With constant strain, the exact end of a segment is $p_j + h_jR_jJ_l(h_ju_j)\,e$, by the last formula of chapter 1. Eq. 2 puts $I$ for $J_l$: each segment runs straight, and bends at its end. Chapter 18 shows what this costs, and a better rule at the same price.
+> **Eq. 2 is exact for the frames, and nearly so for the places.** With constant strain, the exact end of a segment is $p_j + h_jR_jJ_l(w)\,e$ with $w = h_ju_j$, by the last formula of chapter 1. In powers of $w$ this is $I + \frac{1}{2}[w]_\times + \frac{1}{6}[w]_\times^2$. Eq. 2 gives $\frac{1}{2}(I + \exp[w]_\times) = I + \frac{1}{2}[w]_\times + \frac{1}{4}[w]_\times^2$. So the first two terms are right, and the error is only $\frac{1}{12}$ of the square of the angle. The project first bent each segment at its *end*, which puts $I$ for $J_l$ and misses already the second term. Chapter 18 compares the two.
 
 ### How firm is a tube? A calculation by hand
 
@@ -301,13 +319,13 @@ Hold a tube at one end, and push its tip sideways by a small force $f$. At a pla
 \frac{1}{k} = \int \frac{x^2}{EI(x)}\,dx \qquad\Rightarrow\qquad k = \frac{3EI}{L^3}\ \text{ for a tube that is the same everywhere}
 ```
 
-Do it for the start of our example, with the outer tube 50 mm and the inner one 78 mm long, and the tip 2 mm beyond (the length of its magnet). With $x$ from 2 to 30 mm for the inner tube alone, and from 30 to 80 mm for both:
+Do it for the start of our example, with the outer tube 60 mm and the inner one 76.4 mm long, and the tip 2 mm beyond (the length of its magnet). With $x$ from 2 to 18.4 mm for the inner tube alone, and from 18.4 to 78.4 mm for both:
 
 ```math
-\frac{1}{k} = \frac{30^3 - 2^3}{3\cdot 0.99} + \frac{80^3 - 30^3}{3\cdot 14.1} = 9066 + 11490 = 20556\ \frac{\text{mm}}{\text{N}} \quad\Rightarrow\quad k = 48.6\ \text{mN/m}
+\frac{1}{k} = \frac{18.4^3 - 2^3}{3\cdot 0.99} + \frac{78.4^3 - 18.4^3}{3\cdot 14.1} = 2095 + 11245 = 13340\ \frac{\text{mm}}{\text{N}} \quad\Rightarrow\quad k = 75\ \text{mN/m}
 ```
 
-So without magnets, one millinewton moves this tip by 21 mm. Remember this number: the external magnet pushes and pulls with some tenths of a millinewton.
+(The model with 24 segments says 75.1.) So without the external magnet, one millinewton moves this tip by 13 mm. Remember this number. The external magnet pushes and pulls with some tenths of a millinewton, and the two tip magnets weigh 0.55 mN together.
 
 > **Check yourself**
 > 1. What happens to $k$ if the free part of a uniform tube gets twice as long?
@@ -316,9 +334,9 @@ So without magnets, one millinewton moves this tip by 21 mm. Remember this numbe
 
 ## 3. How a point moves when a segment bends
 
-> **In one sentence:** when one segment bends a little more, everything beyond it turns as one rigid body about the end of that segment.
+> **In one sentence:** when one segment bends a little more, everything beyond it turns as one rigid body about the middle of that segment.
 
-![Changing bend $j$ turns all that follows about $p_{j+1}$.](figures/rod.svg)
+![Changing bend $j$ turns all that follows about $\bar p_j$.](figures/rod.svg)
 
 Give segment $j$ a little more strain, $du_j$. By chapter 1, its rotation $\exp([h_ju_j]_\times)$ gets the extra turn $J_l h_jdu_j$ on its left. Seen from the robot, the extra turn is
 
@@ -326,13 +344,13 @@ Give segment $j$ a little more strain, $du_j$. By chapter 1, its rotation $\exp(
 d\phi = R_jJ_l(h_ju_j)\,h_j\,du_j = W_j\,du_j
 ```
 
-All frames beyond turn by $d\phi$, and all points beyond move like the end of a lever about $p_{j+1}$: $dx = d\phi\times(x - p_{j+1})$. That is
+The point $\bar p_j$ stays where it is, because $R_j$ does. All frames beyond turn by $d\phi$, and all points beyond move like the end of a lever about $\bar p_j$: $dx = d\phi\times(x - \bar p_j)$. That is
 
 ```math
-\frac{\partial\phi}{\partial u_j} = W_j = h_jR_jJ_l(h_ju_j), \qquad \frac{\partial x}{\partial u_j} = -[x - p_{j+1}]_\times W_j \qquad (3)
+\frac{\partial\phi}{\partial u_j} = W_j = h_jR_jJ_l(h_ju_j), \qquad \frac{\partial x}{\partial u_j} = -[x - \bar p_j]_\times W_j \qquad (3)
 ```
 
-Both are zero for a point that lies before the segment. The minus sign comes from $d\phi\times r = -r\times d\phi$.
+Both are zero for a point that lies before $\bar p_j$. The minus sign comes from $d\phi\times r = -r\times d\phi$.
 
 **In numbers.** One more rad/m in a segment of 5 mm turns the rest by 0.005 rad. A tip 80 mm further on moves by 0.4 mm.
 
@@ -354,6 +372,7 @@ The step from the single-catheter model to this one is smaller than it looks:
 | Tip magnets | One | Two, with opposite signs. The outer one sits in the middle of the beam, at node 14 |
 | What bends a segment | All loads | Only the loads beyond it: both magnets for segments 0 to 13, the inner one for 14 to 23 |
 | Between the magnets | Nothing | A push, which only bends the segments between them |
+| Weight | One ring at the tip | Two rings. The outer one hangs in the middle of the beam |
 | Inputs | $r, m, L$ | $r, m, L_i, L_o$ |
 | Feeding the outer catheter | | Makes the first part longer *and* the second part shorter |
 
@@ -361,7 +380,7 @@ Two things are assumed. The tubes do not slide apart sideways where they overlap
 
 The *opposite signs* need no new formula. All magnetic quantities are proportional to the moment of the tip magnet, so the outer one simply enters with a minus sign. But they change the behaviour a lot: a field that attracts the inner tip repels the outer one, and the part of the force that they share cancels.
 
-> **Why feed the outer catheter to steer?** It replaces soft, bent tube by stiff, straighter tube. The tip then moves *back* towards the straight line. In the example of step 8, 1 mm more inner catheter moves the tip 2.1 mm sideways, 1 mm more outer catheter moves it 0.9 mm back.
+> **Why feed the outer catheter to steer?** It replaces soft, bent tube by stiff, straighter tube. The tip then moves *back* towards the straight line. In the example of step 8, 1 mm more inner catheter moves the tip 1.2 mm sideways, 1 mm more outer catheter moves it 0.7 mm back.
 
 # Part II: Magnets
 
@@ -369,7 +388,7 @@ The *opposite signs* need no new formula. All magnetic quantities are proportion
 
 > **In one sentence:** from some distance, a magnet is an arrow $m$, and its field falls with the third power of the distance.
 
-The strength of a magnet is its *moment*, $m = B_rV/\mu_0$: remanence times volume. For the cylinder on the robot (30 × 30 mm, 1.45 T) this is 24.5 A m². The tip magnets have 0.0046 and 0.0054 A m², about 5000 times less.
+The strength of a magnet is its *moment*, $m = B_rV/\mu_0$: remanence times volume. For the cylinder on the robot (50 × 50 mm, 1.45 T) this is 113 A m². The tip magnets have 0.0046 and 0.0054 A m², over 20,000 times less.
 
 Far away, only the moment counts, not the shape. The field follows from a potential, just like that of two opposite charges close together. With $\rho$ the place seen from the magnet, $r = |\rho|$, $n = \rho/r$ and $\kappa = \mu_0/4\pi = 10^{-7}$:
 
@@ -379,10 +398,10 @@ Far away, only the moment counts, not the shape. The field follows from a potent
 
 (To check: $\nabla(m\cdot\rho) = m$ and $\nabla r^{-3} = -3\rho\,r^{-5}$.) Two cases are worth knowing by heart:
 
-| Where | Field | At 110 mm |
+| Where | Field | At 140 mm |
 |---|---|---|
-| In front of a pole, $n \parallel m$ | $2\kappa m/r^3$, along $m$ | 3.7 mT |
-| Beside the magnet, $n \perp m$ | $\kappa m/r^3$, against $m$ | 1.8 mT |
+| In front of a pole, $n \parallel m$ | $2\kappa m/r^3$, along $m$ | 8.3 mT |
+| Beside the magnet, $n \perp m$ | $\kappa m/r^3$, against $m$ | 4.1 mT |
 
 **How the field changes from place to place** is the matrix $G$. Differentiate $B$ once more:
 
@@ -392,7 +411,7 @@ G = \frac{\partial B}{\partial\rho} = \frac{3\kappa}{r^4}\Big((m\cdot n)I + mn^T
 
 Two laws of physics are hidden in it. A magnetic field has no sources, so the trace of $G$ is zero. And away from electric currents it has no curl, so $G$ is symmetric. Both are good tests for the code.
 
-**How good is the dipole?** For this magnet it is off by 1.3 % at 80 mm, 0.9 % at 100 mm and 0.4 % at 150 mm. That is less than the magnet's strength is known.
+**How good is the dipole?** For this magnet it is off by at most 3.1 % at 100 mm, 2.0 % at 120 mm and 1.2 % at 150 mm. That is about as well as one knows the strength of a magnet. (A smaller magnet looks more like a dipole: with 30 × 30 mm it is 1.0, 0.7 and 0.5 %.)
 
 > **Check yourself**
 > 1. How much weaker is the field at twice the distance? And $G$?
@@ -416,14 +435,16 @@ T = \frac{\partial F}{\partial\rho} = \frac{3\kappa}{r^5}\Big(Mm^T + mM^T + (m\c
 
 with $q = (m\cdot n)M + (M\cdot n)m$. $B$, $G$, $F$, $\tau$ and $T$ together are Eq. 5.
 
-| At | Field in front of the pole | Largest force | Largest torque |
-|---|---|---|---|
-| 80 mm | 9.6 mT | 1.66 mN | 44 µN m |
-| 100 mm | 4.9 mT | 0.68 mN | 23 µN m |
-| 120 mm | 2.8 mT | 0.33 mN | 13 µN m |
-| 150 mm | 1.5 mT | 0.13 mN | 7 µN m |
+| At | Field in front of the pole | Largest force | Largest torque | The same with the 30 mm magnet |
+|---|---|---|---|---|
+| 100 mm | 22.7 mT | 3.15 mN | 105 µN m | 4.9 mT, 0.68 mN, 23 µN m |
+| 120 mm | 13.1 mT | 1.52 mN | 61 µN m | 2.8 mT, 0.33 mN, 13 µN m |
+| 150 mm | 6.7 mT | 0.62 mN | 31 µN m | 1.5 mT, 0.13 mN, 7 µN m |
+| 200 mm | 2.8 mT | 0.20 mN | 13 µN m | 0.6 mT, 0.04 mN, 3 µN m |
 
-These are for the inner tip magnet. The force falls with $r^{-4}$, the torque with $r^{-3}$. For comparison, the weight of the inner tip magnet in blood is 0.25 mN.
+These are for the inner tip magnet. The force falls with $r^{-4}$, the torque with $r^{-3}$.
+
+**Compare them with the weight.** In blood, the inner tip magnet weighs 0.25 mN and the outer one 0.30 mN. The external magnet is usually 120 to 150 mm away from the tip, because the head is between them. There the small magnet can hardly carry the rings. This is the reason for the large one.
 
 ### Every load in one form
 
@@ -480,7 +501,7 @@ a = \frac{M\cdot B}{|M||B|}, \qquad a > 0.5\text{: attracted}, \quad |a|\le 0.5\
 
 Let the tip magnet point nearly along the field, turned away by a small angle $\alpha$. Its energy is $-|M||B|\cos\alpha \approx -|M||B|(1 - \frac{1}{2}\alpha^2)$. That is a spring of stiffness $|M||B|$ which turns it back. Against the field, the sign is the other way round, and the spring pushes it further. In between, only the part along the field counts: $M\cdot B = a|M||B|$.
 
-At the start of the example, $M\cdot B = -8.6$ µN m. The free inner tube resists turning with $EI/\ell = 0.99/28$ N mm = 35 µN m. So this effect takes away about a fifth of its stiffness.
+In step 9 with the dipole at 0°, $M\cdot B = -14.4$ µN m. The free inner tube resists turning with $EI/\ell = 0.99/25$ N mm = 40 µN m. So this effect takes away about a third of its stiffness.
 
 ### What moving does
 
@@ -492,7 +513,7 @@ Let the tip sit in front of a pole, on the axis of the magnet, and point along t
 | Stiffness along the axis | $-24\,\kappa mM/r^5$: the closer, the stronger the pull | $+24\,\kappa mM/r^5$ |
 | Stiffness sideways, each direction | $+12\,\kappa mM/r^5$: brought back to the axis | $-12\,\kappa mM/r^5$: slides off to the side |
 
-At 110 mm, $12\kappa mM/r^5$ is 8.5 mN/m, at 80 mm it is 42 mN/m, about as much as the tube alone has. A beam that points at the magnet needs help sideways, because along its own axis it is stiff anyway. **That is why an attracted tip is held more firmly than the tube alone would hold it, and a repelled one less firmly.**
+At 140 mm, $12\kappa mM/r^5$ is 12 mN/m, at 110 mm it is 39 mN/m, half as much as the tube alone has (75 mN/m in chapter 2). A beam that points at the magnet needs help sideways, because along its own axis it is stiff anyway. **That is why an attracted tip is held more firmly than the tube alone would hold it, and a repelled one less firmly.**
 
 ### No magnet can hold a magnet
 
@@ -504,16 +525,17 @@ If the tip magnet stands across the field ($a \approx 0$), it is bent mainly by 
 
 | State | $a$ | Turning, $V$ | Moving, $T$ | Both together, $Q$ | Levers | Left: $\rho$ |
 |---|---|---|---|---|---|---|
-| Start of the example, repelled | −0.82 | −0.21 | −0.01 | −0.27 | −0.08 | **0.43** |
-| Dipole at 0° (step 9), repelled | −0.98 | −0.26 | −0.03 | 0 | −0.01 | **0.70** |
-| Dipole at 30°, turning | −0.56 | −0.23 | +0.12 | −0.44 | −0.05 | **0.43** |
-| Dipole at 34°, just before the snap | −0.39 | −0.18 | +0.10 | −0.61 | −0.08 | **0.27** |
-| End of the local plan, torque | −0.46 | −0.36 | −0.02 | −0.23 | 0 | **0.38** |
-| End of the best plan, attracted | +1.00 | 0 | 0 | 0 | −0.11 | **0.89** |
+| Start of the example, torque | +0.03 | +0.01 | −0.09 | −0.38 | −0.06 | **0.56** |
+| Dipole at 0° (step 9), repelled | −0.90 | −0.45 | 0 | −0.05 | 0 | **0.52** |
+| Dipole at 15°, turning | −0.82 | −0.46 | +0.09 | −0.24 | −0.04 | **0.38** |
+| Dipole at 19.6°, just before the snap | −0.54 | −0.38 | +0.10 | −0.63 | −0.12 | **0.06** |
+| End of the plan, attracted | +1.00 | −0.02 | 0 | −0.01 | −0.10 | **0.92** |
 
-(Inner tip magnet only. The outer one and the push between the two add at most 0.05 in these states, which is the difference to the last column.)
+(Inner tip magnet only. The outer one, the push between the two and their weight add at most 0.09 in these states, which is the difference to the last column.)
 
-A pure repulsion takes a quarter of the stiffness. It is the *coupling* that brings the beam to a snap, and the coupling is largest between repulsion and attraction. So a controller that turns the dipole to steer walks towards the snap.
+A pure repulsion takes half of the stiffness. It is the *coupling* that brings the beam to a snap, and the coupling is largest between repulsion and attraction. So a controller that turns the dipole to steer walks towards the snap.
+
+> **Attraction is not always safe.** Where the inner tip magnet is attracted, the outer one is repelled, because it points the other way. In step 9 with the dipole at 210°, the inner one has $a = +0.71$ and takes 0.16 of the stiffness. The outer one takes 0.60, and only $\rho = 0.24$ is left. The alignment does not show this. $\rho$ does.
 
 > **Check yourself**
 > 1. Which way does the tip escape if it is repelled along the axis?
@@ -540,7 +562,7 @@ E = \kappa\sum_{a,b}\frac{q_as_b}{|d_{ab}|}, \qquad F_a = \kappa q_a\sum_b\frac{
 
 **How many charges?** The integral over a ring is one over the circle and one over the radius. Round the circle, equally spaced points are very accurate for a smooth function. Over the radius, $\int f\,r\,dr = \frac{1}{2}\int f\,d(r^2)$, so Gauss points in $r^2$ need only one or two circles. From 4 mm between the tips on, 6 and 16 charges per face are enough; closer, 12 and 20.
 
-**What to remember.** From 10 mm on the push hardly matters (1.1 mN and less). It rises to 70 mN at 2 mm, turns round at 1.4 mm, and then pulls the inner magnet into the ring. There the tube between the tips gets soft. No rule for a minimum distance is needed, because the limit $\rho \ge 0.3$ sees it.
+**What to remember.** From 10 mm on the push hardly matters (1.1 mN and less). It rises to 70 mN at 2 mm, turns round at 1.4 mm, and then pulls the inner magnet into the ring. There the tube between the tips gets soft. No rule for a minimum distance is needed, because the limit $\rho \ge 0.5$ sees it.
 
 > **Check yourself**
 > 1. Which two mistakes would a dipole make at 1.2 mm?
@@ -555,12 +577,12 @@ E = \kappa\sum_{a,b}\frac{q_as_b}{|d_{ab}|}, \qquad F_a = \kappa q_a\sum_b\frac{
 The energy is that of the bent tubes plus that of the loads:
 
 ```math
-E = \frac{1}{2}\sum_jh_ju_j^TK_ju_j - M_i\cdot B(c_i) - M_o\cdot B(c_o) + E_{io} \qquad (4)
+E = \frac{1}{2}\sum_jh_ju_j^TK_ju_j - M_i\cdot B(c_i) - M_o\cdot B(c_o) + E_{io} - G_i\cdot c_i - G_o\cdot c_o \qquad (4)
 ```
 
-with $c_a$ the centres of the tip magnets and $E_{io}$ the energy between them (Eq. 8). The beam slides downhill until the energy cannot fall any more. There the slope $g = \partial E/\partial u$ is zero.
+with $c_a$ the centres of the tip magnets, $E_{io}$ the energy between them (Eq. 8), and $G_a$ their weights in blood, 0.25 and 0.30 mN downwards. The last two terms are the height of each magnet times its weight. The beam slides downhill until the energy cannot fall any more. There the slope $g = \partial E/\partial u$ is zero.
 
-**The slope.** Bend segment $j$ by $du_j$. The tube part gives $h_jK_ju_j\cdot du_j$. A load that moves by $dc$ and turns by $d\phi$ gives $-F\cdot dc - \tau\cdot d\phi$. By chapter 3, $d\phi = W_jdu_j$ and $dc = d\phi\times(c - p_{j+1})$, so with $\ell = c - p_{j+1}$
+**The slope.** Bend segment $j$ by $du_j$. The tube part gives $h_jK_ju_j\cdot du_j$. A load that moves by $dc$ and turns by $d\phi$ gives $-F\cdot dc - \tau\cdot d\phi$. By chapter 3, $d\phi = W_jdu_j$ and $dc = d\phi\times(c - \bar p_j)$, so with $\ell = c - \bar p_j$
 
 ```math
 F\cdot(d\phi\times\ell) + \tau\cdot d\phi = d\phi\cdot(\ell\times F + \tau)
@@ -569,12 +591,14 @@ F\cdot(d\phi\times\ell) + \tau\cdot d\phi = d\phi\cdot(\ell\times F + \tau)
 Adding all loads beyond the segment:
 
 ```math
-g_j = \frac{\partial E}{\partial u_j} = h_jK_ju_j - W_j^Tv_j, \qquad v_j = \sum_{a\text{ beyond }j}\Big(\tau_a + (c_a - p_{j+1})\times F_a\Big) \qquad (6)
+g_j = \frac{\partial E}{\partial u_j} = h_jK_ju_j - W_j^Tv_j, \qquad v_j = \sum_{a\text{ beyond }j}\Big(\tau_a + (c_a - \bar p_j)\times F_a\Big) \qquad (6)
 ```
 
-$v_j$ is what you would compute by hand: the moment about $p_{j+1}$ of everything that acts further on. $g = 0$ says that the tube carries it. Newton's third law and the bending of beams are both in this one line.
+$v_j$ is what you would compute by hand: the moment about $\bar p_j$ of everything that acts further on. $g = 0$ says that the tube carries it. Newton's third law and the bending of beams are both in this one line.
 
-**In numbers.** At the start of the first MPC run of this project, the inner magnet sends 50 µN m through the base and the outer one −14. The outer magnet works against the inner one. If both pointed the same way, the tip would be deflected by 23 instead of 17 mm.
+**In numbers.** At the start of the example, the inner tip magnet lifts the beam. It sends 36 µN m through the first segment. The outer one works against it with 28, and the weight of the two pulls down with another 36. The tube carries the rest, 28 µN m. If both magnets pointed the same way, the tip would stand 22 mm higher. And without the external magnet, the weight alone would lower the straight beam by 5.5 mm.
+
+**Weight breaks a symmetry.** Without it, a magnet that moves in the plane of the beam keeps the beam in that plane, whichever way the plane is turned. The project began with such a case, a magnet at the height of the beam. With weight the beam hangs out of the horizontal plane by itself, and only a vertical plane is still a plane of symmetry.
 
 > **Check yourself**
 > 1. Which $v_j$ does a beam without loads have, and which shape?
@@ -592,7 +616,7 @@ It is the longest derivation of the model. It has four steps, and each is short.
 dg_k = -dW_k^Tv_k - W_k^Tdv_k, \qquad dW_k = [\phi]_\times W_k
 ```
 
-**Step 2: the moments.** Each load moves by $dc = C_jdu_j$ and turns by $\phi$, and its lever $\ell = c - p_{k+1}$ turns too, $d\ell = \phi\times\ell$. With the common form of chapter 6:
+**Step 2: the moments.** Each load moves by $dc = C_jdu_j$ and turns by $\phi$, and its lever $\ell = c - \bar p_k$ turns too, $d\ell = \phi\times\ell$. With the common form of chapter 6:
 
 ```math
 dv_k = \sum_a\Big(\underbrace{-Q^TC_jdu_j + V^T\phi}_{d\tau} + \underbrace{(\phi\times\ell)\times F}_{\text{lever turns}} + \underbrace{\ell\times(T\,C_jdu_j - Q\phi)}_{\text{force changes}}\Big)
@@ -645,7 +669,7 @@ Close to the shape $u$, the energy is $E(u+s) \approx E + g^Ts + \frac{1}{2}s^TH
 s = -H^{-1}g
 ```
 
-For the example of step 7, starting from a straight beam, the tip is off by 15.6, 1.3, 0.13, 0.00015 and 0.000000002 mm after 0 to 4 jumps. This is *quadratic convergence*: the error after a step is about a constant times the square of the error before it.
+For the example of step 7, starting from a straight beam, the tip is off by 17, 1.6, 0.13, 0.00016 and 0.000000001 mm after 0 to 4 jumps. This is *quadratic convergence*: the error after a step is about a constant times the square of the error before it.
 
 Far from the solution, three things have to be added:
 
@@ -667,7 +691,7 @@ Far from the solution, three things have to be added:
 
 ![The magnet turns slowly. Left: the tip. Right: the energy of the beam, if its tip is held at one place.](figures/snap.svg)
 
-For one position of the magnet, the beam can have several stable shapes. In the figure, the tip rests at −7 mm (repelled) or at +61 mm (attracted), with a ridge between them. As the magnet turns, the hollow on the left gets shallower, and at 36.5° hollow and ridge meet. Then nothing holds the beam there, and it falls into the other hollow. If the magnet turns back, it stays there. This is *hysteresis*: the shape depends on the history.
+For one position of the magnet, the beam can have several stable shapes. In the figure, the tip rests at −8 mm (repelled) or at +49 mm (attracted), with a ridge between them. As the magnet turns, the hollow on the left gets shallower, and at 19.7° hollow and ridge meet. Then nothing holds the beam there, and it falls into the other hollow. If the magnet turns back, it stays there. This is *hysteresis*: the shape depends on the history.
 
 ### The simplest snap
 
@@ -692,17 +716,16 @@ The full model with its 72 strains does exactly this:
 
 | Degrees before the snap | Stiffness ratio $\rho$ | Tip speed | Barrier |
 |---|---|---|---|
-| 16 | 0.64 | 0.19 mm/° | 4400 nJ |
-| 4 | 0.34 | 0.62 mm/° | 500 nJ |
-| 1 | 0.18 | 1.4 mm/° | 61 nJ |
-| 0.25 | 0.09 | 3.0 mm/° | 7.6 nJ |
+| 4 | 0.35 | 0.71 mm/° | 1019 nJ |
+| 1 | 0.19 | 1.8 mm/° | 127 nJ |
+| 0.25 | 0.095 | 4.0 mm/° | 16 nJ |
 
-Four times closer: the ratio halves, the tip moves twice as fast, the barrier is eight times lower.
+Four times closer: the ratio halves, the tip moves more than twice as fast, the barrier is eight times lower.
 
 ### What this means for a controller
 
 - **The Jacobian warns too late.** It grows like $1/\sqrt{\mu}$. A controller that only uses $J$ sees a tip that answers better and better, and drives on.
-- **$\rho$ is the better warning.** It falls steadily and is zero at the snap. At $\rho = 0.3$, this beam is still 3° away.
+- **$\rho$ is the better warning.** It falls steadily and is zero at the snap. At $\rho = 0.5$ this beam is still 11° away from it, at 0.3 only 3°.
 - **The limit cannot be found by trying.** After the snap, going back does not help.
 - **A disturbance needs less and less energy** to push the beam over the ridge. The barrier falls much faster than the stiffness.
 
@@ -732,7 +755,7 @@ Compare the energy of a small bend with what the tube alone would need for it, a
 \rho = \min_x\frac{x^THx}{x^TDx}, \qquad D = \text{diag}(h_jK_j)
 ```
 
-This is the smallest eigenvalue of $D^{-1/2}HD^{-1/2}$. Without magnets $\rho = 1$. At $\rho = 0.3$ the magnets have taken 70 % of the tube's stiffness in some way of bending, at 0 all of it.
+This is the smallest eigenvalue of $D^{-1/2}HD^{-1/2}$. Without magnets $\rho = 1$. At $\rho = 0.5$ the magnets have taken half of the tube's stiffness in some way of bending, at 0 all of it.
 
 ### Why both?
 
@@ -741,7 +764,7 @@ This is the smallest eigenvalue of $D^{-1/2}HD^{-1/2}$. Without magnets $\rho = 
 | Depends on | Tube length, magnets | Magnets only: it is relative to the tube |
 | Sees | The tip | Every part of the beam, also a snap of the tube between the two tip magnets |
 | Can be fooled | A long tube is soft without any danger | Pulling back the outer catheter raises $\rho$, but the tip gets softer |
-| Used as | Cost: hold the tip as firmly as possible | Limit: $\rho \ge 0.3$ |
+| Used as | Cost: hold the tip as firmly as possible | Limit: $\rho \ge 0.5$ |
 
 The **barrier** is the energy to the lowest point of the ridge. It is the true measure of safety against a disturbance, but finding a ridge takes many solves. So it is used to explain results, not in the controller.
 
@@ -763,10 +786,33 @@ d\ln k = -k\ e^Td\big(SH^{-1}S^T\big)e, \qquad d\rho = \frac{x^TH_{\text{new}}x}
 
 That costs 8 Hessians, but no new solve.
 
+### How far away is the snap?
+
+"$\rho = 0.4$" is hard to picture. "The magnet may move by 5 mm" is not. The table of chapter 12 leads from one to the other. Close to a snap, $\rho = c\sqrt\mu$, where $\mu$ is how far the input still is from the snap. Differentiate:
+
+```math
+\Big|\frac{d\rho}{d\mu}\Big| = \frac{c}{2\sqrt\mu} = \frac{\rho}{2\mu} \qquad\Rightarrow\qquad \mu = \frac{\rho}{2\,|d\rho/d\mu|}
+```
+
+So $\rho$ and its slope, both of which are there already, tell how far away the snap is. With several inputs, the worst direction is the one in which $\rho$ falls fastest:
+
+```math
+\text{distance to a snap} \approx \frac{\rho}{2\,|\nabla\rho|} \qquad (33)
+```
+
+It is used twice, for moving the magnet (in mm) and for turning its dipole (in degrees). In step 9, with the dipole at 15°, the formula says 5°. In fact the beam snaps 4.7° later. At 0° it says 65°, and in fact it is 20°. So the formula is good near a snap, and tells no more than "far" elsewhere.
+
+**Why the limit is 0.5.** The project took MARGIN_POSES poses that hold a tip, and pushed the magnet of each one in the worst direction until the beam snapped:
+
+MARGIN_TABLE
+
+The magnet is easily a millimetre or two away from where the model has it, if only because the beam does not start exactly where one thinks. A ratio of 0.3 leaves no room for this, and 0.5 does. (The first version of the project had 0.3.)
+
 > **Check yourself**
 > 1. A tip is held at 10 mN/m. How far does a force of 0.1 mN push it?
 > 2. Why is the cost $(\ln k)^2$ with $k$ in N/m, and not $k$ itself?
 > 3. Give an example with small $k$ and large $\rho$.
+> 4. A beam has $\rho = 0.4$, and it falls by 0.05 for each mm that the magnet moves. How far may the magnet move?
 
 # Part IV: The Jacobian
 
@@ -818,12 +864,15 @@ Now all segments of one part grow by $h'_j$ per metre of feed, while the strains
 
 ```math
 \begin{aligned}
-\phi'_{j+1} &= \phi'_j + h'_jR_ju_j, \qquad p'_{j+1} = p'_j + h'_jR_je + h_j\,\phi'_j\times R_je \\
+\phi'_{j+1} &= \phi'_j + h'_jR_ju_j \\
+\bar p\,'_j &= p'_j + \tfrac{1}{2}\big(h'_jt_j + h_j\,\phi'_j\times t_j\big), \qquad p'_{j+1} = \bar p\,'_j + \tfrac{1}{2}\big(h'_jt_{j+1} + h_j\,\phi'_{j+1}\times t_{j+1}\big) \\
 \frac{\partial g_j}{\partial L} &= h'_j\big(K_ju_j - R_{j+1}^Tv_j\big) - W_j^T\big(v'_j - \phi'_j\times v_j\big)
 \end{aligned} \qquad (10)
 ```
 
-For the second line: $W_j = R_j\cdot h_jJ_l(h_ju_j)$ changes for two reasons. Its frame turns, $[\phi'_j]_\times W_j$. And its length grows: by the last formula of chapter 1 the derivative of $hJ_l(hu)$ is $\exp([hu]_\times)$, and $R_j\exp([h_ju_j]_\times) = R_{j+1}$. That is where the $R_{j+1}$ comes from. $v'_j$ is Eq. 6 differentiated, with the changes of $F$ and $\tau$ from chapter 6. For the push between the tip magnets, only the motion of the inner one *in the frame of the outer one* counts.
+with $t_j = R_je$ the direction of the beam at node $j$. The two halves of a segment appear one after the other, each with its own direction.
+
+For the last line: $W_j = R_j\cdot h_jJ_l(h_ju_j)$ changes for two reasons. Its frame turns, $[\phi'_j]_\times W_j$. And its length grows: by the last formula of chapter 1 the derivative of $hJ_l(hu)$ is $\exp([hu]_\times)$, and $R_j\exp([h_ju_j]_\times) = R_{j+1}$. That is where the $R_{j+1}$ comes from. $v'_j$ is Eq. 6 differentiated, with the changes of $F$ and $\tau$ from chapter 6 and that of the lever, $c'_a - \bar p\,'_j$. For the push between the tip magnets, only the motion of the inner one *in the frame of the outer one* counts.
 
 **What feeding does.** Adding up $\phi'$ for the outer catheter gives the mean curvature of the first part minus that of the second. Soft, bent tube is replaced by stiff, straighter tube.
 
@@ -854,19 +903,20 @@ $J_r$, $J_m$, $J_{L_i}$ and $J_{L_o}$ are the columns of $J_\theta$. For the inn
 
 Three equations for eight unknowns leave five directions in which the tip does not move: the *null space* of $J$. One of them is dull: turning the magnet about its own dipole. The other four change how the tip is held. In step 13 the same freedom shows up as many poses that hold the same tip.
 
-**An experiment.** At the start of the example, take the direction in the null space that raises $\ln k$ fastest, and go one step of 0.1 s:
+**An experiment.** At the start of the example, take the direction in the null space that raises $\ln k$ fastest, without going closer to the head. Go there in small steps, each a tenth of what the robot can do in 0.1 s:
 
-| | Tip moves by | $k$ |
-|---|---|---|
-| Before | | 26 mN/m |
-| After 1 step | 0.06 mm | 45 mN/m |
-| After 5 steps | 0.16 mm | 71 mN/m |
+| | Tip has moved by | $k$ | Alignment |
+|---|---|---|---|
+| Before | | 47 mN/m | +0.03 |
+| After 10 small steps | 0.25 mm | 69 mN/m | +0.45 |
+| After 20 | 0.37 mm | 81 mN/m | +0.74 |
+| After 30 | 0.42 mm | 85 mN/m | +0.86 |
 
-In half a second the tip is held almost three times as firmly, and it has hardly moved. A controller that only tracks never uses this. (The slope promised even more: it said 75 mN/m after the first step. Stability is a curved function, which matters in chapter 22.)
+The tip has hardly moved, and is held almost twice as firmly. On the way, the magnet has changed from pushing to pulling: this is the way through the gate, without any map. A controller that only tracks never uses it. (The steps have to be small. If the robot goes at full speed, the first step alone moves the tip by 1.8 mm, because the null space is only right *here*. This matters in chapter 22.)
 
 ### Redundancy is not enough
 
-The null space only shows where to go *from here*. Along the way the slope can become zero, at the best pose of the neighbourhood, while a much better one lies on the other side of the head. This is the difference between "raise the stability step by step" and "choose a solution", and the reason for Part VI.
+The null space only shows where to go *from here*. Along the way the slope can become zero, at the best pose of the neighbourhood, while a much better one lies on the other side of the head. Or worse, the best pose of the neighbourhood is one from which the tip cannot go on. This is the difference between "raise the stability step by step" and "choose a solution", and the reason for Part VI.
 
 > **Check yourself**
 > 1. The dipole can point in every direction, but turning the magnet about its dipole does nothing. How many of the six joint directions really matter for the beam?
@@ -926,7 +976,7 @@ One dimension says it all. A tip with stiffness $k$ would like to be at $x_{\tex
 k(x - x_{\text{free}}) + k_w(x - x_w) = 0 \quad\Rightarrow\quad \frac{dx}{d\theta} = \frac{k}{k + k_w}\,\frac{dx_{\text{free}}}{d\theta}
 ```
 
-With 10 mN/m against 60 N/m, the tip loses all but 1/6000 of its motion *into* the wall, and keeps its motion *along* the wall. A model without the wall believes in both. In the example of step 19 its Jacobian is off by 37 %.
+With 10 mN/m against 60 N/m, the tip loses all but 1/6000 of its motion *into* the wall, and keeps its motion *along* the wall. A model without the wall believes in both. In the example of step 19 its Jacobian is off by 89 %, because there the wall is all that keeps the beam in its shape.
 
 ### The push itself
 
@@ -950,23 +1000,23 @@ So an MPC can also limit the force on the vessel. In the one-dimensional picture
 
 This is pure speed, and it can wait for a second reading. In Eq. 7, each load needs a 72 × 72 matrix of its own. A beam along a wall has dozens of contacts, and the push between the tip magnets 384 pairs of charges.
 
-Take segment $k$, and let $r = x - p_{k+1}$ be the lever of each load beyond it. If everything beyond is moved by $dx$ and turned by $\phi$ about $p_{k+1}$, the total force and the total moment change by sums that do not know the single loads any more:
+Take segment $k$, and let $r = x - \bar p_k$ be the lever of each load beyond it. If everything beyond is moved by $dx$ and turned by $\phi$ about $\bar p_k$, the total force and the total moment change by sums that do not know the single loads any more:
 
 ```math
 \begin{aligned}
 f &= \sum F, \quad S = \sum T, \quad Y = \sum Y_a, \quad Y_a = [r]_\times T - Q^T, \\
 X &= \sum\big(V - Y_a[r]_\times + [r]_\times([F]_\times - Q)\big), \\
-H_{kj} &= -W_k^T\big(X - Y[p_{k+1} - p_{j+1}]_\times\big)W_j + \delta_{kj}(\ldots)
+H_{kj} &= -W_k^T\big(X - Y[\bar p_k - \bar p_j]_\times\big)W_j + \delta_{kj}(\ldots)
 \end{aligned} \qquad (18)
 ```
 
-$S$ is how the force changes when all is moved, $Y$ how the moment does, $X$ how the moment changes when all is turned. Going one segment towards the start, with $e = p_{k+1} - p_k$, only the reference point changes:
+$S$ is how the force changes when all is moved, $Y$ how the moment does, $X$ how the moment changes when all is turned. Going one segment towards the start, with $e = \bar p_k - \bar p_{k-1}$, only the reference point changes:
 
 ```math
 Y_{\text{new}} = Y + [e]_\times S, \qquad X_{\text{new}} = X - Y_{\text{new}}[e]_\times + [e]_\times\big(Y^T + [f]_\times\big)
 ```
 
-and then the loads at the new node are added. One walk from the tip to the start gives all sums. The same idea computes the dynamics of robots with many joints in linear time.
+and then the loads at the node between them are added. One walk from the tip to the start gives all sums. The same idea computes the dynamics of robots with many joints in linear time.
 
 Together with a compiled program and a better first guess ($u + \frac{du}{d\theta}d\theta$), a solve takes 0.16 ms and all slopes 0.08 ms. In contact it is 0.20 and 0.10 ms.
 
@@ -986,24 +1036,16 @@ A second program that shares no code finds what differences cannot find: a wrong
 
 ### Checking the model itself
 
-A correct derivative of a coarse model is still coarse. Compare 24 segments with 192:
+A correct derivative of a coarse model is still coarse. In its first version, the project let each segment run straight and bend at its *end*. All slopes of that model were right to eight digits. But compare its 24 segments with 144:
 
-| State | Tip off, bends at the end of each segment | Tip off, bends in the middle | $k$: as it is, better rule, exact |
+| State | Tip off, bend at the end | Tip off, bend in the middle | $k$: at the end, in the middle, exact |
 |---|---|---|---|
-| Start of the example | 0.07 mm | 0.005 mm | 26.4, 22.4, 22.4 mN/m |
-| End of the best plan | 1.0 mm | 0.04 mm | 74.4, 76.6, 76.6 mN/m |
-| End of the local plan | 1.9 mm | 0.03 mm | 3.0, 2.6, 2.6 mN/m |
-| Soft and strongly bent (step 9, 210°) | 4.9 mm | 0.14 mm | 20.2, 12.9, 12.6 mN/m |
+| Start of the example | 0.04 mm | 0.005 mm | 54.1, 47.2, 47.2 mN/m |
+| End of the plan | 0.6 mm | 0.03 mm | 81.7, 82.8, 82.6 mN/m |
+| Step 7 | 1.3 mm | 0.02 mm | 26.8, 23.8, 23.7 mN/m |
+| Soft and strongly bent (step 9, 210°) | 3.8 mm | 0.08 mm | 23.3, 17.8, 17.6 mN/m |
 
-The rule of the project (Eq. 2: straight, then a bend) is of *first order*: half the segment length gives half the error. If each segment bends in its middle instead,
-
-```math
-p_{j+1} = p_j + \tfrac{1}{2}h_j(R_j + R_{j+1})\,e, \qquad \frac{\partial x}{\partial u_j} = -\Big[x - \big(p_j + \tfrac{1}{2}h_jR_je\big)\Big]_\times W_j
-```
-
-the errors at both ends cancel, and the rule is of *second order*: half the length, a quarter of the error. The hand calculation of chapter 2 shows the same: 48.6 mN/m by hand, 53.7 with the present rule, 48.7 with the better one.
-
-For the comparisons between controllers this hardly matters, because the simulated beam has the same 24 segments as the model. For a real catheter it does.
+A bend at the end is a rule of *first order*: half the segment length gives half the error. With the bend in the middle (Eq. 2), the errors of the two halves cancel. That is a rule of *second order*: half the length, a quarter of the error. It costs nothing, and all formulas stay the same except for the point about which a segment turns. Where the beam is soft, the old rule made it look firmer than it is, and so it was wrong on the dangerous side.
 
 > **Check yourself**
 > 1. Your formula is off by exactly a factor of 2 for every $h$. What do you look for?
@@ -1026,16 +1068,16 @@ with $e$ the distance of the tip from its goal in metres, and $k$ the tip stiffn
 | Term | What it costs per step |
 |---|---|
 | Tip error | 1.0 for 0.5 mm, 0.01 for 0.05 mm |
-| Soft hold | 0.068 at 3 mN/m, 0.025 at 30 mN/m, 0.014 at 74 mN/m |
+| Soft hold | 0.068 at 3 mN/m, 0.025 at 30 mN/m, 0.012 at 83 mN/m |
 | Motion | 0.0004 for one joint at full speed, 0.000009 for one catheter at full speed |
 | Sudden change of speed | Four times that for a stop from full speed |
 
-**Weights are exchange rates.** Holding the tip at 74 instead of 3 mN/m saves 0.054 per step. The same amount is paid for a tip error of $\sqrt{0.054/4\cdot10^6}$ m = 0.12 mm. So the controller accepts a steady error of a tenth of a millimetre for a firm hold, but not one of a millimetre. This is how to choose weights: write down two situations that should be equally good, and let their costs be equal.
+**Weights are exchange rates.** Holding the tip at 83 instead of 3 mN/m saves 0.055 per step. The same amount is paid for a tip error of $\sqrt{0.055/4\cdot10^6}$ m = 0.12 mm. So the controller accepts a steady error of a tenth of a millimetre for a firm hold, but not one of a millimetre. This is how to choose weights: write down two situations that should be equally good, and let their costs be equal.
 
 **Why these shapes?**
 
-- **$(\ln k)^2$** compares ratios. Twice as firm is worth something at any level, and more so when the tip is soft: 0.015 from 3 to 6 mN/m, 0.008 from 37 to 74.
-- **$h(e)$** is $e^2$ up to $e_0 = 0.5$ mm, and then the straight line $e_0(2e - e_0)$ (a *Huber* cost). With a pure square, a tip that is 27 mm off after a snap would cost 3000 per step, and nothing else would count.
+- **$(\ln k)^2$** compares ratios. Twice as firm is worth something at any level, and more so when the tip is soft: 0.015 from 3 to 6 mN/m, 0.008 from 40 to 80.
+- **$h(e)$** is $e^2$ up to $e_0 = 0.5$ mm, and then the straight line $e_0(2e - e_0)$ (a *Huber* cost). With a pure square, a tip that is 50 mm off after a snap would cost 10,000 per step, and nothing else would count.
 - **$|v|^2$ is small but needed.** Five directions of motion do not move the tip. Without a cost for motion the best one would not be unique, and the robot would drift.
 - **$|v_j - v_{j-1}|^2$** makes the motion smooth.
 
@@ -1049,15 +1091,15 @@ A known weakness: $v$ is in radians and metres, not in units of its limits. So a
 | Range of joints and lengths | | Hard |
 | Speed of the magnet | 5 mm and 0.03 rad per step and axis | High price |
 | Magnet to the insertion point | 150 mm | High price |
-| Magnet and tool to the head, magnet above the table | 22 mm to the centre of the magnet | High price |
+| Magnet and tool to the head, magnet above the table | 36 mm to the centre of the magnet (22 mm for the small one) | High price |
 | Inner catheter longer than the outer one | | High price |
-| Stiffness ratio | $\rho \ge 0.3$ | Low price |
+| Stiffness ratio | $\rho \ge 0.5$ (chapter 13) | Low price |
 
 There is no minimum distance between the two tips. Whatever makes that dangerous shows in $\rho$.
 
 > **Check yourself**
-> 1. What would the weight 0.002 have to be if a tip error of 1 mm (with a pure square) should be worth a hold of 74 instead of 3 mN/m?
-> 2. Why is $\rho \ge 0.3$ not simply another cost?
+> 1. What would the weight 0.002 have to be if a tip error of 1 mm (with a pure square) should be worth a hold of 83 instead of 3 mN/m?
+> 2. Why is $\rho \ge 0.5$ not simply another cost?
 
 ## 20. Quadratic programs
 
@@ -1161,7 +1203,7 @@ Take a cost that is a square, $r(x)^2$. Its second derivative is
 
 The first part only needs the slope $r'$. The second needs the curvature of $r$, but it is multiplied by $r$. If $r$ is small at the solution, one can leave it out. That is the *Gauss-Newton* method, and Eq. 23 uses it for the tip error.
 
-For this project it is not enough. $\ln k$ is not small at the solution (−2.6 at 74 mN/m). And when all eight inputs move along the path of constant tip position, the tip leaves that path like a tangent leaves a circle, with a weight of 4 million on the difference. So the missing part must come from somewhere.
+For this project it is not enough. $\ln k$ is not small at the solution (−2.5 at 83 mN/m). And when all eight inputs move along the path of constant tip position, the tip leaves that path like a tangent leaves a circle, with a weight of 4 million on the difference. So the missing part must come from somewhere.
 
 **BFGS: learn it from what happened.** After a step $x$, the slope of the cost has changed by $y$. A good curvature matrix would have predicted that: $Bx = y$. The formula with this property that changes $B$ least, and keeps it symmetric and positive, is
 
@@ -1179,7 +1221,7 @@ If $x^Ty \le 0$, the cost curves downwards there. The QP would then have no lowe
 
 ![The cost of one plan during SQP.](figures/sqp.svg)
 
-Without the learnt curvature, this plan stops at a cost of 5.1 instead of 4.1.
+Without the learnt curvature, this plan is still at a cost of 4.06 after 200 QPs, instead of 3.83. The difference looks small, but most of the cost cannot be avoided by any plan.
 
 ### Making it robust
 
@@ -1194,7 +1236,7 @@ Without the learnt curvature, this plan stops at a cost of 5.1 instead of 4.1.
 
 ### What SQP cannot do
 
-It only goes downhill. So it ends at the bottom of the valley in which it starts. For the example, plans from five different routes all end in one valley, at a cost of 4.08, and the plan that starts from the linear MPC ends in another one, at 11.9. No improvement of SQP changes that. One has to start elsewhere, and that is what the map is for.
+It only goes downhill. So it ends at the bottom of the valley in which it starts. On the S-bend there is only one valley: plans from three different routes and the plan that starts from the linear MPC all become the same motion. In the light scene there are three. Two routes of the map end at costs of 4.19 and 4.24. The plan that starts from the linear MPC ends in a dead end, where the tip cannot follow its path. No improvement of SQP changes that. One has to start elsewhere, and that is what the map is for.
 
 > **Check yourself**
 > 1. For $r = x^2 - 2$ at $x = 1.4$, how large are the two parts of the second derivative of $r^2$?
@@ -1216,7 +1258,7 @@ Every 0.1 s the same things happen:
 
 This is *model predictive control* (MPC): predict with a model, optimise over a *horizon*, use only the first move. Throwing most of the plan away is what makes it feedback. If the beam did not do what the model said, the next plan starts from where the beam really is.
 
-**Where are the dynamics?** In most textbooks, an MPC predicts with equations of motion: $x_{t+1} = f(x_t, v_t)$. Here the state is $z$, and $z_{t+1} = z_t + v_t$. The beam is assumed to be at rest at every moment (*quasi-static*), so its shape follows from $z$ through the energy. That fits, because the tip only moves with about 3 mm/s. But there is one thing that $z$ does not say: *which* of several stable shapes the beam has. So the strains $u$ belong to the state too. Every solve starts from the shape before.
+**Where are the dynamics?** In most textbooks, an MPC predicts with equations of motion: $x_{t+1} = f(x_t, v_t)$. Here the state is $z$, and $z_{t+1} = z_t + v_t$. The beam is assumed to be at rest at every moment (*quasi-static*), so its shape follows from $z$ through the energy. That fits, because the tip only moves with 3 to 4 mm/s. But there is one thing that $z$ does not say: *which* of several stable shapes the beam has. So the strains $u$ belong to the state too. Every solve starts from the shape before.
 
 **The simulated beam** follows the robot in small steps, and slides from shape to shape as a real one does. It can snap. If one solved it anew at every step from a straight line, it would jump out of a bad shape for free, and no controller would ever fail.
 
@@ -1248,7 +1290,7 @@ For large $w$, this is the *pseudo-inverse* of $J$. Of all motions that do the j
 
 **What it cannot see.** Stability is not in its problem at all. Worse, it asks for the *shortest* motion, and a soft beam needs less motion for the same way of the tip. So a beam that gets softer looks like progress. On the way to a snap, its commands get smaller and smaller while the tip follows perfectly.
 
-**How it fails.** On *side branch*, it tracks without error for 5 seconds. Then the tip jumps by 27 mm.
+**How it fails.** On the S-bend, it tracks without any visible error for 3.5 seconds. Then the tip snaps, by up to 5 cm, again and again.
 
 > **Check yourself**
 > 1. Derive the formula from the cost. (Use $(J^TJ + \epsilon I)^{-1}J^T = J^T(JJ^T + \epsilon I)^{-1}$.)
@@ -1266,11 +1308,17 @@ $x_j$ is the change of $z$ from now to stage $j$.
 
 **What the horizon brings.** The controller sees the corner of the path and the limit of a joint 1.5 s before they come. It can slow down in time, and its motion is smooth.
 
-**What it does not bring.** All 15 stages use the same $J$. So the horizon contains no knowledge about the beam that the present moment does not have. In the study, the linear MPC without the last term loses the tip in 27 of 100 runs, the inverse Jacobian in 30.
+**What it does not bring.** All 15 stages use the same $J$. So the horizon contains no knowledge about the beam that the present moment does not have. In the study with the large magnet, the linear MPC without the last term loses the tip in 9 of 100 runs, the inverse Jacobian in 10. With the small one, both lose 77.
 
-**With the last term, and the limit on $\rho$,** it is another controller. $g$, the slope of $\ln k$, tells it where the tip is held more firmly, and it uses its free directions to go there. It loses the tip in 7 of 100 runs only. This is, in short, what "raise the stability step by step" means in the literature.
+**With the last term, and the limit on $\rho$,** it is another controller. $g$, the slope of $\ln k$, tells it where the tip is held more firmly, and it uses its free directions to go there. It loses none of the 100 tips with the large magnet, and 5 with the small one. This is, in short, what "raise the stability step by step" means in the literature.
 
-**How it still fails.** It climbs the hill on which it stands. At the top the slope is zero, and there it stays, even if a much higher hill stands on the other side of the head. On *side branch* it avoids the snap, and then holds the tip at 3 mN/m where 74 are possible. From repulsion to attraction it finds its way in 22 of 41 cases.
+![The first moments of the S-bend with this controller. Thin: the two ways to hold the tip from where the magnet is. The robot starts in the one that pushes, and changes to the one that pulls where both are the same.](figures/through_the_gate.svg)
+
+The figure shows what the last term does. The robot starts in a pose that pushes. The controller follows the slope of $\ln k$, and that leads it to the only place where one can change from pushing to pulling without letting go of the tip. All ten starts of the study in which the large magnet pushes end in this way.
+
+**How it still fails.** It is greedy: it takes what makes the hold firmer *now*. In the light scene it starts in a good pose. It could follow the path if it did nothing special. But feeding the outer catheter makes the hold firmer at once, so it feeds it, until it ends right behind the inner tip. Now the tip is held very firmly, but nothing soft is left that could bend into the side branch. The tip is lost by 24 mm.
+
+![The light scene. The two controllers that know about stability, but do not have the map, lose the tip.](figures/controllers_light.svg)
 
 > **Check yourself**
 > 1. The horizon gets twice as long. Which mistakes does that cure?
@@ -1282,9 +1330,9 @@ $x_j$ is the change of $z$ from now to stage $j$.
 
 Now every stage has a beam of its own (chapter 22), and the horizon reaches to the end of the path. A first plan is made before the start: SQP improves the motion of the linear MPC until nothing more is gained. Then, at each step, one round of SQP keeps the plan up to date. One is enough, because the plan of 0.1 s ago is almost right. (This is known as *real-time iteration*.)
 
-**What it brings.** It uses its freedom early, because it sees that a soft place comes later. In 80 of 100 runs it ends within 10 % of the firmest pose, and in 30 of 41 it finds the way from repulsion to attraction.
+**What it brings.** It uses its freedom early, because it sees that a soft place comes later. It also tracks better than the linear MPC with stability (0.000 against 0.05 mm on average with the large magnet), because its slopes are right at every stage.
 
-**How it fails.** Everything it does is a small improvement of something it already has. To get to the other side of the head, the tip has to be held *more softly* for some time. Any small step in that direction raises the cost, so SQP takes it back. On *side branch* it ends at 3.1 mN/m.
+**How it fails.** Everything it does is a small improvement of something it already has. In the light scene, that something is the dead end of the linear MPC. To get out of it, the plan would have to become worse first, and SQP takes back every step that does. So it ends in the same place.
 
 It is worth being exact here, because reviewers will ask. The obstacle between the two solutions is not the energy barrier of chapter 12. That one lies between two *shapes of the beam* at the same inputs. This one lies between two *motions of the robot*, in the cost.
 
@@ -1299,17 +1347,74 @@ Count the freedom. Eight inputs are three numbers for the place of the magnet, t
 | Number | In the map |
 |---|---|
 | Distance from the head | None: as close as allowed, because a close magnet holds best |
-| Place round the head (2) | 102 places in the steps, 483 in the project |
-| Length of the outer catheter (1) | 3 or 5 values |
+| Place round the head (2) | 114 places in the steps, 348 in the project |
+| Length of the outer catheter (1) | 4 or 5 values |
 | Direction of the dipole (2), length of the inner catheter | Solved, so that the tip is at the point |
 
-The last row has three unknowns and three equations, so it has only separate solutions: none, one, or several (chapter 12). They are found by starting Newton's method from many random dipoles, and from the solutions of neighbouring places.
+The last row has three unknowns and three equations, so it has only separate solutions. How many, and where?
 
-![The map at the last point of the path, unrolled round the head. The darker, the more firmly the tip is held.](figures/the_map.svg)
+### Two ways from one place
+
+The warm-up has the answer in small. There, the field had to supply $b\sin\delta = \varphi$ to hold the needle. What was left of its strength, $b\cos\delta = \pm\sqrt{b^2 - \varphi^2}$, could point one way or the other. The beam does the same.
+
+**The natural shape.** Take the beam with its tip at the right place, held there by a small push on its end instead of by the magnet. Near this shape, everything may be treated as linear.
+
+**What a dipole does to it.** Let the dipole have the direction $d$, a vector of length 1. The field is linear in the dipole, so the slope of the energy is $g_0 - G\,d$: $g_0$ is what the tubes, the weight and the push between the tips contribute, and the three columns of $G$ are the effect of a dipole along each axis. The beam gives way by $H^{-1}(Gd - g_0)$, and the tip moves by $SH^{-1}(Gd - g_0)$. This must be zero, except in the direction in which feeding the inner catheter moves the tip (nearly the direction of the beam's end), because there the feed makes up for it. With $n_1$ and $n_2$ at a right angle to that direction,
+
+```math
+A\,d = b, \qquad A = XG, \quad b = Xg_0, \quad X = \begin{bmatrix}n_1^T\\n_2^T\end{bmatrix}SH^{-1}
+```
+
+**A line and a sphere.** These are two equations for the three numbers of $d$, so a straight line. Its point closest to zero is $m_0 = A^T(AA^T)^{-1}b$, and its direction is the $n$ with $An = 0$. But $d$ has the length 1, which is a sphere. Because $m_0$ and $n$ are at a right angle, the two meet where $|m_0|^2 + s^2 = 1$:
+
+```math
+d = m_0 \pm\sqrt{1 - |m_0|^2}\;n \qquad (32)
+```
+
+| | In the warm-up | In the beam |
+|---|---|---|
+| What must hold the tip | $b\sin\delta = \varphi$ | $m_0$ |
+| What is left over | $b\cos\delta$, along the needle or against it | $\sqrt{1 - \lvert m_0\rvert^2}$, along $n$ or against it |
+| Two ways: the field attracts, or it repels | $b > \varphi$ | $\lvert m_0\rvert < 1$ |
+| The gate: both are the same | $b = \varphi$ | $\lvert m_0\rvert = 1$ |
+| The magnet is too weak | $b < \varphi$ | $\lvert m_0\rvert > 1$ |
+
+So $|m_0|$ is the *share of the magnet that is needed to hold the beam*. It is a very useful number. It tells whether a place of the magnet can work at all, before any beam is solved. And it says how the magnet can get from pushing to pulling: it has to go to a place where it can only just hold the beam.
+
+![Left and middle: the two ways from one place. Right: the magnet is lifted off the head, until both ways are the same.](figures/two_ways.svg)
+
+**What the formula cannot say.** It treats the beam as linear near one shape. In the figure the two ways really meet at 98 %, and in the runs with the large magnet at 83 to 89 %. And balance is not stability: some of the solutions lie on a ridge. So each one is only a start for Newton's method, which needs about six steps to make it exact, and says whether the beam stays there.
+
+**It finds nearly everything.** The project compared it with random starts for Newton's method, at thousands of combinations of a place on the head, a point on a path, and an outer length. Share of all poses that were found:
+
+| Tries for each combination | 1 | 2 | 4 | 8 | 16 |
+|---|---|---|---|---|---|
+| Eq. 32 (it has only two) | 99 % | 99.3 % | | | |
+| Random directions | 26 % | 46 % | 72 % | 91 % | 98.9 % |
+
+(With the large magnet. The better of its two ways is tried first.)
+
+### How often are there two ways?
+
+29,760 random combinations, on 20 paths:
+
+| Of all combinations | 50 mm magnet, with weight | 30 mm, with weight | 30 mm, without weight |
+|---|---|---|---|
+| Magnet too weak, $\lvert m_0\rvert \ge 1$ | 18 % | 79 % | 28 % |
+| **Of the others:** pulling is allowed | 41 % | 43 % | 64 % |
+| Pushing is allowed | 1.3 % | 7 % | 9 % |
+| Both are | 1.3 % | 7 % | 7 % |
+| Pushing gives a balance, but not a stable one | 92 % | 72 % | 62 % |
+
+("Allowed": stable, $\rho \ge 0.5$, and within the limits of the robot. The others fail because of one of these.)
+
+Two lessons. *The formula always has two answers, but the beam usually accepts only one of them.* And the strong magnet makes this worse: where it pushes, it pushes the beam over. So with it, the choice is rarely "push or pull". It is mostly "from where".
+
+![The map at the start of the S-bend, unrolled round the head. The darker, the more firmly the tip is held.](figures/the_map.svg)
 
 ### The cheapest way
 
-Poses are the dots of a net, moves its links. A link takes as many steps as the speed limits demand. Each step in pose $i$ costs $c_i = 0.002\,(\ln k_i)^2$. In the example there are 1973 poses, 66,481 links and 240 steps. That makes about $10^{52}$ different ways.
+Poses are the dots of a net, moves its links. A link takes as many steps as the speed limits demand. Each step in pose $i$ costs $c_i = 0.002\,(\ln k_i)^2$. In the example there are 1424 poses, 45,932 links and 240 steps. From a single pose at the start, that makes up to $10^{34}$ different ways.
 
 Richard Bellman's idea needs no search through them. Let $V_t(i)$ be the least cost from pose $i$ at time $t$ to the end. If the best way from $i$ goes through $j$, then what follows after $j$ must be the best way *from $j$*. Otherwise one could replace it by a better one. So
 
@@ -1317,13 +1422,15 @@ Richard Bellman's idea needs no search through them. Let $V_t(i)$ be the least c
 V_t(i) = \min\Big(c_i + V_{t+1}(i),\ \min_jn_{ij}\,(c_j + c_{\text{move}}) + V_{t+n_{ij}}(j)\Big), \qquad V_T(i) = 24\,c_i \qquad (25)
 ```
 
-with $n_{ij}$ the steps for a move. Start at the end, where the cost is known, and work back to now. Every link is looked at once per step: $240\cdot66{,}481 \approx 16$ million operations, done in a twentieth of a second.
+with $n_{ij}$ the steps for a move. Start at the end, where the cost is known, and work back to now. Every link is looked at once per step: $240\cdot45{,}932 \approx 11$ million operations, done in a thirtieth of a second.
 
 ![The same with three poses and five steps.](figures/bellman.svg)
 
-**Do the figure by hand.** The last column counts double: 8, 12, 2. One step before the end, from the middle pose: staying costs $6 + 12$, going up $4 + 8 = 12$, going down $1 + 2 = 3$. So $V = 3$. Continue to the left. At the left end the soft pose has the value 12: it goes through the softer one, because the firm one saves more later. Staying would cost $5\cdot4 + 8 = 28$. This is the head in small.
+**Do the figure by hand.** The last column counts double: 8, 12, 2. One step before the end, from the middle pose: staying costs $6 + 12$, going up $4 + 8 = 12$, going down $1 + 2 = 3$. So $V = 3$. Continue to the left. At the left end the soft pose has the value 12: it goes through the softer one, because the firm one saves more later. Staying would cost $5\cdot4 + 8 = 28$. A controller that takes what is best *now* would stay.
 
 **What it needs.** The cost must be a sum over time, and the pose must say everything that matters for the future. That includes the shape of the beam. So two poses count as neighbours only if the angle between tip magnet and field is similar as well. If not, there is a snap in between.
+
+**Waiting.** The tip sets off at a fixed time. If the magnet starts in a bad place, there may be no way that is fast enough. Then the tip can wait at the start of its path. Poses and links do not depend on time, so a map with a wait needs no new poses. Only the table of when each pose may be used is shifted.
 
 **Six ends.** One table gives the best way of all. The project wants *several different* ones, so it makes six tables. Each allows only one kind of end: attracting or repelling, with the magnet on the + side, above, or on the − side.
 
@@ -1339,37 +1446,38 @@ with $n_{ij}$ the steps for a move. Start at the end, where the cost is known, a
 **Before the start**
 
 1. Make the map and the six tables of values.
-2. Follow each table from the start pose, and turn each route into a smooth motion.
-3. Improve each motion with SQP, and test it in small steps. Add the plan of the one-solution MPC.
-4. Of plans that end alike, keep the cheapest. Follow the best.
+2. Follow each table from the start pose. Take the cheapest route, turn it into a smooth motion, and improve it with SQP. If that gives no good plan, take the next route.
+3. Make the plan of the one-solution MPC as well.
+4. Follow the cheaper of the two. If neither is good, let the tip wait at its start, 0.8 s, 1.6 s, and so on, and begin again with step 2.
+
+A plan is *good* if it keeps all limits, and the tip never leaves its path by more than 0.5 mm.
 
 **Every 0.1 s**
 
-5. One round of SQP for the plan that is followed. Send its first move.
-6. Every few steps, improve the others as well. If one is now 2 % cheaper, change to it.
-7. Every few seconds, ask the map again from the present pose, for kinds of end that no plan has.
+5. One round of SQP for the plan. Send its first move.
 
-**Why is it safe to change the plan?** Because every plan is updated to start at the present state. Changing the plan never moves the robot; it only changes where it goes next.
+**Two promises follow from this,** and neither needs a statistic. By its own model, the controller never sets off with a worse plan than the one-solution MPC, because that plan is always a candidate. And it never sets off with a plan that breaks a limit or loses the tip. If there is none, it says so *before* the robot moves.
 
-**Why 2 %?** Two plans can cost almost the same, and noise would make the controller go back and forth between them. The 2 % are its *hysteresis*.
+**Why not keep several plans on the way?** The first version of this controller did. It brought up to four plans up to date while it moved, asked the map again every few seconds, and changed its plan when another one became cheaper. SEVERAL_TEXT So choosing once is enough, and the controller became half as long. It would be different if the world changed on the way, for example if the head moved.
 
-**What it costs.** In the project, the first plans take 50 s (median) before the robot moves. Then a step takes 30 ms (median), and the others are updated beside it.
+**What it costs.** In the project, planning takes 27 s (median) on one core before the robot moves, and nearly all of it is SQP. The map for one path is made once, in 5 s. Then a step takes 40 to 100 ms on a computer that is busy with other things, and 30 ms on one that is not.
 
-![Only the multi-solution MPC takes the magnet round to the other side of the head.](figures/round_the_head.svg)
+![The light scene. The multi-solution MPC first takes the magnet to the + side, although it has to end on the − side.](figures/round_the_head_light.svg)
 
-![The same from the point of view of the map. Colour: the firmest hold that is possible at that time with the magnet at that angle round the head. The controllers that stay on the + side end where no pose holds the tip firmly.](figures/landscape.svg)
+![The same from the point of view of the map. Colour: the firmest hold that is possible at that time with the magnet at that angle round the head.](figures/landscape_light.svg)
 
-The second picture is worth a long look. At the start all places are good, so nothing tells a controller to leave. Later the + side gets soft, and then a wide soft band lies between it and the firm place. Whoever only looks at slopes learns this too late.
+The second picture is worth a long look. At the start all places are good, so nothing tells a controller that a choice has to be made. At the end only a band on the − side holds the tip firmly. The map knows this from the start, because it is made from the end.
 
-**What it does not promise.** It is not a proof of the best solution. The map has gaps, and it gives one route per kind of end. In the study it ended within 10 % of the firmest pose in 98 of 100 runs, and it lost no tip.
+**What it does not promise.** It is not a proof of the best solution. The map has gaps, it keeps the magnet as close to the head as allowed, and only one of its routes is made into a plan.
 
 > **Check yourself**
 > 1. Why not run SQP from 1000 random starts instead of building a map?
 > 2. Why is the plan of the one-solution MPC always among the candidates?
+> 3. Both plans exist, and the local one is cheaper. Was the map useless?
 
 ## 29. The five side by side
 
-![Tip error, stiffness and stiffness ratio on the example path.](figures/controllers.svg)
+![Tip error, stiffness and stiffness ratio on the S-bend.](figures/controllers.svg)
 
 | | Inverse Jacobian | Linear MPC | Linear MPC with stability | Nonlinear, one solution | Nonlinear, several solutions |
 |---|---|---|---|---|---|
@@ -1377,26 +1485,33 @@ The second picture is worth a long look. At the start all places are good, so no
 | Beam it assumes later | as now | as now | as now | solved at every stage | solved at every stage |
 | Knows $k$ and $\rho$ | no | no | their slopes | yes | yes |
 | Finds another valley | no | no | no | no | yes |
-| **In 100 runs on 20 paths** | | | | | |
-| Tip lost or snapped | 30 | 27 | 7 | 7 | **0** |
-| Ended within 10 % of the firmest pose | 1 | 0 | 64 | 80 | **98** |
-| From repulsion to attraction, of 41 | 13 | 10 | 22 | 30 | **41** |
-| **At the end of two paths** | | | | | |
-| *Side branch* | 2.8 mN/m, after a snap | 2.6 | 3.0 | 3.1 | **74** |
-| *Down*, start above the head | 7.1 mN/m | 7.1 | 10 | 11 | **30** |
+| Can let the tip wait | no | no | no | no | yes |
+
+The project ran all five from the same 100 starts on 20 paths, in three settings:
+
+| Of 100 runs | Inverse Jacobian | Linear MPC | Linear MPC that knows about stability | Nonlinear MPC, one solution | Multi-solution MPC |
+|---|---|---|---|---|---|
+| Tip lost, 50 mm magnet | 10 | 9 | 0 | 0 | 0 |
+| Tip lost, 30 mm magnet | 77 | 77 | 5 | 3 | 0 |
+| Tip lost, 30 mm magnet, without weight | 30 | 28 | 11 | 5 | 0 |
+| Firm at the end, 50 mm magnet | 2 | 2 | 98 | 100 | 100 |
+| Firm at the end, 30 mm magnet | 0 | 0 | 91 | 96 | 100 |
+| Firm at the end, 30 mm magnet, without weight | 0 | 0 | 69 | 91 | 98 |
+
+Firm at the end: the tip is held within 10 % as firmly as any pose on the map could hold it there.
 
 Read the table from left to right, as a series of experiments. Each column adds one thing:
 
-- **A horizon** alone brings little (30 → 27 lost).
-- **Knowing about stability** brings most of the safety (27 → 7 lost), and most runs end firm.
-- **The curved model over the whole path** brings a firmer end (64 → 80), but no more safety.
-- **Several solutions** bring the rest: no tip is lost, and the way out of repulsion is always found.
+- **A horizon** alone brings little.
+- **Knowing about stability** brings nearly all of the safety, and the firm hold.
+- **The curved model over the whole path** brings a tip that stays on its path to within a few µm, and a few more firm ends.
+- **The map and the wait** bring the rest.
 
-The seven runs that the one-solution MPC loses are mostly of a special kind. It feeds the outer catheter up to the inner tip, where the beam can hardly bend, and gets stuck there. That is also a local solution.
+And read it from top to bottom, as a lesson about the instrument. With the strong magnet, any controller that knows about stability will do. The weaker the magnet, and the more poses there are that push, the more the choice matters. *Whether a clever controller is needed depends on the hardware.* That is a result too, and an honest paper has to say it.
 
 > **Check yourself**
 > 1. Which single number of the table would you show to somebody who has 10 seconds?
-> 2. The linear MPC with stability loses as few runs as the nonlinear one. Is the nonlinear MPC then useless?
+> 2. With the strong magnet, the linear MPC with stability is as safe as ours. Name two reasons to use ours all the same.
 
 # Part VII: Learning
 
@@ -1505,9 +1620,9 @@ and $C$ is the variance of what is left unknown.
 
 ![Left: turn and shift of the start. Right: the two stiffnesses. The ellipses show what is still possible after 1, 4 and 13 samples along the example path.](figures/fit.svg)
 
-One picture of the tip gives three numbers, for eight unknowns. A start that is turned by 1° and one that is shifted by 1.4 mm move the tip nearly alike, so at first only a combination is known: a long, thin ellipse. As the beam takes other shapes, the ellipse shrinks. A straight beam says nothing about its stiffness at all.
+One picture of the tip gives three numbers, for eight unknowns. A start that is turned by 1° and one that is shifted by 1.3 mm move the tip nearly alike, so at first only a combination is known: a long, thin ellipse. As the beam takes other shapes, the ellipse shrinks. A straight beam says nothing about its stiffness at all.
 
-The estimate does not have to be true in every number. It must be right in the combinations that move the tip, and in $\rho$. That is why the fitted stiffness in step 20 can say −13 % where −22 % is true, and the controller still does well.
+The estimate does not have to be true in every number. It must be right in the combinations that move the tip, and in $\rho$. That is why the fitted stiffness in step 20 can say −8 % where −22 % is true, and the controller still does well.
 
 **The external magnet is left out on purpose.** A weaker magnet looks like stiffer tubes, so the data could never tell them apart. Leaving one of the two out changes no prediction much, and keeps the estimate calm.
 
@@ -1539,12 +1654,12 @@ Friction, or a wall that the model does not have, also moves the tip. The fit mu
 $1 - \rho$ is the part of the stiffness that the magnets take. For tubes that are softer by a factor $s$, the same magnets take $s$ times as large a part. So
 
 ```math
-\rho_{\text{worse}} = 1 - s\,\big(1 - \rho + p(d - \delta) - p(d)\big) \ge 0.3 \qquad (31)
+\rho_{\text{worse}} = 1 - s\,\big(1 - \rho + p(d - \delta) - p(d)\big) \ge 0.5 \qquad (31)
 ```
 
-$s = e^{\sqrt{C_{11}}}$ comes from the variance of the inner stiffness. At the start $\sqrt{C_{11}} = 0.25$ and $s = 1.28$, so the model has to keep $\rho \ge 0.45$. As the fit gets surer, the limit relaxes to 0.3 by itself.
+$s = e^{\sqrt{C_{11}}}$ comes from the variance of the inner stiffness. At the start $\sqrt{C_{11}} = 0.25$ and $s = 1.28$, so the model has to keep $\rho \ge 0.61$. As the fit gets surer, the limit relaxes to 0.5 by itself.
 
-The other part is for the push between the two tip magnets, which changes quickly with their distance $d$. $p(d)$ is what it takes from $\rho$ (0.02 at 2 mm, 0.6 at 0.9 mm), and $\delta$ is how much closer the tips may be than the model thinks: 2.8 mm at the start.
+The other part is for the push between the two tip magnets, which changes quickly with their distance $d$. $p(d)$ is what it takes from $\rho$ (0.01 at 2 mm, 0.2 at 1.2 mm, 0.6 at 0.9 mm), and $\delta$ is how much closer the tips may be than the model thinks: 2.8 mm at the start.
 
 This is the simplest form of *robust* control: be careful in proportion to what you do not know.
 
@@ -1552,17 +1667,11 @@ This is the simplest form of *robust* control: be careful in proportion to what 
 
 60 cases, each with a beam that differs from the model in all the ways of chapter 30:
 
-| What the MPC learns | Tip lost (> 5 mm) | Beam snapped | Tip error without a vessel | Stiffness ratio wrong by, at poses never visited |
-|---|---|---|---|---|
-| Nothing | 36 | 0 | 1.90 mm | |
-| Offset | 6 | 8 | 0.10 mm | 0.010 |
-| Offset and Jacobian | 3 | 5 | 0.11 mm | |
-| **Parameters and offset** | **0** | **1** | **0.09 mm** | **0.003** |
-| All three | 0 | 2 | 0.10 mm | |
+ADAPT_TABLE
 
 (Tip error: rms along the path, median of 20 cases. Last column: median, without a vessel.)
 
-The offset does the tracking. The parameters do what the offset cannot: they make the predicted stability right at places where the robot has not been yet, and so the choice between solutions stays safe.
+ADAPT_TEXT
 
 > **Check yourself**
 > 1. The estimator is very sure, but wrong, because the model lacks something. What protects the beam then?
@@ -1574,40 +1683,54 @@ The offset does the tracking. The parameters do what the offset cannot: they mak
 
 > **In one sentence:** the same starts for all controllers, a rule for "lost" that was fixed before, and tests that only look at the pairs in which two controllers differ.
 
-**The comparison.** 20 paths, four designed and 16 random. Several start poses on each, the stiffest one and others drawn at random: 100 starts, and five controllers from each. The beam is the one in the model. "Lost" means that the beam snapped, or the tip was more than 1 mm off after the first 1.6 s.
+**The comparison.** 20 paths, four designed and 16 random. Five start poses on each: the firmest one, and four drawn at random. That makes 100 starts, and five controllers from each. The beam is the one in the model. "Lost" means that the beam snapped, or the tip was more than 1 mm off its path after the first 1.6 s.
+
+**Three settings.** The whole comparison was done three times: with the weight of the tip magnets and the external magnet of 50 mm, the same with the present one of 30 mm, and with the small magnet but without weight. The first is the recommended rig. The second is what stands in the lab now. The third is no real rig (it would need magnets that float), but it shows what the weight changes, and it is the setting in which a choice matters most.
 
 **Pairs.** All controllers start from the same 100 states. So compare them start by start, not just the totals. If both succeed or both fail, that says nothing about which is better. Only the starts count in which exactly one fails.
 
-**How likely is chance?** The one-solution MPC lost 7 runs, and the multi-solution MPC none of them, nor any other. If both were equally good, each of these 7 would be a coin toss, and all 7 falling on the same side has the probability $2\cdot(1/2)^7 = 0.016$ (the *exact McNemar test*). For 6 against 0 it is 0.03, for 30 against 0 it is $2\cdot10^{-9}$.
+**How likely is chance?** PAIRS_TEXT
 
 **Zero is not never.** If the true loss rate were 3 %, one would still see no loss in 100 runs with a chance of 5 % ($0.97^{100}$). So "0 of 100" means: probably below 3 %. For 0 of 60 it is 5 %. (*Rule of three:* $3/n$.)
 
 **A fair weakness to name:** the 100 starts lie on 20 paths, so they are not independent, and the p-values are a little too good.
 
-**Is the competitor weak because it was tuned badly?** One must ask this of every comparison. On *side branch*, the linear MPC with stability does find the other side of the head if stability counts ten times more. But over all 100 starts it does not help:
+**Is the competitor weak because it was tuned badly?** One must ask this of every comparison, and here it is a serious question: in the light scene, the linear MPC with stability does find its way if stability counts half as much, or if it looks 30 steps ahead instead of 15. So the project ran it from all 100 starts with four other weights:
 
-| Stability counts | 1 × (the study) | 3 × | 10 × | 30 × | the best of the four, chosen for each run afterwards |
-|---|---|---|---|---|---|
-| Tip lost, of 100 | 7 | 11 | 11 | 14 | 6 |
-| Within 10 % of the firmest pose, of 100 | 64 | 63 | 66 | 67 | 73 |
-| From repulsion to attraction, of 41 | 22 | 24 | 25 | 26 | 28 |
+TUNED_TABLE
 
-A higher weight mostly changes *which* starts succeed, not how many. The controller still follows a slope. Even the unfair last column, which picks the best weight after seeing the result, stays far from 0, 98 and 41.
+TUNED_TEXT
 
-**Other checks** that make the result believable: every closed loop was computed again with a second program that shares no code; stability can count four times more or less in the plans without changing the outcome (37 to 39 of 41 plans get from repulsion to attraction); and 20 random first guesses do almost as well as the map. That last one is important. *The idea is to compare several solutions. The map is one way to find them.*
+**Other checks** that make the result believable. Every closed loop was computed with a model that a second program confirms to 14 digits. OTHER_CHECKS
 
 > **Check yourself**
 > 1. Controller A fails in 9 starts in which B succeeds, and B in 1 in which A succeeds. How likely is that by chance?
-> 2. Why is the median reported for the tip error, and not the mean?
+> 2. Why is the median reported for the tip stiffness, and not the mean?
 
-## 36. What is not shown yet
+## 36. What changed, and what is not shown yet
 
-> **In one sentence:** everything so far is simulation, and one force that was left out is as large as those that are in.
+> **In one sentence:** a force that was left out was as large as those that were in, and adding it changed the answer.
+
+### The weight
+
+The first round of all studies was done without the weight of the tip magnets. It looked negligible: two rings of 30 and 35 mg. Then this guide was written, and the table of chapter 6 put the forces next to each other: 0.25 mN of weight, and 0.1 to 0.5 mN from the external magnet of 30 mm. So the weight went into the model, the segments got their bend in the middle, and everything was computed again. This is what changed:
+
+| | Without weight | With weight |
+|---|---|---|
+| The small magnet is too weak to hold the beam | from 28 % of the places | from 79 % |
+| Poses that push, of all starts | 38 of 100 | none with the small magnet, 10 with the large one |
+| The simple controllers with the small magnet | lose about 30 of 100 tips | lose 77 |
+| Choosing between solutions | matters: WEIGHTLESS_LOST | matters little |
+
+So the first result (a controller has to choose between pushing and pulling) was right for its model, and not for the rig. What stayed is that stability has to be in the problem, that an MPC must look at the whole path, and that some starts need a wait. What was new is the question that the paper now asks: *how many solutions are there, and when does it pay to choose?*
+
+It is also a good lesson. The model agreed with a second program to 14 digits, all slopes were right to eight, and still it left out a force of the same size as those it contained. *Checks of the mathematics say nothing about what was never written down.* An estimate on the back of an envelope does.
+
+### What is still left out
 
 | Left out or simplified | How large it is | What it could change |
 |---|---|---|
-| **Weight of the tip magnets** | 0.25 and 0.30 mN in blood; the external magnet acts with 0.1 to 1.2 mN | A lot, see below |
-| 24 segments that bend at their ends | Tip off by 0.1 to 2 mm, in one soft case 5 mm; $k$ by up to 15 %, there 60 % | Little for the comparisons, much for a real catheter. The better rule of chapter 18 removes it |
+| Weight of the tubes | In blood they float a little (silicone has 1030 kg/m³, blood 1060), and lift the tip by about 5 % of what the rings lower it. In air 14 and 48 µN for every mm | Little in the body. On a bench in air it is the largest force of all, so test in water |
 | Tubes do not stretch | 0.6 mm at the tip for 10 cm of tube, 2 mm for a whole metre | Learning halves it |
 | Blood flow | Roughly 3 mN on 28 mm of tube at 0.3 m/s straight across; far less along the vessel (own estimate) | A lot, wherever the tube lies across the flow |
 | Inertia and drag | Tip mass times acceleration is far below 0.001 mN; drag about 0.01 mN at 3 mm/s (own estimate) | Little. But 0.01 mN can move a tip that is held at 3 mN/m by a millimetre or more |
@@ -1617,23 +1740,8 @@ A higher weight mostly changes *which* starts succeed, not how many. The control
 | All five controllers in vessels | Only ours was tested there | |
 | Experiments | None yet with two catheters | Everything |
 
-**The weight** was found while these guides were written, with the small program and its small map. Hanging two magnets of 30 and 35 mg on the beam lowers the tip by 7 mm at the start pose. Many poses that hold the tip without weight do not exist with it: over 90 % of them vanish on three of the four designed paths, and nearly all in which the magnet repels. Most of the 41 starts in repulsion would not be possible, and most of the gain of the multi-solution MPC comes from them.
-
-The moment and the weight of a ring both grow with its volume, so a bigger ring does not change their ratio. A stronger external magnet does: with one of 50 × 50 mm instead of 30 × 30 mm, 4511 poses hold the tip on a small map of the same kind, instead of 851. But the gain did not come back with the poses:
-
-| Short tests with the small program | Starts | Linear MPC with stability ends over 10 % softer than the best plan |
-|---|---|---|
-| Without weight, strongly repelling starts ($a$ < −0.5) | 10 | 5 |
-| Without weight, all other starts | 17 | 0 |
-| With weight, magnet of 30 × 30 mm, *down* | 5 | 0 |
-| With weight, magnet of 50 × 50 mm, all four paths | 25 | 0 |
-
-With weight, no strongly repelling start has a way to the end of its path, so none is in the table. The plan with one solution was as good as the best of several in all 30 starts with weight, too. Only the inverse Jacobian still ends softly (10 mN/m instead of 67 on *side branch*). So with weight, choosing between solutions may bring little on these paths. The studies have to be repeated with weight before anything is published. The implementation guide shows how to add it, under "Changing things".
-
-It is also a good lesson. The model agrees with a second program to 14 digits, all slopes are right to eight, and still it leaves out a force of the same size as those it contains. *Checks of the mathematics say nothing about what was never written down.* An estimate on the back of an envelope does.
-
 > **Check yourself**
-> 1. The tip is held at 3 mN/m. How far would a weight of 0.25 mN push it down? And at 74 mN/m?
+> 1. The tip is held at 3 mN/m. How far would a weight of 0.25 mN push it down? And at 80 mN/m?
 > 2. Name one experiment that could refute the main claim.
 
 # Part IX: Practice
@@ -1642,7 +1750,7 @@ It is also a good lesson. The model agrees with a second program to 14 digits, a
 
 ### With pen and paper
 
-**A1. Field.** At which distance in front of its pole does the external magnet give 5 mT? How large is the force on the inner tip magnet there, if that points at the pole? What happens to field and force at twice the distance?
+**A1. Field.** At which distance in front of its pole does the external magnet (113 A m²) give 5 mT? How large is the force on the inner tip magnet there, if that points at the pole? Compare it with the weight of that magnet. What happens to field and force at twice the distance?
 
 **A2. Two tubes.** The free part of the inner catheter is 28 mm long. How stiff is its tip if the outer catheter is a rigid clamp? And with 56 mm?
 
@@ -1652,7 +1760,7 @@ It is also a good lesson. The model agrees with a second program to 14 digits, a
 
 **A5. The implicit function theorem.** For $E(x) = \frac{1}{2}x^2 + \frac{1}{4}x^4 - \theta x$, the shape at $\theta = 2$ is $x = 1$. Predict it at $\theta = 2.4$ without solving again. Then check.
 
-**A6. The fold.** The beam of chapter 12 moves by 0.62 mm per degree at $\rho = 0.34$. Estimate its speed at $\rho = 0.1$.
+**A6. The fold.** The beam of chapter 12 moves by 1.8 mm per degree at $\rho = 0.19$. Estimate its speed at $\rho = 0.1$. How far is the snap at $\rho = 0.19$, if $\rho$ falls there by 0.09 per degree (Eq. 33)?
 
 **A7. A QP with two limits.** Which point with $x \le 1$ and $x + y \le 2$ is closest to $(3, 2)$? Find both multipliers, and check their signs.
 
@@ -1665,6 +1773,10 @@ It is also a good lesson. The model agrees with a second program to 14 digits, a
 **A11. A new load.** A thin thread pulls the outer tip towards a fixed point $x_0$ with the force $c\,(x_0 - x)$. Fill in the row of the table in chapter 6. Which terms of the Hessian does it add?
 
 **A12. Counting.** One more tip magnet is added in the middle of the inner catheter. Which parts of the model change, and which do not?
+
+**A13. Two ways.** In a problem with a dipole in the plane, $d = (d_1, d_2)$ with $d_1^2 + d_2^2 = 1$, the tip stays where it should if $3d_1 + 4d_2 = 2.5$. Find $m_0$, the share of the magnet that holds the beam, and both directions of the dipole. By which factor may the field get weaker until the gate is reached?
+
+**A14. Weight.** Hang the two rings (0.25 and 0.30 mN) on the straight beam of chapter 2 without any external magnet. Estimate how far the tip sags. (The weight of the outer ring acts 60 mm from the start, that of the inner one 77 mm. Bend only the thick part, $EI = 14.1$ N mm².)
 
 ### With the 21 steps
 
@@ -1680,16 +1792,16 @@ from step15_linear import example
 
 path, z, u = example()
 s = slopes(look(z, u))
-J, g = s.tip_slope * STEP, s.log_k_slope * STEP
-free = np.linalg.svd(J)[2][3:].T            # the five directions that do not move the tip
-way = free @ (free.T @ g)
-new = look(z + way / np.abs(way).max() * STEP, u)
+fixed = np.vstack([s.tip_slope, s.margin_slopes[1]]) * STEP  # the tip, and the distance to the head
+free = np.linalg.svd(fixed)[2][4:].T                         # the four directions that change neither
+way = free @ (free.T @ (s.log_k_slope * STEP))
+new = look(z + 0.1 * way / np.abs(way).max() * STEP, u)
 print(1e3 * np.linalg.norm(new.tip - s.tip), "mm;", 1e3 * np.exp(s.log_k), "->", 1e3 * np.exp(new.log_k), "mN/m")
 ```
 
-Repeat it from the new state. How far do you get before a limit is broken (`new.margins`)?
+Repeat it 20 times, each time from the new state. Then replace the factor 0.1 by 1. What changes, and why?
 
-**B2. A closer magnet.** Take `example_theta()` of step 6, and move the magnet from 100 to 90 and 80 mm beside the start line. How do $k$ and $\rho$ change? Is firmer always safer?
+**B2. A closer magnet.** Take `example_theta()` of step 6, and move the magnet from 140 to 130, 120 and 110 mm beside the start line. How do $k$ and $\rho$ change? Is firmer always safer?
 
 **B3. A wrong Hessian.** In step 6, leave out the terms with $Q$. Does Newton's method still find the shape? How many iterations does it take? What about $\rho$?
 
@@ -1699,15 +1811,15 @@ Repeat it from the new state. How far do you get before a limit is broken (`new.
 
 **B6. One step is enough.** Give `LinearController` a horizon of 1 *and* `stable=True`. What has to be true for the inverse Jacobian to avoid the snap?
 
-**B7. The exchange rate.** Set `W_STABLE` in step 15 to 0.0002 and to 0.02. Where does the linear MPC with stability end? What do you conclude, and what may you *not* conclude?
+**B7. The exchange rate.** Set `W_STABLE` in step 15 to 0.0002 and to 0.02, in both scenes. Where does the linear MPC with stability end? Then set it back, and give it a horizon of 30 in the light scene. What do you conclude, and what may you *not* conclude?
 
 **B8. In one variable.** In `one_variable.py`, let the path only rise to 1.0 instead of 1.3. Explain what happens with the help of the middle picture of the warm-up. Then find a value of `B_MIN` with which the path works again.
 
 ## 38. Solutions
 
-**A1.** $2\kappa m/r^3 = 5$ mT gives $r = 99$ mm. The force is $6\kappa mM/r^4 = 0.70$ mN. At twice the distance, the field is 8 times weaker and the force 16 times.
+**A1.** $2\kappa m/r^3 = 5$ mT gives $r = 165$ mm. The force is $6\kappa mM/r^4 = 0.42$ mN, less than twice the weight of the ring. At twice the distance, the field is 8 times weaker and the force 16 times: a tenth of the weight.
 
-**A2.** $3EI/L^3 = 136$ mN/m, and 17 mN/m: eight times less. The clamp is not rigid in reality. With the overlap of 50 mm the first number becomes 49 (chapter 2).
+**A2.** $3EI/L^3 = 136$ mN/m, and 17 mN/m: eight times less. The clamp is not rigid in reality. With an outer catheter of 50 mm the first number becomes 55 (do it as in chapter 2, with $x$ from 0 to 28 mm and from 28 to 78 mm).
 
 **A3.** 3.1, 24, 68 and 612 mN. The push stays below that by a factor of about 9 or more, so it does not fold the tube. Both grow when the tips come together. But this only holds for a push along the axis. If the inner magnet stands a little to the side, the push has a sideways part, and it becomes dangerous below 1.4 mm, where the magnets turn from pushing to pulling.
 
@@ -1715,7 +1827,7 @@ Repeat it from the new state. How far do you get before a limit is broken (`new.
 
 **A5.** $dx/d\theta = 1/(1 + 3x^2) = 0.25$, so $x \approx 1.10$. The true value is 1.093.
 
-**A6.** Speed and $\rho$ are inversely proportional near a fold: $0.62\cdot0.34/0.1 = 2.1$ mm per degree. The table of the implementation (0.13 → 2.1, 0.09 → 3.0) says about 2.7. The rule is exact only at the fold itself.
+**A6.** Speed and $\rho$ are inversely proportional near a fold: $1.8\cdot0.19/0.1 = 3.4$ mm per degree. The model says about 3.8. The rule is exact only at the fold itself. The snap is $0.19/(2\cdot0.09) = 1.1°$ away. In the model it is 1.0°.
 
 **A7.** Without limits the answer would be $(3, 2)$. With $x \le 1$ alone it is $(1, 2)$, which breaks the other one. So both are active: $x = 1$, $y = 1$. From $2(y - 2) + \lambda_2 = 0$ comes $\lambda_2 = 2$, and from $2(x - 3) + \lambda_1 + \lambda_2 = 0$ comes $\lambda_1 = 2$. Both are positive, so this is the solution.
 
@@ -1729,25 +1841,29 @@ Repeat it from the new state. How far do you get before a limit is broken (`new.
 
 **A12.** One more load with `node` in the exposed part, and two more pushes, with each of the other magnets. If the node does not exist, the segments have to be cut anew. Balance, Hessian, Jacobian, stiffness, the QP, SQP, the map and the learning stay as they are.
 
-**B1.** The tip moves by 0.06 mm, and $k$ rises from 26.4 to 44.8 mN/m.
+**A13.** With $A = (3, 4)$ and $b = 2.5$: $m_0 = A^Tb/(AA^T) = (0.3, 0.4)$, so the share is 0.5. $n = (0.8, -0.6)$ and $\sqrt{1 - 0.25} = 0.866$, so $d = (0.99, -0.12)$ or $(-0.39, 0.92)$. The field may fall to half: then the whole dipole is needed.
 
-**B2.** The tip is drawn towards the magnet by 16, 47 and 50 mm. $k$ rises from 19 to 222 and 581 mN/m, but $\rho$ *falls* from 0.38 to 0.31 and 0.11. The tip nearly sits at the magnet and is held firmly, while the tube behind it is close to a snap. $k$ alone would be a bad guide.
+**A14.** A force $f$ at the distance $a$ from the start bends a beam so that a point at $L \ge a$ sinks by $f a^2(3L - a)/6EI$. For the outer ring: $0.30\cdot10^{-3}\cdot60^2\cdot(3\cdot78 - 60)/(6\cdot14.1) = 2.2$ mm. For the inner one, $0.25\cdot10^{-3}\cdot77^2\cdot(3\cdot78 - 77)/(6\cdot14.1) = 2.8$ mm. Together 5.0 mm. The model says 5.5, because the last 16 mm are thinner.
 
-**B3.** It finds the same shape, but in 17 instead of 5 iterations. The *gradient* decides where the solution is, the Hessian only how quickly it is found. But $\rho$ comes out as 0.47 instead of 0.38, and the Jacobian is wrong. That is why a wrong Hessian is dangerous: the shape does not show it.
+**B1.** After one small step, the tip has moved by 0.04 mm, and $k$ has gone from 47 to 50 mN/m. After 20 it is 0.37 mm and 81 mN/m, and the pose has changed from pushing to pulling. With the factor 1, the first step alone moves the tip by 1.8 mm. The slopes belong to one state, and a full step goes too far from it. A controller therefore needs small steps, or curvature, or feedback.
 
-**B4.** The deflection *falls* from 15.5 to 11.0 mm, and $\rho$ rises from 0.38 to 0.87. (At other poses it is the other way round: chapter 9.) The outer magnet now stands along the field as well. Always compute; intuition about signs fails quickly with two magnets.
+**B2.** The tip is drawn towards the magnet by 13, 48, 55 and 57 mm. $k$ rises from 24 to 54, 190 and 328 mN/m, but $\rho$ *falls* from 0.51 to 0.34, 0.25 and 0.15. The tip nearly sits at the magnet and is held firmly, while the tube behind it is close to a snap. $k$ alone would be a bad guide.
 
-**B5.** No. With 5, 15 and 30 steps the tip jumps by 27 to 28 mm. The longer horizon repeats the same slopes more often.
+**B3.** It finds the same shape, but in 15 instead of 5 iterations. The *gradient* decides where the solution is, the Hessian only how quickly it is found. But $\rho$ comes out as 0.65 instead of 0.51, and the Jacobian is wrong. That is why a wrong Hessian is dangerous: the shape does not show it.
 
-**B6.** Then it avoids the snap too, and ends at 3.0 mN/m. Not the horizon matters, but that stability is in the problem.
+**B4.** The tip hardly moves (12.7 instead of 13.4 mm sideways), but $\rho$ rises from 0.51 to 0.89. In this pose it is the outer magnet, standing against the field, that takes most of the stiffness. Now it stands along the field. (At the start of the S-bend the same change lifts the tip by 22 mm.) Always compute; intuition about signs fails quickly with two magnets.
 
-**B7.** With a tenth of the weight it ends at 3.0 mN/m, as with the usual one. With ten times the weight it finds the other side of the head, and ends at 74. You may conclude that the weight matters *on this path*. You may not conclude that ten times the weight makes the controller better: over 100 starts it does not (chapter 35). One example proves that something is possible, not that it is usual.
+**B5.** No. With 5, 15 and 30 steps the tip snaps 70, 16 and 7 times. The longer horizon repeats the same slopes more often.
+
+**B6.** Then it avoids the snap, and ends at 72 mN/m. Not the horizon matters, but that stability is in the problem. (In the light scene it runs into the same dead end as with 15 steps.)
+
+**B7.** On the S-bend every weight does the job: 73, 82 and 83 mN/m. In the light scene, a tenth of the weight ends at 71 mN/m, the usual one and ten times as much lose the tip by 24 mm. With 30 steps ahead, the usual weight works as well (74 mN/m). You may conclude that this controller *can* do it. You may not conclude that a smaller weight or a longer horizon is better: which setting works is only known afterwards, and for this path (chapter 35). One example proves that something is possible, not that it is usual.
 
 **B8.** The needle flips at step 114. To get from the right half of the picture to the left while the needle stays at $\varphi$, the way leads over the lowest point of its grey line, at $\delta = 90°$ and $b = \varphi$. That is only allowed if $\varphi \ge$ `B_MIN` = 1.1. So the path has to rise above 1.1 for a while. With `B_MIN = 0.9` the passage is open again, and the end is firm ($\rho = 2.0$).
 
 ## 39. Answers to "Check yourself"
 
-**The project in one variable.** (1) $b > 1$. Below that, the spring is stronger than any field. (2) $1 = \sqrt{b^2 - 0.25}$, so $b = 1.12$. (3) $d\rho = \cos\delta\,db - b\sin\delta\,d\delta$, and $d\delta = d\theta$ because $\varphi$ stays. This gives $b\cos^2\delta + b\sin^2\delta = b$.
+**The project in one variable.** (1) $b > 1$. Below that, the spring is stronger than any field. (2) $1 = \sqrt{b^2 - 0.25}$, so $b = 1.12$. (3) $d\rho = \cos\delta\,db - b\sin\delta\,d\delta$, and $d\delta = d\theta$ because $\varphi$ stays. This gives $b\cos^2\delta + b\sin^2\delta = b$. (4) The gate is at $b = \varphi$, so only while the needle stands at 1.1 or more.
 
 **1. Rotations.** (1) $[w]_\times^3 b = w\times(w\times(w\times b))$. With $a\times(a\times c) = a(a\cdot c) - |a|^2c$ and $c = w\times b$, which is at a right angle to $w$, only $-|w|^2\,w\times b$ is left. (2) $[w]_\times w = 0$. If a turn grows about its own axis, turns do add up. (3) For tiny angles, $\sin t/t$ and its relatives become $0/0$. The first terms of the series are exact enough there.
 
@@ -1759,7 +1875,7 @@ Repeat it from the new state. How far do you get before a limit is broken (`new.
 
 **6. Force and torque.** (1) It turns until it points along the field, but nothing pulls it away. (2) See A11. (3) Turns do not add up, so "second derivative in two turns" depends on the order. The difference is $[\tau]_\times$, which is zero when the torque is.
 
-**7. Attracted, turned, repelled.** (1) To the side, because the stiffness there is negative, while along the axis it is positive. (2) The two magnets point in opposite directions, and the field at both is similar. (3) $|M||B| = EI/\ell$ needs 7.6 mT, which is at 86 mm.
+**7. Attracted, turned, repelled.** (1) To the side, because the stiffness there is negative, while along the axis it is positive. (2) The two magnets point in opposite directions, and the field at both is similar. (3) $|M||B| = EI/\ell$ needs 7.6 mT, which is at 144 mm. So this magnet can really do it from outside the head. The small one would have to come to 86 mm.
 
 **8. Two magnets.** (1) Its push would be too strong, and it would point the wrong way. (2) The outer magnet is pushed back just as hard, along the same line. All moments before both cancel.
 
@@ -1771,7 +1887,7 @@ Repeat it from the new state. How far do you get before a limit is broken (`new.
 
 **12. Snaps.** (1) $\rho$ by 0.71, the speed by 1.41, the barrier by 0.35. (2) Yes. A long tube without any magnets has $\rho = 1$ and a very soft tip.
 
-**13. Firmness.** (1) 10 mm. (2) What counts is the ratio. A gain from 3 to 6 is as useful as one from 30 to 60, or more so. With $k$ itself, the cost would mostly reward making a firm hold firmer. (3) A long tube without magnets.
+**13. Firmness.** (1) 10 mm. (2) What counts is the ratio. A gain from 3 to 6 is as useful as one from 30 to 60, or more so. With $k$ itself, the cost would mostly reward making a firm hold firmer. (3) A long tube without magnets. (4) $0.4/(2\cdot0.05) = 4$ mm until it snaps, so in practice much less.
 
 **14. Slopes.** (1) $P_\theta$: at fixed strains, the magnet does not move the tip. (2) $H$ has the eigenvalue 0 there and no inverse. The tip moves infinitely fast. (3) By symmetry, those of the tip out of the plane with respect to motions in the plane, and those in the plane with respect to motions out of it.
 
@@ -1781,7 +1897,7 @@ Repeat it from the new state. How far do you get before a limit is broken (`new.
 
 **18. Is it right?** (1) A term counted twice, or a missing factor $\frac{1}{2}$, often from a symmetric matrix of which both halves were added. (2) Four more: 0.25, 0.125, 0.06, 0.03 mm. With the second-order rule two: 0.125, 0.03 mm.
 
-**19. Cost.** (1) $4\cdot10^6\cdot(10^{-3})^2 = 4$ must equal the weight times $(\ln0.003)^2 - (\ln0.074)^2 = 27$, so 0.15, which is 75 times more. (2) A cost can be bought off by another one. A snap must not be.
+**19. Cost.** (1) $4\cdot10^6\cdot(10^{-3})^2 = 4$ must equal the weight times $(\ln0.003)^2 - (\ln0.083)^2 = 27.6$, so 0.145, which is 73 times more. (2) A cost can be bought off by another one. A snap must not be.
 
 **20. QPs.** (1) The distance squared from $(1, 2.5)$ to the line $x + 2y = c$ is $(6-c)^2/5$. Its slope at $c = 2$ is $-1.6$. (2) $t^2$ has no slope at $t = 0$. A limit would then always be broken a little, however high the price.
 
@@ -1797,9 +1913,9 @@ Repeat it from the new state. How far do you get before a limit is broken (`new.
 
 **27. The map.** (1) Top row, from left to right: 12, 11, 10, 9, 12, 8. Middle row: 7, 6, 5, 4, 3, 12. Bottom row: 7, 6, 5, 4, 3, 2. (2) It contains the best way from *every* pose, so one can go on from wherever the robot is. (3) If a very close magnet brings the tube near a snap (B2), or if the arm cannot reach that place.
 
-**28. Several solutions.** (1) One can. 20 random guesses do almost as well, and take as long. 1000 would take too long. The map also shows which kinds of solutions exist, and can be asked again on the way. (2) So that the new controller is never worse than the usual one, by its own plan.
+**28. Several solutions.** (1) One can, but it takes minutes, and one never knows whether the next guess would have been better. The map shows all kinds of solutions at once. (2) So that the new controller is never worse than the usual one, by its own plan. (3) No. Without it, nobody knows whether there is something better. This is like a second opinion that agrees with the first.
 
-**29. The five.** (1) 41 of 41 against 10 of 41, or the tip lost in 0 against 27. (2) No. It ends with a firm hold more often (80 against 64). But its extra effort does not make it safer.
+**29. The five.** (1) The number of lost tips with the present magnet: 77 without stability in the problem, 0 with it, a map and a wait. (2) The tip stays closer to its path, and one knows before the start that the plan works, and that there is no better one of another kind.
 
 **31. Offset.** (1) $J_r/J_m \approx 2$ for the bending by magnets, so the error hardly shrinks, or not at all. (2) The tip is where it should be. Only pushing it, or coming close to the snap, would show the difference.
 
@@ -1807,28 +1923,31 @@ Repeat it from the new state. How far do you get before a limit is broken (`new.
 
 **33. Fit.** (1) See A9. (2) Seen from the beam, it makes no difference whether it moves one way or the magnet the other way. (3) The ellipse on the left would become short and round: a turned start changes the direction of the tip, a shifted one does not.
 
-**34. Margin.** (1) The limit $\rho \ge 0.3$ itself, which leaves room even with $s = 1$, and the offset. Not much else: that is an honest weakness. (2) The controller carries out its plan with the first margin, far from any snap in the model, and does not chase the tip. So it is off, but calm. (This is the likely reason. It was not tested on its own.)
+**34. Margin.** (1) The limit $\rho \ge 0.5$ itself, which leaves room even with $s = 1$, and the offset. Not much else: that is an honest weakness. (2) The controller carries out its plan with the first margin, far from any snap in the model, and does not chase the tip. So it is off, but calm. (This is the likely reason. It was not tested on its own.)
 
-**35. Evidence.** (1) See A10. (2) A few runs in which the tip gets stuck or slips would dominate a mean. The largest error is given separately.
+**35. Evidence.** (1) See A10. (2) The firmest possible hold differs from path to path, and a few very firm ends would dominate a mean.
 
-**36. Limits.** (1) By 83 mm, which only says that such a pose cannot exist with this weight. At 74 mN/m by 3.4 mm. (2) Hold the tip at one point with an attracting and with a repelling pose on the rig, and push it. If both are equally firm, the project has no subject.
+**36. Limits.** (1) By 83 mm, which only says that such a pose cannot exist with this weight. At 80 mN/m by 3 mm. (2) Hold the tip at one point from two places of the magnet, one that the model calls firm and one that it calls soft, and push it. If both are equally firm, the project has no subject.
 
 ## 40. Questions you may be asked
 
 **What is new here, in one sentence?**
-A controller that compares separate stable solutions for the same tip position over the whole path, and moves from one to another within the limits. We found no earlier one that does.
+A formula that says how many ways there are to hold the tip of a magnetic catheter from a given place of the magnet, and a controller that uses it to compare all of them over a whole path. We found no earlier one that does.
 
 **But stabilising by redundancy is known.**
-Yes. Edelmann, Petruska and Nelson (2017) raise the stability step by step with spare degrees of freedom. Our "linear MPC with stability" is our version of that idea. It loses 7 of 100 runs and finds the way out of repulsion in 22 of 41 cases, ours in 0 and in 41.
+Yes. Edelmann, Petruska and Nelson (2017) raise the stability step by step with spare degrees of freedom. Our "linear MPC with stability" is our version of that idea. With the strong magnet it is nearly as good as ours, and the paper says so. With a weaker one, or without weight, it sometimes walks into a dead end.
 
 **Several equilibria are known as well.**
-Yes. Lin et al. (2022) and Peyron et al. (2018, 2022) compute them and predict the snaps. They avoid snaps, but do not choose between solutions.
+Yes. Lin et al. (2022) and Peyron et al. (2018, 2022) compute them and predict the snaps. They avoid snaps, but do not choose between solutions. And theirs are several *shapes* for one pose of the magnet. Ours are several *poses of the magnet* for one place of the tip.
+
+**Is the closed form exact?**
+No. It treats the beam as linear near the shape in which a small push holds the tip. Its two answers are starts for Newton's method, and lead to 99 % of all poses that many random starts find. That there are at most two families, and that they meet where the whole dipole is needed, is what it explains.
 
 **What is new about the Jacobian?**
 Not its principle. New, as far as we found, are the two catheters that slide in each other with tip magnets that act on each other, the slopes of the tip *stiffness* and of the margin to the snap, and the contact with a wall in the same form.
 
 **Is the result globally optimal?**
-No. The map has gaps, and gives one route per kind of end. In 3 of 86 cases random guesses found a plan that was 6 to 16 % cheaper. What we can say is that it is never worse than the plan of the usual nonlinear MPC, by the model.
+No. The map has gaps, and gives one route per kind of end. RESTARTS_ANSWER What we can say is that it is never worse than the plan of the usual nonlinear MPC, by the model.
 
 **Why not learn a policy, or sample trajectories?**
 Both would need a model as well, and could use this one. Here the good solutions can be listed, because holding the tip leaves only few free numbers. That is cheaper than sampling, and one can see why a solution was chosen. A comparison with a sampling planner has not been made.
@@ -1836,41 +1955,47 @@ Both would need a model as well, and could use this one. Here the good solutions
 **Why two catheters?**
 The outer one sets how much soft tube is free. That gives a direct handle on stiffness which a single catheter does not have.
 
-**Why does $\rho$ have to stay above 0.3?**
-At 0.3 the beam of chapter 12 is still 3° away from its snap. The value is a choice, not a law. With an uncertain beam, the limit moves up by itself.
+**Why does $\rho$ have to stay above 0.5?**
+Because of the distance to a snap. At 0.5 to 0.6, the magnet can move by several millimetres in the worst direction before the beam snaps, at 0.3 to 0.4 only by one or two (chapter 13). With an uncertain beam, the limit moves up by itself.
+
+**Why a magnet of 50 mm?**
+With weight, the present one of 30 mm cannot hold the beam from 79 % of the places round the head. The large one fails in 18 %. It is also about 4.6 times as heavy, so the arm and its safety have to be looked at again.
 
 **Why is the stiffness of the wall not counted?**
 A wall pushes, but does not pull. A beam that leans on it is held in one direction only, and the controller would seek the wall.
 
 **What happens if the model is wrong?**
-In 60 runs with errors of all sorts, no tip was lost if the parameters and an offset were learnt. Without learning, 36 were. The limits of the robot held in all 300 runs, because they do not depend on the beam model.
+ADAPT_ANSWER
 
 **How fast is it?**
-A solve with all slopes takes 0.24 ms, a control step 30 ms (median). The first plans take 50 s. With a vessel in the model, a step takes up to 246 ms (95 %), which is too slow for the rig.
+SPEED_ANSWER
 
 **Are the vessels realistic?**
 No, and the paper has to say so. They are test paths. Each tests something: a deep dip, a branch, two bends, a loop.
 
 **What is the largest weakness?**
-The weight of the tip magnets is not in the model, and there is no experiment with two catheters yet.
+There is no experiment with two catheters yet. Everything rests on the model.
+
+**When does the map bring nothing?**
+With the strong magnet and weight, it changed the result of no run. There it is only a check that the local plan is as good as any. It pays when the magnet is weak, or when there are several ways to hold the tip.
 
 **What would the first experiment be?**
-Two poses of the magnet that hold the tip at the same point, one attracting and one repelling. Measure the tip, turn the magnet slowly until the tip snaps, and compare the angle with the prediction. One camera is enough for that.
+Hang the beam in water without any magnet, and compare its sag with the model: that tests stiffness and weight. Then hold the tip at one point from two places of the magnet, one firm and one soft, turn the magnet slowly until the tip snaps, and compare the angle with the prediction. One camera is enough for that.
 
 ## 41. All equations
 
 | | Equation | Chapter |
 |---|---|---|
 | 1 | $h_j = L_o/14$ and $(L_i - L_o)/10$ | 2 |
-| 2 | $p_{j+1} = p_j + h_jR_je$, $\ R_{j+1} = R_j\exp([h_ju_j]_\times)$ | 2 |
-| 3 | $\partial\phi/\partial u_j = W_j = h_jR_jJ_l(h_ju_j)$, $\ \partial x/\partial u_j = -[x - p_{j+1}]_\times W_j$ | 3 |
-| 4 | $E = \frac{1}{2}\sum h_ju_j^TK_ju_j - \sum M_a\cdot B(c_a) + E_{io}$ | 9 |
+| 2 | $\bar p_j = p_j + \frac{1}{2}h_jR_je$, $\ R_{j+1} = R_j\exp([h_ju_j]_\times)$, $\ p_{j+1} = \bar p_j + \frac{1}{2}h_jR_{j+1}e$ | 2 |
+| 3 | $\partial\phi/\partial u_j = W_j = h_jR_jJ_l(h_ju_j)$, $\ \partial x/\partial u_j = -[x - \bar p_j]_\times W_j$ | 3 |
+| 4 | $E = \frac{1}{2}\sum h_ju_j^TK_ju_j - \sum M_a\cdot B(c_a) + E_{io} - \sum G_a\cdot c_a$ | 9 |
 | 5 | $B$, $G$, $\ F = GM$, $\ \tau = M\times B$, $\ T = \partial F/\partial\rho$ of a dipole | 5, 6 |
-| 6 | $g_j = h_jK_ju_j - W_j^Tv_j$, $\ v_j = \sum(\tau_a + (c_a - p_{j+1})\times F_a)$ | 9 |
+| 6 | $g_j = h_jK_ju_j - W_j^Tv_j$, $\ v_j = \sum(\tau_a + (c_a - \bar p_j)\times F_a)$ | 9 |
 | 7 | $H_{kj} = \sum(C_k^TQW_j + W_k^TQ^TC_j - C_k^TTC_j - W_k^TVW_j - C_k^T[F]_\times W_j) + \delta_{kj}(\ldots)$ | 10 |
 | 8 | $E_{io}$, $F_a$, $T_a$ from charges on the end faces | 8 |
 | 9 | $\partial g/\partial r$ and $\partial g/\partial m$ | 14 |
-| 10 | $\phi'$, $p'$ and $\partial g/\partial L$ for the two lengths | 14 |
+| 10 | $\phi'$, $\bar p\,'$, $p'$ and $\partial g/\partial L$ for the two lengths | 14 |
 | 11 | $P_u = \partial y/\partial u$, for both tips | 14 |
 | 12 | $J_\theta = P_\theta - P_uH^{-1}G_\theta$ | 14 |
 | 13 | $J = [\,J_rJ_v + J_m[\omega_i\times m]\ \ J_{L_i}\ \ J_{L_o}]$ | 15 |
@@ -1891,7 +2016,9 @@ Two poses of the magnet that hold the tip at the same point, one attracting and 
 | 28 | Slopes of the tip when the start is shifted or turned | 33 |
 | 29 | $y \approx \hat y(z, x) + d + \Delta J(z - z_{\text{now}})$ | 30 |
 | 30 | $g = Ps/(s^TPs + R)$, $\ \Delta J \leftarrow \Delta J + (\ldots)g^T$ | 32 |
-| 31 | $\rho_{\text{worse}} = 1 - s(1 - \rho + p(d - \delta) - p(d)) \ge 0.3$ | 34 |
+| 31 | $\rho_{\text{worse}} = 1 - s(1 - \rho + p(d - \delta) - p(d)) \ge 0.5$ | 34 |
+| 32 | $d = m_0 \pm\sqrt{1 - \lvert m_0\rvert^2}\,n$: the two ways to hold a tip from one place | 27 |
+| 33 | Distance to a snap $\approx \rho/(2\lvert\nabla\rho\rvert)$ | 13 |
 
 ## 42. Words
 
@@ -1907,7 +2034,9 @@ Two poses of the magnet that hold the tip at the same point, one attracting and 
 | Dynamic programming | Bellman's way to find the cheapest route, from the end to the start |
 | Envelope theorem | The slope of an extreme value does not need the slope of where it is taken |
 | Equilibrium | A shape in which every segment carries just the moment that acts on it |
+| Dead end | A pose that is good now, but from which the tip cannot follow its path any further |
 | Feedback | Using what was measured to choose the next command |
+| Gate | A pose in which the whole dipole is needed to hold the beam. Pushing and pulling are the same there |
 | Gauss-Newton | Second derivatives from slopes only; good when the errors are small |
 | Hessian $H$ | Second derivative of the energy: the stiffness of the whole beam |
 | Horizon | How far ahead an MPC plans |
@@ -1932,12 +2061,14 @@ Two poses of the magnet that hold the tip at the same point, one attracting and 
 | Receding horizon | The plan always reaches equally far ahead, or to the same end, and is made anew each step |
 | Redundancy | More inputs than outputs |
 | Slack | Tube that is pushed in at the groin and does not arrive at the head |
+| Share of the magnet $\lvert m_0\rvert$ | How much of its dipole is needed to hold the beam. Above 1 it is too weak |
 | Snap | The sudden jump to another shape |
 | SQP | Solves curved problems by a sequence of QPs |
 | Stiffness ratio $\rho$ | What the magnets leave of the tube's stiffness, in the weakest way of bending |
 | Strain $u$ | Twist and bending per metre |
 | Tip stiffness $k$ | Force per displacement of the tip in its weakest direction |
 | Trust region | How far the slopes are believed |
+| Two ways, sheets | The pose that pulls and the pose that pushes, for the same tip and the same place of the magnet |
 
 ## 43. What to read next
 

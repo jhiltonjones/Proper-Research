@@ -249,6 +249,8 @@ def table() -> None:
     best = {d["name"]: max([r["k"][-1] for r in d["runs"].values() if "failed" not in r and not outcome(r, 1.0)[0]], default=d["k_best_end"]) for d in data}
     for label, some in (("starts in repulsion", [d for d in data if d["alignment_start"] < 0]), ("other starts", [d for d in data if d["alignment_start"] >= 0])):
         print(f"{len(some)} {label}")
+        if not some:
+            continue
         methods, extra = {"the plan made without the map": [d["runs"]["one-start MPC"] for d in some]}, {}
         for source in SOURCES:
             files = [f for d in some if (f := read("way", f"{source} {d['name']}.json"))]

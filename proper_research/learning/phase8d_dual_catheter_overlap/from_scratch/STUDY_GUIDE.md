@@ -802,11 +802,19 @@ So $\rho$ and its slope, both of which are there already, tell how far away the 
 
 It is used twice, for moving the magnet (in mm) and for turning its dipole (in degrees). In step 9, with the dipole at 15°, the formula says 5°. In fact the beam snaps 4.7° later. At 0° it says 65°, and in fact it is 20°. So the formula is good near a snap, and tells no more than "far" elsewhere.
 
-**Why the limit is 0.5.** The project took MARGIN_POSES poses that hold a tip, and pushed the magnet of each one in the worst direction until the beam snapped:
+**Why the limit is 0.5.** The project took some 1000 poses in each of its three settings, turned or shifted the magnet of each one in the worst direction, and followed the beam until it snapped. The table gives the *closest* snap of all poses in a group, so the worst case and not the usual one:
 
-MARGIN_TABLE
+| $\rho$ of the pose | Magnet of 50 mm | Magnet of 30 mm | 30 mm, beam without weight |
+|---|---|---|---|
+| 0.3 to 0.4 | 2.5° or 1.6 mm | 0.8° or 0.4 mm | 0.8° or 0.9 mm |
+| 0.4 to 0.5 | 3.8° or 7.8 mm | 1.0° or 0.6 mm | 1.5° or 1.4 mm |
+| 0.5 to 0.6 | 7.4° or 7.7 mm | 0.9° or 0.6 mm | 2.9° or 3.0 mm |
+| 0.6 to 0.8 | 19° or 20 mm | 2.5° or 1.7 mm | 7.0° or 7.9 mm |
+| over 0.8 | 54°, none within 60 mm | 9.7° or 5.5 mm | 69° or 32 mm |
 
-The magnet is easily a millimetre or two away from where the model has it, if only because the beam does not start exactly where one thinks. A ratio of 0.3 leaves no room for this, and 0.5 does. (The first version of the project had 0.3.)
+The magnet is easily a millimetre or two away from where the model has it, if only because the beam does not start exactly where one thinks. With the large magnet, a ratio of 0.3 leaves no room for this, and 0.5 does. (The first version of the project had 0.3.)
+
+With the small magnet, 0.5 is *not* enough by itself: every fifth pose with a ratio between 0.5 and 0.6 snaps within 5 mm. Two things help there. The controller also pays for a soft hold, so it goes to firm poses: none of its 100 runs with the small magnet came within 10 mm of a snap. And Eq. 33 says which poses are close. A limit on that distance would be the better limit, and it is a good next step.
 
 > **Check yourself**
 > 1. A tip is held at 10 mN/m. How far does a force of 0.1 mN push it?
@@ -1018,7 +1026,7 @@ Y_{\text{new}} = Y + [e]_\times S, \qquad X_{\text{new}} = X - Y_{\text{new}}[e]
 
 and then the loads at the node between them are added. One walk from the tip to the start gives all sums. The same idea computes the dynamics of robots with many joints in linear time.
 
-Together with a compiled program and a better first guess ($u + \frac{du}{d\theta}d\theta$), a solve takes 0.16 ms and all slopes 0.08 ms. In contact it is 0.20 and 0.10 ms.
+Together with a compiled program and a better first guess ($u + \frac{du}{d\theta}d\theta$), a solve takes 0.15 ms and all slopes 0.08 ms. In contact it is 0.19 and 0.11 ms.
 
 ## 18. Is it right?
 
@@ -1458,9 +1466,9 @@ A plan is *good* if it keeps all limits, and the tip never leaves its path by mo
 
 **Two promises follow from this,** and neither needs a statistic. By its own model, the controller never sets off with a worse plan than the one-solution MPC, because that plan is always a candidate. And it never sets off with a plan that breaks a limit or loses the tip. If there is none, it says so *before* the robot moves.
 
-**Why not keep several plans on the way?** The first version of this controller did. It brought up to four plans up to date while it moved, asked the map again every few seconds, and changed its plan when another one became cheaper. SEVERAL_TEXT So choosing once is enough, and the controller became half as long. It would be different if the world changed on the way, for example if the head moved.
+**Why not keep several plans on the way?** The first version of this controller did. It brought up to four plans up to date while it moved, asked the map again every few seconds, and changed its plan when another one became cheaper. The project ran both from all 300 starts. The version with several plans had one or two at the start, never changed over to another one on the way, and ended every run with the same stiffness as the one that chooses once. So choosing once is enough, and the controller became half as long. It would be different if the world changed on the way, for example if the head moved.
 
-**What it costs.** In the project, planning takes 27 s (median) on one core before the robot moves, and nearly all of it is SQP. The map for one path is made once, in 5 s. Then a step takes 40 to 100 ms on a computer that is busy with other things, and 30 ms on one that is not.
+**What it costs.** On one core of a laptop, the project makes the map of a path once, in 45 s (20 to 60 s). Planning then takes 27 s (median) before the robot moves, and nearly all of it is SQP. After that, a step takes 24 ms (median) of the 100 ms that it has, and 2 of 1000 steps take longer than that. Inside a vessel it is 50 ms, and one step in five takes too long. That is not fast enough yet for a real robot.
 
 ![The light scene. The multi-solution MPC first takes the magnet to the + side, although it has to end on the − side.](figures/round_the_head_light.svg)
 
@@ -1585,7 +1593,7 @@ g = \frac{Ps}{s^TPs + R}, \qquad \Delta J \leftarrow \Delta J + (\Delta y - \Del
 
 At the start, $\sqrt P$ = 0.3 mm per full step, and the noise $\sqrt R$ = 0.05 mm. So one full step already corrects 97 % in its direction. A step of a tenth corrects a quarter. $P_{\text{drift}}$ lets old knowledge fade.
 
-**What it brought.** Less than hoped. It is better than the offset alone in 35 of 60 cases, which can be chance, and it makes the catheters restless. It learns the slope *here*, and the MPC has gone somewhere else by the time it could use it.
+**What it brought.** Less than hoped. With it, the tip error is smaller in 94 of 180 cases, which is about what a coin would give. On top of the fitted parameters of the next chapter, it makes the error even 3 to 5 % larger. It learns the slope *here*, and the MPC has gone somewhere else by the time it could use it.
 
 > **Check yourself**
 > 1. The robot moves only one joint for ten steps. Which columns of $\Delta J$ are known then?
@@ -1667,11 +1675,19 @@ This is the simplest form of *robust* control: be careful in proportion to what 
 
 60 cases, each with a beam that differs from the model in all the ways of chapter 30:
 
-ADAPT_TABLE
+| What is learnt | Lost of 60: 50 mm / 30 mm / 30 mm without weight | Tip error with the 50 mm magnet (mm): no vessel / unknown vessel / known vessel | Error of the predicted tip stiffness in poses never visited: 50 mm / 30 mm |
+|---|---|---|---|
+| Nothing | 29 / 32 / 32 | 1.08 / 4.69 / 4.00 | |
+| Offset | 2 / 12 / 4 | 0.09 / 0.19 / 0.21 | 9 % / 13 % |
+| Offset and Jacobian | 1 / 13 / 2 | 0.10 / 0.17 / 0.24 | |
+| Parameters and offset | **0 / 0 / 0** | 0.09 / 0.19 / 0.13 | 2 % / 3 % |
+| All three | 0 / 0 / 0 | 0.09 / 0.18 / 0.21 | |
 
 (Tip error: rms along the path, median of 20 cases. Last column: median, without a vessel.)
 
-ADAPT_TEXT
+With an offset the tip is on its path, because the camera says where it is. But the controller does not know where the *real* beam snaps. With the large magnet that hardly matters: the distances to a snap are large, and 2 of 60 tips are lost. With the small one it costs 12, and fitting the beam saves them all (p = 0.0005). Over the three settings it is 18 of 180 with the offset alone, and none with the fitted beam.
+
+There is a limit to it. If the beam lies on a wall that the model does not know, the fit makes the predicted *tip* better (4.8 to 3.5 mm in poses never visited), but not the predicted stiffness (11 and 10 % off). A wall is not one of the eight parameters. This is one more reason to put the vessel from the image into the model.
 
 > **Check yourself**
 > 1. The estimator is very sure, but wrong, because the model lacks something. What protects the beam then?
@@ -1689,7 +1705,9 @@ ADAPT_TEXT
 
 **Pairs.** All controllers start from the same 100 states. So compare them start by start, not just the totals. If both succeed or both fail, that says nothing about which is better. Only the starts count in which exactly one fails.
 
-**How likely is chance?** PAIRS_TEXT
+**How likely is chance?** Take the linear MPC with stability in the third setting. It lost 11 tips, and the multi-solution MPC none. So 11 pairs differ, and all in the same direction. If both were equally good, each such pair would be the toss of a coin, and the chance that all 11 fall on the same side is $2\cdot(1/2)^{11} = 0.001$. This is the *sign test*. With the small magnet and weight it is 5 to 0, so $p = 0.06$: probably real, but not certain. With the large magnet it is 0 to 0, and there is nothing to test.
+
+Against the one-solution MPC it is 0, 3 and 5 to 0, so $p$ is 0.25 and 0.06. These numbers alone prove little. That the multi-solution MPC is not worse does not come from the statistics but from how it is built (chapter 28).
 
 **Zero is not never.** If the true loss rate were 3 %, one would still see no loss in 100 runs with a chance of 5 % ($0.97^{100}$). So "0 of 100" means: probably below 3 %. For 0 of 60 it is 5 %. (*Rule of three:* $3/n$.)
 
@@ -1697,11 +1715,15 @@ ADAPT_TEXT
 
 **Is the competitor weak because it was tuned badly?** One must ask this of every comparison, and here it is a serious question: in the light scene, the linear MPC with stability does find its way if stability counts half as much, or if it looks 30 steps ahead instead of 15. So the project ran it from all 100 starts with four other weights:
 
-TUNED_TABLE
+| Stability counts … times as much | 0.1 | 0.3 | 1 | 3 | 10 | The best of the five for each run, chosen afterwards |
+|---|---|---|---|---|---|---|
+| 50 mm: lost / firm of 100 | 0 / 40 | 0 / 78 | 0 / 98 | 0 / 100 | 0 / 100 | 0 / 100 |
+| 30 mm | 8 / 49 | 6 / 83 | 5 / 91 | 3 / 94 | 2 / 90 | 2 / 96 |
+| 30 mm without weight | 13 / 27 | 11 / 54 | 11 / 69 | 13 / 72 | 12 / 74 | 8 / 75 |
 
-TUNED_TEXT
+With the large magnet, the linear MPC with a well chosen weight is as good as the multi-solution MPC. That is worth knowing: it needs a fraction of the computing. With the small magnet no weight saves all tips. Even somebody who sees all results first and then picks the best weight for every single run would lose 2 with weight, and 8 without. The multi-solution MPC loses none, with the same weight everywhere. So the ranking does not hang on the tuning.
 
-**Other checks** that make the result believable. Every closed loop was computed with a model that a second program confirms to 14 digits. OTHER_CHECKS
+**Other checks** that make the result believable. Every closed loop was computed with a model that a second program confirms to 14 digits. For each of the 300 starts, SQP was also started from 20 random motions, which takes three times as long. The best of them was more than 10 % dearer in 61 cases, 60 of them because none of the 20 led to a plan at all, and never cheaper by more than about 2 %. And stability may count four times as much or a quarter in the cost: 570 of 600 plans then end as they did before.
 
 > **Check yourself**
 > 1. Controller A fails in 9 starts in which B succeeds, and B in 1 in which A succeeds. How likely is that by chance?
@@ -1720,7 +1742,7 @@ The first round of all studies was done without the weight of the tip magnets. I
 | The small magnet is too weak to hold the beam | from 28 % of the places | from 79 % |
 | Poses that push, of all starts | 38 of 100 | none with the small magnet, 10 with the large one |
 | The simple controllers with the small magnet | lose about 30 of 100 tips | lose 77 |
-| Choosing between solutions | matters: WEIGHTLESS_LOST | matters little |
+| Choosing between solutions | matters: a good MPC with one solution loses 5 of 100 tips, the one with several none | matters little: none is lost with the large magnet; with the small one 3 of 100, and what saves them is a wait |
 
 So the first result (a controller has to choose between pushing and pulling) was right for its model, and not for the rig. What stayed is that stability has to be in the problem, that an MPC must look at the whole path, and that some starts need a wait. What was new is the question that the paper now asks: *how many solutions are there, and when does it pay to choose?*
 
@@ -1947,7 +1969,7 @@ No. It treats the beam as linear near the shape in which a small push holds the 
 Not its principle. New, as far as we found, are the two catheters that slide in each other with tip magnets that act on each other, the slopes of the tip *stiffness* and of the margin to the snap, and the contact with a wall in the same form.
 
 **Is the result globally optimal?**
-No. The map has gaps, and gives one route per kind of end. RESTARTS_ANSWER What we can say is that it is never worse than the plan of the usual nonlinear MPC, by the model.
+No. The map has gaps, and gives one route per kind of end. But for each of the 300 starts, SQP from 20 random motions found nothing that is cheaper by more than about 2 %. And by the model it is never worse than the plan of the usual nonlinear MPC.
 
 **Why not learn a policy, or sample trajectories?**
 Both would need a model as well, and could use this one. Here the good solutions can be listed, because holding the tip leaves only few free numbers. That is cheaper than sampling, and one can see why a solution was chosen. A comparison with a sampling planner has not been made.
@@ -1965,10 +1987,10 @@ With weight, the present one of 30 mm cannot hold the beam from 79 % of the plac
 A wall pushes, but does not pull. A beam that leans on it is held in one direction only, and the controller would seek the wall.
 
 **What happens if the model is wrong?**
-ADAPT_ANSWER
+The tip is off its path, and the margin to a snap is not what the controller thinks. This was tested in 60 cases per setting, in which the tubes, their start, the feed or the magnet differ from the model, 40 of them with a vessel and friction. A controller that learns nothing lost about half of the tips. With a measured offset it lost 18 of 180, and with eight fitted parameters as well none. What it cannot learn is a wall that the model does not have: then the predicted stiffness stays 10 to 18 % off.
 
 **How fast is it?**
-SPEED_ANSWER
+One shape with its Jacobian and all slopes takes 0.23 ms in C, on one core of a laptop. A step of the controller takes 24 ms (median) of its 100 ms, and only 2 of 1000 take longer than that. Inside a vessel it is 50 ms, and one step in five takes too long, so the contact has to become faster before it runs on a robot. Before the start, one core needs 45 s for the map and 27 s for the plans.
 
 **Are the vessels realistic?**
 No, and the paper has to say so. They are test paths. Each tests something: a deep dip, a branch, two bends, a loop.

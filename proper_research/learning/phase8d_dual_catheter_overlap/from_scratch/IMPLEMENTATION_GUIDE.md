@@ -103,12 +103,12 @@ On a laptop with an M-series chip, one core per program:
 | Steps | In Python | With `COMPILED=1` |
 |---|---|---|
 | 1 to 12 | Under a second each | |
-| 13, 14, 19, 21 | 1 to 5 s | |
-| 15 | 11 s | 8 s |
-| 16 | 50 s | 16 s |
-| 17 | 18 s | 5 s |
-| 18 | 2.5 min | 30 s |
-| 20 | 1.5 min | 15 s |
+| 13, 14, 19, 21 | 1 to 8 s | |
+| 15 | 50 s | 6 s |
+| 16 | 55 s | 13 s |
+| 17 | 23 s | 5 s |
+| 18 | 1.5 min | 25 s |
+| 20 | 1 min | 10 s |
 
 `COMPILED=1 python3 step18_multi_solution.py` uses the project's model in C (step 21) in place of your steps 7, 8 and 9. To use it before you get to step 21, copy the finished `step21_compiled.py` into your folder. It needs a C compiler; on a Mac, `xcode-select --install` provides one.
 
@@ -1896,7 +1896,7 @@ TOOL_POINTS = np.array([0.0, 0.04, 0.08, 0.14, 0.22])
 LEAST_RATIO = 0.5  # the loads may take at most half of the beam's own stiffness away
 ```
 
-`STEP` and `MAGNET_STEP` are the largest changes in one step of 0.1 s. They serve as units as well: a change of 1 means "as fast as allowed". `LEAST_RATIO` is the limit on $\rho$: the magnets may take away at most half of the beam's own stiffness. The project found this number by asking how far away a snap is (Eq. 33). With a ratio of 0.5 to 0.6, the external magnet may move by 8 mm or turn by 7° in the worst direction (median), and with 0.3 to 0.4 by 1.6 mm or 2.5°. The first is more than a robot arm is wrong by, the second is not.
+`STEP` and `MAGNET_STEP` are the largest changes in one step of 0.1 s. They serve as units as well: a change of 1 means "as fast as allowed". `LEAST_RATIO` is the limit on $\rho$: the magnets may take away at most half of the beam's own stiffness. The project found this number by asking how far away a snap is (Eq. 33). Of the poses with a ratio of 0.5 to 0.6, the one closest to a snap still allows the external magnet of 50 mm to move by 8 mm or to turn by 7° in the worst direction. With 0.3 to 0.4 it is 1.6 mm or 2.5°. The first is more than a robot arm is wrong by, the second is not. (With the magnet of 30 mm, 0.5 alone does not guarantee that much; see chapter 13 of the study guide.)
 
 *step11_limits.py, lines 23 to 46*
 
@@ -2877,7 +2877,7 @@ if __name__ == "__main__":
 ```text
 $ python3 step15_linear.py
 inverse Jacobian: tip error up to 47.58 mm, in the end 0.00 mm; in the end k 2.7 mN/m, alignment +0.59; lowest ratio 0.01; 52 SNAPS of up to 51 mm
-linear MPC: tip error up to 55.44 mm, in the end 0.00 mm; in the end k 4.5 mN/m, alignment +0.77; lowest ratio 0.01; 16 SNAPS of up to 53 mm
+linear MPC: tip error up to 55.43 mm, in the end 0.00 mm; in the end k 4.5 mN/m, alignment +0.77; lowest ratio 0.01; 16 SNAPS of up to 53 mm
 linear MPC, stability: tip error up to 0.14 mm, in the end 0.02 mm; in the end k 82.0 mN/m, alignment +1.00; lowest ratio 0.56
 ```
 
@@ -3305,19 +3305,19 @@ if __name__ == "__main__":
 ```text
 $ python3 step16_plan.py
 local plan: cost 3.64 = 0.00 (tracking) + 3.60 (stability) + 0.04 (motion) + 0.00 (limits)
-   k in the end 82.8 mN/m, usable: True  (22 s)
-one-start MPC: tip error up to 0.03 mm, in the end 0.00 mm; in the end k 82.8 mN/m, alignment +1.00; lowest ratio 0.56  (46 s)
+   k in the end 82.8 mN/m, usable: True  (21 s)
+one-start MPC: tip error up to 0.08 mm, in the end 0.00 mm; in the end k 82.8 mN/m, alignment +1.00; lowest ratio 0.56  (32 s)
 ```
 
-Nearly the whole cost of the local plan is stability: it counts, at every step, how softly the tip is held. In the end that is 83 mN/m. The MPC that follows this plan keeps the tip within 0.03 mm of its path, and the stiffness ratio never falls below that of the start.
+Nearly the whole cost of the local plan is stability: it counts, at every step, how softly the tip is held. In the end that is 83 mN/m. The MPC that follows this plan keeps the tip within 0.08 mm of its path, and the stiffness ratio never falls below that of the start.
 
 And the light scene?
 
 ```text
 $ LIGHT=1 COMPILED=1 python3 step16_plan.py
 local plan: cost 54168.81 = 8427.62 (tracking) + 6.85 (stability) + 0.09 (motion) + 45734.25 (limits)
-   k in the end 31.1 mN/m, usable: False  (22 s)
-one-start MPC: tip error up to 39.42 mm, in the end 36.10 mm; in the end k 67.0 mN/m, alignment -0.09; lowest ratio 0.94  (21 s)
+   k in the end 31.1 mN/m, usable: False  (12 s)
+one-start MPC: tip error up to 39.42 mm, in the end 36.10 mm; in the end k 67.0 mN/m, alignment -0.09; lowest ratio 0.94  (11 s)
 ```
 
 SQP starts from what the linear MPC with stability does, and here that is a dead end. No small change of the motion leads out of it: every one of them makes things worse at first. That is what "local" means. The plan is far off the path and breaks limits, so `usable` rejects it. The MPC follows it all the same, `allowed` stops the robot before it does any harm, and the tip stays behind while its path goes on.
@@ -3589,7 +3589,7 @@ if __name__ == "__main__":
 
 ```text
 $ python3 step17_map.py
-114 magnet places, 12 points of the path, 1424 poses (2 repel the tip), 45932 moves (36 s)
+114 magnet places, 12 points of the path, 1424 poses (2 repel the tip), 45932 moves (23 s)
 if the tip waits for 0.0 s:
    + side, attract: no way there
    above, attract : no way there
@@ -3604,7 +3604,7 @@ if the tip waits for 1.6 s:
    + side, repel  : no way there
    above, repel   : no way there
    - side, repel  : no way there
-(36 s in all)
+(23 s in all)
 ```
 
 ![The map at the start of the S-bend, unrolled round the head. Left: the places from which the magnet can hold the tip by pulling. Right: by pushing. The darker, the firmer. From most places the magnet is too weak to hold the beam at all.](figures/the_map.svg)
@@ -3615,7 +3615,7 @@ In the light scene there are routes at once, and they are very different:
 
 ```text
 $ LIGHT=1 COMPILED=1 python3 step17_map.py
-102 magnet places, 9 points of the path, 2217 poses (562 repel the tip), 77950 moves (6 s)
+102 magnet places, 9 points of the path, 2217 poses (562 repel the tip), 77950 moves (3 s)
 if the tip waits for 0.0 s:
    + side, attract: no way there
    above, attract : cost  7.10; in the end magnet at [173. -35.  89.] mm, k 8.5 mN/m
@@ -3630,7 +3630,7 @@ if the tip waits for 1.6 s:
    + side, repel  : no way there
    above, repel   : no way there
    - side, repel  : no way there
-(6 s in all)
+(3 s in all)
 ```
 
 The cheapest ends on the − side with 64 mN/m, and the other one above the head with 9 mN/m. The costs are only estimates. They count the stiffness of the poses, and leave out tip errors and real motions. SQP makes proper plans of the routes in the next step.
@@ -3773,8 +3773,8 @@ The six tables are made side by side, on all cores. The file with the results is
 
 ```text
 $ python3 step18_multi_solution.py
-map: 1424 poses (43 s)
-plans if the tip waits for 0.0 s (28 s):
+map: 1424 poses (23 s)
+plans if the tip waits for 0.0 s (21 s):
    local plan     : cost  3.64; in the end magnet at [196. -76.  44.] mm, k 82.8 mN/m, alignment +1.00
 all ways on the map, made into plans:
    wait 0.0 s: none
@@ -3782,15 +3782,15 @@ all ways on the map, made into plans:
       - side, attract: cost  3.84; in the end magnet at [197. -76.  43.] mm, k 82.9 mN/m, alignment +1.00
       above, attract : cost  3.86; in the end magnet at [197. -76.  43.] mm, k 82.9 mN/m, alignment +1.00
       + side, attract: cost  3.85; in the end magnet at [196. -75.  47.] mm, k 82.5 mN/m, alignment +1.00
-multi-solution MPC: tip error up to 0.08 mm, in the end 0.00 mm; in the end k 82.8 mN/m, alignment +1.00; lowest ratio 0.56  (44 s)
+multi-solution MPC: tip error up to 0.08 mm, in the end 0.00 mm; in the end k 82.8 mN/m, alignment +1.00; lowest ratio 0.56  (33 s)
 ```
 
 On the S-bend, the local plan wins. The map has no route without a wait, and with one, all three routes become the same plan in the hands of SQP. It ends exactly where the local plan ends. The map has not brought a better plan here, but something else: now you *know* that there is none.
 
 ```text
 $ LIGHT=1 COMPILED=1 python3 step18_multi_solution.py
-map: 2217 poses (6 s)
-plans if the tip waits for 0.0 s (26 s):
+map: 2217 poses (3 s)
+plans if the tip waits for 0.0 s (15 s):
    - side, attract: cost  4.19; in the end magnet at [154. -87.  26.] mm, k 72.3 mN/m, alignment +1.00
 all ways on the map, made into plans:
    wait 0.0 s:
@@ -3799,7 +3799,7 @@ all ways on the map, made into plans:
    wait 1.6 s:
       - side, attract: cost  4.40; in the end magnet at [154. -87.  26.] mm, k 72.3 mN/m, alignment +1.00
       above, attract : cost  4.71; in the end magnet at [169. -81.  27.] mm, k 65.0 mN/m, alignment +1.00
-multi-solution MPC: tip error up to 0.00 mm, in the end 0.00 mm; in the end k 73.9 mN/m, alignment +1.00; lowest ratio 0.90  (10 s)
+multi-solution MPC: tip error up to 0.00 mm, in the end 0.00 mm; in the end k 73.9 mN/m, alignment +1.00; lowest ratio 0.90  (6 s)
 ```
 
 In the light scene the map is what saves the tip. The local plan is not usable, and the map has two ways that are. The tip never leaves its path by a visible distance, and is held at 74 mN/m, three times as firmly as by the simple controllers.
@@ -4251,7 +4251,7 @@ learnt        -8.2  +5.3    +3.5  -1.6    +0.3  -1.0    +0.8  -0.7
 
 The learnt parameters are not the true ones. The inner tube is learnt as 8 % softer, and really is 22 % softer; the standard deviation says ±22 %. That is honest: these tips cannot tell more. And it is enough, because the estimate is right in the combinations that matter for the tip.
 
-One run is an example and no proof. In the project the same comparison has 60 cases, and there ADAPT_LOST.
+One run is an example and no proof. In the project the same comparison has 60 cases. There, learning only the offset loses 2 tips with the magnet of 50 mm and 12 with that of 30 mm, and learning the parameters as well loses none.
 
 ### Easy to get wrong
 
@@ -4409,8 +4409,8 @@ if __name__ == "__main__":
 ```text
 $ python3 step21_compiled.py
 39 shapes; Python and C differ by {'tips': '1e-15', 'Jacobian': '3e-13', 'k': '1e-13', 'ratios': '1e-09', 'their slopes': '3e-04'}
-a shape: 22.26 ms in Python, 4.74 ms in C
-its slopes: 6.22 ms in Python, 0.17 ms in C
+a shape: 23.20 ms in Python, 4.34 ms in C
+its slopes: 6.69 ms in Python, 0.20 ms in C
 ```
 
 Two programs that share no code agree to about 14 digits. That is the strongest check of the whole model, because a mistake would have to be made twice.

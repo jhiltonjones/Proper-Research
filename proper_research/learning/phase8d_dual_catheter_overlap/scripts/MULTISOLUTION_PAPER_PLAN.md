@@ -19,7 +19,7 @@ All numbers here are for the catheter that can be built, with an outer ring magn
 |---|---|---|---|---|
 | **1. Model.** Two nested catheters with opposite tip magnets have an analytic Jacobian, also for the tip stiffness, and also in contact with the vessel wall | A | 0.24 ms for a solve with all slopes, 0.30 ms in contact; those of the tip and its stiffness match finite differences to 0.1 % at 150 poses, that of the push on the wall to 5·10⁻⁴ at 517 poses | 2, 10 | simulation done, rig open |
 | **2. Tracking.** An MPC on this model steers the inner tip along one 3D reference within all limits | B, D | tip error below 0.1 mm in 99 of 100 runs with a perfect model, 0.64 mm at most in the other | 6 | simulation done, rig open |
-| **3. Choice.** Planning several solutions finds firmer poses and avoids snaps that a linearised controller runs into | C, D, E | tip lost in 0 of 100 runs; linearised controllers lose it in 30 and 27, and in 7 if they also look at stability. A nonlinear MPC with one solution loses it in 7 and ends over 10 % softer in 20 | 1, 3, 5, 7, 8 | simulation done, rig open |
+| **3. Choice.** Planning several solutions finds firmer poses and avoids snaps that a linearised controller runs into | C, D, E | tip lost in 0 of 100 runs; linearised controllers lose it in 30 and 27, and in 7 if they also look at stability. A nonlinear MPC with one solution loses it in 7 and ends over 10 % softer in 20. The first choice does it: one plan from the map, made before the start, does as well as several (`ROUTE_FINDING_AND_GAPS.md`) | 1, 3, 5, 7, 8 | simulation done, rig open |
 | **4. Adaptation.** Learning from the measured tip keeps accuracy *and* the predicted stability right when the beam is not as modelled | F | with fitted beam parameters and an offset, the tip is lost in 0 of 60 runs; with an offset only in 6, without learning in 36. The parameters also predict the stiffness ratio two to three times better at poses never visited | 9, 10 | simulation done, rig open |
 
 **What is known already, and what would be new:**
@@ -119,7 +119,7 @@ ring magnets, `paths_random.png` the 16 random paths, and `wall_script.png` the 
 
 1. Introduction: same tip, different stability; what a linearised controller cannot see.
 2. Model: two nested catheters, equilibrium, energy, Jacobian, tip stiffness and stiffness ratio.
-3. Solutions: attraction, repulsion and torque; when the beam snaps (figures 1 to 3).
+3. Solutions: attraction, repulsion and torque; why there are two at most at each place of the magnet, and where they meet; when the beam snaps (figures 1 to 3).
 4. Controller: map, routes, SQP plans, choice (figures 4 and 5); cost and limits.
 5. Adaptation: physical quantities, offset, Jacobian correction, safety margin.
 6. Simulations: scenarios C, D, F (figures 6 to 10).
@@ -139,6 +139,12 @@ ring magnets, `paths_random.png` the 16 random paths, and `wall_script.png` the 
   them when planning the path of an external magnet. Peyron et al. compute all equilibria and their bifurcations for
   [magnetic continuum robots (2018)](https://publiweb.femto-st.fr/tntnet/entries/14912/documents/author/data) and for
   [magnetic concentric tubes (2022)](https://www.research-collection.ethz.ch/entities/publication/9742c406-8530-41d5-9114-b8bf401a7e8e).
+- **Two magnetic sleeves.** Lloyd et al. model sleeves with soft magnetic rings that slide and turn in each other
+  ([2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13424712/)). They find several stable shapes, and conclude that control "will need to incorporate state awareness or
+  history-dependent formulations, such as branch tracking or model-based predictive control". That is what this paper does, so quote it in the introduction.
+- **How far is the next snap?** For other continuum robots this is measured as the force that makes them unstable: Zaccaria et al. ([2024](https://doi.org/10.1109/tro.2024.3428432)) and
+  Briot ([2026](https://doi.org/10.1115/1.4071691)). We can give it in millimetres and degrees of the external magnet (`ROUTE_FINDING_AND_GAPS.md`, section 4).
+- **Attraction can run away.** Wang et al. show a catheter that is pulled onto the external magnet ([2024](https://doi.org/10.1109/LRA.2024.3469818)). See section 6.
 - **Stability in planning, other robots.** Leibrandt et al. plan
   [stable paths for concentric tube robots (2017)](https://spiral.imperial.ac.uk/entities/publication/5c9e1ad4-84e5-400f-a7da-9ebef3778d69).
   An earlier version of that work combines a map of the workspace with local inverse kinematics. That is the closest relative of our map, but
@@ -184,12 +190,15 @@ already stands for planning over uncertain futures.
 | Can this catheter be built? | Yes, by its measures (`catheters.png`). The paper's ring magnet (2.0 × 1.2 mm) does not fit over the inner catheter (1.8 mm), so the outer one now has a ring of 3.5 × 2.5 × 1 mm. The conclusions are the same with both rings. A ring that is 2 mm long is worse: the tip was lost in 3 of 28 test runs | order the ring, and check on the rig how the two magnets slide into each other |
 | Do the tubes stretch? | Not in the model. In test runs with stretching tubes (10 cm and 1 m of plain PDMS), no beam snapped and the tip was at most 0.3 and 1.0 mm off with learning | tubes that are stiff lengthwise, at least up to the last 10 cm |
 | Can the rig see the tip move down? | No. One camera from above sees only one plane | second camera |
-| Would random restarts do as well as the map? | Almost. With 20 random first guesses instead of the map, the best plan is over 10 % more expensive in 7 of the 86 starts from which the map has a route, and cheaper in 3. So claim the *choice* between solutions, not the map | use both |
+| Would random restarts do as well as the map? | Almost. With 20 random first guesses instead of the map, the best plan is over 10 % more expensive in 7 of the 86 starts from which the map has a route, and cheaper in 3. So claim the *choice* between solutions, not the map | plan from the map, and use random guesses only as a check before the start |
+| Why several plans, if one does as well? | For the closed loop, one is enough. With only the cheapest route of the map, 99 of 100 runs end firm (98 with all plans). It is the same in 60 runs with a wrong model or a vessel | present the choice *before the start* as the contribution, with the reason for it: at each place of the magnet there are two solutions at most, and one gate between them. Show the variant with one plan in the table |
 | Does the choice depend on the weight of stability in the cost? | Little: with a quarter or four times of it, 37 and 39 of 41 first plans from repulsion still end in attraction (39 with the usual one) | report this test in the paper |
 | Was the linear MPC with stability tuned well enough? | Yes. With 3, 10 and 30 times the weight on stability it loses 11, 11 and 14 of the 100 runs instead of 7, and gets out of repulsion in 24, 25 and 26 of 41 instead of 22. Even with the best of these weights chosen for every run afterwards, it loses 6 and gets out in 28 | report this in the paper |
+| Is attraction not dangerous? | Close to the magnet, yes (Wang 2024). Here the head keeps the magnet 73 mm or more from the tip. From none of the 100 last poses would the tip snap onto the magnet, even if that came to 30 mm | cite the experiment and state these distances |
+| How far is the next snap? | The limit of 0.3 on the stiffness ratio allows poses in which an error of the magnet of 1.5 mm or 1.4° is enough. Above a ratio of 0.5, none of 1600 poses was closer than 7 mm or 7° | raise the limit to 0.5 and give the margin in mm and degrees |
 | What about the delay of the arm? | not simulated | use the delay-aware loop of the first paper |
-| Is it fast enough? | Without a vessel in the model: 30 ms per step (median), 73 ms (95 %). With one: 42 ms and 246 ms, which is too slow. The first plans take 50 s before the start, 156 s at most | speed up the case with a vessel, or allow 300 ms |
-| What if there is no other way? | From 14 of 100 starts the map has no route. 20 random guesses then take its place; 12 of these runs still end within 10 % of the firmest pose | let it refuse to start if no plan keeps the limits |
+| Is it fast enough? | Without a vessel in the model: 30 ms per step (median), 73 ms (95 %). With one: 42 ms and 246 ms, which is too slow. The first plans take 50 s before the start, 156 s at most; one plan takes 8 s, 34 s at most | speed up the case with a vessel, or allow 300 ms |
+| What if there is no other way? | From 14 of 100 starts the map has no route. 20 random guesses then take its place; 12 of these runs still end within 10 % of the firmest pose. If the tip waits 0.8 to 6.4 s at the start instead, all 14 have a route and end firm | let the tip wait, and refuse to start if that does not help either |
 | How hard does it press on the vessel? | Below 2.1 mN for 95 % of the time. The peaks (44 mN with springs as walls, 0.8 N with `contact.py`) come from sharp edges, which our made-up vessels have on the inside of tight bends | give the vessels rounded bends, then state peaks. The MPC can also limit the push (guide, section 8). On the rig, read the push from the shape of the beam and check it with a force sensor under the vessel |
 | Is the wall modelled well enough? | the tip is 0.1 mm from where a perfectly rigid wall would hold it, if the wall is checked about every millimetre along the beam | – |
 | Do the other controllers fail in a vessel too? | not tested: the comparison of the five has no vessel | repeat it in the vessels of scenario F |
@@ -206,7 +215,9 @@ already stands for planning over uncertain futures.
 3. **Close the simulation gaps** in section 6: the delay of the arm, vessels with rounded bends, all five controllers in these vessels, and steps under 100 ms with a
    vessel in the model. Also the restless outer catheter: a higher price for feeding calms it in most runs, but not in *side branch* (guide, section 5).
 4. Scenario H, then I.
-5. A first draft of the whole paper, with the results as they are, is in `../paper/multisolution_mpc.tex` (LaTeX, IEEEtran). Its last page lists what is still missing.
+5. **Simplify the planner** as `ROUTE_FINDING_AND_GAPS.md` suggests: one route, a tip that may wait, and a margin to the next snap in mm and degrees. The tests are done, but the MPC still works the old way.
+   That file also ranks the gaps in the literature that this paper could fill.
+6. A first draft of the whole paper, with the results as they are, is in `../paper/multisolution_mpc.tex` (LaTeX, IEEEtran). Its last page lists what is still missing.
    `../paper/check_equations.py` compares the equations of the model, as they are printed there, with the project's code.
 
 Two decisions are yours:

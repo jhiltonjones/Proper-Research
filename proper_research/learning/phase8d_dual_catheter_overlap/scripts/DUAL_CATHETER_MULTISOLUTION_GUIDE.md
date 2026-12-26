@@ -23,6 +23,7 @@ with it, and all numbers here are for it. Section 7 compares it with the ring of
 | `check_lumen_contact.py`, `check_tip_magnets.py` | tests of `contact.py` (2 min) and of the push between the two tip magnets (1 min) |
 | `dual_catheter_multisolution_numbers.py` | the numbers in this guide, from the stored results (1 min) |
 | `plot_dual_catheter_multisolution.py` | the figures (1 min) |
+| `dual_catheter_two_sheets.py`, `dual_catheter_route_search.py`, `dual_catheter_snap_margin.py` | how to find the solutions without random guesses, and how far a pose is from a snap: see `ROUTE_FINDING_AND_GAPS.md` |
 
 ```
 python3 dual_catheter_multisolution_study.py compare restarts weights tuned adapt 10
@@ -316,7 +317,7 @@ MPC's model, and 20 have one that is. In 32 of the 40 cases with a vessel the be
 - **The map is coarse** and covers only magnet poses close to the head. Where it has no way out (14 of 100 starts), 20 random guesses take its place.
   That was added because one run with the new ring lost its path without them. The map also gives just one route to each kind of end pose, so it can
   miss a better one round the other side of the head, as in *down* (6 and 16 % cheaper in two starts). A few random guesses in every run would help
-  with that too.
+  with that too. Better than guessing where there is no way out: let the tip wait at the start (`ROUTE_FINDING_AND_GAPS.md`).
 - **Speed.** 1.3 % of the steps take longer than the 100 ms of the rig. With a vessel in the model a step takes 42 ms (median) and 246 ms (95 %), and
   19 % take longer than 100 ms, so that is not ready for the rig. Two things cost time. The plan is followed from the present shape at every step. And
   a wall often keeps the tip a little off its path; the MPC then makes up to 18 more attempts to improve the plan.

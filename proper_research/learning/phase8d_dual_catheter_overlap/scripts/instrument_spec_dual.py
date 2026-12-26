@@ -73,11 +73,11 @@ WHAT IS SIMULATED. The environment variable DUAL_CATHETER_SETUP chooses one
 of SETUPS below: the size of the external magnet, whether the two ring magnets
 have a weight, and where a piece of the beam bends. The external magnet of the
 paper (30 x 30 mm) can carry the weight of the rings in few places, so the
-first setup has one of 50 x 50 mm, of the same material. "30mm_weightless"
-shows what a model without the weight would say. "first_round" is the first
-round of studies (scripts of commit e3007fd0): without the weight, and with a
-beam that bends at the end of each piece. Each setup has its own folder for
-results.
+first setup has one of 50 x 50 mm, of the same material. "30mm_weightless" and
+"50mm_weightless" have the same magnets, but rings without a weight: they show
+what the weight changes. "first_round" is the first round of studies (scripts
+of commit e3007fd0): without the weight, and with a beam that bends at the end
+of each piece. Each setup has its own folder for results.
 """
 from __future__ import annotations
 
@@ -103,7 +103,8 @@ class Setup:
 
 
 SETUPS = {"50mm": Setup("_weight_50mm", 50.0, True, 0.5), "30mm": Setup("_weight_30mm", 30.0, True, 0.5),
-          "30mm_weightless": Setup("_no_weight_30mm", 30.0, False, 0.5), "first_round": Setup("", 30.0, False, 1.0)}
+          "50mm_weightless": Setup("_no_weight_50mm", 50.0, False, 0.5), "30mm_weightless": Setup("_no_weight_30mm", 30.0, False, 0.5),
+          "first_round": Setup("", 30.0, False, 1.0)}
 SETUP = SETUPS[os.environ.get("DUAL_CATHETER_SETUP", "50mm")]
 
 GRAVITY = 9.81                  # m/s^2

@@ -822,20 +822,22 @@ def plot_wall_script() -> Path:
 
 def hardest_push(run, path) -> tuple[np.ndarray, np.ndarray, int]:
     """Points of the beam (mm) and the force of the wall on each (mN), at the stored shape with the hardest push; and which shape that is."""
-    from dual_catheter_adaptive import PART, POINT_NODE
-    from dual_catheter_analytic import OUTER as OUTER_MAGNET
-    from dual_catheter_head_map import AXES, to_world
+    import dual_catheter_adaptive as ad
+    from dual_catheter_head_map import AXES, to_local
     from dual_catheter_lumen_contact import LumenWalls
-    walls, found = LumenWalls(1e-3 * real_vessel(run, path), 1e-3 * run["truth"]["wall_mm"]), []
-    for i, beam in enumerate(1e-3 * np.array(run["beam_mm"])):
-        step = np.vstack([np.diff(beam, axis=0), np.zeros(3)])
-        points = beam[POINT_NODE] + PART[:, None] * step[POINT_NODE]
-        ahead = step[OUTER_MAGNET.node] / np.linalg.norm(step[OUTER_MAGNET.node])
-        points[-2:] = beam[OUTER_MAGNET.node] + OUTER_MAGNET.length_m * ahead, 1e-3 * np.array(run["tip_mm"][48 * i])
-        s = np.r_[0.0, np.cumsum(np.linalg.norm(step, axis=1))]
-        along = s[POINT_NODE] + PART * np.diff(s)[POINT_NODE]
-        along[-2:] = s[OUTER_MAGNET.node] + OUTER_MAGNET.length_m, s[-1] + np.linalg.norm(points[-1] - beam[-1])
-        found.append((1e3 * points, 1e3 * walls.push(to_world(points), along)[1] @ np.asarray(AXES).T, i))
+    walls, found, turn = LumenWalls(1e-3 * real_vessel(run, path), 1e-3 * run["truth"]["wall_mm"]), [], run["truth"]
+    p0, R0 = ad.turned_start(np.radians(turn["turn_deg"]), 1e-3 * np.array(turn["shift_mm"]))
+    for i, (u, beam) in enumerate(zip(run["u"], 1e-3 * np.array(run["beam_mm"]))):
+        steps = np.linalg.norm(np.diff(beam, axis=0), axis=1)              # a segment that bends is a little longer than the way between its nodes
+        bent = np.linalg.norm(np.reshape(u, (-1, 3))[:, 1:], axis=1)
+        h = steps.copy()
+        for _ in range(20):
+            h = steps / np.cos(0.5 * h * bent) if ad.an.BEND_AT == 0.5 else steps
+        L_outer = h[:N_OVERLAP].sum()
+        shape = ad.an.Configuration(np.reshape(u, (-1, 3)), L_outer + h[N_OVERLAP:].sum(), L_outer, 1e3 * p0, np.zeros(3), p0, R0)
+        points, along = ad.points_of(shape)
+        along += np.r_[np.zeros(len(along) - 2), ad.an.OUTER.length_m, ad.an.INNER.length_m]
+        found.append((1e3 * to_local(points), 1e3 * walls.push(points, along)[1] @ np.asarray(AXES).T, i))
     return max(found, key=lambda f: np.linalg.norm(f[1], axis=1).sum())
 
 

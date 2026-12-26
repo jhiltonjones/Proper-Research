@@ -1,8 +1,9 @@
 """The numbers in the paper and in the guides, worked out from the results of the studies.
 
-    python3 dual_catheter_multisolution_numbers.py [comparison restarts weights tuned snaps learning elsewhere checks contact]
+    python3 dual_catheter_multisolution_numbers.py [comparison unseen restarts weights tuned snaps learning elsewhere checks contact]
 
 comparison   how often each controller loses the tip, and how firmly the tip is held at the end
+unseen       the same for the starts that had not been used when the controller was made
 restarts     random first guesses instead of the map
 weights      stability counts four times less or more
 tuned        stability counts more for the linear MPC that knows about it
@@ -26,9 +27,10 @@ import numpy as np
 from scipy.stats import binomtest, wilcoxon
 
 import dual_catheter_analytic as an
+import dual_catheter_fast as fast
 import dual_catheter_head_map as hm
 import dual_catheter_multibranch_mpc as mb
-from dual_catheter_multisolution_mpc import ALONG_TOOL, CONTROLLERS, LOWEST_M, SETTLED, STEP_LIMIT
+from dual_catheter_multisolution_mpc import ALONG_TOOL, CONTROLLERS, LOCAL, LOWEST_M, REGRASP, SETTLED, STEP_LIMIT
 from dual_catheter_multisolution_study import FOLDER, LEVELS
 
 ONE_START, OURS = CONTROLLERS[-2:]
@@ -102,20 +104,35 @@ def firmest(data) -> dict:
     return best
 
 
-def comparison() -> None:
-    data = results("compare")
+def turning(run, wait) -> tuple[float, float, float]:
+    """When the field on the inner tip magnet last changes its sign: distance of the two tips and of the magnet from the head (mm). And the largest tip
+    error while the tip waits."""
+    t = int(np.flatnonzero(np.diff(np.sign(run["alignment"])))[-1]) + 1
+    away = fast.head_distance(np.array(hm.HEAD.centre), np.array(hm.HEAD.semi_axes), 1e-3 * np.array(run["magnet_mm"][t]))[0]
+    return 1e3 * (run["z"][t][6] - run["z"][t][7]), 1e3 * away, max(run["error_mm"][:wait])
+
+
+def comparison(study="compare") -> None:
+    data = results(study)
+    controllers = [c for c in CONTROLLERS if c in next(iter(data.values()))["runs"]]
     best, pushed = firmest(data), [name for name, d in data.items() if d["alignment_start"] < 0]
     poses, waits = [d["poses_on_map"] for d in data.values()], {n: 0.1 * d["wait"] for n, d in data.items() if d["wait"]}
     print(f"{len(data)} starts on {len(best)} paths, {len(pushed)} of them with the tip repelled; {min(poses)} to {max(poses)} poses on a map")
     print(f"  {OURS}: the tip waits in {len(waits)}" + (f", {min(waits.values()):.1f} to {max(waits.values()):.1f} s" if waits else "") + f"; no plan at all in "
           f"{sum(d['plan'] is None for d in data.values())}; planning takes {spread([d['planning_seconds'] for d in data.values()], digits=1)} s, for the local plan alone "
           f"{spread([d['local_seconds'] for d in data.values()], digits=1)} s")
-    local, mapped = (np.array([min((c for plan, c in d["costs"].items() if (plan == "local plan") == is_local), default=np.inf) for d in data.values()]) for is_local in (True, False))
-    both = np.isfinite(local) & np.isfinite(mapped)
-    print(f"  its plan is the local one in {sum(d['plan'] == 'local plan' for d in data.values())}. Usable: both plans in {both.sum()}, only the local one in {np.sum(np.isfinite(local) & ~both)}, only that "
-          f"from the map in {np.sum(np.isfinite(mapped) & ~both)}. Where both are, the one from the map costs over 2 % less in {np.sum(mapped[both] < 0.98 * local[both])}, over 2 % more in "
-          f"{np.sum(local[both] < 0.98 * mapped[both])}, over 10 % less in {np.sum(mapped[both] < 0.9 * local[both])}")
-    runs = {c: {name: d["runs"][c] for name, d in data.items()} for c in CONTROLLERS}
+    from_map = [{plan: c for plan, c in d["costs"].items() if plan not in (LOCAL, REGRASP)} for d in data.values()]
+    local, mapped = np.array([d["costs"].get(LOCAL, np.inf) for d in data.values()]), np.array([min(some.values(), default=np.inf) for some in from_map])
+    both, regrasped = np.isfinite(local) & np.isfinite(mapped), [d for d in data.values() if d["plan"] == REGRASP]
+    print(f"  its plan is the local one in {sum(d['plan'] == LOCAL for d in data.values())}, one from the map in {sum(d['plan'] in some for d, some in zip(data.values(), from_map))}, a regrasp in "
+          f"{len(regrasped)} ({sum(len(d['costs']) == 1 for d in regrasped)} of them without any other plan). Usable: both of the first two in {both.sum()}, only the local one in "
+          f"{np.sum(np.isfinite(local) & ~both)}, only that from the map in {np.sum(np.isfinite(mapped) & ~both)}. Where both are, the one from the map costs over 2 % less in "
+          f"{np.sum(mapped[both] < 0.98 * local[both])}, over 2 % more in {np.sum(local[both] < 0.98 * mapped[both])}, over 10 % less in {np.sum(mapped[both] < 0.9 * local[both])}")
+    if regrasped:
+        turned = sorted((turning(d["runs"][OURS], d["wait"]) for d in regrasped), key=lambda t: t[1])
+        print(f"  regrasps: when the field on the inner tip magnet changes its sign, the tips are {min(t[0] for t in turned):.1f} to {max(t[0] for t in turned):.1f} mm apart and the magnet is "
+              f"{', '.join(f'{t[1]:.0f}' for t in turned)} mm from the head; tip error while waiting up to {max(t[2] for t in turned):.3f} mm")
+    runs = {c: {name: d["runs"][c] for name, d in data.items()} for c in controllers}
     share = lambda name, run: 0.0 if lost(run) else run["k"][-1] / best[data[name]["path"]]             # of the firmest end pose
     for c, some in runs.items():
         done = [r for r in some.values() if "failed" not in r]
@@ -132,13 +149,15 @@ def comparison() -> None:
               f"{sum(r['error_mm'][-1] > LOST_MM for r in stuck)} | step {spread(1e3 * seconds)} ms")
 
     ours = runs[OURS]
-    for c in CONTROLLERS[:-1]:
+    for c in controllers[:-1]:
         both = [n for n in data if not lost(ours[n]) and not lost(runs[c][n])]
         gain = np.array([ours[n]["k"][-1] / runs[c][n]["k"][-1] for n in both])
         only = sum(lost(runs[c][n]) and not lost(ours[n]) for n in data), sum(lost(ours[n]) and not lost(runs[c][n]) for n in data)
         chance = f" (p = {binomtest(only[0], sum(only)).pvalue:.1g})" if sum(only) else ""
         print(f"  against {c}: only that one loses the tip in {only[0]}, only ours in {only[1]}{chance}. Where none does ({len(both)}), ours ends firmer by a factor of {np.median(gain):.2f} "
-              f"(median), over 10 % firmer in {np.sum(gain > 1.1)}, softer in {np.sum(gain < 0.9)}")
+              f"(median), over 10 % firmer in {np.sum(gain > 1.1)}, softer in {np.sum(gain < 0.9)}. The tip lost or held over 10 % softer than by ours on "
+              f"{len({data[n]['path'] for n in data if lost(runs[c][n]) > lost(ours[n]) or (n in both and ours[n]['k'][-1] > 1.1 * runs[c][n]['k'][-1])})} paths, the other way round on "
+              f"{len({data[n]['path'] for n in data if lost(runs[c][n]) < lost(ours[n]) or (n in both and ours[n]['k'][-1] < 0.9 * runs[c][n]['k'][-1])})}")
     soft = {n: share(n, r) for n, r in ours.items() if share(n, r) < 0.9}
     print("  ours, not within 10 % of the firmest on its path: " + names(f"{n} ({'lost' if x == 0 else f'{x:.2f} of it'})" for n, x in soft.items()))
     ends = defaultdict(list)                                               # tip stiffness and alignment of all poses that hold the tip at the end
@@ -339,7 +358,11 @@ def contact() -> None:
         print(f"    {model:20s} {100 * np.median([r['jacobian'] for r in rows]):.0f} % | {ahead[0]:.2g} mm, {ahead[-1]:.2g} mm")
 
 
-PARTS = {part.__name__: part for part in (comparison, restarts, weights, tuned, snaps, learning, elsewhere, checks, contact)}
+def unseen() -> None:
+    comparison("unseen")
+
+
+PARTS = {part.__name__: part for part in (comparison, unseen, restarts, weights, tuned, snaps, learning, elsewhere, checks, contact)}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or PARTS:

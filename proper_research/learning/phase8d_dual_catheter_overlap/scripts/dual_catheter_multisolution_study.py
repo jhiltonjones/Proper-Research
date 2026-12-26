@@ -3,6 +3,8 @@
 compare   The five controllers of dual_catheter_multisolution_mpc.py, with a perfect model. 4 designed and 16 random paths, each from
           five poses: the stiffest one at the start from which the map has a route to the end, and four drawn at random, first the
           kind of pose and then the pose. Every start that is drawn is run and reported.
+unseen    The same for the three controllers that know about stability, from five more random poses on each path. They had not been used when the
+          controller was made: it learnt to wait and to regrasp from starts of `compare` without a plan.
 restarts  From the same starts, plans from random first guesses: 20 for each start, with the same SQP.
 weights   From the same starts, the first plans when stability counts four times less or more than usual.
 tuned     The runs of `compare` again with the linear MPC that knows about stability, when stability counts 10 or 3 times less, or 3 or 10 times more.
@@ -13,8 +15,8 @@ adapt     The multi-solution MPC on beams that are not the one in its model, wit
               softer      a real beam 20 % softer than the model, on 12 paths, from the pose at the start that is closest to the limit.
           Every level is also replayed on one and the same run, to compare how well each predicts.
 
-Run: python3 dual_catheter_multisolution_study.py compare restarts weights tuned adapt [workers]
-The environment variable DUAL_CATHETER_SETUP chooses the magnet and the weight: 50mm (default), 30mm or 30mm_weightless (see instrument_spec_dual.py).
+Run: python3 dual_catheter_multisolution_study.py compare unseen restarts weights tuned adapt [workers]
+The environment variable DUAL_CATHETER_SETUP chooses the magnet and the weight: 50mm (default), 50mm_weightless, 30mm or 30mm_weightless.
 Every run is stored as soon as it is done, and is not repeated: a study that was stopped goes on where it was. Delete the
 folder runs/.../multisolution/<study> to start again.
 """
@@ -139,7 +141,7 @@ class Start:
     local: ms.Branch                                     # the plan of the one-start MPC
     wait: int                                            # steps for which the tip waits first with the multi-solution MPC,
     plan: ms.Branch | None                               # and the plan of that; None if it does not start from here
-    costs: dict                                          # of the plans that it could choose from: the local one, and the one from the map
+    costs: dict                                          # of the plans that it could choose from: the local one, the one from the map, and a regrasp
     seconds: tuple[float, float]                         # of computing on one core, for the one-start MPC and for the multi-solution MPC
 
 
@@ -152,9 +154,9 @@ def first_plans(name, start) -> Start:
         clock = [time.process_time()]
         local = ms.local_plan(z0, u0, task)
         clock.append(time.process_time())
-        routes, _, _, plans = ms.plan_ahead(routes, values, z0, u0)
+        wait, plans = ms.plan_ahead(routes, values, z0, u0)
         clock.append(time.process_time())
-        return pack(local), routes.path.wait, pack(plans[0]) if plans else None, {p.name: p.cost for p in plans}, tuple(np.diff(clock))
+        return pack(local), wait, pack(plans[0]) if plans else None, {p.name: p.cost for p in plans}, tuple(np.diff(clock))
 
     local, wait, plan, costs, seconds = _cached(f"plans {name} {start_pose(name, start)} {PLAN_VERSION}", make)
     task = ms.make_task(replace(PATHS[name], wait=wait))
@@ -237,15 +239,15 @@ def label(*parts) -> str:
     return " ".join(str(p) for p in parts).replace("(", "").replace(")", "").replace("'", "").replace(",", "")
 
 
-def compare(job) -> str:
+def compare(job, study="compare", controllers=ms.CONTROLLERS) -> str:
     name, start = job
-    file = FOLDER / "compare" / f"{label(name, start)}.json"
+    file = FOLDER / study / f"{label(name, start)}.json"
     if file.exists():
         return f"{file.stem}: there already"
     if start_pose(name, start) is None:
         return f"{file.stem}: no such pose"
     s, runs = first_plans(name, start), {}
-    for c in ms.CONTROLLERS:
+    for c in controllers:
         ours = c == "multi-solution MPC"
         task, plan = ms.make_task(replace(PATHS[name], wait=s.wait if ours else 0)), s.plan if ours else s.local
         runs[c] = {"failed": "no plan"} if plan is None else attempt(
@@ -253,6 +255,13 @@ def compare(job) -> str:
     save(file, {**describe_start(name, start), "wait": s.wait, "plan": s.plan and s.plan.name, "cost": s.plan and s.plan.cost, "costs": s.costs,
                 "local_plan": s.local.cost, "local_usable": ms.follows(s.local, ms.make_task(PATHS[name])), "planning_seconds": s.seconds[1], "local_seconds": s.seconds[0], "runs": runs})
     return f"{file.stem}: " + ", ".join(f"{c} {one_line(r)}" for c, r in runs.items())
+
+
+UNSEEN = tuple(("any", n) for n in range(4, 9))
+
+
+def unseen(job) -> str:
+    return compare(job, "unseen", ms.CONTROLLERS[2:])
 
 
 RESTARTS = 20                                            # random first guesses
@@ -300,7 +309,7 @@ def weights(job) -> str:
         return f"{label(name, factor)}: there already"
     set_stability_weight(factor)
     try:
-        new = {start: next(iter(ms.plan_ahead(*problem(name)[1:3], s.z0, s.u0)[-1]), None) for start, s in usual.items()}
+        new = {start: next(iter(ms.plan_ahead(*problem(name)[1:3], s.z0, s.u0)[1]), None) for start, s in usual.items()}
     finally:
         set_stability_weight(1.0)
     for start, s in usual.items():
@@ -435,7 +444,7 @@ def prepare(job) -> str:
 
 # ---------------------------------------------------------------------------
 def main() -> None:
-    chosen = [a for a in sys.argv[1:] if not a.isdigit()] or ["compare", "restarts", "weights", "tuned", "adapt"]
+    chosen = [a for a in sys.argv[1:] if not a.isdigit()] or ["compare", "unseen", "restarts", "weights", "tuned", "adapt"]
     workers = next((int(a) for a in sys.argv[1:] if a.isdigit()), max(1, (os.cpu_count() or 2) - 2))
     clock = time.time()
 
@@ -448,6 +457,8 @@ def main() -> None:
     jobs = [(name, s) for name in PATHS for s in STARTS]
     if "compare" in chosen:
         run(compare, jobs)
+    if "unseen" in chosen:
+        run(unseen, [(name, s) for name in PATHS for s in UNSEEN])
     if "restarts" in chosen:
         run(restarts, jobs)
     if "weights" in chosen:

@@ -6,7 +6,9 @@ The multi-solution MPC
        fails, it takes the next one;
     2. also makes the plan of the one-start MPC (below), and takes the cheaper of the two. If neither keeps both the limits and the path, because the
        tip leaves too early for the magnet, the tip waits at its start, as briefly as possible;
-    3. at every step applies the first motion of the plan and improves it again from where the robot now is.
+    3. tries to regrasp the tip where that can be cheaper still: while the tip waits at its start, the robot lets go of it and takes hold again in the
+       pose from which the cheapest of all routes leads on. The map cannot show how, because all its poses hold the tip from close to the head;
+    4. at every step applies the first motion of the plan and improves it again from where the robot now is.
 It can also keep the plans of several routes, bring them up to date while it moves, and repeat the look-up, so that it can still change its mind
 (`first_plans`, and `NonlinearController` with `routes`). dual_catheter_route_search.py shows that this brings nothing.
 The objective is that of dual_catheter_multibranch_mpc.py: tracking + effort + smoothness + stability 0.002 (ln k)^2, with k the
@@ -378,8 +380,12 @@ def along_route(routes: paths.RouteMap, route, now, z, u, window=9):
 def make_branch(name, routes, route, now, z, u, v_prev, task, iterations, best=np.inf, other=None) -> Branch | None:
     """A route as a plan, improved by SQP; None if that does not lead to a plan within the limits. `best` as in `settle`, `other` as in
     `usable`."""
+    return branch_along(name, *along_route(routes, route, now, z, u), now, z, u, v_prev, task, iterations, best, other)
+
+
+def branch_along(name, motion, strains, now, z, u, v_prev, task, iterations, best=np.inf, other=None) -> Branch | None:
+    """The same for joints and lengths at every step from `now` on, with strains to start from."""
     times = task.stage_times(now)
-    motion, strains = along_route(routes, route, now, z, u)
     pick = np.minimum(times - now, len(motion) - 1)
     if np.any(motion < Z_MIN - 1e-9) or np.any(motion > Z_MAX + 1e-9):
         motion = np.clip(motion, Z_MIN, Z_MAX)
@@ -653,6 +659,8 @@ def start_state(routes: paths.RouteMap, start: int) -> tuple[np.ndarray, np.ndar
 
 PLANS, PLAN_ITERATIONS = 4, 400                          # routes made into plans at the start, and most SQP iterations for each at one price
 WAITS = (0, 8, 16, 24, 32, 40, 48, 64, 96, 128)          # steps of 0.1 s for which the tip may wait at its start
+REGRASP = "regrasp"
+LEAVE_M = 0.100                                          # how far the magnet goes away from the head to turn there, in the first guess for that
 
 
 def values_of(routes: paths.RouteMap) -> dict:
@@ -660,25 +668,93 @@ def values_of(routes: paths.RouteMap) -> dict:
     return {kind: routes.value(kind, mb.END_WEIGHT) for kind in range(len(paths.KINDS))}
 
 
-def plan_ahead(routes, values, z0, u0) -> tuple[paths.RouteMap, dict, Task, list[Branch]]:
+def plan_ahead(routes, values, z0, u0) -> tuple[int, list[Branch]]:
     """What the multi-solution MPC does before it starts: it makes the cheapest route of the map that SQP can improve into a plan, and the local plan.
-    If neither of them keeps both the limits and the path, the tip waits at its start, as briefly as possible. Returns the map with that wait, its
-    values, the task, and the plans, the cheapest first; the robot follows that one. Without any, it must not start from here."""
-    here, first = solve_stage((z0, u0, HEAD, None)), (routes, values, make_task(routes.path))
-    for wait in WAITS:
-        if wait:
-            routes = routes.waiting(wait)
-            values = values_of(routes)
-        task = make_task(routes.path)
+    If neither of them keeps both the limits and the path, the tip waits at its start, as briefly as possible. Then it tries to regrasp the tip, which
+    needs a wait of its own. Returns the plans, the cheapest first, and for how many steps the tip waits with that one. Without any, the robot must
+    not start from here."""
+    here, wait, plans = solve_stage((z0, u0, HEAD, None)), 0, []
+    for steps in WAITS:
+        later = routes.waiting(steps)
+        task = make_task(later.path)
         plans = [plan for plan in [local_plan(z0, u0, task)] if follows(plan, task)]
-        for kind, (_, route) in look_up(routes, values, 0, z0, here.a).items():
-            plan = make_branch(paths.KINDS[kind], routes, route, 0, z0, u0, np.zeros(8), task, PLAN_ITERATIONS)
+        for kind, (_, route) in look_up(later, values_of(later) if steps else values, 0, z0, here.a).items():
+            plan = make_branch(paths.KINDS[kind], later, route, 0, z0, u0, np.zeros(8), task, PLAN_ITERATIONS)
             if plan is not None and follows(plan, task):
                 plans.append(plan)
                 break
         if plans:
-            return routes, values, task, sorted(plans, key=lambda plan: plan.cost)
-    return *first, []
+            wait = steps
+            break
+    plans.sort(key=lambda plan: plan.cost)
+    other = regrasp(routes, values, z0, u0, plans[0].cost if plans else np.inf)
+    return (wait, plans) if other is None else (other[0], [other[1], *plans])
+
+
+def part_way(a, b, part):
+    """The direction that far on the way from direction a to b."""
+    angle = np.arccos(np.clip(a @ b, -1.0, 1.0))
+    return a if angle < 1e-6 else (np.sin((1.0 - part) * angle) * a + np.sin(part * angle) * b) / np.sin(angle)
+
+
+def away_and_back(z0, position, dipole, lengths) -> np.ndarray | None:
+    """Joints and lengths at every step on a way from z0 to a pose of the map: the magnet goes straight away from the head, round it while it turns,
+    and straight back. None if the arm cannot do that."""
+    T, m, _, _ = magnet(z0[:6])
+    ends, dipoles = (to_local(T[:3, 3]), position), (AXES @ m / np.linalg.norm(m), dipole)
+    outside = [p + LEAVE_M * n / np.linalg.norm(n) for p in ends for n in [(p - CENTRE) / SEMI_AXES**2]]
+    far = [np.linalg.norm(p - CENTRE) for p in outside]
+    heading, rise = [np.arctan2(d[1], d[0]) for d in dipoles], [np.arcsin(d[2]) for d in dipoles]
+    stops = [(ends[0] + part * (outside[0] - ends[0]), 0.0) for part in np.linspace(0.1, 1.0, 10)]
+    stops += [(CENTRE + ((1.0 - part) * far[0] + part * far[1]) * part_way((outside[0] - CENTRE) / far[0], (outside[1] - CENTRE) / far[1], part), part)
+              for part in np.linspace(0.05, 1.0, 20)]
+    stops += [(ends[1] + part * (outside[1] - ends[1]), 1.0) for part in np.linspace(0.9, 0.0, 10)]
+    ways = []
+    for turn in (heading[1] - heading[0]) % (2.0 * np.pi) - np.array([0.0, 2.0 * np.pi]):              # about the vertical, as the tool stays upright
+        step, z, last, way = 0.0, z0, (ends[0], dipoles[0]), [(0.0, z0)]
+        for p, part in stops:
+            up, along = (1.0 - part) * rise[0] + part * rise[1], heading[0] + part * turn
+            d = np.array([np.cos(up) * np.cos(along), np.cos(up) * np.sin(along), np.sin(up)])
+            q = joints_near(z[:6], p, d)
+            if q is None or np.any(np.abs(q[:5]) > mb.JOINT_LIMIT[:5]):
+                break
+            new = np.r_[q, (1.0 - part) * z0[6:] + part * lengths]
+            step += 1.05 * max(np.max(np.abs(new - z) / STEP_LIMIT), np.max(np.abs(p - last[0])) / TWIST_LIMIT[0],
+                               np.arccos(np.clip(d @ last[1], -1.0, 1.0)) / TWIST_LIMIT[3])
+            z, last = new, (p, d)
+            way.append((step, z))
+        else:
+            ways.append(way)
+    if not ways:
+        return None
+    steps, Z = (np.array(x) for x in zip(*min(ways, key=lambda way: way[-1][0])))
+    return np.column_stack([np.interp(np.arange(np.ceil(steps[-1]) + 1), steps, c) for c in Z.T])
+
+
+def regrasp(routes, values, z0, u0, best=np.inf) -> tuple[int, Branch] | None:
+    """The plan for which the magnet lets go of the tip and takes hold of it again in the pose where the cheapest of all routes starts, while the tip
+    waits. The first guess is that it leaves the head, turns out there, and comes back; a beam that carries itself does not need it for that long. SQP
+    finds something shorter: with the two rings 4 to 6 mm apart their moments cancel, and the magnet can turn at the head without moving the tip.
+    Returns the wait in steps and the plan; None if there is no good one that costs less than `best`. Waiting has its price, too."""
+    least = {kind: np.where(routes.slice == 0, V[0], np.inf) for kind, V in values.items()}
+    kind = min(least, key=lambda k: least[k].min())
+    goal = int(np.argmin(least[kind]))
+    way = away_and_back(z0, routes.position[goal], routes.dipole[goal], np.r_[routes.L_inner[goal], routes.L_outer[goal]]) if np.isfinite(least[kind][goal]) else None
+    if way is None:
+        return None
+    wait, end = 8 * int(np.ceil((len(way) - 1) / 8)), way[-1]
+    if 0.9 * (least[kind][goal] + wait * routes.stage_cost[goal]) > best:                               # SQP does not gain more than that
+        return None
+    found = routes.route(values[kind], 0, end[:6], routes.position[goal], routes.dipole[goal], end[7], routes.a[goal])
+    if found is None:
+        return None
+    later, before = routes.waiting(wait), np.arange(wait)
+    motion, strains = along_route(later, [(wait + t, i) for t, i in found[1]], wait, end, routes.u[goal])
+    motion = np.vstack([way[np.minimum(before, len(way) - 1)], motion])
+    strains = np.vstack([np.where(before[:, None] < 0.5 * wait, u0, routes.u[goal]), strains])
+    task = make_task(later.path)
+    plan = branch_along(REGRASP, motion, strains, 0, z0, u0, np.zeros(8), task, PLAN_ITERATIONS, best)
+    return (wait, plan) if plan is not None and follows(plan, task) and plan.cost < best else None
 
 
 def local_plan(z0, u0, task) -> Branch:
@@ -697,11 +773,6 @@ def local_plan(z0, u0, task) -> Branch:
 def random_guess(rng, path, task, z0, u0) -> Branch | None:
     """The magnet goes round the head to a random place near it and turns to a random direction, while the inner catheter is fed along
     the path and the outer one to a random length. None if the arm or the beam cannot do that."""
-    def between(a, b, part):
-        """The direction that far on the way from a to b."""
-        angle = np.arccos(np.clip(a @ b, -1.0, 1.0))
-        return a if angle < 1e-6 else (np.sin((1.0 - part) * angle) * a + np.sin(part * angle) * b) / np.sin(angle)
-
     reach, last = SEMI_AXES + HEAD.clearance + 0.005, path.wait + path.steps
     T, m, _, _ = magnet(z0[:6])
     place = (to_local(T[:3, 3]) - CENTRE) / reach
@@ -715,7 +786,7 @@ def random_guess(rng, path, task, z0, u0) -> Branch | None:
     times, q, Z = task.stage_times(0), z0[:6], []
     for step in np.minimum(times, last):
         part = step / last
-        q = joints_near(q, CENTRE + reach * between(place / height, goal, part) * (height + (1.0 - height) * part), between(dipole, turned, part))
+        q = joints_near(q, CENTRE + reach * part_way(place / height, goal, part) * (height + (1.0 - height) * part), part_way(dipole, turned, part))
         if q is None:
             return None
         Z.append(np.r_[q, z0[6] + path.travelled[step], z0[7] + part * (outer - z0[7])])

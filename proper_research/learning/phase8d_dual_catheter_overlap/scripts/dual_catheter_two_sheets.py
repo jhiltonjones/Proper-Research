@@ -12,15 +12,17 @@ because the feed of the inner catheter takes care of the direction along it. A l
     d = m0 - sqrt(1 - |m0|^2) n    pushes it,          m0 = A^+ b,   n along a1 x a2 (the rows of A).
 
 |m0| is the share of the dipole that is needed to hold the beam in this shape. All poses that pull form one sheet over the places of the magnet,
-all that push another, and the two meet only where |m0| = 1, where the magnet is only just strong enough. So a way from push to pull has to pass
-there. Beyond, the magnet is too weak: it cannot hold the tip from there at all.
+all that push another, and the two meet where |m0| = 1, where the magnet is only just strong enough. Beyond, the magnet is too weak: it cannot
+hold the tip from there at all. So a way from push to pull has to pass there, with one exception: where the two tip magnets are about 5 mm apart,
+their opposite moments cancel and A almost vanishes. The magnet can then turn as it likes without moving the tip.
 
 Newton's method (dual_catheter_paths.hold_tip) then makes both directions exact.
 
-Run: python3 dual_catheter_two_sheets.py [census] [guesses] [changes] [workers]     without names: all
+Run: python3 dual_catheter_two_sheets.py [census] [guesses] [changes] [neutral] [workers]     without names: all
     census    at random places of the magnet: is it strong enough, and which of the two directions can be used?
     guesses   how many tries the closed form, random directions and codebooks (vector quantization) need to find the poses that hold the tip
     changes   where the runs of the multi-solution MPC change from one sheet to the other
+    neutral   how far a turn of the magnet moves the tip, for every distance between the two tip magnets
 """
 from __future__ import annotations
 
@@ -30,6 +32,7 @@ import sys
 import time
 from dataclasses import replace
 from multiprocessing import Pool
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -37,7 +40,7 @@ import dual_catheter_analytic as an
 import dual_catheter_multisolution_mpc as ms
 import dual_catheter_multisolution_study as st
 import dual_catheter_paths as paths
-from dual_catheter_head_map import AXES, to_local
+from dual_catheter_head_map import AXES, to_local, to_world
 from dual_catheter_paths import NaturalShape
 
 PLACES = np.array(list(paths.GRID.values()))             # of the magnet on the head (P, 3), local
@@ -246,8 +249,41 @@ def study_changes(pool) -> None:
                 print(f"   at the change, {label}: " + ", ".join(f"{name} {v:.2f}" for name, v in zip(("least", "10 %", "median", "90 %", "most"), np.percentile(values, [0, 10, 50, 90, 100]))))
 
 
+# ---------------------------------------------------------------------------
+# Where the two rings cancel each other
+# ---------------------------------------------------------------------------
+TIP_M, APART_MM = 0.080, (*np.arange(2.5, 10.0, 0.5), *np.arange(10.0, 31.0, 2.0))
+
+
+def moved_by_turning(apart_mm) -> dict:
+    """The tip lies on the axis of the catheter, 80 mm from the insertion point, and the magnet as close to the head as it may come. Medians over its
+    places, in mm: how far it can move the tip sideways by the direction of its dipole (the larger singular value of A), and what a random direction
+    does, by the closed form and with the exact beam (half the way of the tip when the dipole turns round)."""
+    straight = SimpleNamespace(u=np.zeros(3 * an.N_SEG), L_inner=TIP_M)
+    natural, rng = NaturalShape(np.array([TIP_M, 0.0, 0.0]), TIP_M - 1e-3 * apart_mm, straight), np.random.default_rng(0)
+    across, places = np.linalg.svd(natural.along[None])[2][1:], PLACES[::12]
+    A = across @ np.linalg.solve(natural.H, natural.S.T).T @ natural.load_of_dipole(to_world(places))
+    first_order, exact = [], []
+    for place, a in zip(places, A):
+        for d in rng.normal(size=(8, 3)):
+            d /= np.linalg.norm(d)
+            tips = [paths.fast.solve(paths.MODEL, paths.theta_of(place, way * d, natural.L_inner, natural.L_outer), natural.u, ratios=False) for way in (1, -1)]
+            if None not in tips:
+                first_order.append(np.linalg.norm(a @ (d @ AXES)))
+                exact.append(0.5 * np.linalg.norm(across @ (tips[0].tips[0] - tips[1].tips[0])))
+    return dict(apart_mm=float(apart_mm), most=1e3 * np.median(np.linalg.svd(A, compute_uv=False)[:, 0]), first_order=1e3 * np.median(first_order), exact=1e3 * np.median(exact))
+
+
+def study_neutral(pool) -> None:
+    rows = pool.map(moved_by_turning, APART_MM)
+    (OUT / "neutral.json").write_text(json.dumps(rows))
+    print("Tips apart by (mm), and how far the magnet moves the tip when it turns (mm, medians): at most, in a random direction, the same with the exact beam")
+    for r in rows:
+        print(f"   {r['apart_mm']:5.1f}  {r['most']:6.2f}  {r['first_order']:6.2f}  {r['exact']:6.2f}")
+
+
 def main() -> None:
-    studies, workers = dict(census=study_census, guesses=study_guesses, changes=study_changes), next((int(a) for a in sys.argv[1:] if a.isdigit()), 10)
+    studies, workers = dict(census=study_census, guesses=study_guesses, changes=study_changes, neutral=study_neutral), next((int(a) for a in sys.argv[1:] if a.isdigit()), 10)
     OUT.mkdir(parents=True, exist_ok=True)
     with Pool(workers) as pool:
         for name in [w for w in sys.argv[1:] if w in studies] or studies:

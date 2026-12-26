@@ -789,7 +789,7 @@ def runs() -> None:
         data = [json.loads(f.read_text()) for f in sorted((results(setup) / "compare").glob("*.json"))]
         ends = {c: [(d, old.outcome(d["runs"][c])) for d in data] for c in CONTROLLERS}
         best = {name: max([o["k"] for c in CONTROLLERS for d, o in ends[c] if d["path"] == name and not (o["lost"] or o["snapped"])]) for name in {d["path"] for d in data}}
-        ax = fig.add_axes([0.118 + 0.2225 * m, 0.215, 0.152, 0.660])
+        ax = fig.add_axes([0.118 + 0.2225 * m, 0.245, 0.152, 0.630])
         for n, (c, color) in enumerate(CONTROLLERS.items()):
             share = lambda bad: np.array([min(1.0, np.nan_to_num(o["k"] / best[d["path"]])) for d, o in ends[c] if (o["lost"] or o["snapped"]) == bad])
             good, bad = share(False), share(True)
@@ -810,7 +810,7 @@ def runs() -> None:
         ax.tick_params(axis="y", length=0)
         ax.set_title(f"({'abcd'[m]}) {title.replace(' magnet', '')}", pad=9)
     fig.legend(handles=[Line2D([], [], color=MUTED, marker="o", ls="", ms=3.8, label="tip held"), Line2D([], [], color=MUTED, marker="x", ls="", ms=3.8, mew=1.1, label="lost: snapped, or over 1 mm off"),
-                        Line2D([], [], color=INK, lw=1.8, label="median of the runs that hold the tip")], loc="lower center", bbox_to_anchor=(0.55, 0.0), ncol=3, columnspacing=1.6, handletextpad=0.4, borderaxespad=0.1)
+                        Line2D([], [], color=INK, lw=1.8, label="median of the runs that hold the tip")], loc="lower center", bbox_to_anchor=(0.55, -0.012), ncol=3, columnspacing=1.6, handletextpad=0.4, borderaxespad=0.1)
     save(fig, "runs")
 
 

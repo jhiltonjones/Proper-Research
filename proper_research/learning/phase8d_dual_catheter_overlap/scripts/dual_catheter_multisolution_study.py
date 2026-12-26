@@ -252,7 +252,7 @@ def compare(job, study="compare", controllers=ms.CONTROLLERS) -> str:
         task, plan = ms.make_task(replace(PATHS[name], wait=s.wait if ours else 0)), s.plan if ours else s.local
         runs[c] = {"failed": "no plan"} if plan is None else attempt(
             lambda: ms.simulate(ms.make_controller(c, task, s.z0, s.u0, plan), task, ms.Beam(s.z0, s.u0)))
-    save(file, {**describe_start(name, start), "wait": s.wait, "plan": s.plan and s.plan.name, "cost": s.plan and s.plan.cost, "costs": s.costs,
+    save(file, {**describe_start(name, start), "wait": s.wait, "plan": s.plan and s.plan.name, "cost": s.plan and s.costs[s.plan.name], "costs": s.costs,
                 "local_plan": s.local.cost, "local_usable": ms.follows(s.local, ms.make_task(PATHS[name])), "planning_seconds": s.seconds[1], "local_seconds": s.seconds[0], "runs": runs})
     return f"{file.stem}: " + ", ".join(f"{c} {one_line(r)}" for c, r in runs.items())
 

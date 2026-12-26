@@ -2,7 +2,8 @@
 
     COMPILED=1 python3 draw_figures.py                         all of them (about 2 minutes, most of it for the closed loops)
     COMPILED=1 python3 draw_figures.py rod snap                only these
-    LIGHT=1 COMPILED=1 python3 draw_figures.py controllers     controllers, round_the_head or landscape for the second scene (step 1)
+    LIGHT=1 COMPILED=1 python3 draw_figures.py controllers     controllers, round_the_head or landscape for the second scene (step 1),
+                                                               and regrasped, for which step 22 has to run first
 
 Run step 18 first, in the same way: the figures of the controllers start from the plan that it stores."""
 import os
@@ -937,6 +938,34 @@ def sqp():
     save(fig, "sqp")
 
 
+def regrasped():
+    """The switched-off catheter, and what the regrasp of step 22 does with it. Needs LIGHT=1, and step 22 run before."""
+    import step22_regrasp as s22
+    logs = pickle.load(open(s22.LOGS, "rb"))
+    fig, axes = plt.subplots(2, 2, figsize=(6.9, 4.1))
+    gaps = np.r_[np.arange(2.5, 10, 0.25), np.arange(10, 21, 1.0)]
+    axes[0, 0].plot(gaps, [1e3 * s22.moved_by_turning(1e-3 * gap) for gap in gaps], color=INK)
+    axes[0, 0].set(yscale="log", xlim=(0, 20), ylim=(0.4, 9), xlabel="distance of the tip magnets (mm)", ylabel="mm", title="A turn of the magnet moves the tip by")
+    axes[0, 0].set_yticks([0.5, 1, 2, 5], ["0.5", "1", "2", "5"])
+    axes[0, 0].minorticks_off()
+    wait = 0.1 * logs["regrasp"][0]
+    for ax, title, unit, of in ((axes[0, 1], "Distance of the tip magnets", "mm", lambda log: 1e3 * (log["z"][:, 6] - log["z"][:, 7])),
+                                (axes[1, 0], "Alignment $a$", "", lambda log: log["alignment"]), (axes[1, 1], "Tip stiffness $k$", "mN/m", lambda log: 1e3 * log["k"])):
+        ax.axvspan(0, wait, color="#EEF0F3", lw=0, zorder=0)
+        for name, color, width in (("local plan", SKY, 1.7), ("regrasp", BLUE, 2.4)):
+            y = of(logs[name][1])
+            ax.plot(0.1 * np.arange(len(y)), y, color=color, lw=width, label=name)
+        ax.set(title=title, xlabel="time (s)", ylabel=unit, xlim=(0, 0.1 * (len(y) - 1)))
+    axes[0, 1].axhline(1e3 * s22.OFF, color=MUTED, lw=1, ls=(0, (4, 3)))
+    axes[0, 1].text(0.1 * len(y) - 0.3, 1e3 * s22.OFF + 0.5, "switched off", fontsize=8.2, color=MUTED, ha="right", va="bottom")
+    axes[1, 0].set(ylim=(-1.05, 1.05), yticks=[-1, 0, 1])
+    axes[1, 0].text(wait + 0.3, 0.42, "grey: the tip waits", fontsize=8.2, color=MUTED, va="center")
+    axes[1, 0].legend(loc="center right", bbox_to_anchor=(1.0, 0.70), handlelength=1.8)
+    axes[1, 1].set(ylim=(0, None))
+    fig.tight_layout(w_pad=1.6, h_pad=1.2)
+    save(fig, "regrasped")
+
+
 def vessel():
     path, z, u = example()
     walls = vessel_along(path, 3.5e-3)
@@ -1055,12 +1084,13 @@ def fit():
 
 MODEL_FIGURES = needle, chain, scene, two_ways, through_the_gate, the_dip, weight, rod, tip_magnets, snap, differences, field, shapes_of_the_cost, qp, bellman, bending, fold, wall
 RUN_FIGURES = controllers, round_the_head, the_map, sqp, vessel, learning, landscape, fit
+LIGHT_FIGURES = regrasped,
 
 
 if __name__ == "__main__":
     FOLDER.mkdir(exist_ok=True)
     wanted = sys.argv[1:]
-    for figure in MODEL_FIGURES + RUN_FIGURES:
+    for figure in MODEL_FIGURES + RUN_FIGURES + LIGHT_FIGURES * LIGHT:
         if wanted and figure.__name__ not in wanted:
             continue
         if figure in (snap, fold) and os.environ.get("COMPILED"):  # they need more of a beam than the C code offers

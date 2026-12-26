@@ -44,6 +44,7 @@ class _Faces(ctypes.Structure):
 class Model(ctypes.Structure):
     """The beam's parameters. `Model.nominal()` is the instrument of dual_catheter_analytic.py."""
     _fields_ = [("K_inner", _double3), ("K_outer", _double3), ("moment", _double3 * 2), ("length", ctypes.c_double * 2),
+                ("weight", _double3 * 2), ("bend_at", ctypes.c_double),
                 ("faces", _Faces * 2 * 2), ("close_gap", ctypes.c_double),
                 ("p0", _double3), ("R0", _double3 * 3), ("wall_free", ctypes.c_double * 2), ("wall_stiffness", ctypes.c_double),
                 ("wall", ctypes.c_void_p), ("wall_points", ctypes.c_void_p), ("samples", ctypes.c_int)]
@@ -56,8 +57,9 @@ class Model(ctypes.Structure):
         model = cls()
         model.set(K_inner=stiffness[0] * an._K_INNER, K_outer=stiffness[1] * an._K_OUTER,
                   moment=np.array([an.INNER.moment_body, an.OUTER.moment_body]), length=[an.INNER.length_m, an.OUTER.length_m],
+                  weight=np.outer([an.INNER.weight_n, an.OUTER.weight_n], an.DOWN),
                   p0=p0, R0=np.eye(3) + 2.0 * w * S + 2.0 * S @ S)
-        model.close_gap = an.CLOSE_M
+        model.close_gap, model.bend_at = an.CLOSE_M, an.BEND_AT
         for close in (0, 1):
             for faces, magnet in zip(model.faces[close], (an.INNER, an.OUTER)):
                 places, charges = magnet.faces[close]

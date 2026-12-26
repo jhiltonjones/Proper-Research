@@ -28,6 +28,7 @@ import numpy as np
 
 import dual_catheter_analytic as an
 import dual_catheter_configurations as conf
+from instrument_spec_dual import EPM_CLEARANCE_M
 
 with contextlib.redirect_stdout(io.StringIO()):
     SCENE = conf.load_scene()
@@ -57,7 +58,7 @@ def to_local(p):
 class Head:
     centre: tuple = (0.100, 0.0, 0.0)
     semi_axes: tuple = (0.110, 0.076, 0.097)             # an adult head: 220 x 152 x 194 mm
-    clearance: float = 0.022                             # skin to magnet centre: just over half the magnet's diagonal
+    clearance: float = EPM_CLEARANCE_M                   # skin to magnet centre: just over half the magnet's diagonal
 
     def distance(self, p) -> tuple[float, np.ndarray]:
         """Distance from the skin (negative inside) and the outward normal at the closest skin point y.

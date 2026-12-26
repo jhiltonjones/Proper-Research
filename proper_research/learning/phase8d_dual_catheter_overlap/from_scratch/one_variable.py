@@ -40,6 +40,16 @@ def log_ratio_slope(phi, theta, b):  # how ln(rho) changes with theta and b, wit
     return (np.array([0.0, np.cos(theta - phi)]) - b * np.sin(theta - phi) * turn) / ratio(phi, theta, b)
 
 
+def distance_to_snap(phi, theta, b):
+    """How far the field can still turn before the needle flips: followed in small steps, and estimated from the
+    ratio and its slope."""
+    slope_of_ratio = ratio(phi, theta, b) * log_ratio_slope(phi, theta, b)[0]
+    estimate, turned = -ratio(phi, theta, b) / (2.0 * slope_of_ratio), 0.0
+    while ratio(new := settle(phi, theta + turned + 1e-4, b), theta + turned + 1e-4, b) > 0 and abs(new - phi) < 0.05:
+        phi, turned = new, turned + 1e-4
+    return turned, estimate
+
+
 def controller(phi, theta, b, goal, stable):
     """One step of an inverse Jacobian controller, with or without the cost of a soft needle."""
     rows, right = [np.sqrt(W_TRACK) * jacobian(phi, theta, b)], [np.sqrt(W_TRACK) * (goal - phi)]
@@ -68,10 +78,14 @@ if __name__ == "__main__":
     for b in (0.5, 1.0, 1.5):      # two ways to hold the needle at the same angle
         for name, delta in (("attracted", np.arcsin(0.4 / b)), ("repelled", np.pi - np.arcsin(0.4 / b))):
             print(f"phi 0.4, b {b}: {name:9s} rho {ratio(0.4, 0.4 + delta, b):+.2f}")
+    for b in (0.6, 0.45, 0.41, 0.4):  # and how they meet
+        delta = np.arcsin(0.4 / b)
+        print(f"phi 0.4, b {b:.2f}: angle to the field {np.degrees(delta):3.0f} or {180 - np.degrees(delta):3.0f} deg")
     at, e = (settle(0.9, 3.0, 1.15), 3.0, 1.15), 1e-5
     measured = [(settle(at[0], 3.0 + e, 1.15) - settle(at[0], 3.0 - e, 1.15)) / 2e-5,
                 (settle(at[0], 3.0, 1.15 + e) - settle(at[0], 3.0, 1.15 - e)) / 2e-5]
     print("Jacobian", jacobian(*at), "by differences", np.array(measured))
+    print("the field can turn by %.4f rad before the snap; estimated: %.4f" % distance_to_snap(*at))
     for name, stable in (("inverse Jacobian", False), ("with stability", True)):
         log = run(GOALS, stable)
         jumps = np.flatnonzero(np.abs(np.diff(log[:, 0])) > 0.5)

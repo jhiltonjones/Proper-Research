@@ -8,7 +8,7 @@ from step01_instrument import (AXES, INNER, K_INNER, K_OUTER, N, N_EXPOSED, N_OV
                                off, to_world)
 from step02_rotations import cross, skew
 from step03_rod import Rod
-from step05_loads import CLOSE, CLOSE_CHARGES, FAR_CHARGES, magnet_in_field, push_between_magnets
+from step05_loads import CLOSE, CLOSE_CHARGES, FAR_CHARGES, magnet_in_field, push_between_magnets, weight_of
 
 LOWER = np.kron(np.tril(np.ones((N, N))), np.ones((3, 3)))               # segments k >= j,
 STRICTLY_LOWER = np.kron(np.tril(np.ones((N, N)), -1), np.ones((3, 3)))  # and k > j
@@ -20,7 +20,8 @@ class Model:
     stiffness: tuple = (1.0, 1.0)  # of the inner and the outer tube, as a factor
     p0: np.ndarray = field(default_factory=lambda: P0)
     R0: np.ndarray = field(default_factory=lambda: R0)
-    push: bool = True     # whether the two tip magnets push each other
+    push: bool = True     # whether the two tip magnets push each other,
+    weight: bool = True   # and whether they have a weight
     walls: object = None  # a vessel (step 19)
 
     @property
@@ -44,6 +45,8 @@ class Beam(Rod):
         if model.push:
             charges = CLOSE_CHARGES if theta[6] - theta[7] < CLOSE else FAR_CHARGES
             self.loads.append(push_between_magnets(self, charges))
+        if model.weight:
+            self.loads += [weight_of(magnet, self) for magnet in (INNER, OUTER)]
         if model.walls is not None:
             self.loads += model.walls.push(self)
 
@@ -56,7 +59,7 @@ class Beam(Rod):
         v = np.zeros((N, 3))
         for load in self.loads:
             s = slice(load.first, load.node)
-            v[s] += load.tau + cross(load.c - self.p[1:][s], load.F)
+            v[s] += load.tau + cross(load.c - self.pivot[s], load.F)
         return v
 
     def gradient(self):
@@ -95,11 +98,11 @@ class Beam(Rod):
 
 
 def example_theta(degrees=180.0):
-    """The external magnet 100 mm beside the tip, at the same height, with its dipole this far turned from
+    """The external magnet 140 mm beside the tip, at the same height, with its dipole this far turned from
     the forward direction."""
     turn = np.radians(degrees)
     dipole = np.array([np.cos(turn), np.sin(turn), 0.0]) @ AXES
-    return np.r_[to_world([0.100, 0.100, 0.0]), SOURCE * dipole, 0.100, 0.075]
+    return np.r_[to_world([0.100, 0.140, 0.0]), SOURCE * dipole, 0.100, 0.075]
 
 
 if __name__ == "__main__":

@@ -30,7 +30,7 @@ import dual_catheter_multisolution_mpc as ms
 import dual_catheter_multisolution_study as st
 import dual_catheter_paths as paths
 from dual_catheter_head_map import AXES, to_local
-from dual_catheter_two_sheets import NaturalShape
+from dual_catheter_paths import NaturalShape
 
 OUT, mb = st.FOLDER / "search", ms.mb
 SOURCES = ("random", "sheets", "map")

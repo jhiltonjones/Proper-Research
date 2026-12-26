@@ -1,5 +1,5 @@
-"""Step 9. How firmly the beam is held: tip stiffness, stiffness ratio and alignment, how they change, and
-what a snap is."""
+"""Step 9. How firmly the beam is held: tip stiffness, stiffness ratio and alignment, how they change, what a
+snap is, and how far away it is."""
 import os
 
 import numpy as np
@@ -50,13 +50,22 @@ if os.environ.get("COMPILED"):  # step 21: the same in C
     from step21_compiled import alignment, stability_slopes, tip_stiffness
 
 
+def distance_to_snap(beam):
+    """About how little the external magnet has to move (m), or its dipole to turn (rad), for a snap. Close to
+    one, the ratio falls like the square root of the distance, so the distance is ratio / (2 |slope|)."""
+    slope, m = stability_slopes(beam)[1], beam.theta[3:6]
+    for_turning = np.linalg.norm(np.cross(m, slope[3:6]))  # only what is across the dipole turns it
+    return beam.ratios[0] / 2.0 / np.linalg.norm(slope[:3]), beam.ratios[0] / 2.0 / for_turning
+
+
 if __name__ == "__main__":
     from step01_instrument import off, to_local
 
     def describe(beam):
         sideways, k = 1e3 * to_local(beam.tips[0])[1], 1e3 * tip_stiffness(beam)[0]
-        return (f"tip {sideways:+6.1f} mm sideways, k {k:6.1f} mN/m, ratio {beam.ratios[0]:.2f}, "
-                f"alignment {alignment(beam):+.2f}")
+        shift, turn = distance_to_snap(add_slopes(beam))
+        return (f"tip {sideways:+6.1f} mm sideways, k {k:5.1f} mN/m, ratio {beam.ratios[0]:.2f}, alignment "
+                f"{alignment(beam):+.2f}, snap about {1e3 * shift:3.0f} mm or {np.degrees(turn):3.0f} deg away")
 
     beam = add_slopes(solve(example_theta()))
     measured = np.empty((3, 8))

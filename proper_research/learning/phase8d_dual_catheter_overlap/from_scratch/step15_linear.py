@@ -13,7 +13,7 @@ from step09_stability import alignment, tip_stiffness
 from step10_arm import arm, theta_of
 from step11_limits import HEAD, MAGNET_STEP, STEP, Z_MAX, Z_MIN, robot_margins
 from step12_qp import solve_qp
-from step14_state import BELIEF, HOLD, PATHS, look, slopes
+from step14_state import BELIEF, PATHS, look, slopes
 
 # weights: tip error^2 (m), change of z^2, change of that^2, (ln k)^2
 W_TRACK, W_SPEED, W_RATE, W_STABLE = 4e6, 1.0, 4.0, 0.002
@@ -148,12 +148,12 @@ def run(controller, path, real, measure=None):
     """The closed loop until the end of the hold. `measure(now, real)` can change what the controller believes
     (step 20)."""
     log = []
-    for now in range(path.steps + HOLD + 1):
+    for now in range(path.last + 1):
         b = real.beam
         log.append(dict(z=real.z, u=b.u, tip=b.tips[0], error=np.linalg.norm(b.tips[0] - path.goal(now)),
                         k=tip_stiffness(b)[0], ratio=b.ratios[0], alignment=alignment(b), beam=b.p,
                         magnet=arm(real.z[:6])[0]))
-        if now < path.steps + HOLD:
+        if now < path.last:
             u, belief = (b.u, BELIEF) if measure is None else measure(now, real)
             real.move(allowed(real.z, controller.step(now, real.z, u, belief)))
     return {**{name: np.array([entry[name] for entry in log]) for name in log[0]}, "jumps": real.jumps}
@@ -161,17 +161,18 @@ def run(controller, path, real, measure=None):
 
 def summary(log):
     error = 1e3 * log["error"][16:]  # after the first moments, in which the tip has to find the path
+    snaps = f"; {len(log['jumps'])} SNAPS of up to {1e3 * max(log['jumps']):.0f} mm" if log["jumps"] else ""
     return (f"tip error up to {error.max():.2f} mm, in the end {error[-1]:.2f} mm; in the end k "
             f"{1e3 * log['k'][-1]:.1f} mN/m, alignment {log['alignment'][-1]:+.2f}; lowest ratio "
-            f"{log['ratio'].min():.2f}" + "".join(f"; SNAP of {1e3 * jump:.0f} mm" for jump in log["jumps"]))
+            f"{log['ratio'].min():.2f}{snaps}")
 
 
 def example():
-    """The path and the start that the next steps share: side branch, the magnet beside the head,
-    repelling."""
+    """The path and the start that the next steps share: the S-bend, and the magnet above the head, in the pose
+    that pushes."""
     from step13_hold import start_state
-    path = PATHS["side branch"]
-    return path, *start_state(HEAD.touching([0.2, 1.0, 0.0]), path.at([0.0])[0], 0.050, attract=False)
+    path = PATHS["S-bend"]
+    return path, *start_state(HEAD.touching([0.3, 0.0, 1.0]), path.at([0.0])[0], 0.060, pull=False)
 
 
 def try_out(name, options):

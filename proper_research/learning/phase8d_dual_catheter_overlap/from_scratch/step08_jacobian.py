@@ -3,7 +3,7 @@ import os
 
 import numpy as np
 
-from step01_instrument import DH_DL, INNER, KAPPA, N, OUTER
+from step01_instrument import BEND_AT, DH_DL, INNER, KAPPA, N, OUTER
 from step02_rotations import skew
 from step04_dipole import dipole
 from step06_beam import example_theta
@@ -17,15 +17,18 @@ def slopes_of_gradient(beam):
     phi, dp = np.zeros((N + 1, 3, 8)), np.zeros((N + 1, 3, 8))
     phi[1:] = np.cumsum((beam.R[:-1] @ beam.u[:, :, None]) * dh[:, None, :], axis=0)
     dt = -skew(beam.t) @ phi
-    dp[1:] = np.cumsum(beam.t[:-1, :, None] * dh[:, None, :] + beam.h[:, None, None] * dt[:-1], axis=0)
+    stretch = lambda part, t, dt: part * (t[:, :, None] * dh[:, None, :] + beam.h[:, None, None] * dt)
+    before = stretch(BEND_AT, beam.t[:-1], dt[:-1])
+    dp[1:] = np.cumsum(before + stretch(1.0 - BEND_AT, beam.t[1:], dt[1:]), axis=0)
+    d_pivot = dp[:-1] + before
     at = lambda node, ahead: dp[node] + ahead * dt[node]  # the same for a point ahead of a node
     d_tips = np.vstack([at(m.node, m.length) for m in (INNER, OUTER)])
 
     v, dv, turn_of_source = beam.moments(), np.zeros((N, 3, 8)), np.eye(3, 8, k=3)
     for load in beam.loads:
         a, dc = load.node, at(load.node, load.ahead)
-        if load.part:  # a point between two nodes also moves on when its segment grows
-            dc = dc + load.part * np.outer(beam.t[a], dh[a])
+        if load.part:  # a point between two nodes also moves when its segment grows
+            dc = dc + load.part * np.outer(beam.t[a], dh[a if load.part > 0.0 else a - 1])
         if load.kind == "field":
             move, turn = dc - np.eye(3, 8), phi[a]  # what counts is its place, seen from the external magnet
             n, r = load.rho / np.linalg.norm(load.rho), np.linalg.norm(load.rho)
@@ -37,11 +40,11 @@ def slopes_of_gradient(beam):
             c_outer = beam.p[b] + 0.5 * OUTER.length * beam.t[b]
             move, turn = dc - at(b, 0.5 * OUTER.length) + skew(load.c - c_outer) @ phi[b], phi[a] - phi[b]
             dF, dtau = -skew(load.F) @ phi[b], -skew(load.tau) @ phi[b]
-        else:  # a wall (step 19) stays where it is
+        else:  # a weight, or a wall (step 19): the magnet and the lengths do not change it
             move, turn, dF, dtau = dc, phi[a], 0.0, 0.0
         dF, dtau = dF + load.T @ move - load.Q @ turn, dtau - load.Q.T @ move + load.V.T @ turn
         s = slice(load.first, a)
-        dv[s] += dtau - skew(load.F) @ (dc - dp[1:][s]) + skew(load.c - beam.p[1:][s]) @ dF
+        dv[s] += dtau - skew(load.F) @ (dc - d_pivot[s]) + skew(load.c - beam.pivot[s]) @ dF
 
     dg = (beam.K * beam.u - np.einsum("jba,jb->ja", beam.R[1:], v))[:, :, None] * dh[:, None, :]
     dg = dg - beam.W.transpose(0, 2, 1) @ (dv + skew(v) @ phi[:-1])

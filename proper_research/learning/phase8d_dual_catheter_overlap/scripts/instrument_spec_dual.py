@@ -68,6 +68,16 @@ Poisson's ratio (the paper does not state one; nu=0.48 is used here as a
 generic silicone-elastomer value, close to incompressible, for computing
 GJ from the paper's own E -- flagged as an assumption, not a paper value,
 exactly like the ITM length).
+
+WHAT IS SIMULATED. The environment variable DUAL_CATHETER_SETUP chooses one
+of SETUPS below: the size of the external magnet, whether the two ring magnets
+have a weight, and where a piece of the beam bends. The external magnet of the
+paper (30 x 30 mm) can carry the weight of the rings in few places, so the
+first setup has one of 50 x 50 mm, of the same material. "30mm_weightless"
+shows what a model without the weight would say. "first_round" is the first
+round of studies (scripts of commit e3007fd0): without the weight, and with a
+beam that bends at the end of each piece. Each setup has its own folder for
+results.
 """
 from __future__ import annotations
 
@@ -82,6 +92,23 @@ MU0 = 4e-7 * np.pi
 
 ASSUMED_POISSON_RATIO = 0.48    # not in the paper; generic near-incompressible silicone value
 ASSUMED_ITM_LENGTH_M = 2.0e-3   # not in the paper; equal to the ITM's own stated OD
+
+
+@dataclass(frozen=True)
+class Setup:
+    folder: str                 # added to the name of the folder for results
+    epm_mm: float               # diameter and length of the external magnet
+    weight: bool                # of the ring magnets
+    bend_at: float              # a piece of the beam bends at this part of its length: 0.5 its middle, 1 its end
+
+
+SETUPS = {"50mm": Setup("_weight_50mm", 50.0, True, 0.5), "30mm": Setup("_weight_30mm", 30.0, True, 0.5),
+          "30mm_weightless": Setup("_no_weight_30mm", 30.0, False, 0.5), "first_round": Setup("", 30.0, False, 1.0)}
+SETUP = SETUPS[os.environ.get("DUAL_CATHETER_SETUP", "50mm")]
+
+GRAVITY = 9.81                  # m/s^2
+MAGNET_DENSITY = 7500.0         # kg/m^3, of sintered NdFeB
+BLOOD_DENSITY = 1060.0          # kg/m^3. The tubes are not weighed: cured PDMS has 1030, so in blood 3 % of their weight is left
 
 # ---------------------------------------------------------------------------
 # Tube #1 -> INNER_SHAFT (Table I, column "Tube #1"). Smaller, advanced
@@ -134,6 +161,11 @@ class RingMagnetSpec:
     def moment_a_m2(self) -> float:
         return self.magnetization_a_per_m * self.volume_m3
 
+    @property
+    def weight_n(self) -> float:
+        """In blood: less the weight of the blood whose place it takes. The hole is full of blood."""
+        return (MAGNET_DENSITY - BLOOD_DENSITY) * self.volume_m3 * GRAVITY if SETUP.weight else 0.0
+
 
 # Table II: ITM OD=2.0mm, ID=1.2mm, remanence 1.45T (same material as EPM).
 # Length not given by the paper -- ASSUMED_ITM_LENGTH_M, see module docstring.
@@ -142,7 +174,7 @@ INNER_MAGNET = RingMagnetSpec(
     remanence_t=1.45, magnetization_axis_body=(-1.0, 0.0, 0.0),   # forward-facing
 )
 RING = os.environ.get("DUAL_CATHETER_RING", "wide")               # see THE OUTER RING IS NOT THE PAPER'S above
-RESULTS = "phase8d_dual_catheter_overlap" + {"wide": "_wide_ring", "paper": ""}[RING]        # folder in learning/runs
+RESULTS = "phase8d_dual_catheter_overlap" + {"wide": "_wide_ring", "paper": ""}[RING] + SETUP.folder        # folder in learning/runs
 OUTER_MAGNET = RingMagnetSpec(
     **{"wide": dict(outer_diameter_m=3.5e-3, inner_diameter_m=2.5e-3, length_m=1.0e-3),
        "paper": dict(outer_diameter_m=2.0e-3, inner_diameter_m=1.2e-3, length_m=ASSUMED_ITM_LENGTH_M)}[RING],
@@ -176,7 +208,8 @@ class CylinderMagnetSpec:
         return self.magnetization_a_per_m * self.volume_m3
 
 
-EPM = CylinderMagnetSpec(outer_diameter_m=30.0e-3, length_m=30.0e-3, remanence_t=1.45)
+EPM = CylinderMagnetSpec(outer_diameter_m=1e-3 * SETUP.epm_mm, length_m=1e-3 * SETUP.epm_mm, remanence_t=1.45)      # the paper's: 30 x 30 mm
+EPM_CLEARANCE_M = 1e-3 * np.ceil(0.5e3 * np.hypot(EPM.outer_diameter_m, EPM.length_m))        # from its middle to anything it may not touch: 22 or 36 mm
 
 # Table III: EPM effective range 20-100mm -- REPLACES the unrelated
 # existing project's 180-250mm single-catheter domain for this module.
@@ -197,7 +230,7 @@ if __name__ == "__main__":
     for name, magnet in [("INNER ITM", INNER_MAGNET), ("OUTER ITM", OUTER_MAGNET)]:
         print(f"{name}: OD={magnet.outer_diameter_m*1000:.2f}mm ID={magnet.inner_diameter_m*1000:.2f}mm "
               f"L={magnet.length_m*1000:.2f}mm moment={magnet.moment_a_m2:.4e} A m^2 "
-              f"axis={magnet.magnetization_axis_body}")
+              f"axis={magnet.magnetization_axis_body} weight in blood={magnet.weight_n*1000:.3f} mN")
     print(f"EPM: OD={EPM.outer_diameter_m*1000:.1f}mm L={EPM.length_m*1000:.1f}mm "
           f"moment={EPM.moment_a_m2:.4e} A m^2")
     print(f"radial clearance (Tube1-in-Tube2): {radial_clearance_m()*1000:.3f} mm")

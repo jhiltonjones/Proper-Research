@@ -1,8 +1,9 @@
 """Closed-form model of two bonded coaxial catheters with opposite-facing tip magnets.
 
 Derived in DUAL_CATHETER_JACOBIAN_DERIVATION.md; "Eq. n" refers to that document.
-Discretisation and parameters match dual_catheter_model.py, which is not modified:
-with mutual=False the two models are the same.
+Segments and parameters match dual_catheter_model.py, which is not modified. That model leaves out the push
+between the tip magnets and their weight, and its segments bend at their end. With mutual=False and the setup
+"first_round" of instrument_spec_dual.py the two models are the same.
 """
 from __future__ import annotations
 
@@ -19,10 +20,12 @@ for _path in (str(_ORIGINAL_REPO_ROOT), str(_THIS_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from instrument_spec_dual import INNER_MAGNET, INNER_SHAFT, OUTER_MAGNET, OUTER_SHAFT
+from instrument_spec_dual import INNER_MAGNET, INNER_SHAFT, OUTER_MAGNET, OUTER_SHAFT, SETUP
 
 MU0_OVER_4PI = 1e-7
 AXIAL = np.array([-1.0, 0.0, 0.0])   # body-frame axis pointing towards the tip
+DOWN = np.array([0.0, 0.0, -1.0])    # in the robot frame
+BEND_AT = SETUP.bend_at              # a segment runs straight, turns at this part of its length, and runs straight again (Eq. 2)
 N_OVERLAP, N_EXPOSED = 14, 10
 N_SEG = N_OVERLAP + N_EXPOSED
 
@@ -44,6 +47,7 @@ class TipMagnet:
     length_m: float
     moment_body: np.ndarray    # A m^2; the two tubes have opposite signs
     faces: tuple               # charges that stand for it close up: (places from its centre (n, 3), charges in A m) for far and for close magnets
+    weight_n: float = 0.0      # in blood
 
 
 CLOSE_M = 4e-3                 # with L_inner - L_outer below this, the magnets get more charges
@@ -63,7 +67,8 @@ def end_faces(spec, circles: int, points: int) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _tip_magnet(node: int, spec, *counts) -> TipMagnet:
-    return TipMagnet(node, spec.length_m, spec.moment_a_m2 * np.asarray(spec.magnetization_axis_body), tuple(end_faces(spec, *n) for n in counts))
+    return TipMagnet(node, spec.length_m, spec.moment_a_m2 * np.asarray(spec.magnetization_axis_body), tuple(end_faces(spec, *n) for n in counts),
+                     spec.weight_n)
 
 
 INNER = _tip_magnet(N_SEG, INNER_MAGNET, (1, 6), (2, 6))
@@ -167,6 +172,14 @@ class Force:
         self.node, self.c, self.F, self.T = node, c, F, T
 
 
+class Weight(Force):
+    """Of a tip magnet: the same force wherever it is."""
+
+    def __init__(self, magnet: TipMagnet, c):
+        super().__init__(magnet.node, c, magnet.weight_n * DOWN)
+        self.energy = -float(self.F @ c)
+
+
 class Configuration:
     """The pair at strains u and parameters theta = [r_src, m_src, L_inner, L_outer]."""
     magnets = INNER, OUTER
@@ -184,7 +197,9 @@ class Configuration:
         for j in range(N_SEG):
             self.R[j + 1] = self.R[j] @ step[j]
         self.t = self.R @ AXIAL
-        self.p = np.vstack([p0, p0 + np.cumsum(self.h[:, None] * self.t[:-1], axis=0)])   # Eq. 2
+        before, after = BEND_AT * self.h[:, None] * self.t[:-1], (1.0 - BEND_AT) * self.h[:, None] * self.t[1:]
+        self.p = np.vstack([p0, p0 + np.cumsum(before + after, axis=0)])                  # Eq. 2
+        self.pivot = self.p[:-1] + before                                                 # where each segment turns
         self.W = self.h[:, None, None] * (self.R[:-1] @ left_jacobian)                    # Eq. 3
 
         self.centre = {m.node: self.p[m.node] + 0.5 * m.length_m * self.t[m.node] for m in (INNER, OUTER)}
@@ -197,6 +212,8 @@ class Configuration:
             # An internal force pair: it cancels on every segment upstream of both magnets (section 6).
             self.loads.append(Pair(c[INNER.node], self.R[INNER.node], c[OUTER.node], self.R[OUTER.node], int(L_inner - L_outer < CLOSE_M),
                                    self.magnets))
+        if SETUP.weight:
+            self.loads += [Weight(m, c[m.node]) for m in (INNER, OUTER)]
 
     def energy(self) -> float:
         elastic = 0.5 * np.sum(self.h[:, None] * K_SEG * self.u**2)
@@ -204,20 +221,20 @@ class Configuration:
 
     def lever(self, x: np.ndarray, first: int, node: int) -> np.ndarray:
         """dx/du over segments [first, node), for a point x fixed to `node` (Eq. 3): (3, 3n)."""
-        blocks = -skew(x - self.p[first + 1:node + 1]) @ self.W[first:node]
+        blocks = -skew(x - self.pivot[first:node]) @ self.W[first:node]
         return blocks.transpose(1, 0, 2).reshape(3, -1)
 
-    def magnetic_moment(self) -> np.ndarray:
-        """Moment v_j that the magnets transmit through each segment (Eq. 6)."""
+    def carried_moment(self) -> np.ndarray:
+        """Moment v_j that the loads send through each segment (Eq. 6)."""
         v = np.zeros((N_SEG, 3))
         for ld in self.loads:
             s = slice(ld.first, ld.node)
-            v[s] += ld.tau + np.cross(ld.c - self.p[1:][s], ld.F)
+            v[s] += ld.tau + np.cross(ld.c - self.pivot[s], ld.F)
         return v
 
     def gradient(self) -> np.ndarray:
         g = self.h[:, None] * K_SEG * self.u
-        g -= np.einsum("jba,jb->ja", self.W, self.magnetic_moment())                      # Eq. 6
+        g -= np.einsum("jba,jb->ja", self.W, self.carried_moment())                      # Eq. 6
         return g.reshape(-1)
 
     def hessian(self) -> np.ndarray:
@@ -231,7 +248,7 @@ class Configuration:
             H[s, s] += Y + Y.T - C.T @ ld.T @ C - W.T @ ld.V @ W - C.T @ skew(ld.F) @ W
         full = _LOWER * H + (_STRICT_LOWER * H).T
 
-        v = self.magnetic_moment()
+        v = self.carried_moment()
         diagonal = self.W.transpose(0, 2, 1) @ skew(v) @ self.W - self._rotation_curvature(v)
         diagonal[:, range(3), range(3)] += self.h[:, None] * K_SEG
         for j in range(N_SEG):
@@ -257,26 +274,30 @@ class Configuration:
         phi, dp = np.zeros((N_SEG + 1, 3, 8)), np.zeros((N_SEG + 1, 3, 8))
         phi[1:] = np.cumsum(curvature[:, :, None] * dh[:, None, :], axis=0)
         dt = -skew(self.t) @ phi
-        dp[1:] = np.cumsum(self.t[:-1, :, None] * dh[:, None, :] + self.h[:, None, None] * dt[:-1], axis=0)
+        stretch = lambda part, t, dt: part * (t[:, :, None] * dh[:, None, :] + self.h[:, None, None] * dt)
+        before = stretch(BEND_AT, self.t[:-1], dt[:-1])
+        dp[1:] = np.cumsum(before + stretch(1.0 - BEND_AT, self.t[1:], dt[1:]), axis=0)
+        d_pivot = dp[:-1] + before
 
         dc = {m.node: dp[m.node] + 0.5 * m.length_m * dt[m.node] for m in (INNER, OUTER)}
         dM = {m.node: -skew(self.moment[m.node]) @ phi[m.node] for m in (INNER, OUTER)}
         d_tips = np.vstack([dp[m.node] + m.length_m * dt[m.node] for m in (INNER, OUTER)])
 
-        v = self.magnetic_moment()
+        v = self.carried_moment()
         dv = np.zeros((N_SEG, 3, 8))
         for ld in self.loads:
-            a, b = ld.node, OUTER.node
+            a, b, move, turn = ld.node, OUTER.node, dc[ld.node], phi[ld.node]
+            dF, d_tau = np.zeros((2, 3, 8))                                # and this is all for a weight
             if isinstance(ld, Pair):                                       # it only feels how the inner magnet moves in the frame of the outer one
                 move, turn = dc[a] - dc[b] + skew(ld.c - self.centre[b]) @ phi[b], phi[a] - phi[b]
                 dF, d_tau = -skew(ld.F) @ phi[b], -skew(ld.tau) @ phi[b]
-            else:
-                move, turn, dm = dc[a] - np.eye(3, 8), phi[a], np.eye(3, 8, k=3)
+            elif isinstance(ld, Load):
+                move, dm = dc[a] - np.eye(3, 8), np.eye(3, 8, k=3)
                 dF = dipole_field(ld.rho, ld.M)[1] @ dm
                 d_tau = skew(ld.M) @ np.column_stack([dipole_field(ld.rho, e)[0] for e in np.eye(3)]) @ dm
             dF, d_tau = dF + ld.T @ move - ld.Q @ turn, d_tau - ld.Q.T @ move + ld.V.T @ turn
             s = slice(ld.first, a)
-            dv[s] += d_tau - skew(ld.F) @ (dc[a] - dp[1:][s]) + skew(ld.c - self.p[1:][s]) @ dF
+            dv[s] += d_tau - skew(ld.F) @ (dc[a] - d_pivot[s]) + skew(ld.c - self.pivot[s]) @ dF
 
         W_T = self.W.transpose(0, 2, 1)
         dg = (K_SEG * self.u)[:, :, None] * dh[:, None, :]

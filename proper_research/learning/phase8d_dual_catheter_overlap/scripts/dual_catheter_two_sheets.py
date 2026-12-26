@@ -30,89 +30,14 @@ from multiprocessing import Pool
 
 import numpy as np
 
-import dual_catheter_analytic as an
 import dual_catheter_multisolution_mpc as ms
 import dual_catheter_multisolution_study as st
 import dual_catheter_paths as paths
-from dual_catheter_head_map import AXES, SCENE, to_local, to_world
+from dual_catheter_head_map import AXES, to_local
+from dual_catheter_paths import NaturalShape
 
-w, *_v = np.asarray(SCENE.q0, float) / np.linalg.norm(SCENE.q0)
-START_FRAME = np.eye(3) + 2.0 * w * an.skew(np.array(_v)) + 2.0 * an.skew(np.array(_v)) @ an.skew(np.array(_v))
 PLACES = np.array(list(paths.GRID.values()))             # of the magnet on the head (P, 3), local
-NOWHERE = SCENE.p0 + np.array([0.0, 0.0, 50.0])
 SAME = np.cos(np.radians(4))                             # poses at one place are the same if their dipoles are closer than this
-
-
-class NaturalShape:
-    """The beam with its tip on `target` (3, local) under a sideways force at the tip alone, and what the closed form needs of it."""
-
-    def __init__(self, target, L_outer, start: NaturalShape | None = None, iterations=12):
-        goal = to_world(target)
-        self.L_outer = L_outer
-        self.u = np.zeros(3 * an.N_SEG) if start is None else start.u
-        self.L_inner = 1.02 * np.linalg.norm(target) if start is None else start.L_inner
-        for _ in range(iterations):
-            self._look()
-            X = np.linalg.solve(self.H, np.column_stack([self.S.T, self.g]))
-            C, free, miss = X[:, :3], X[:, 3], goal - self.beam.tips[0]
-            M = np.zeros((4, 4))                                           # unknown: the force, which is across the tip, and the feed
-            M[:3, :3], M[:3, 3], M[3, :3] = self.S @ C, self.along, self.along
-            force_and_feed = np.linalg.solve(M, np.r_[miss + self.S @ free, 0.0])
-            du = C @ force_and_feed[:3] - free
-            part = min(1.0, 8.0 / max(np.abs(du).max(), 1e-12))
-            self.u, self.L_inner = self.u + part * du, self.L_inner + part * force_and_feed[3]
-            if np.abs(du).max() < 1e-6 and np.abs(miss).max() < 1e-8:
-                break
-        self._look()
-        self.error = float(np.abs(goal - self.beam.tips[0]).max())
-
-    def _look(self):
-        """Without the external magnet (its moment is 0), but with the push between the two rings."""
-        self.beam = an.Configuration(self.u, self.L_inner, self.L_outer, NOWHERE, np.zeros(3), SCENE.p0, START_FRAME)
-        self.S = self.beam.tip_strain_jacobian()[:3]                       # tip over strains (3, 72)
-        self.along = self.beam.parameter_derivatives()[1][:3, 6]           # tip over the feed of the inner catheter: along the end of the beam
-        self.g, self.H = self.beam.gradient(), self.beam.hessian()
-
-    def load_of_dipole(self, places) -> np.ndarray:
-        """What the external magnet at each place (P, 3, world) does to the strains, per unit of its dipole direction: (P, 72, 3)."""
-        out, I = np.zeros((len(places), an.N_SEG, 3, 3)), np.eye(3)
-        for ring in (an.INNER, an.OUTER):
-            c, M = self.beam.centre[ring.node], self.beam.moment[ring.node]
-            r = np.linalg.norm(c - places, axis=1)[:, None, None]
-            n = (c - places)[:, :, None] / r
-            nT, Mn = n.transpose(0, 2, 1), (n[:, :, 0] @ M)[:, None, None]
-            field = an.MU0_OVER_4PI * SCENE.moment / r**3 * (3.0 * n @ nT - I)
-            force = 3.0 * an.MU0_OVER_4PI * SCENE.moment / r**4 * (Mn * I + M[None, :, None] @ nT + n @ M[None, None, :] - 5.0 * Mn * (n @ nT))
-            torque = an.skew(M) @ field
-            for j in range(ring.node):
-                out[:, j] += self.beam.W[j].T @ (torque + an.skew(c - self.beam.p[j + 1]) @ force)
-        return out.reshape(len(places), -1, 3)
-
-    def two_ways(self, places):
-        """For places (P, 3, local): the dipole directions (P, 2, 3, local), first the one that pulls and then the one that pushes; |m0| (P,); and
-        strains (P, 2, 72) and inner lengths (P, 2) to start Newton's method from."""
-        world = to_world(np.atleast_2d(places))
-        across = np.linalg.svd(self.along[None])[2][1:]
-        X, G = across @ np.linalg.solve(self.H, self.S.T).T, self.load_of_dipole(world)
-        A, b = X @ G, X @ self.g
-        n = np.cross(A[:, 0], A[:, 1])
-        n /= np.linalg.norm(n, axis=1)[:, None]
-        m0 = np.linalg.pinv(A) @ b
-        share = np.linalg.norm(m0, axis=1)
-        base, side = m0 / np.maximum(share, 1.0)[:, None], np.sqrt(np.maximum(1.0 - share**2, 0.0))[:, None] * n
-        d = np.stack([base + side, base - side], axis=1)
-        M, line = self.beam.moment[an.INNER.node], self.beam.centre[an.INNER.node] - world
-        line = (line / np.linalg.norm(line, axis=1)[:, None])[:, None]
-        pull = (3.0 * np.sum(d * line, axis=2, keepdims=True) * line - d) @ M                      # along the field there: attracted
-        d = np.where((pull[:, 0] < pull[:, 1])[:, None, None], d[:, ::-1], d)
-        du = np.linalg.solve(self.H, (np.einsum("pik,psk->psi", G, d) - self.g).reshape(-1, len(self.g)).T).T.reshape(len(world), 2, -1)
-        feed = -np.einsum("i,ij,psj->ps", self.along, self.S, du) / (self.along @ self.along)
-        return d @ AXES.T, share, self.u + du, self.L_inner + feed
-
-    def poses(self, place, target):
-        """Both ways to hold the tip from one place, made exact: [(dipole, inner length, shape) or None] for pull and push."""
-        d, _, u, feed = self.two_ways(place)
-        return [paths.hold_tip(np.asarray(place), d[0, i], feed[0, i], self.L_outer, u[0, i], target, 15) for i in range(2)]
 
 
 # ---------------------------------------------------------------------------

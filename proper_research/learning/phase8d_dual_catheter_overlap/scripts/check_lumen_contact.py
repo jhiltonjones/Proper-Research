@@ -222,7 +222,7 @@ def push_from_shape(seen, view, near, out, theta, u, noise_m, rounds=12) -> np.n
     push, marks = np.zeros(len(ad.POINT_NODE)), lambda c: np.vstack([c.p[1:], c.tips[:1]])
     settled = lambda push, u: ad.relax(lambda s: lc.LumenShape(s, NOMINAL, theta, START, Given(-push[:, None] * out)), u)
     beam, node = settled(push, u), np.r_[1:an.N_SEG + 1, an.N_SEG]
-    moves = lambda c, x, ahead: (-an.skew(x[:, None] - c.p[None, 1:]) @ c.W * ahead[:, :, None, None]).transpose(0, 2, 1, 3).reshape(len(x), 3, -1)
+    moves = lambda c, x, ahead: (-an.skew(x[:, None] - c.pivot[None]) @ c.W * ahead[:, :, None, None]).transpose(0, 2, 1, 3).reshape(len(x), 3, -1)
     for _ in range(rounds):
         by_push = -np.einsum("ij,ijk->ik", out[near], moves(beam, beam.points[near], lc.AHEAD_OF[near]))   # generalised force per newton of each push
         shift = moves(beam, marks(beam), node[:, None] > np.arange(an.N_SEG)) @ np.linalg.solve(beam.hessian(), by_push.T)

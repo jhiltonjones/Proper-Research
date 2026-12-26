@@ -1,19 +1,20 @@
 """Runs the simulation studies behind MULTISOLUTION_PAPER_PLAN.md.
 
 compare   The five controllers of dual_catheter_multisolution_mpc.py, with a perfect model. 4 designed and 16 random paths, each from
-          the stiffest pose at the start from which the map has a route to the end, and from poses drawn at random: two of
-          every kind on the designed paths, two of any kind on the random ones. Every start that is drawn is run and reported.
+          five poses: the stiffest one at the start from which the map has a route to the end, and four drawn at random, first the
+          kind of pose and then the pose. Every start that is drawn is run and reported.
 restarts  From the same starts, plans from random first guesses instead of the map: 20 for each start, with the same SQP.
-weights   From the starts in repulsion, the first plans when stability counts four times less or more than usual.
+weights   From the same starts, the first plans when stability counts four times less or more than usual.
 tuned     The runs of `compare` again with the linear MPC that knows about stability, when stability counts 3, 10 and 30 times more for it.
 adapt     The multi-solution MPC on beams that are not the one in its model, with the five levels of learning of
           dual_catheter_adaptive.py, with and without the vessel walls in its model:
               designed    four paths, with each kind of error alone and all together;
               random      12 random paths, each with its own errors drawn at random;
-              softer      a real beam 20 % softer than the model, starting in repulsion, where a snap is near.
+              softer      a real beam 20 % softer than the model, on 12 paths, from the pose at the start that is closest to the limit.
           Every level is also replayed on one and the same run, to compare how well each predicts.
 
 Run: python3 dual_catheter_multisolution_study.py compare restarts weights tuned adapt [workers]
+The environment variable DUAL_CATHETER_SETUP chooses the magnet and the weight: 50mm (default), 30mm or 30mm_weightless (see instrument_spec_dual.py).
 Every run is stored as soon as it is done, and is not repeated: a study that was stopped goes on where it was. Delete the
 folder runs/.../multisolution/<study> to start again.
 """
@@ -29,7 +30,7 @@ import sys
 import tempfile
 import time
 import traceback
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from multiprocessing import Pool
 from pathlib import Path
@@ -40,7 +41,7 @@ import dual_catheter_adaptive as ad
 import dual_catheter_multisolution_mpc as ms
 import dual_catheter_paths as paths
 from dual_catheter_configurations import OUT_DIR
-from instrument_spec_dual import RING
+from instrument_spec_dual import RESULTS
 
 FOLDER = OUT_DIR.parent / "multisolution"
 RANDOM_PATHS = 16
@@ -53,7 +54,9 @@ TIPS_APART_M = 0.015                                     # at the start of the r
 
 
 def _version(*files) -> str:
-    return hashlib.sha256(b"".join(Path(__file__).with_name(f"dual_catheter_{f}").read_bytes() for f in files) + RING.encode()).hexdigest()[:10]
+    """Changes with the code, and with what is simulated (instrument_spec_dual.py)."""
+    names = ["instrument_spec_dual.py", *(f"dual_catheter_{f}" for f in files)]
+    return hashlib.sha256(b"".join(Path(__file__).with_name(n).read_bytes() for n in names) + RESULTS.encode()).hexdigest()[:10]
 
 
 # Maps and first plans take minutes and can always be made again, so they are kept with the temporary files until the code changes.
@@ -83,17 +86,22 @@ def make_map(name) -> None:
 
 
 @lru_cache(maxsize=1)
-def problem(name):
-    """Path, map with routes, cost-to-go for every kind of final pose, and task."""
-    path = PATHS[name]
-    routes = paths.RouteMap(path, *_cached(f"map {name} {MAP_VERSION}", None))
-    return path, routes, {kind: routes.value(kind, ms.mb.END_WEIGHT) for kind in range(len(paths.KINDS))}, ms.make_task(path)
+def route_map(name) -> paths.RouteMap:
+    return paths.RouteMap(PATHS[name], *_cached(f"map {name} {MAP_VERSION}", None))
 
 
+@lru_cache(maxsize=1)
+def problem(name, wait=0):
+    """Path, map with routes, cost-to-go for every kind of final pose, and task, when the tip waits at its start for `wait` steps."""
+    routes = route_map(name).waiting(wait)
+    return routes.path, routes, ms.values_of(routes), ms.make_task(routes.path)
+
+
+@lru_cache(maxsize=None)
 def start_pose(name, start) -> int | None:
-    """`start` is "stiffest" (of the poses with a route to the end, if there are any), or (kind, n) for the n-th random pose of a kind, or
-    ("any", n) for a random pose of a random kind. With "apart" behind it, only poses count in which the inner tip is at least TIPS_APART_M
-    ahead of the outer one."""
+    """`start` is "stiffest" (of the poses with a route to the end, if there are any), or "weakest" for the lowest stiffness ratio, or (kind, n) for
+    the n-th random pose of a kind, or ("any", n) for a random pose of a random kind. With "apart" behind it, only poses count in which the inner tip
+    is at least TIPS_APART_M ahead of the outer one."""
     _, routes, values, _ = problem(name)
     start = (start,) if isinstance(start, str) else start
     there = routes.slice == 0
@@ -102,6 +110,8 @@ def start_pose(name, start) -> int | None:
     if start[0] == "stiffest":
         leads = there & np.isfinite(np.min([V[0] for V in values.values()], axis=0))
         return int(np.argmax(np.where(leads if leads.any() else there, routes.k, 0.0)))
+    if start[0] == "weakest":
+        return int(np.argmin(np.where(there, routes.ratio, np.inf)))
     kind, n = start[:2]
     rng = np.random.default_rng([list(PATHS).index(name), 6 if kind == "any" else kind, n])
     kinds = np.unique(routes.kind[there])
@@ -121,30 +131,48 @@ def unpack(plan, z0, task):
     return branch
 
 
-def first_plans(name, start):
-    """Start state, the plans and the local one, made without walls, the costs on the map, and the seconds it took."""
-    path, routes, values, task = problem(name)
-    z0, u0 = ms.start_state(routes, start_pose(name, start))
+@dataclass
+class Start:
+    """The state in which a run starts, and what is planned from there without walls."""
+    z0: np.ndarray
+    u0: np.ndarray
+    local: ms.Branch                                     # the plan of the one-start MPC
+    wait: int                                            # steps for which the tip waits first with the multi-solution MPC,
+    plan: ms.Branch | None                               # and the plan of that; None if it does not start from here
+    seconds: float                                       # of computing for this plan
+
+
+def first_plans(name, start) -> Start:
+    z0, u0 = ms.start_state(route_map(name), start_pose(name, start))
     ms.BELIEF = ms.Belief(paths.MODEL)
 
     def make():
-        clock = time.perf_counter()
-        local = ms.local_plan(z0, u0, task)
-        plans, costs = ms.first_plans(routes, values, z0, u0, task, local)
-        return [pack(b) for b in plans], pack(local), costs, time.perf_counter() - clock
+        _, routes, values, task = problem(name)
+        local, clock = ms.local_plan(z0, u0, task), time.process_time()
+        routes, _, _, plan = ms.plan_ahead(routes, values, z0, u0)
+        return pack(local), routes.path.wait, None if plan is None else pack(plan), time.process_time() - clock
 
-    plans, local, costs, seconds = _cached(f"plans {name} {start_pose(name, start)} {PLAN_VERSION}", make)
-    return z0, u0, [unpack(p, z0, task) for p in plans], unpack(local, z0, task), costs, seconds
+    local, wait, plan, seconds = _cached(f"plans {name} {start_pose(name, start)} {PLAN_VERSION}", make)
+    task = ms.make_task(replace(PATHS[name], wait=wait))
+    return Start(z0, u0, unpack(local, z0, ms.make_task(PATHS[name])), wait, None if plan is None else unpack(plan, z0, task), seconds)
+
+
+def several_plans(name, start) -> list[ms.Branch]:
+    """All different solutions from the same start, with the same wait, cheapest first."""
+    s = first_plans(name, start)
+    make = lambda: [pack(b) for b in ms.first_plans(*problem(name, s.wait)[1:3], s.z0, s.u0, problem(name, s.wait)[3])]
+    task = ms.make_task(replace(PATHS[name], wait=s.wait))
+    return [unpack(p, s.z0, task) for p in _cached(f"several {name} {start_pose(name, start)} {PLAN_VERSION}", make)]
 
 
 def vessel_plans(name, start):
     """Radius (mm) of the vessel for this path and this start, and the plans inside it: WALL_MARGIN_MM wider than the narrowest one in which there
-    is a plan. The vessel closes in steps around the plans; where that fails, it closes at once around earlier ones, the last ones first."""
-    path, _, _, task = problem(name)
-
+    is a plan. The vessel closes in steps around all plans; where that fails, it closes at once around earlier ones, the last ones first."""
     def make():
-        z0, u0, free, *_ = first_plans(name, start)
-        known = [free]                                                     # the plans in wider vessels, the narrowest last
+        s = first_plans(name, start)
+        path, z0, u0 = replace(PATHS[name], wait=s.wait), s.z0, s.u0
+        task = ms.make_task(path)
+        known = [ms.distinct([*([] if s.plan is None else [s.plan]), *several_plans(name, start)])]        # those in wider vessels, the narrowest last
 
         def inside(radius):
             return next((plans for old in reversed(known) if (plans := ad.in_vessel(old, path, radius, z0, u0, task))), [])
@@ -164,8 +192,8 @@ def vessel_plans(name, start):
 
 
 def describe_start(name, start) -> dict:
-    routes, i = problem(name)[1], start_pose(name, start)
-    last = (routes.slice == len(routes.slices) - 1) & (routes.ratio >= paths.MIN_RATIO)
+    routes, i = route_map(name), start_pose(name, start)
+    last = routes.slice == len(routes.slices) - 1
     return {"path": name, "start": start, "kind": paths.KINDS[routes.kind[i]], "k_start": routes.k[i], "alignment_start": routes.a[i],
             "ratio_start": routes.ratio[i], "magnet_start_mm": 1e3 * routes.position[i], "k_best_end": routes.k[last].max(),
             "poses_on_map": len(routes.k)}
@@ -210,14 +238,16 @@ def compare(job) -> str:
     file = FOLDER / "compare" / f"{label(name, start)}.json"
     if file.exists():
         return f"{file.stem}: there already"
-    _, routes, values, task = problem(name)
     if start_pose(name, start) is None:
-        save(file, {"path": name, "start": start, "none": "there is no such pose at the start of this path"})
         return f"{file.stem}: no such pose"
-    z0, u0, plans, local, costs, seconds = first_plans(name, start)
-    runs = {c: attempt(lambda: ms.simulate(ms.make_controller(c, task, z0, u0, routes, values, plans, local), task, ms.Beam(z0, u0))) for c in ms.CONTROLLERS}
-    save(file, {**describe_start(name, start), "plans": {b.name: b.cost for b in plans}, "local_plan": local.cost, "map_costs": costs,
-                "planning_seconds": seconds, "runs": runs})
+    s, runs = first_plans(name, start), {}
+    for c in ms.CONTROLLERS:
+        ours = c == "multi-solution MPC"
+        task, plan = ms.make_task(replace(PATHS[name], wait=s.wait if ours else 0)), s.plan if ours else s.local
+        runs[c] = {"failed": "no plan"} if plan is None else attempt(
+            lambda: ms.simulate(ms.make_controller(c, task, s.z0, s.u0, plan), task, ms.Beam(s.z0, s.u0)))
+    save(file, {**describe_start(name, start), "wait": s.wait, "plan": s.plan and s.plan.name, "cost": s.plan and s.plan.cost, "local_plan": s.local.cost,
+                "planning_seconds": s.seconds, "runs": runs})
     return f"{file.stem}: " + ", ".join(f"{c} {one_line(r)}" for c, r in runs.items())
 
 
@@ -229,51 +259,50 @@ def restarts(job) -> str:
     file = FOLDER / "restarts" / f"{label(name, start)}.json"
     if file.exists():
         return f"{file.stem}: there already"
-    path, _, _, task = problem(name)
     if start_pose(name, start) is None:
         return f"{file.stem}: no such pose"
-    z0, u0, plans, local, _, seconds = first_plans(name, start)
-    rng, found, usual = np.random.default_rng(0), [], local.cost if ms.usable(local) else np.inf
+    s, rng, found = first_plans(name, start), np.random.default_rng(0), []
+    path, usual = replace(PATHS[name], wait=s.wait), np.inf if s.plan is None else s.plan.cost
+    task = ms.make_task(path)
     for _ in range(RESTARTS):
         clock, cost = time.process_time(), np.inf
-        guess = ms.random_guess(rng, path, task, z0, u0)
+        guess = ms.random_guess(rng, path, task, s.z0, s.u0)
         if guess is not None:
-            plan = ms.settle(guess, 0, z0, u0, np.zeros(8), task, ms.PLAN_ITERATIONS, min([usual, *(f["cost"] for f in found)]))
+            plan = ms.settle(guess, 0, s.z0, s.u0, np.zeros(8), task, ms.PLAN_ITERATIONS, min([usual, *(f["cost"] for f in found)]))
             cost = plan.cost if ms.usable(plan) else np.inf
         found.append({"cost": cost, "seconds": time.process_time() - clock})
-    save(file, {**describe_start(name, start), "map": plans[0].cost if ms.usable(plans[0]) else np.inf, "local_plan": usual, "map_seconds": seconds, "restarts": found})
-    return f"{file.stem}: map {plans[0].cost:.2f}, local {usual:.2f}, best restart {min(f['cost'] for f in found):.2f}"
+    local = s.local.cost if s.wait == 0 and ms.usable(s.local) else np.inf                             # with a wait, the costs are not those of the same task
+    save(file, {**describe_start(name, start), "wait": s.wait, "map": usual, "local_plan": local, "map_seconds": s.seconds, "restarts": found})
+    return f"{file.stem}: map {usual:.2f}, local {local:.2f}, best restart {min(f['cost'] for f in found):.2f}"
 
 
+STARTS = ("stiffest", *(("any", n) for n in range(4)))
 WEIGHTS = (0.25, 4.0)                                    # of stability in the cost, times the usual one
 
 
 def set_stability_weight(factor) -> None:
     for module in (paths.hm, ms.mb, ms):
         module.STABILITY_WEIGHT = factor * USUAL_WEIGHT
-    problem.cache_clear()                                                  # the routes contain it too
+    route_map.cache_clear(), problem.cache_clear()                         # the routes contain it too
 
 
 def weights(job) -> str:
-    name, start, factor = job
-    file = FOLDER / "weights" / f"{label(name, start, factor)}.json"
-    if file.exists():
-        return f"{file.stem}: there already"
-    i = start_pose(name, start)
-    if i is None or "repel" not in paths.KINDS[problem(name)[1].kind[i]]:
-        return f"{file.stem}: no start in repulsion"
-    usual = first_plans(name, start)[2][0]
+    """All starts of a path with one weight, because the map has to be valued again for it."""
+    name, starts, factor = job
+    file_of = lambda start: FOLDER / "weights" / f"{label(name, start, factor)}.json"
+    usual = {start: first_plans(name, start) for start in starts if start_pose(name, start) is not None and not file_of(start).exists()}
+    if not usual:
+        return f"{label(name, factor)}: there already"
     set_stability_weight(factor)
     try:
-        _, routes, values, task = problem(name)
-        z0, u0 = ms.start_state(routes, i)
-        new = ms.first_plans(routes, values, z0, u0, task)[0][0]
+        new = {start: ms.plan_ahead(*problem(name)[1:3], s.z0, s.u0)[-1] for start, s in usual.items()}
     finally:
         set_stability_weight(1.0)
-    ends = {which: {"k": np.exp(b.stages[-1].log_k), "alignment": b.stages[-1].a, "usable": ms.usable(b), "name": b.name}
-            for which, b in (("usual", usual), ("new", new))}
-    save(file, {**describe_start(name, start), "factor": factor, **ends, "same": ms.same_solution(usual, new)})
-    return f"{file.stem}: tip held with {1e3 * ends['new']['k']:.0f} instead of {1e3 * ends['usual']['k']:.0f} mN/m at the end"
+    for start, s in usual.items():
+        ends = {which: b and {"k": np.exp(b.stages[-1].log_k), "alignment": b.stages[-1].a, "name": b.name} for which, b in (("usual", s.plan), ("new", new[start]))}
+        save(file_of(start), {**describe_start(name, start), "factor": factor, **ends, "same": None not in (s.plan, new[start]) and ms.same_solution(s.plan, new[start])})
+    return f"{label(name, factor)}: " + ", ".join(f"{1e3 * np.exp(new[k].stages[-1].log_k):.0f} instead of {1e3 * np.exp(s.plan.stages[-1].log_k):.0f}"
+                                                  for k, s in usual.items() if s.plan and new[k]) + " mN/m at the end"
 
 
 TUNED = (3.0, 10.0, 30.0)                                # would another weight have made the linear MPC with stability as good?
@@ -286,11 +315,10 @@ def tuned(job) -> str:
         return f"{file.stem}: there already"
     if start_pose(name, start) is None:
         return f"{file.stem}: no such pose"
-    _, routes, _, task = problem(name)
-    z0, u0 = ms.start_state(routes, start_pose(name, start))
+    task, (z0, u0) = ms.make_task(PATHS[name]), ms.start_state(route_map(name), start_pose(name, start))
     ms.BELIEF, ms.STABILITY_WEIGHT = ms.Belief(paths.MODEL), factor * USUAL_WEIGHT
     try:
-        run = attempt(lambda: ms.simulate(ms.make_controller("stable linear MPC", task, z0, u0, *4 * [None]), task, ms.Beam(z0, u0)))
+        run = attempt(lambda: ms.simulate(ms.make_controller("stable linear MPC", task, z0, u0), task, ms.Beam(z0, u0)))
     finally:
         ms.STABILITY_WEIGHT = USUAL_WEIGHT
     save(file, {**describe_start(name, start), "factor": factor, "run": {k: v for k, v in run.items() if k not in ("beam_mm", "u", "magnet_mm", "dipole", "tip_mm")}})
@@ -318,7 +346,7 @@ TRUTHS = {"parameters": ad.Truth(**PARAMETERS), "feed": ad.Truth(**FEED), "walls
           "softer": ad.Truth(stiffness=(0.8, 0.8)), **{f"random {n}": random_truth(n) for n in range(12)}}
 
 
-APART = ("stiffest", "apart")
+APART, WEAKEST = ("stiffest", "apart"), ("weakest", "apart")
 
 
 def adapt_cases() -> list[tuple]:
@@ -326,7 +354,7 @@ def adapt_cases() -> list[tuple]:
     both = lambda truth: (False, True) if TRUTHS[truth].wall_mm is not None else (False,)
     designed = [("designed", p.name, APART, t, known) for p in paths.DESIGNED for t in ("parameters", "feed", "walls", "all errors") for known in both(t)]
     drawn = [("random", f"random {n}", APART, f"random {n}", known) for n in range(12) for known in (False, True)]
-    softer = [("softer", p.name, (kind, 0, "apart"), "softer", False) for p in paths.DESIGNED for kind in (3, 4, 5)]
+    softer = [("softer", name, WEAKEST, "softer", False) for name in list(PATHS)[:12]]
     return designed + drawn + softer
 
 
@@ -336,17 +364,19 @@ def adapt_file(case, level) -> Path:
 
 
 def set_up(case):
-    """What the controller starts from: its model, the start state and its plans; and what the beam is really like."""
+    """What the controller starts from: the path with its wait, its model, the start state and its plan; and what the beam is really like."""
     _, name, start, truth, known = case
-    path, truth = PATHS[name], TRUTHS[truth]
-    z0, u0, plans, *_ = first_plans(name, start)
-    radius, inside = vessel_plans(name, start) if truth.wall_mm is not None else (None, None)
+    s, truth = first_plans(name, start), TRUTHS[truth]
+    path, plan, radius = replace(PATHS[name], wait=s.wait), s.plan, None
+    if truth.wall_mm is not None:
+        radius, inside = vessel_plans(name, start)
+        truth = replace(truth, wall_mm=radius + truth.wall_mm)
     base = ad.assumed(path, radius if known else None)
     if known:
         ms.BELIEF = ms.Belief(base)
-        plans = [unpack(p, z0, problem(name)[3]) for p in inside]
+        plan = unpack(inside[0], s.z0, ms.make_task(path))
         ms.BELIEF = ms.Belief(paths.MODEL)
-    return base, z0, u0, plans, truth if radius is None else replace(truth, wall_mm=radius + truth.wall_mm)
+    return path, base, s.z0, s.u0, plan, truth
 
 
 def adapt(job) -> str:
@@ -355,13 +385,24 @@ def adapt(job) -> str:
     file = adapt_file(case, level)
     if file.exists():
         return f"{file.stem}: there already"
-    path, routes, values, task = problem(name)
     if start_pose(name, start) is None:
         return f"{file.stem}: no such pose"
-    base, z0, u0, plans, real = set_up(case)
-    run = attempt(lambda: ad.simulate(level, real, path, task, z0, u0, routes, values, plans, base))
-    save(file, {**describe_start(name, start), "set": group, "truth_name": truth, "vessel_known": known, "level": level, "run": run})
+    path, base, z0, u0, plan, real = set_up(case)
+    if plan is None:
+        return f"{file.stem}: no plan"
+    run = attempt(lambda: ad.simulate(level, real, path, ms.make_task(path), z0, u0, [plan], base))
+    save(file, {**describe_start(name, start), "wait": path.wait, "set": group, "truth_name": truth, "vessel_known": known, "level": level, "run": run})
     return f"{file.stem}: {one_line(run)}"
+
+
+def last_poses(name) -> list[tuple]:
+    """The firmest pose of every kind at the end of a path, on its map: (kind, joints and lengths, strains)."""
+    routes, found = route_map(name), []
+    for kind in range(len(paths.KINDS)):
+        some = np.flatnonzero((routes.kind == kind) & (routes.slice == len(routes.slices) - 1))
+        if len(some):
+            found.append((paths.KINDS[kind], *ms.start_state(routes, some[np.argmax(routes.k[some])])))
+    return found
 
 
 def replay(case) -> str:
@@ -373,9 +414,9 @@ def replay(case) -> str:
     run = json.loads(source.read_text())["run"]
     if "failed" in run:
         return f"{file.stem}: its run failed"
-    base, z0, u0, _, real = set_up(case)
+    path, base, z0, u0, _, real = set_up(case)
     save(file, {"path": name, "set": group, "truth_name": truth, "vessel_known": known, "ahead": ad.AHEAD,
-                "levels": {level: ad.replay(level, run, real, PATHS[name], base, z0, u0) for level in LEVELS}})
+                "levels": {level: ad.replay(level, run, real, path, base, z0, u0, last_poses(name)) for level in LEVELS}})
     return f"{file.stem}: done"
 
 
@@ -399,14 +440,13 @@ def main() -> None:
                 print(f"[{time.time() - clock:5.0f} s, {n}/{len(jobs)}] {line}", flush=True)
 
     run(make_map_job, list(PATHS))
-    jobs = [(p.name, s) for p in paths.DESIGNED for s in ("stiffest", *((kind, n) for n in range(2) for kind in range(6)))]
-    jobs += [(f"random {i}", s) for i in range(RANDOM_PATHS) for s in ("stiffest", ("any", 0), ("any", 1))]
+    jobs = [(name, s) for name in PATHS for s in STARTS]
     if "compare" in chosen:
         run(compare, jobs)
     if "restarts" in chosen:
         run(restarts, jobs)
     if "weights" in chosen:
-        run(weights, [(*job, factor) for job in jobs for factor in WEIGHTS])
+        run(weights, [(name, STARTS, factor) for name in PATHS for factor in WEIGHTS])
     if "tuned" in chosen:
         run(tuned, [(*job, factor) for job in jobs for factor in TUNED])
     if "adapt" in chosen:
@@ -419,7 +459,7 @@ def main() -> None:
 
 def make_map_job(name) -> str:
     make_map(name)
-    return f"map of {name}: {len(problem(name)[1].k)} poses that the robot can reach"
+    return f"map of {name}: {len(route_map(name).k)} poses that the robot can reach"
 
 
 if __name__ == "__main__":

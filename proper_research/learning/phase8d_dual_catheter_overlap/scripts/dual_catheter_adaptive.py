@@ -65,11 +65,21 @@ def turned_start(turn, shift) -> tuple[np.ndarray, np.ndarray]:
 SLIDE_M = 2e-5                                           # friction grows to its full value over this motion
 ENDS = (an.OUTER.node, an.INNER.node)                    # nodes that carry a magnet
 PARTS = 6                                                # points that can touch a wall, as in dual_catheter_fast.c: this many per segment, the
-_NTH = np.arange(1, an.N_SEG * PARTS + 1)                # nodes among them, and both magnet ends. A point is fixed to the node before it, and
-POINT_NODE = np.r_[_NTH // PARTS, ENDS]                  # is PART of the way to the next one
+_NTH = np.arange(1, an.N_SEG * PARTS + 1)                # nodes among them, and both magnet ends. A point is PART of the way along its
+POINT_SEGMENT = np.r_[_NTH // PARTS, ENDS]               # segment. It is fixed to the node before it or, beyond the bend, to the one after it
 PART = np.r_[_NTH % PARTS / PARTS, 0.0, 0.0]
+POINT_NODE = POINT_SEGMENT + (PART > an.BEND_AT)
+TO_BEND = np.where(PART > an.BEND_AT, (1.0 - PART) / max(1.0 - an.BEND_AT, 1e-9), PART / an.BEND_AT)      # how far it is on the way from there to the bend
 POINT_TUBE = np.r_[_NTH <= an.N_OVERLAP * PARTS, True, False].astype(int)  # 1: it is the outer catheter that touches
 IS_END = np.arange(len(POINT_NODE)) >= len(_NTH)
+
+
+def points_of(beam: an.Configuration) -> tuple[np.ndarray, np.ndarray]:
+    """The places of these points (146, 3), and how far along the beam they are (m); the magnet ends count as their nodes there."""
+    along, node = np.r_[0.0, np.cumsum(beam.h)], beam.p[POINT_NODE]
+    points = node + TO_BEND[:, None] * (np.vstack([beam.pivot, beam.p[-1:]])[POINT_SEGMENT] - node)
+    points[-2:] = beam.tips[1], beam.tips[0]
+    return points, along[POINT_SEGMENT] + PART * np.r_[beam.h, 0.0][POINT_SEGMENT]
 
 
 class ContactShape(an.Configuration):
@@ -81,9 +91,7 @@ class ContactShape(an.Configuration):
         self.K = np.vstack([np.tile(truth.stiffness[0] * an._K_INNER + truth.stiffness[1] * an._K_OUTER, (an.N_OVERLAP, 1)),
                             np.tile(truth.stiffness[0] * an._K_INNER, (an.N_EXPOSED, 1))])
         self.extra, self.magnets = 0.0, list(self.loads)
-        ahead = PART * np.r_[self.h, 0.0][POINT_NODE]                       # of the node, m
-        self.points = self.p[POINT_NODE] + ahead[:, None] * self.t[POINT_NODE]
-        self.points[-2:] = self.tips[1], self.tips[0]
+        self.points, along = points_of(self)
         self.pushed_by = np.zeros(len(POINT_NODE))                         # force of the wall on each point, N
         if walls is None:
             return
@@ -93,8 +101,7 @@ class ContactShape(an.Configuration):
             self.extra += 0.5 * fast.WALL_STIFFNESS * gap[i] ** 2
             self._push(i, -fast.WALL_STIFFNESS * gap[i] * self.out[i],
                        -fast.WALL_STIFFNESS * (np.outer(self.out[i], self.out[i]) + gap[i] * bend[i]))
-        along = np.r_[0.0, np.cumsum(self.h)]
-        self.from_end = np.where(IS_END, 0.0, np.where(POINT_TUBE, along[an.N_OVERLAP], along[-1]) - along[POINT_NODE] - ahead)
+        self.from_end = np.where(IS_END, 0.0, np.where(POINT_TUBE, along[-2], along[-1]) - along)
         if before is not None and truth.friction:
             for i in np.flatnonzero(before.pushed_by > 0.0):               # with the last force, on the same piece of tube
                 P = np.eye(3) - np.outer(before.out[i], before.out[i])
@@ -454,8 +461,9 @@ def believed(z, u) -> fast.Shape | None:
     return fast.solve(ms.BELIEF.model, ms.theta_of(z, T[:3, 3], m), u)
 
 
-def simulate(name, truth: Truth, path, task, z0, u0, routes, values, plans, base: fast.Model, seed=0, noise_mm=NOISE_MM) -> dict:
-    """The multi-solution MPC on a beam that differs from its model `base`, with one of ADAPTATIONS. `plans` are those made with `base`."""
+def simulate(name, truth: Truth, path, task, z0, u0, plans, base: fast.Model, routes=None, values=None, seed=0, noise_mm=NOISE_MM) -> dict:
+    """The multi-solution MPC on a beam that differs from its model `base`, with one of ADAPTATIONS. `plans` are those made with `base`, as a rule
+    only one; `routes` and `values` as for ms.NonlinearController."""
     ms.BELIEF = ms.Belief(base)
     ms.fold()                                                              # takes 0.15 s, once: not in the robot's time
     beam, rng = RealBeam(z0, u0, truth, vessel(path)), np.random.default_rng(seed)
@@ -481,14 +489,13 @@ def simulate(name, truth: Truth, path, task, z0, u0, routes, values, plans, base
 AHEAD = (1, 2, 4, 8, 16, 32, 48)                         # steps
 
 
-def replay(name, log, truth: Truth, path, base: fast.Model, z0, u0) -> dict:
+def replay(name, log, truth: Truth, path, base: fast.Model, z0, u0, others) -> dict:
     """What one of ADAPTATIONS would have learnt from a run that another one controlled, so that all are judged on the same motion. The error
-    of the tip predicted 1 to 48 steps ahead, for the joint motions that followed; and, for the solutions that the MPC held in reserve, the
-    error of the tip and of the stability at their final poses, where the robot has never been."""
+    of the tip predicted 1 to 48 steps ahead, for the joint motions that followed; and the error of the tip and of the stability at other poses,
+    where the robot has never been: `others` holds (name, joints and lengths, strains) for each."""
     ms.BELIEF = ms.Belief(base)
     estimator = None if ADAPTATIONS[name] is None else Estimator(base, **ADAPTATIONS[name])
     Z, tips, measured = np.array(log["z"]), to_world(1e-3 * np.array(log["tip_mm"])), np.array(log["belief"]["measured_tip"])
-    reserve = {h["step"]: h["branches"] for h in log["history"]}
     u, ahead, elsewhere, groin = u0, [], [], Groin(truth, Z[0, 6:])
     for now in range(log["path_steps"]):
         groin.push(Z[now, 6:])
@@ -505,8 +512,7 @@ def replay(name, log, truth: Truth, path, base: fast.Model, z0, u0) -> dict:
                 if later in AHEAD:
                     errors.append(None if shape is None else 1e3 * float(np.linalg.norm(shape.tips[0] + ms.BELIEF.correction(Z[now + later])[0] - tips[now + later])))
             ahead.append({"step": now, "error_mm": errors})
-        for branch in reserve.get(now, [])[1:]:
-            z, start = np.array(branch["end"]["z"]), np.array(branch["end"]["u"])
+        for other, z, start in others if now % 32 == 0 and now else ():
             shape, there = believed(z, start), copy.deepcopy(groin)
             there.push(z[6:])
             try:
@@ -515,7 +521,7 @@ def replay(name, log, truth: Truth, path, base: fast.Model, z0, u0) -> dict:
                 continue
             if shape is not None:
                 off = shape.tips[0] + ms.BELIEF.correction(z)[0] - real.tips[0]
-                elsewhere.append({"step": now, "name": branch["name"], "tip_error_mm": 1e3 * float(np.linalg.norm(off)),
+                elsewhere.append({"step": now, "name": other, "tip_error_mm": 1e3 * float(np.linalg.norm(off)),
                                   "k": [shape.tip_stiffness, real.tip_stiffness], "stiffness_ratio": [float(shape.ratios[0]), float(real.ratios[0])]})
     ms.BELIEF = ms.Belief(paths.MODEL)
     return {"ahead": ahead, "elsewhere": elsewhere}

@@ -1,4 +1,4 @@
-"""Step 5. The three kinds of load on the beam, all described by the same quantities.
+"""Step 5. The loads on the beam, all described by the same quantities.
 
 When the place of a load moves by dc and its body turns by dphi, the force and the moment change by
     dF = T dc - Q dphi,        dtau = -Q' dc + V' dphi.
@@ -16,7 +16,7 @@ none = lambda *shape: field(default_factory=lambda: np.zeros(shape))
 
 @dataclass
 class Load:
-    kind: str  # "field": a tip magnet in the external field, "pair": the push between them, "wall"
+    kind: str  # "field": a tip magnet in the external field, "weight", "pair": the push between them, "wall"
     node: int  # it is fixed to this node of the beam,
     ahead: float  # this far ahead of it (m)
     c: np.ndarray  # its place
@@ -41,6 +41,13 @@ def magnet_in_field(magnet, rod, source_place, source_moment) -> Load:
     return Load("field", magnet.node, ahead, c, F=G @ M, tau=cross(M, B),
                 T=curvature(rho, source_moment, M), Q=G @ skew(M),
                 V=skew(M) @ skew(B), energy=-float(M @ B), M=M, rho=rho)
+
+
+def weight_of(magnet, rod) -> Load:
+    """The same force wherever the magnet is and however it is turned: so T, Q and V are zero."""
+    ahead, F = 0.5 * magnet.length, np.array([0.0, 0.0, -magnet.weight])
+    c = rod.p[magnet.node] + ahead * rod.t[magnet.node]
+    return Load("weight", magnet.node, ahead, c, F=F, energy=-float(F @ c))
 
 
 def end_charges(magnet, circles, points):

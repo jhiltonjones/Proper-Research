@@ -31,7 +31,7 @@ import dual_catheter_analytic as an
 import dual_catheter_fast as fast
 import dual_catheter_multisolution_mpc as ms
 import dual_catheter_multisolution_study as study
-from dual_catheter_adaptive import PART, POINT_NODE, POINT_TUBE, SLIDE_M
+from dual_catheter_adaptive import POINT_NODE, POINT_TUBE, SLIDE_M
 from dual_catheter_head_map import to_world
 
 _ROOT = "/Users/jackhilton-jones/Proper-Research"
@@ -79,15 +79,12 @@ class LumenShape(an.Configuration):
         self.K = np.vstack([np.tile(truth.stiffness[0] * an._K_INNER + truth.stiffness[1] * an._K_OUTER, (an.N_OVERLAP, 1)),
                             np.tile(truth.stiffness[0] * an._K_INNER, (an.N_EXPOSED, 1))])
         self.magnets = self.loads
-        ahead, along = PART * np.r_[self.h, 0.0][POINT_NODE], np.r_[0.0, np.cumsum(self.h)]
-        self.points = self.p[POINT_NODE] + ahead[:, None] * self.t[POINT_NODE]
-        self.points[-2:] = self.tips[1], self.tips[0]
-        s = along[POINT_NODE] + ahead
-        s[-2:] += an.OUTER.length_m, an.INNER.length_m
+        self.points, along = ad.points_of(self)
+        s = along + np.r_[np.zeros(len(along) - 2), an.OUTER.length_m, an.INNER.length_m]
         self.extra, self.F, self.T = walls.push(self.points, s)
         self.pushed_by = np.linalg.norm(self.F, axis=1)
         self.out = -self.F / np.maximum(self.pushed_by, 1e-30)[:, None]
-        self.from_end = np.where(ad.IS_END, 0.0, np.where(POINT_TUBE, along[an.N_OVERLAP], along[-1]) - s)
+        self.from_end = np.where(ad.IS_END, 0.0, np.where(POINT_TUBE, along[-2], along[-1]) - along)
         if before is not None and truth.friction:                          # drags with the last force, on the same piece of tube
             P = np.eye(3) - before.out[:, :, None] * before.out[:, None, :]
             slide = self.points - before.points + before.t[POINT_NODE] * (self.from_end - before.from_end)[:, None]
@@ -100,10 +97,10 @@ class LumenShape(an.Configuration):
     def energy(self):
         return float(0.5 * np.sum(self.h[:, None] * self.K * self.u**2) + sum(ld.energy for ld in self.magnets)) + self.extra
 
-    def magnetic_moment(self):
+    def carried_moment(self):
         """With the moment of the walls."""
         turned, total = AHEAD_OF.T @ np.cross(self.points, self.F), AHEAD_OF.T @ self.F
-        return super().magnetic_moment() + turned - np.cross(self.p[1:], total)
+        return super().carried_moment() + turned - np.cross(self.pivot, total)
 
     def gradient(self):
         return super().gradient() + (self.h[:, None] * (self.K - an.K_SEG) * self.u).reshape(-1)
@@ -115,7 +112,7 @@ class LumenShape(an.Configuration):
         if not len(on):
             return H
         flat = lambda blocks: (blocks * AHEAD_OF[on][:, :, None, None]).transpose(0, 2, 1, 3).reshape(3 * len(on), -1)
-        lever = -an.skew(self.points[on][:, None] - self.p[None, 1:]) @ self.W                      # d(point)/d(strain of each segment), Eq. 3
+        lever = -an.skew(self.points[on][:, None] - self.pivot[None]) @ self.W                      # d(point)/d(strain of each segment), Eq. 3
         push = an.skew(self.F[on])[:, None] @ self.W
         if firm:
             push = push + self.T[on][:, None] @ lever
@@ -146,9 +143,8 @@ def track(job) -> str:
     if file.exists():
         return f"{file.stem}: there already"
     use_lumen_contact()
-    path, routes, values, task = study.problem(name)
-    base, z0, u0, plans, real = study.set_up(case)
-    run = study.attempt(lambda: ad.simulate(level, real, path, task, z0, u0, routes, values, plans, base))
+    path, base, z0, u0, plan, real = study.set_up(case)
+    run = study.attempt(lambda: ad.simulate(level, real, path, ms.make_task(path), z0, u0, [plan], base))
     study.save(file, {"path": name, "set": group, "truth_name": truth, "vessel_known": known, "level": level, "run": run})
     return f"{file.stem}: {study.one_line(run)}"
 

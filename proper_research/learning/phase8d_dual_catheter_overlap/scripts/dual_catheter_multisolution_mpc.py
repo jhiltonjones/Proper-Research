@@ -1,12 +1,12 @@
-"""An MPC that follows any 3D tip path while keeping several solutions for the magnet alive, and simpler controllers.
+"""An MPC that follows any 3D tip path and first chooses, among all solutions for the magnet, the best one; and simpler controllers.
 
 The multi-solution MPC
-    1. looks up the best route to every kind of final pose (which side of the head, attracting or repelling) in the pose
-       map of the path (dual_catheter_paths.py). If the map has no route from the start, 20 random first guesses take its place;
-    2. turns each route into a branch: joint motions to the end of the path, improved by SQP. Nothing ties a branch to its
-       kind. Branches that end up at the same solution are merged;
-    3. at every step applies the first motion of the cheapest branch and improves it again from where the robot now is. The
-       others are kept up to date every few steps, and the look-up is repeated, so it can still change its mind.
+    1. looks up, before it starts, the best route to every kind of final pose (which side of the head, attracting or repelling) in the pose map of
+       the path (dual_catheter_paths.py). If there is no route from the start, because the tip leaves too early for the magnet, the tip waits;
+    2. turns the cheapest route into a plan: joint motions to the end of the path, improved by SQP. If that fails, it takes the next one;
+    3. at every step applies the first motion of the plan and improves it again from where the robot now is.
+It can also keep the plans of several routes, bring them up to date while it moves, and repeat the look-up, so that it can still change its mind
+(`first_plans`, and `NonlinearController` with `routes`). dual_catheter_route_search.py shows that this brings nothing.
 The objective is that of dual_catheter_multibranch_mpc.py: tracking + effort + smoothness + stability 0.002 (ln k)^2, with k the
 tip stiffness in N/m, and limits on speed, joints, distance to the head, table, insertion point and stiffness ratio. Two things differ,
 because a real beam can be several mm away from its path: a tip error beyond 0.5 mm counts in proportion and not with its square, and no tip
@@ -132,6 +132,7 @@ def fold() -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
     not count. The part depends on nothing but this distance and the stiffness of the inner catheter, and goes with 1 / that."""
     def taken(apart):
         beam = an.Configuration(np.zeros(3 * an.N_SEG), 0.1, 0.1 - apart, np.zeros(3), np.zeros(3), np.zeros(3), np.eye(3))
+        beam.loads = beam.loads[:3]                                        # without the weight
         scale = 1.0 / np.sqrt((beam.h[:, None] * an.K_SEG).reshape(-1))
         return 1.0 - np.linalg.eigvalsh(scale[:, None] * beam.hessian() * scale)[0]
     apart = np.arange(max(CLOSEST_TIPS_M, 5e-5), 12e-3, 5e-5)
@@ -410,7 +411,7 @@ def settle(branch: Branch, now, z, u, v_prev, task, iterations, best=np.inf) -> 
     """SQP until 8 iterations gain less than 0.2 %, with stages added on the way wherever they are needed; or until it is clear that the
     plan will not come near one that costs `best`. If it then breaks a limit of the robot, once more at the next higher price."""
     for price in LIMIT_PRICES:
-        branch.cost = np.inf
+        branch.cost, fill = np.inf, 3
         with priced(price, np.inf if price == LIMIT_PRICES[0] else KNEE_M):
             for n in range(max(1, iterations // 8)):
                 before = branch.cost
@@ -420,8 +421,12 @@ def settle(branch: Branch, now, z, u, v_prev, task, iterations, best=np.inf) -> 
                     branch.cost, branch.parts = cost_of(branch.stages, branch.times, now, z, v_prev, task) if branch.stages else (np.inf, {})
                     if planned * 1.02 < branch.cost < np.inf:              # the beam gets into other shapes than planned: go on from those
                         continue
-                if not branch.cost < 0.998 * before or (n and branch.cost > HOPELESS * best):
+                if n and branch.cost > HOPELESS * best:
                     break
+                if not branch.cost < 0.998 * before:
+                    fill -= 1                                              # the last iterations can have opened a gap: fill it before the end
+                    if not (fill and np.isfinite(branch.cost) and mb.wide_gaps(branch).any()):
+                        break
         if not np.isfinite(branch.cost) or branch.parts["robot"] < KEPT or branch.cost > HOPELESS * best:
             break
     if np.isfinite(branch.cost):
@@ -535,8 +540,8 @@ def rollout(now, z, u, v_prev, task) -> Branch | None:
 
 
 class NonlinearController:
-    """The multi-solution MPC or, with `routes` None, the same MPC with the local plan only. If no plan is left, the stable linear MPC takes
-    over until a new local plan is ready."""
+    """The MPC that follows and improves the cheapest of its plans; with `routes`, it also keeps the others up to date and looks for new ones on the
+    map. If no plan is left, the stable linear MPC takes over until a new local plan is ready."""
 
     def __init__(self, task: Task, z0, u0, plans, routes=None, values=None, adapt=False):
         self.task, self.routes, self.values, self.v_prev, self.u, self.adapt = task, routes, values, np.zeros(8), u0, adapt
@@ -640,7 +645,30 @@ def start_state(routes: paths.RouteMap, start: int) -> tuple[np.ndarray, np.ndar
 
 
 PLANS, PLAN_ITERATIONS = 4, 400                          # routes made into plans at the start, and most SQP iterations for each at one price
-GUESSES = 20                                             # first guesses drawn at random where the map has no route from the start
+WAITS = (0, 8, 16, 24, 32, 40, 48, 64, 96, 128)          # steps of 0.1 s for which the tip may wait at its start
+
+
+def values_of(routes: paths.RouteMap) -> dict:
+    """Kind of final pose -> least cost from every pose of the map at every step to the end of the path."""
+    return {kind: routes.value(kind, mb.END_WEIGHT) for kind in range(len(paths.KINDS))}
+
+
+def plan_ahead(routes, values, z0, u0) -> tuple[paths.RouteMap, dict, Task, Branch | None]:
+    """What the multi-solution MPC does before it starts: the shortest wait after which the map has a route from the start, and the cheapest route that
+    SQP can make into a plan. If the map has none, however long the tip waits, it takes the local plan. Returns the map with that wait, its values, the
+    task, and the plan: None if the robot must not start from here."""
+    here, first = solve_stage((z0, u0, HEAD, None)), (routes, values, make_task(routes.path))
+    for wait in WAITS:
+        if wait:
+            routes = routes.waiting(wait)
+            values = values_of(routes)
+        task = make_task(routes.path)
+        for kind, (_, route) in look_up(routes, values, 0, z0, here.a).items():
+            plan = make_branch(paths.KINDS[kind], routes, route, 0, z0, u0, np.zeros(8), task, PLAN_ITERATIONS)
+            if plan is not None:
+                return routes, values, task, plan
+    plan = local_plan(z0, u0, first[2])
+    return *first, plan if usable(plan) else None
 
 
 def local_plan(z0, u0, task) -> Branch:
@@ -664,7 +692,7 @@ def random_guess(rng, path, task, z0, u0) -> Branch | None:
         angle = np.arccos(np.clip(a @ b, -1.0, 1.0))
         return a if angle < 1e-6 else (np.sin((1.0 - part) * angle) * a + np.sin(part * angle) * b) / np.sin(angle)
 
-    reach = SEMI_AXES + HEAD.clearance + 0.005
+    reach, last = SEMI_AXES + HEAD.clearance + 0.005, path.wait + path.steps
     T, m, _, _ = magnet(z0[:6])
     place = (to_local(T[:3, 3]) - CENTRE) / reach
     height, dipole = np.linalg.norm(place), AXES @ m / np.linalg.norm(m)
@@ -675,8 +703,8 @@ def random_guess(rng, path, task, z0, u0) -> Branch | None:
             break
     outer = rng.uniform(Z_MIN[7], min(Z_MAX[7], z0[6] + path.length - 0.005))
     times, q, Z = task.stage_times(0), z0[:6], []
-    for step in np.minimum(times, path.steps):
-        part = step / path.steps
+    for step in np.minimum(times, last):
+        part = step / last
         q = joints_near(q, CENTRE + reach * between(place / height, goal, part) * (height + (1.0 - height) * part), between(dipole, turned, part))
         if q is None:
             return None
@@ -689,22 +717,14 @@ def random_guess(rng, path, task, z0, u0) -> Branch | None:
     return Branch(None, times[solved], [s for s in stages if s is not None]) if solved[-1] else None
 
 
-def first_plans(routes, values, z0, u0, task, local=None) -> tuple[list[Branch], dict]:
-    """The distinct solutions at the start, cheapest first, and the cost of each kind on the map. The local plan is always one of the
-    candidates, so the result is never worse than that of an MPC without the map. Where the map has no route, random guesses take its place."""
-    local = local or local_plan(z0, u0, task)
-    found = look_up(routes, values, 0, z0, solve_stage((z0, u0, task.head, None)).a)
+def first_plans(routes, values, z0, u0, task) -> list[Branch]:
+    """The distinct solutions at the start, cheapest first: from the cheapest routes of the map, and from the start itself (`local_plan`)."""
+    local = local_plan(z0, u0, task)
     plans, best = [], local.cost if usable(local) else np.inf
-    for kind, (_, route) in list(found.items())[:PLANS]:
+    for kind, (_, route) in list(look_up(routes, values, 0, z0, solve_stage((z0, u0, task.head, None)).a).items())[:PLANS]:
         plans.append(make_branch(paths.KINDS[kind], routes, route, 0, z0, u0, np.zeros(8), task, PLAN_ITERATIONS, best))
         best = min(best, plans[-1].cost if plans[-1] is not None else np.inf)
-    rng = np.random.default_rng(0)
-    for guess in () if found else (random_guess(rng, routes.path, task, z0, u0) for _ in range(GUESSES)):
-        plan = None if guess is None else settle(guess, 0, z0, u0, np.zeros(8), task, PLAN_ITERATIONS, best)
-        if plan is not None and usable(plan):
-            plan.name = paths.KINDS[int(paths.kind_of(to_local(plan.stages[-1].pose[:3, 3]), plan.stages[-1].a))]
-            plans, best = [*plans, plan], min(best, plan.cost)
-    return distinct([*plans, local if usable(local) else None]) or [local], {paths.KINDS[kind]: cost for kind, (cost, _) in found.items()}
+    return distinct([*plans, local if usable(local) else None]) or [local]
 
 
 # ---------------------------------------------------------------------------
@@ -827,18 +847,17 @@ def simulate(controller, task: Task, beam: Beam, observe=None) -> dict:
 CONTROLLERS = ("inverse Jacobian", "linear MPC", "stable linear MPC", "one-start MPC", "multi-solution MPC")
 
 
-def make_controller(name, task, z0, u0, routes, values, plans, local):
+def make_controller(name, task, z0, u0, plan=None):
+    """`plan` is the one of `local_plan` for the one-start MPC, and that of `plan_ahead` for the multi-solution MPC."""
     if name == "inverse Jacobian":
         return LinearController(task, 1, smooth=False, stable=False)
     if name in ("linear MPC", "stable linear MPC"):
         return LinearController(task, LINEAR_HORIZON, smooth=True, stable=name.startswith("stable"))
-    if name == "one-start MPC":
-        return NonlinearController(task, z0, u0, [local])
-    return NonlinearController(task, z0, u0, plans, routes, values)
+    return NonlinearController(task, z0, u0, [plan])
 
 
 def make_task(path: TipPath) -> Task:
-    return Task(to_world(path.point(path.travelled)), path.steps, HEAD)
+    return Task(to_world(path.point(path.travelled)), path.wait + path.steps, HEAD)
 
 
 def arm_angles(position, dipole) -> np.ndarray:

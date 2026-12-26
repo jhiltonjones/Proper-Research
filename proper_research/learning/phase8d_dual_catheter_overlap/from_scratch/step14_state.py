@@ -25,16 +25,19 @@ def trapezoid(x, ramp=0.25):
 
 @dataclass
 class Path:
-    """A smooth curve through corners (forward, sideways, up) in mm, travelled in `steps` steps, then held."""
+    """A smooth curve through corners (forward, sideways, up) in mm. The tip waits at its start for `wait` steps,
+    travels in `steps` steps, and is held at the end."""
     corners: tuple
     steps: int = 192
+    wait: int = 0
 
     def __post_init__(self):
         corners = 1e-3 * np.array(self.corners, float)
         chord = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(corners, axis=0), axis=1))]
         self.curve = CubicSpline(chord, corners, bc_type="natural")(np.linspace(0, chord[-1], 4001))
         self.s = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(self.curve, axis=0), axis=1))]
-        self.travelled = self.s[-1] * np.r_[trapezoid(np.linspace(0, 1, self.steps + 1)), np.ones(HOLD)]
+        way = np.r_[np.zeros(self.wait), trapezoid(np.linspace(0, 1, self.steps + 1)), np.ones(HOLD)]
+        self.travelled, self.last = self.s[-1] * way, len(way) - 1  # the way at every step, and the last step
         # where the tip has to be at every step, in the robot's frame
         self.goals = to_world(self.at(self.travelled))
 
@@ -122,10 +125,10 @@ if __name__ == "__main__":
     from step01_instrument import off
     from step11_limits import HEAD
     from step13_hold import start_state
-    path = PATHS["side branch"]
+    path = PATHS["S-bend"]
     speed = 1e4 * np.diff(path.travelled).max()
-    print(f"side branch: {1e3 * path.s[-1]:.0f} mm in {path.steps / 10:.1f} s; fastest {speed:.1f} mm/s")
-    z, u = start_state(HEAD.touching([0.2, 1.0, 0.0]), path.at([0.0])[0], 0.050, attract=False)
+    print(f"S-bend: {1e3 * path.s[-1]:.0f} mm in {path.steps / 10:.1f} s; fastest {speed:.1f} mm/s")
+    z, u = start_state(HEAD.touching([0.3, 0.0, 1.0]), path.at([0.0])[0], 0.060, pull=False)
     clock = perf_counter()
     state = slopes(look(z, u))
     print(f"one state with all slopes: {1e3 * (perf_counter() - clock):.0f} ms")

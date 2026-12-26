@@ -2,7 +2,8 @@
 
 This is the global part of the multi-solution MPC, for any path:
     1. The magnet may go wherever it touches the head: over it, and down beside it to 60 mm below the catheter.
-       On that surface, every pose that holds the inner tip at a point of the path is found (`build_map`).
+       On that surface, every pose that holds the inner tip at a point of the path is found (`build_map`). At one place of the magnet
+       there are two at most, and both follow from the model (`NaturalShape`), so nothing has to be guessed.
     2. Going backwards in time, each pose gets the least cost from there to the end of the path (`RouteMap`), once for every
        kind of final pose. Online, looking up the best route of each kind from the current pose then takes milliseconds.
 
@@ -16,20 +17,23 @@ from __future__ import annotations
 import os
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 
-from dataclasses import dataclass
+import copy
+from dataclasses import dataclass, replace
 from functools import cached_property
 
 import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.spatial import cKDTree
 
+import dual_catheter_analytic as an
 import dual_catheter_fast as fast
 import dual_catheter_head_map as hm
 from dual_catheter_head_map import AXES, HEAD, SCENE, to_world
 
 MODEL = fast.Model.nominal(SCENE.p0, SCENE.q0)
 LOWEST_M = -0.060                                        # how far below the catheter the magnet may go, beside the head; the table is at -97 mm
-MIN_RATIO = 0.3                                          # as in dual_catheter_multibranch_mpc.py
+MIN_RATIO, STORED_RATIO = 0.5, 0.3                       # least stiffness ratio on a route: from here on, no snap was closer than 7 mm or 7 deg of
+                                                         # the 50 mm magnet (dual_catheter_snap_margin.py); and of the poses that are stored for that study
 TOOL_POINTS_M = np.array([0.04, 0.08, 0.14, 0.22])       # points up the tool shaft that must clear the head as well
 OUTER_LENGTHS_M = 1e-3 * np.array([30.0, 40.0, 50.0, 60.0, 75.0])
 SLICE_M = 0.004
@@ -42,10 +46,12 @@ _CENTRE, _SEMI_AXES = np.array(HEAD.centre), np.array(HEAD.semi_axes)
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class TipPath:
-    """A smooth curve through `corners` (mm), travelled in `steps` MPC steps with trapezoidal speed and then held."""
+    """A smooth curve through `corners` (mm). The tip waits at its start for `wait` MPC steps, travels it in `steps` steps with trapezoidal speed,
+    and is then held at its end."""
     name: str
     corners: tuple
     steps: int = 192
+    wait: int = 0
 
     @cached_property
     def _curve(self):
@@ -64,10 +70,10 @@ class TipPath:
 
     @property
     def travelled(self) -> np.ndarray:
-        """Distance along the path at every step, with the hold."""
+        """Distance along the path at every step, with the wait and the hold."""
         from dual_catheter_mpc_modes import mpc
         s = mpc.trapezoid_arclength_fraction(np.linspace(0, 1, self.steps + 1), mpc.TRAPEZOID_ACCEL_FRACTION)
-        return self.length * np.r_[s, np.ones(HOLD)]
+        return self.length * np.r_[np.zeros(self.wait), s, np.ones(HOLD)]
 
     @property
     def slices(self) -> np.ndarray:
@@ -174,14 +180,93 @@ def hold_tip(position, dipole, L_inner, L_outer, u, target, max_iter=10):
     return None
 
 
+# ---------------------------------------------------------------------------
+# The two ways to hold the tip from one place of the magnet
+# ---------------------------------------------------------------------------
+NOWHERE = SCENE.p0 + np.array([0.0, 0.0, 50.0])          # a place for a magnet that does nothing
+
+
+class NaturalShape:
+    """The beam with its tip on `target` (3, local) under a sideways force at the tip alone, and what the closed form needs of it."""
+
+    def __init__(self, target, L_outer, start: NaturalShape | None = None, iterations=12):
+        goal = to_world(target)
+        self.L_outer = L_outer
+        self.u = np.zeros(3 * an.N_SEG) if start is None else start.u
+        self.L_inner = 1.02 * np.linalg.norm(target) if start is None else start.L_inner
+        for _ in range(iterations):
+            self._look()
+            X = np.linalg.solve(self.H, np.column_stack([self.S.T, self.g]))
+            C, free, miss = X[:, :3], X[:, 3], goal - self.beam.tips[0]
+            M = np.zeros((4, 4))                                           # unknown: the force, which is across the tip, and the feed
+            M[:3, :3], M[:3, 3], M[3, :3] = self.S @ C, self.along, self.along
+            force_and_feed = np.linalg.solve(M, np.r_[miss + self.S @ free, 0.0])
+            du = C @ force_and_feed[:3] - free
+            part = min(1.0, 8.0 / max(np.abs(du).max(), 1e-12))
+            self.u, self.L_inner = self.u + part * du, self.L_inner + part * force_and_feed[3]
+            if np.abs(du).max() < 1e-6 and np.abs(miss).max() < 1e-8:
+                break
+        self._look()
+        self.error = float(np.abs(goal - self.beam.tips[0]).max())
+
+    def _look(self):
+        """Without the external magnet (its moment is 0), but with the push between the two rings."""
+        self.beam = an.Configuration(self.u, self.L_inner, self.L_outer, NOWHERE, np.zeros(3), SCENE.p0, np.array(MODEL.R0))
+        self.S = self.beam.tip_strain_jacobian()[:3]                       # tip over strains (3, 72)
+        self.along = self.beam.parameter_derivatives()[1][:3, 6]           # tip over the feed of the inner catheter: along the end of the beam
+        self.g, self.H = self.beam.gradient(), self.beam.hessian()
+
+    def load_of_dipole(self, places) -> np.ndarray:
+        """What the external magnet at each place (P, 3, world) does to the strains, per unit of its dipole direction: (P, 72, 3)."""
+        out, I = np.zeros((len(places), an.N_SEG, 3, 3)), np.eye(3)
+        for ring in (an.INNER, an.OUTER):
+            c, M = self.beam.centre[ring.node], self.beam.moment[ring.node]
+            r = np.linalg.norm(c - places, axis=1)[:, None, None]
+            n = (c - places)[:, :, None] / r
+            nT, Mn = n.transpose(0, 2, 1), (n[:, :, 0] @ M)[:, None, None]
+            field = an.MU0_OVER_4PI * SCENE.moment / r**3 * (3.0 * n @ nT - I)
+            force = 3.0 * an.MU0_OVER_4PI * SCENE.moment / r**4 * (Mn * I + M[None, :, None] @ nT + n @ M[None, None, :] - 5.0 * Mn * (n @ nT))
+            torque = an.skew(M) @ field
+            for j in range(ring.node):
+                out[:, j] += self.beam.W[j].T @ (torque + an.skew(c - self.beam.pivot[j]) @ force)
+        return out.reshape(len(places), -1, 3)
+
+    def two_ways(self, places):
+        """For places (P, 3, local): the dipole directions (P, 2, 3, local), first the one that pulls and then the one that pushes; |m0| (P,); and
+        strains (P, 2, 72) and inner lengths (P, 2) to start Newton's method from."""
+        world = to_world(np.atleast_2d(places))
+        across = np.linalg.svd(self.along[None])[2][1:]
+        X, G = across @ np.linalg.solve(self.H, self.S.T).T, self.load_of_dipole(world)
+        A, b = X @ G, X @ self.g
+        n = np.cross(A[:, 0], A[:, 1])
+        n /= np.linalg.norm(n, axis=1)[:, None]
+        m0 = np.linalg.pinv(A) @ b
+        share = np.linalg.norm(m0, axis=1)
+        base, side = m0 / np.maximum(share, 1.0)[:, None], np.sqrt(np.maximum(1.0 - share**2, 0.0))[:, None] * n
+        d = np.stack([base + side, base - side], axis=1)
+        M, line = self.beam.moment[an.INNER.node], self.beam.centre[an.INNER.node] - world
+        line = (line / np.linalg.norm(line, axis=1)[:, None])[:, None]
+        pull = (3.0 * np.sum(d * line, axis=2, keepdims=True) * line - d) @ M                      # along the field there: attracted
+        d = np.where((pull[:, 0] < pull[:, 1])[:, None, None], d[:, ::-1], d)
+        du = np.linalg.solve(self.H, (np.einsum("pik,psk->psi", G, d) - self.g).reshape(-1, len(self.g)).T).T.reshape(len(world), 2, -1)
+        feed = -np.einsum("i,ij,psj->ps", self.along, self.S, du) / (self.along @ self.along)
+        return d @ AXES.T, share, self.u + du, self.L_inner + feed
+
+    def poses(self, place, target):
+        """Both ways to hold the tip from one place, made exact: [(dipole, inner length, shape) or None] for pull and push."""
+        d, _, u, feed = self.two_ways(place)
+        return [hold_tip(np.asarray(place), d[0, i], feed[0, i], self.L_outer, u[0, i], target, 15) for i in range(2)]
+
+
 NAMES = ("position", "dipole", "L_inner", "L_outer", "slice", "k", "a", "ratio", "u")
+SEEDS = 3                                                # the closed form is tried at one place in so many, at others for each point of the path
 
 
 def _poses_for(job) -> list[tuple]:
-    """All poses for one outer length, in the order of NAMES. Each pose found is carried to the neighbouring magnet positions and
-    to the next point of the path, and random starts are added, so that no family of solutions is missed."""
+    """All poses for one outer length, in the order of NAMES. Each pose found is carried to the next point of the path and to the neighbouring
+    magnet positions. Then both directions of the closed form are tried wherever they are not known yet, so that no family of solutions is missed."""
     targets, L_outer = job
-    rng, rows, carried, keys = np.random.default_rng(0), [], [], list(GRID)
+    rows, carried, keys, places, natural = [], [], list(GRID), np.array(list(GRID.values())), None
     for s, target in enumerate(targets):
         if np.linalg.norm(target) < L_outer + 0.004:
             continue
@@ -195,19 +280,29 @@ def _poses_for(job) -> list[tuple]:
             shape = fast.solve(MODEL, pose[2].theta, pose[2].u)
             found.setdefault(key, []).append((pose[0], pose[1], shape.u))
             queue.append((key, found[key][-1]))
-            if shape.ratios[0] >= MIN_RATIO:
+            if shape.ratios[0] >= STORED_RATIO:
                 rows.append((GRID[key], pose[0], pose[1], L_outer, s, shape.tip_stiffness, shape.alignment, shape.ratios[0], shape.u))
+
+        def known(key, d):
+            return any(d @ other[0] > np.cos(np.radians(25)) for other in found.get(key, []))
+
+        def spread():
+            while queue:
+                (i, j), (d, L_inner, u) = queue.pop()
+                for key in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                    if key in GRID and not known(key, d):
+                        add(key, hold_tip(GRID[key], d, L_inner, L_outer, u, target))
 
         for key, (d, L_inner, u) in carried:
             add(key, hold_tip(GRID[key], d, L_inner, L_outer, u, target))
-        for _ in range(60 if carried else 200):
-            key = keys[rng.integers(len(keys))]
-            add(key, hold_tip(GRID[key], rng.normal(size=3), 1.02 * np.linalg.norm(target), L_outer, None, target, 15))
-        while queue:
-            (i, j), (d, L_inner, u) = queue.pop()
-            for key in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
-                if key in GRID and not any(d @ other[0] > np.cos(np.radians(25)) for other in found.get(key, [])):
-                    add(key, hold_tip(GRID[key], d, L_inner, L_outer, u, target))
+        spread()
+        natural = NaturalShape(target, L_outer, natural)
+        d, share, u, feed = natural.two_ways(places)
+        for p in range(s % SEEDS, len(keys), SEEDS):
+            for way in range(2):
+                if share[p] < 1.1 and abs(d[p, way, 2]) < hm.MAX_DIPOLE_UP + 0.1 and not known(keys[p], d[p, way]):       # the closed form is not exact
+                    add(keys[p], hold_tip(places[p], d[p, way], feed[p, way], L_outer, u[p, way], target, 15))
+                    spread()
         carried = [(key, pose) for key, poses in found.items() for pose in poses]
     return rows
 
@@ -240,17 +335,26 @@ class RouteMap:
     angles for each pose (rows of nan where the arm cannot reach); a link takes as long as its slowest joint."""
 
     def __init__(self, path: TipPath, poses: dict, q: np.ndarray):
-        self.path = path
-        keep = np.isfinite(q[:, 0])
+        keep = np.isfinite(q[:, 0]) & (poses["ratio"] >= MIN_RATIO)
         self.q = q[keep]
         for name in NAMES:
             setattr(self, name, poses[name][keep])
         self.stage_cost = hm.STABILITY_WEIGHT * np.log(self.k) ** 2
         self.field_angle = np.arccos(np.clip(self.a, -1, 1))              # between the field and the inner tip magnet
         self.kind = kind_of(self.position, self.a)
-        self.travelled, self.slices = path.travelled, path.slices
-        self.allowed = np.abs(self.slices[:, None] - self.travelled[None]) <= 0.7 * self.slices[1]
+        self.slices = path.slices
+        self._set_times(path)
         self._link()
+
+    def _set_times(self, path):
+        self.path, self.travelled = path, path.travelled
+        self.allowed = np.abs(self.slices[:, None] - self.travelled[None]) <= 0.7 * self.slices[1]
+
+    def waiting(self, steps) -> RouteMap:
+        """The same map for a tip that waits so long at its start. The links do not depend on time."""
+        later = copy.copy(self)
+        later._set_times(replace(self.path, wait=steps))
+        return later
 
     def steps_to(self, j, q, position, dipole, L_outer, field_angle) -> np.ndarray:
         """MPC steps the robot needs from a pose, or one pose for each j, to poses j; 0 where they are not neighbours: further than

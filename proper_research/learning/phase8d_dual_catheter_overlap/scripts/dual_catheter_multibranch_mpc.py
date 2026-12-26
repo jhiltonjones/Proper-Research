@@ -625,14 +625,13 @@ def tip_path(start_lateral, end_lateral, path_steps):
 # ---------------------------------------------------------------------------
 # What is recorded: energies, and how much each one stiffens the tip
 # ---------------------------------------------------------------------------
-ENERGIES = ("bending, inner catheter", "bending, outer catheter", "inner tip magnet", "outer tip magnet", "between tip magnets")
+ENERGIES = ("bending, inner catheter", "bending, outer catheter", "inner tip magnet", "outer tip magnet", "between tip magnets", "weight")
 
 
 def energies(cfg: an.Configuration) -> list[float]:
     """The parts of the total energy (J), in the order of ENERGIES. Their sum is cfg.energy()."""
-    strain2 = cfg.h[:, None] * cfg.u**2
-    return [0.5 * np.sum(strain2 * an._K_INNER), 0.5 * np.sum(strain2[:an.N_OVERLAP] * an._K_OUTER),
-            *(load.energy for load in cfg.loads)]
+    strain2, loads = cfg.h[:, None] * cfg.u**2, [load.energy for load in cfg.loads]
+    return [0.5 * np.sum(strain2 * an._K_INNER), 0.5 * np.sum(strain2[:an.N_OVERLAP] * an._K_OUTER), *loads[:3], sum(loads[3:])]
 
 
 def stiffness_parts(cfg: an.Configuration) -> tuple[np.ndarray, list[float]]:
@@ -647,8 +646,8 @@ def stiffness_parts(cfg: an.Configuration) -> tuple[np.ndarray, list[float]]:
     bend2 = cfg.h[:, None] * w.reshape(-1, 3) ** 2
     inner, outer = np.sum(bend2 * an._K_INNER), np.sum(bend2[:an.N_OVERLAP] * an._K_OUTER)
     loads, parts = cfg.loads, [inner, outer]
-    for load in loads:
-        cfg.loads = [load]
+    for some in (loads[:1], loads[1:2], loads[2:3], loads[3:]):
+        cfg.loads = some
         parts.append(w @ cfg.hessian() @ w - inner - outer)
     cfg.loads = loads
     return e, [float(x) for x in parts]

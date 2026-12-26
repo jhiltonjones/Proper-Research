@@ -1,7 +1,7 @@
 """Step 3. The shape of the beam for given strains, and how every point of it moves when a strain changes."""
 import numpy as np
 
-from step01_instrument import DH_DL, E, INNER, N, OUTER, P0, R0, off
+from step01_instrument import BEND_AT, DH_DL, E, INNER, N, OUTER, P0, R0, off
 from step02_rotations import rotation, skew
 
 
@@ -18,8 +18,11 @@ class Rod:
         for j in range(N):
             self.R[j + 1] = self.R[j] @ turn[j]  # Eq. 2
         self.t = self.R @ E  # direction of the beam at each node
-        # Eq. 2: places of the nodes
-        self.p = np.vstack([p0, p0 + np.cumsum(self.h[:, None] * self.t[:-1], axis=0)])
+        before = BEND_AT * self.h[:, None] * self.t[:-1]  # the straight part of each segment before its turn,
+        after = (1.0 - BEND_AT) * self.h[:, None] * self.t[1:]  # and the one after it
+        # Eq. 2: places of the nodes, and of the points where the segments turn
+        self.p = np.vstack([p0, p0 + np.cumsum(before + after, axis=0)])
+        self.pivot = self.p[:-1] + before
         # Eq. 3: how strain j turns all that comes after it
         self.W = self.h[:, None, None] * (self.R[:-1] @ left_jacobian)
         self.tips = np.array([self.p[m.node] + m.length * self.t[m.node] for m in (INNER, OUTER)])
@@ -28,7 +31,7 @@ class Rod:
         """dx/du (3, 72) for a point x that is fixed to `node` (Eq. 3). Segments behind the node do not
         move it."""
         C = np.zeros((3, N, 3))
-        C[:, :node] = (-skew(x - self.p[1:node + 1]) @ self.W[:node]).transpose(1, 0, 2)
+        C[:, :node] = (-skew(x - self.pivot[:node]) @ self.W[:node]).transpose(1, 0, 2)
         return C.reshape(3, 3 * N)
 
 

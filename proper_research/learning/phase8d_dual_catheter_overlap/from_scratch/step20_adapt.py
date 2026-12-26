@@ -14,7 +14,8 @@ from step08_jacobian import add_slopes
 from step10_arm import theta_of
 from step14_state import Belief
 from step15_linear import RealBeam, run, summary
-from step18_multi_solution import FILE, MultiSolutionMPC, different
+from step16_plan import PlanController
+from step18_multi_solution import FILE
 
 # The eight parameters x: ln of the two stiffnesses, relative to the model; the start of the beam turned
 # sideways and up (rad), and shifted sideways and up (m); how much longer the two catheters are (m)
@@ -37,10 +38,15 @@ def slopes_in_x(beam, x):
     K = np.stack([np.tile(np.exp(x[0]) * K_INNER, (N, 1)), np.tile(np.exp(x[1]) * K_OUTER, (N, 1))], axis=2)
     K[N_OVERLAP:, :, 1] = 0.0  # the outer tube ends there
     elastic = (beam.h[:, None] * beam.u)[:, :, None] * K  # dg/d(ln stiffness)
-    stiffer = -beam.S[:3] @ np.linalg.solve(beam.H, elastic.reshape(3 * N, 2))
-    # Moving the start of the beam is the same as moving everything, and then the external magnet back
+    soft = np.linalg.solve(beam.H, beam.S[:3].T).T  # d(tip)/d(force on the strains)
+    stiffer = -soft @ elastic.reshape(3 * N, 2)
+    # Moving the start of the beam is the same as moving everything, and then the external magnet back. Turning it
+    # is the same too, but then the direction of the weights also has to be turned back
     shift = np.eye(3) - J[:, :3]
     turn = -skew(beam.tips[0] - p0) + J[:, :3] @ skew(r - p0) + J[:, 3:6] @ skew(m)
+    for load in beam.loads:
+        if load.kind == "weight":
+            turn = turn + soft @ beam.lever(load.c, load.node).T @ skew(load.F)
     turned = rotation((TURNS @ x[2:4])[None])[1][0] @ TURNS
     return np.column_stack([stiffer, turn @ turned, shift @ AXES[1:].T, J[:, 6:]])
 
@@ -110,7 +116,7 @@ REAL = np.array([-0.25, 0.10, np.radians(3.0), np.radians(-2.0), 1.0e-3, -0.5e-3
 
 def closed_loop(learns):
     """The multi-solution MPC of step 18 on a beam that it does not know."""
-    path, z, u, the_map, values, found = pickle.load(open(FILE, "rb"))
+    path, z, u, plan, _ = pickle.load(open(FILE, "rb"))
     real, estimator = RealBeam(z, u, belief_for(REAL)), Estimator(learns == "parameters and offset")
     rng, strains = np.random.default_rng(0), u
 
@@ -121,7 +127,7 @@ def closed_loop(learns):
             strains, _ = estimator.update(now, real.z, tip, strains)
         return strains, estimator.belief
 
-    log = run(MultiSolutionMPC(path, different(found), the_map, values), path, real, measure)
+    log = run(PlanController(path, plan), path, real, measure)
     return learns, log, estimator
 
 

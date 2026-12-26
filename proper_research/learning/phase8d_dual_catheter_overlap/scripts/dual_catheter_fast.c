@@ -2,7 +2,8 @@
    with the robot. "Eq. n" refers to DUAL_CATHETER_JACOBIAN_DERIVATION.md. dual_catheter_fast.py compiles this file and
    checks it against the Python model.
 
-   To each other, the two tip magnets are charges on their end faces (Eq. 8).
+   Each segment runs straight, turns at the part `bend_at` of its length, and runs straight again (Eq. 2). The tip magnets have a weight.
+   To each other, they are charges on their end faces (Eq. 8).
 
    Vessel walls can be added (Eq. 14-17): they push on the points of the beam that are outside the free radius around the vessel's
    centre line, like springs. That is one more force on the beam, F, that changes with the position of its point, T = dF/dc. The
@@ -25,6 +26,7 @@ typedef struct { int count; double charge[CHARGES], place[CHARGES][3]; } Faces; 
 typedef struct {
     double K_inner[3], K_outer[3];      /* torsion, bending, bending stiffness of each tube */
     double moment[2][3], length[2];     /* tip magnets, in the frame of the tube */
+    double weight[2][3], bend_at;       /* their weights, in the frame of the robot */
     Faces faces[2][2];                  /* of the inner and the outer one: few charges, and more for L_inner - L_outer < close_gap */
     double close_gap;
     double p0[3], R0[3][3];             /* where the beam starts, and its frame there */
@@ -47,17 +49,17 @@ typedef struct { double B[3], F[3], tau[3], rho[3], G[3][3], T[3][3]; } Load;   
 typedef struct { double c[3], F[3], T[3][3]; } Push;                                               /* a force F at c that changes by T with c */
 
 typedef struct {                        /* a point of the beam that a wall pushes on */
-    int node, tip;                      /* the node it is fixed to, and which magnet end it is, or -1 */
-    double part, c[3], F[3], T[3][3];   /* `part`: how far it is on the way to the next node */
+    int node, tip, segment;             /* the node it is fixed to, which magnet end it is, or -1, and the segment it is in */
+    double part, c[3], F[3], T[3][3];   /* `part`: how far it is on the way from the node to the place where the segment bends */
 } Touch;
 
 typedef struct {
-    double u[N][3], K[N][3], h[N], R[N + 1][3][3], t[N + 1][3], p[N + 1][3], W[N][3][3], turn[N][4], v[N][3];
+    double u[N][3], K[N][3], h[N], R[N + 1][3][3], t[N + 1][3], p[N + 1][3], pivot[N][3], W[N][3][3], turn[N][4], v[N][3];
     double c[2][3], M[2][3], tip[2][3];
     Load load[2];
     Push pair[CHARGES];                 /* on each charge of the inner tip magnet, from the outer one */
     int pushes;
-    double pair_energy;
+    double pair_energy, weight_energy;
     Touch touch[POINTS];
     int touching;
     double wall_energy, wall_force;
@@ -143,12 +145,14 @@ static void touch_walls(const Model *model, Beam *b) {
     if (!model->wall) return;
     double last[3] = {0}, reach = INFINITY;                                     /* the point before, and the most that it can be off the centre line */
     for (int n = 1; n <= POINTS; n++) {
-        int tip = n <= N * PARTS ? -1 : n == N * PARTS + 1 ? OUTER : INNER, node = tip < 0 ? n / PARTS : tip == OUTER ? OVERLAP : N;
+        int tip = n <= N * PARTS ? -1 : n == N * PARTS + 1 ? OUTER : INNER, node = tip < 0 ? n / PARTS : tip == OUTER ? OVERLAP : N, segment = node;
         double part = tip < 0 ? (double)(n % PARTS) / PARTS : 0.0, x[3], step[3];
+        if (part <= model->bend_at) part /= model->bend_at;
+        else { part = (1.0 - part) / (1.0 - model->bend_at); node++; }      /* beyond the bend it moves with the next node */
         double room = model->wall_free[tip < 0 ? n <= OVERLAP * PARTS : tip], s, c[3], c1[3], c2[3], off[3], speed2, size;
         union { float squared[SAMPLES]; int order[SAMPLES]; } apart;        /* read as integers, positive numbers keep their order: that is quicker */
         int least = INT_MAX, count = model->samples;
-        for (int i = 0; i < 3; i++) x[i] = tip < 0 ? b->p[node][i] + (part > 0.0 ? part * b->h[node] * b->t[node][i] : 0.0) : b->tip[tip][i];
+        for (int i = 0; i < 3; i++) x[i] = tip < 0 ? b->p[node][i] + (part > 0.0 ? part * (b->pivot[segment][i] - b->p[node][i]) : 0.0) : b->tip[tip][i];
         const float *y = model->wall_points, at[3] = {(float)x[0], (float)x[1], (float)x[2]};
         minus(x, last, step);
         reach += sqrt(dot(step, step));
@@ -179,6 +183,7 @@ static void touch_walls(const Model *model, Beam *b) {
         double k = model->wall_stiffness, out[3], bend;
         q->node = node;
         q->tip = tip;
+        q->segment = segment;
         q->part = part;
         for (int i = 0; i < 3; i++) { q->c[i] = x[i]; out[i] = off[i] / size; q->F[i] = -k * gap * out[i]; }
         bend = dot(c2, out) / speed2;
@@ -227,7 +232,7 @@ static void push_apart(const Model *model, int close, Beam *b) {
 static void send(Beam *b, int first, int node, const double *c, const double *F, const double *tau) {
     for (int j = first; j < node; j++) {
         double arm[3], x[3];
-        minus(c, b->p[j + 1], arm);
+        minus(c, b->pivot[j], arm);
         cross(arm, F, x);
         for (int i = 0; i < 3; i++) b->v[j][i] += x[i] + (tau ? tau[i] : 0.0);
     }
@@ -258,7 +263,8 @@ static void build(const Model *model, const double *theta, const double *u, int 
         multiply(b->R[j], J, b->W[j]);                                                                    /* Eq. 3 */
         for (int i = 0; i < 3; i++) {
             b->t[j][i] = -b->R[j][i][0];
-            b->p[j + 1][i] = b->p[j][i] + h * b->t[j][i];                                                 /* Eq. 2 */
+            b->pivot[j][i] = b->p[j][i] + model->bend_at * h * b->t[j][i];                                /* Eq. 2 */
+            b->p[j + 1][i] = b->pivot[j][i] - (1.0 - model->bend_at) * h * b->R[j + 1][i][0];
         }
     }
     for (int i = 0; i < 3; i++) b->t[N][i] = -b->R[N][i][0];
@@ -271,12 +277,15 @@ static void build(const Model *model, const double *theta, const double *u, int 
         apply(b->R[node], model->moment[s], b->M[s]);
     }
     memset(b->v, 0, sizeof b->v);
+    b->weight_energy = 0.0;
     for (int s = 0; s < 2; s++) {
         Load *q = &b->load[s];
         minus(b->c[s], theta, q->rho);
         field(q->rho, theta + 3, q->B);
         field_gradient(q->rho, theta + 3, q->G);
         apply(q->G, b->M[s], q->F);
+        for (int i = 0; i < 3; i++) q->F[i] += model->weight[s][i];          /* it acts at the same point, and does not change */
+        b->weight_energy -= dot(model->weight[s], b->c[s]);
         cross(b->M[s], q->B, q->tau);
         send(b, 0, s == INNER ? N : OVERLAP, b->c[s], q->F, q->tau);
     }
@@ -287,7 +296,7 @@ static void build(const Model *model, const double *theta, const double *u, int 
 }
 
 static double energy_of(const Beam *b) {                                                                  /* Eq. 4 */
-    double e = b->wall_energy + b->pair_energy;
+    double e = b->wall_energy + b->pair_energy + b->weight_energy;
     for (int j = 0; j < N; j++) for (int i = 0; i < 3; i++) e += 0.5 * b->h[j] * b->K[j][i] * b->u[j][i] * b->u[j][i];
     for (int s = 0; s < 2; s++) e -= dot(b->M[s], b->load[s].B);
     return e;
@@ -305,7 +314,7 @@ static void gradient_of(const Beam *b, double *g) {                             
 static void lever(const Beam *b, const double *x, int first, int node, double C[3][NU]) {
     for (int j = 3 * first; j < 3 * node; j++) {
         double w[3] = COLUMN(b->W[j / 3], j % 3), arm[3], y[3];
-        minus(x, b->p[j / 3 + 1], arm);
+        minus(x, b->pivot[j / 3], arm);
         cross(w, arm, y);
         PUT(C, j, y);
     }
@@ -349,14 +358,16 @@ static void step_back(Sum *sum, const double *e) {                              
     for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) sum->X[i][j] += Z[i][j] - A[i][j];
 }
 
-/* What the loads `at` the nodes do to the Hessian of the segments from `first` on (Eq. 7 with 18): H_kj = -W_k' (X_k - Y_k [p_k+1 - p_j+1]x) W_j for
-   k >= j. The work does not depend on how many loads there are. W, V: the columns of W_j and of [p_j+1 - p_0]x W_j. `start` gets the derivatives
+/* What the loads `at` the nodes do to the Hessian of the segments from `first` on (Eq. 7 with 18): H_kj = -W_k' (X_k - Y_k [pivot_k - pivot_j]x) W_j
+   for k >= j. The work does not depend on how many loads there are. W, V: the columns of W_j and of [pivot_j - p_0]x W_j. `start` gets the derivatives
    of the gradient when the whole beam is turned about its start (3 rows) or moved (3): the same formula with W = I. */
 static void add_sums(const Beam *b, const Sum *at, int first, const double W[3][NU], const double V[3][NU], double H[NU][NU], double (*start)[NU]) {
     Sum q = at[N];
     for (int k = N - 1; k >= first; k--) {
         double e[3], Z[3][3], A[3][3], C[3][3];
-        minus(b->p[k + 1], b->p[0], e);
+        minus(b->p[k + 1], b->pivot[k], e);
+        step_back(&q, e);
+        minus(b->pivot[k], b->p[0], e);
         then_crossed(q.Y, e, Z);
         for (int a = 0; a < 3; a++) for (int j = 0; j < 3; j++) {
             A[a][j] = C[a][j] = 0.0;
@@ -368,7 +379,7 @@ static void add_sums(const Beam *b, const Sum *at, int first, const double W[3][
             for (int i = 3 * first; i < 3 * k + 3; i++)
                 row[i] += a0 * W[0][i] + a1 * W[1][i] + a2 * W[2][i] + c0 * V[0][i] + c1 * V[1][i] + c2 * V[2][i];
         }
-        minus(b->p[k + 1], b->p[k], e);
+        minus(b->pivot[k], b->p[k], e);
         step_back(&q, e);
         for (int i = 0; i < 3; i++) {
             q.f[i] += at[k].f[i];
@@ -386,7 +397,7 @@ static void hessian_of(const double *theta, Beam *b, int firm, double H[NU][NU],
     memset(pair, 0, sizeof pair);
     for (int j = 0; j < N; j++) {
         double base[3], x[3][3];
-        minus(b->p[j + 1], b->p[0], base);
+        minus(b->pivot[j], b->p[0], base);
         crossed(base, b->W[j], x);
         for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) { W[i][3 * j + k] = b->W[j][i][k]; V[i][3 * j + k] = x[i][k]; }
     }
@@ -586,12 +597,12 @@ static double ratio_along(const Beam *b, const double H[NU][NU], const double *s
     return top / bottom;
 }
 
-/* dg/dtheta (Eq. 9-10), and the change of the nodes, frames and tips with theta at fixed strain. */
-typedef struct { double g[NP][NU], phi[N + 1][3][NP], p[N + 1][3][NP], dc[2][3][NP], tips[2][3][NP]; } Slopes;
+/* dg/dtheta (Eq. 9-10), and the change of the nodes, bends, frames and tips with theta at fixed strain. */
+typedef struct { double g[NP][NU], phi[N + 1][3][NP], p[N + 1][3][NP], pivot[N][3][NP], dc[2][3][NP], tips[2][3][NP]; } Slopes;
 
 static void touch_slope(const Touch *q, const Slopes *d, int k, double *dc) {             /* the same for a point that a wall touches */
     for (int i = 0; i < 3; i++)
-        dc[i] = q->tip >= 0 ? d->tips[q->tip][i][k] : d->p[q->node][i][k] + (q->part > 0.0 ? q->part * (d->p[q->node + 1][i][k] - d->p[q->node][i][k]) : 0.0);
+        dc[i] = q->tip >= 0 ? d->tips[q->tip][i][k] : d->p[q->node][i][k] + (q->part > 0.0 ? q->part * (d->pivot[q->segment][i][k] - d->p[q->node][i][k]) : 0.0);
 }
 
 /* How that moment changes with theta[k], when c moves by dc and F and tau change by dF and dtau. */
@@ -599,8 +610,8 @@ static void send_slope(const Beam *b, const Slopes *d, int k, int first, int nod
                        const double *dtau, double dv[N][3][NP]) {
     for (int j = first; j < node; j++) {
         double move[3], arm[3], x[3], y[3];
-        for (int i = 0; i < 3; i++) move[i] = dc[i] - d->p[j + 1][i][k];
-        minus(c, b->p[j + 1], arm);
+        for (int i = 0; i < 3; i++) move[i] = dc[i] - d->pivot[j][i][k];
+        minus(c, b->pivot[j], arm);
         cross(move, F, x);
         cross(arm, dF, y);
         for (int i = 0; i < 3; i++) dv[j][i][k] += x[i] + y[i] + (dtau ? dtau[i] : 0.0);
@@ -616,12 +627,14 @@ static void parameter_slopes(const Model *model, const Beam *b, Slopes *d) {    
         double bend[3];
         apply(b->R[j], b->u[j], bend);
         for (int k = 6; k < NP; k++) {
-            double change = dh[j >= OVERLAP][k - 6], phi[3] = COLUMN(d->phi[j], k), dt[3];
+            double change = dh[j >= OVERLAP][k - 6], phi[3] = COLUMN(d->phi[j], k), dt[3], before = model->bend_at, after = 1.0 - before;
             cross(phi, b->t[j], dt);
             for (int i = 0; i < 3; i++) {
-                d->phi[j + 1][i][k] = phi[i] + bend[i] * change;
-                dp[j + 1][i][k] = dp[j][i][k] + b->t[j][i] * change + b->h[j] * dt[i];
+                d->pivot[j][i][k] = dp[j][i][k] + before * (b->t[j][i] * change + b->h[j] * dt[i]);
+                d->phi[j + 1][i][k] = phi[i] += bend[i] * change;
             }
+            cross(phi, b->t[j + 1], dt);
+            for (int i = 0; i < 3; i++) dp[j + 1][i][k] = d->pivot[j][i][k] + after * (b->t[j + 1][i] * change + b->h[j] * dt[i]);
         }
     }
     for (int s = 0; s < 2; s++) for (int k = 6; k < NP; k++) {

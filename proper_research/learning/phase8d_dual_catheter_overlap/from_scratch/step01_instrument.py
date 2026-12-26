@@ -22,6 +22,7 @@ K_INNER, K_OUTER = tube(1.8e-3, 1.2e-3), tube(3.5e-3, 2.5e-3)
 # --- how the beam is cut into segments ---------------------------------------------------------
 N_OVERLAP, N_EXPOSED = 14, 10  # where both tubes are, and where only the inner one is
 N = N_OVERLAP + N_EXPOSED
+BEND_AT = 0.5  # a segment runs straight, turns at this part of its length, and runs straight again
 E = np.array([-1.0, 0.0, 0.0])  # towards the tip, in the frame of a segment
 # Eq. 1: the lengths of the 24 segments are DH_DL @ [L_inner, L_outer]
 DH_DL = np.vstack([np.tile([0.0, 1.0 / N_OVERLAP], (N_OVERLAP, 1)),
@@ -29,11 +30,17 @@ DH_DL = np.vstack([np.tile([0.0, 1.0 / N_OVERLAP], (N_OVERLAP, 1)),
 
 # --- the magnets -------------------------------------------------------------------------------
 REMANENCE = 1.45  # T
+MAGNET_DENSITY, BLOOD_DENSITY, GRAVITY = 7500.0, 1060.0, 9.81  # kg/m^3, kg/m^3, m/s^2
+
+
+def volume(outside, inside, length):
+    """Of a ring or a cylinder, m^3."""
+    return np.pi / 4.0 * (outside**2 - inside**2) * length
 
 
 def magnet_moment(outside, inside, length):
-    """Strength of a ring or a cylinder: B_r / mu_0 times its volume, A m^2."""
-    return REMANENCE / MU_0 * np.pi / 4.0 * (outside**2 - inside**2) * length
+    """Its strength as a magnet: B_r / mu_0 times its volume, A m^2."""
+    return REMANENCE / MU_0 * volume(outside, inside, length)
 
 
 @dataclass(frozen=True)
@@ -49,10 +56,15 @@ class TipMagnet:
         """In the frame of its node."""
         return self.sign * magnet_moment(self.outside, self.inside, self.length) * E
 
+    @property
+    def weight(self):
+        """In blood, N: less the weight of the blood whose place it takes."""
+        return (MAGNET_DENSITY - BLOOD_DENSITY) * GRAVITY * volume(self.outside, self.inside, self.length)
+
 
 INNER = TipMagnet(2.0e-3, 1.2e-3, 2.0e-3, node=N, sign=+1.0)
 OUTER = TipMagnet(3.5e-3, 2.5e-3, 1.0e-3, node=N_OVERLAP, sign=-1.0)
-SOURCE = magnet_moment(30e-3, 0.0, 30e-3)  # the external magnet that the robot holds
+SOURCE = magnet_moment(50e-3, 0.0, 50e-3)  # the external magnet that the robot holds
 
 # --- the scene, in the frame of the robot's base --------------------------------------------------
 P0 = np.array([0.670575, -0.719727, -0.039627])  # where the beam starts,
@@ -80,4 +92,5 @@ if __name__ == "__main__":
     print("EI inner, outer (N mm^2):", 1e6 * K_INNER[1], 1e6 * K_OUTER[1])
     print("the overlap is", (K_INNER + K_OUTER)[1] / K_INNER[1], "times stiffer than the inner tube alone")
     print("moments of the tip magnets (mA m^2):", 1e3 * INNER.moment[0], 1e3 * OUTER.moment[0])
+    print("their weights in blood (mN):", 1e3 * INNER.weight, 1e3 * OUTER.weight)
     print("moment of the external magnet (A m^2):", SOURCE)

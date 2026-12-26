@@ -10,7 +10,7 @@ from scipy.spatial.transform import Rotation
 from step10_arm import arm
 from step11_limits import MAGNET_STEP, STEP, Z_MAX, Z_MIN
 from step12_qp import solve_qp
-from step14_state import BELIEF, HOLD, Path, look, slopes
+from step14_state import BELIEF, Path, look, slopes
 from step15_linear import (KNEE, PRICE_RATIO, W_RATE, W_SPEED, W_STABLE, W_TRACK, LinearController, RealBeam,
                            pull, run)
 
@@ -40,7 +40,7 @@ class Plan:
 def stage_times(path, now):
     """Every one of the next 6 steps, then every 8th up to 64 steps ahead, and then every 16th until the
     end of the hold."""
-    end = 16 * int(np.ceil((max(path.steps, now) + HOLD) / 16))
+    end = 16 * int(np.ceil(max(path.last, now + 16) / 16))
     later = np.arange(now + 7, end + 1)
     return np.r_[now + np.arange(1, 7), later[(later % 16 == 0) | (later % 8 == 0) & (later <= now + 64)]]
 
@@ -209,18 +209,18 @@ def usable(plan, belief=BELIEF):
     return True
 
 
-def plan_from(path, now, motion, strains, name, belief=BELIEF):
-    """A plan from z at every step from `now` on (n, 8), with strains to start the beam solver from. None
-    if the beam has no stable shape at some stage."""
-    times = stage_times(path, now)
-    states = [look(motion[i], strains[i], belief) for i in np.minimum(times - now, len(motion) - 1)]
+def plan_from(path, motion, strains, name):
+    """A plan from z at every step (n, 8), with strains to start the beam solver from. None if the beam has no
+    stable shape at some stage."""
+    times = stage_times(path, 0)
+    states = [look(motion[i], strains[i]) for i in np.minimum(times, len(motion) - 1)]
     return None if any(s is None for s in states) else Plan(path, times, [slopes(s) for s in states], name)
 
 
 def local_plan(path, z, u):
     """The plan that SQP finds from what the linear MPC with stability does."""
     log = run(LinearController(path, stable=True), path, RealBeam(z, u))
-    return settle(plan_from(path, 0, log["z"], log["u"], "local plan"), 0, z, np.zeros(8))
+    return settle(plan_from(path, log["z"], log["u"], "local plan"), 0, z, np.zeros(8))
 
 
 class PlanController:
@@ -280,4 +280,4 @@ if __name__ == "__main__":
           f"  ({perf_counter() - clock:.0f} s)")
     clock = perf_counter()
     log = run(PlanController(path, plan), path, RealBeam(z, u))
-    print(f"one-start nonlinear MPC: {summary(log)}  ({perf_counter() - clock:.0f} s)")
+    print(f"one-start MPC: {summary(log)}  ({perf_counter() - clock:.0f} s)")

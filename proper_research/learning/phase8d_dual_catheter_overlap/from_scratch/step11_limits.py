@@ -17,14 +17,14 @@ LEAST_GAP = 5e-4  # m: the outer catheter has to stay the shorter one
 TABLE = -0.060  # m: the magnet stays above this height
 # m up the tool: points that must clear the head. The first is the magnet itself
 TOOL_POINTS = np.array([0.0, 0.04, 0.08, 0.14, 0.22])
-LEAST_RATIO = 0.3  # the magnets may take at most 70 % of the beam's own stiffness away
+LEAST_RATIO = 0.5  # the loads may take at most half of the beam's own stiffness away
 
 
 class Head:
     """An ellipsoid that the magnet may not enter. Places are (forward, sideways, up)."""
     # m: a head of 220 x 152 x 194 mm
     centre, axes = np.array([0.100, 0.0, 0.0]), np.array([0.110, 0.076, 0.097])
-    clearance = 0.022  # m from the skin to the middle of the magnet
+    clearance = 0.036  # m from the skin to the middle of the magnet
 
     def distance(self, place):
         """Distance to the skin, negative inside, and the direction away from it. The closest point of the

@@ -1,9 +1,10 @@
 """Check every hand-derived term in dual_catheter_analytic.py against an independent calculation.
 
-1. Energy, gradient, Hessian, G_theta and tip derivatives against autograd of
-   dual_catheter_model.total_energy, at random 3D shapes away from equilibrium.
+1. Energy, gradient, Hessian, G_theta and tip derivatives against autograd of the energy, written once more
+   in torch with the rotations of dual_catheter_model.py, at random 3D shapes away from equilibrium.
 2. The implicit Jacobian against finite differences of re-solved equilibria.
-3. Equilibria against the existing LBFGS solver, both started from a straight beam.
+3. With DUAL_CATHETER_SETUP=first_round, energy and equilibria against dual_catheter_model.py itself and its LBFGS
+   solver, both started from a straight beam. That model has no weight, and its segments bend at their end.
 
 Run: python3 validate_dual_catheter_analytic.py      (exits non-zero on failure)
 """
@@ -17,11 +18,12 @@ from torch.autograd.functional import hessian, jacobian
 
 import dual_catheter_analytic as an
 import dual_catheter_model as dm
-from instrument_spec_dual import CLOSEST_TIPS_M
+from instrument_spec_dual import CLOSEST_TIPS_M, SETUP, SETUPS
 from proper_research.learning.phase8_freespace_surrogate.scripts.common import build_plant, planar_frame
 
 torch.set_num_threads(1)
 FAILURES = []
+AS_BEFORE = SETUP is SETUPS["first_round"]                # the model that dual_catheter_model.py has, too
 
 
 def check(name: str, error: float, limit: float) -> None:
@@ -35,16 +37,28 @@ def relative(a, b) -> float:
     return float(np.linalg.norm(np.asarray(a) - np.asarray(b)) / np.linalg.norm(b))
 
 
+def torch_ends(u, th, p0, q0):
+    """The end and the frame of the inner tube, and those of the outer one."""
+    p, q, ends = torch.tensor(p0), torch.tensor(q0)[None], []
+    for j, h in enumerate(dm.segment_plan(th[7], th[6])[0]):
+        p = p + an.BEND_AT * h * dm._quat_to_R_t(q)[0] @ dm.E1
+        q = dm._quat_mul_t(q, dm._quat_exp_body_t(u.reshape(-1, 3)[j][None], h[None]))
+        p = p + (1.0 - an.BEND_AT) * h * dm._quat_to_R_t(q)[0] @ dm.E1
+        if j + 1 in (an.INNER.node, an.OUTER.node):
+            ends.append((p, dm._quat_to_R_t(q)[0]))
+    return ends[1], ends[0]
+
+
 def torch_tips(u, th, p0, q0):
-    ds, _ = dm.segment_plan(th[7], th[6])
-    _, p_tip, R_tip, p_mid, R_mid = dm.integrate_combined(u, ds, p0=p0, q0=q0)
-    inner = dm.tip_magnet_pose(p_tip, R_tip, dm.INNER_MAGNET)
-    outer = dm.tip_magnet_pose(p_mid, R_mid, dm.OUTER_MAGNET)
-    return inner, outer, R_tip, R_mid
+    (p_tip, R_tip), (p_mid, R_mid) = torch_ends(u, th, p0, q0)
+    return dm.tip_magnet_pose(p_tip, R_tip, dm.INNER_MAGNET), dm.tip_magnet_pose(p_mid, R_mid, dm.OUTER_MAGNET), R_tip, R_mid
 
 
 def torch_energy(u, th, p0, q0, mutual):
-    E = dm.total_energy(u, L_outer=th[7], L_inner=th[6], p0=p0, q0=q0, r_src=th[:3], m_src=th[3:6])
+    E, ends = dm.shaft_elastic_energy(u, *dm.segment_plan(th[7], th[6])), torch_ends(u, th, p0, q0)
+    for (p, R), magnet in zip(ends, (dm.INNER_MAGNET, dm.OUTER_MAGNET)):
+        E = E + dm.tip_magnet_energy(p, R, magnet, r_src=th[:3], m_src=th[3:6])
+        E = E + magnet.weight_n * dm.tip_magnet_pose(p, R, magnet)[0][2]                      # the third axis of the robot frame points up
     if mutual:
         inner, outer, R_tip, R_mid = torch_tips(u, th, p0, q0)
         close = bool(th[6] - th[7] < an.CLOSE_M)                            # charges on the end faces of both magnets
@@ -82,6 +96,9 @@ def check_against_autograd(p0, q0, R0, rng) -> None:
                       relative(cfg.tip_strain_jacobian(), P_u), relative(d_tips, P_theta)]
             for key, e in zip(worst, errors):
                 worst[key] = max(worst[key], e)
+            if AS_BEFORE and not mutual:
+                old = dm.total_energy(ut, L_outer=th[7], L_inner=th[6], p0=p0, q0=q0, r_src=th[:3], m_src=th[3:6])
+                worst["energy, dual_catheter_model.py"] = max(worst.get("energy, dual_catheter_model.py", 0.0), abs(cfg.energy() / old.item() - 1.0))
         print(f"Hand derivation vs autograd, worst of 4 random shapes, mutual={mutual}")
         for key, e in worst.items():
             check(key, e, 1e-9)
@@ -120,7 +137,7 @@ def check_jacobian_and_solver(frame, p0, q0) -> None:
             J = solution.configuration.jacobian()
             check(f"implicit Jacobian vs re-solved differences, mutual={mutual}",
                   max(relative(a, b) for a, b in zip(J.T, numeric.T)), 1e-4)
-            if not mutual:   # both solvers start from a straight beam
+            if AS_BEFORE and not mutual:                                   # both solvers start from a straight beam
                 old = dm.solve_coupled_equilibrium(L_outer=L_out, L_inner=L_in, p0=p0, q0=q0, r_src=r_src, m_src=m_src)
                 gap = np.concatenate([old.inner_measured_tip, old.outer_measured_tip]) - solution.configuration.tips.reshape(-1)
                 check("tips vs existing LBFGS solver (mm)", 1e3 * np.max(np.abs(gap)), 1e-3)

@@ -2,16 +2,20 @@
 import numpy as np
 from scipy.interpolate import CubicSpline
 
-from step01_instrument import INNER, N, N_OVERLAP, OUTER, to_local, to_world
+from step01_instrument import BEND_AT, INNER, N, N_OVERLAP, OUTER, to_local, to_world
 from step05_loads import Load
 
 STIFFNESS = 60.0  # N/m at each point of the beam: 100 to 1000 times stiffer than the tip
 PARTS = 6  # points per segment that can touch the wall
-# The points: 144 along the beam, and the front ends of the two magnets. Each is fixed to a node, and lies a
-# part of the way to the next node, or some length ahead of it
+# The points: 144 along the beam, and the front ends of the two magnets. Each is fixed to a node: it lies some part
+# of a segment ahead of the node before it, or behind the one after it if the segment turns in between (then the
+# part is negative), or some length ahead of it
 COUNT = np.arange(1, PARTS * N + 1)
-NODE = np.r_[COUNT // PARTS, INNER.node, OUTER.node]
-PART = np.r_[COUNT % PARTS / PARTS, 0.0, 0.0]
+SEGMENT, WHERE = (COUNT - 1) // PARTS, 1.0 - (-COUNT % PARTS) / PARTS  # the segment, and how far along it (0 to 1)
+AFTER = WHERE > BEND_AT
+NODE = np.r_[SEGMENT + AFTER, INNER.node, OUTER.node]
+PART = np.r_[WHERE - AFTER, 0.0, 0.0]
+LENGTH_OF = np.r_[SEGMENT, 0, 0]  # the segment whose length counts
 AHEAD = np.r_[np.zeros(PARTS * N), INNER.length, OUTER.length]
 RADIUS = np.r_[np.where(COUNT <= PARTS * N_OVERLAP, 1.75e-3, 0.9e-3), 0.9e-3, 1.75e-3]  # of the tube there
 
@@ -26,7 +30,7 @@ class Vessel:
 
     def push(self, beam):
         """A Load for every point of the beam that is pressed into the wall (Eq. 14-16)."""
-        ahead = np.where(NODE < N, PART * beam.h[np.minimum(NODE, N - 1)], 0.0) + AHEAD
+        ahead = PART * beam.h[LENGTH_OF] + AHEAD
         x = beam.p[NODE] + ahead[:, None] * beam.t[NODE]
         apart = np.linalg.norm(x[:, None] - self.points, axis=2)
         loads = []

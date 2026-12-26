@@ -93,7 +93,7 @@ if __name__ == "__main__":
     place = lambda q: arm(q)[0]
     measured = np.column_stack([(place(POSTURE + e) - place(POSTURE - e)) / 2e-6 for e in 1e-6 * np.eye(6)])
     print("Jacobian of the arm off by", off(J[:3], measured))
-    q = joints_for(POSTURE, to_world([0.10, 0.10, 0.0]), np.array([-1.0, 0.0, 0.0]) @ AXES)
+    q = joints_for(POSTURE, to_world([0.10, 0.14, 0.0]), np.array([-1.0, 0.0, 0.0]) @ AXES)
     print("joints for the example of step 6:", np.degrees(q), "deg")
     z = np.r_[q, 0.100, 0.075]
     beam = add_slopes(solve(theta_of(z)))

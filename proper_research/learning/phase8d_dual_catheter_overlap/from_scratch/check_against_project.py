@@ -62,6 +62,7 @@ def step1():
     yield "stiffness of a segment", off(np.vstack([np.tile(s.K_INNER + s.K_OUTER, (14, 1)), np.tile(s.K_INNER, (10, 1))]), an.K_SEG)
     yield "lengths of the segments", off(s.DH_DL, an.DH_DL)
     yield "moments of the tip magnets", max(off(s.INNER.moment, an.INNER.moment_body), off(s.OUTER.moment, an.OUTER.moment_body))
+    yield "their weights", max(off(s.INNER.weight, an.INNER.weight_n), off(s.OUTER.weight, an.OUTER.weight_n))
     yield "external magnet", off(s.SOURCE, SCENE.moment)
     yield "start of the beam", off(s.P0, SCENE.p0)
 
@@ -75,6 +76,7 @@ def step2():
 def step3():
     for mine, theirs in random_beams():
         yield "nodes", off(mine.p, theirs.p)
+        yield "points where the segments turn", off(mine.pivot, theirs.pivot)
         yield "tips", off(mine.tips, theirs.tips)
         yield "d(tip)/d(strains)", off(mine.lever(mine.tips[0], 24), theirs.tip_strain_jacobian()[:3])
 
@@ -94,6 +96,7 @@ def step5():
             yield "torque", off(a.tau, b.tau)
         yield "push between the magnets: force", off(mine.loads[2].F, theirs.loads[2].F)
         yield "energy", off(mine.loads[2].energy, theirs.loads[2].energy)
+        yield "weights: force", max(off(a.F, b.F) for a, b in zip(mine.loads[3:], theirs.loads[3:]))
 
 
 def step6():
@@ -163,13 +166,23 @@ def step12():
 
 
 def step13():
-    s1, path = step(1), step(14).PATHS["side branch"]
-    for place in ([0.2, 1.0, 0.0], [0.0, 0.3, 1.0]):
-        place, target = step(11).HEAD.touching(place), path.at([0.0])[0]
-        for dipole, L_inner, _ in step(13).ways_to_hold(s1.to_world(place), s1.to_world(target), 0.05, tries=20):
-            local = s1.AXES @ dipole
-            theirs = ms.paths.hold_tip(place, local, L_inner, 0.05, None, target)
-            yield "dipole and length", max(off(local, theirs[0]), off(L_inner, theirs[1]))
+    s1 = step(1)
+    for path in step(14).PATHS.values():
+        target = path.at([0.0])[0]
+        mine, theirs = step(13).NaturalShape(s1.to_world(target), 0.05), ms.paths.NaturalShape(target, 0.05)
+        for place in ([0.3, 0.0, 1.0], [0.2, 1.0, 0.0], [1.0, 0.0, 0.2]):
+            place = step(11).HEAD.touching(place)
+            share, ways = mine.two_ways(s1.to_world(place))
+            dipoles, their_share, _, feeds = theirs.two_ways(place)
+            yield "share of the dipole", off(share, their_share[0])
+            for i, (dipole, L_inner, u) in enumerate(ways if share < 1.0 else []):
+                yield "the two dipoles", off(s1.AXES @ dipole, dipoles[0, i])
+                yield "their lengths", off(L_inner, feeds[0, i])
+                pose = step(13).hold_tip(s1.to_world(place), dipole, L_inner, 0.05, s1.to_world(target), u)
+                exact = ms.paths.hold_tip(place, dipoles[0, i], feeds[0, i], 0.05, u, target, 15)
+                yield "found by only one", float((pose is None) != (exact is None))
+                if pose is not None and exact is not None:
+                    yield "dipole and length", max(off(s1.AXES @ pose[0], exact[0]), off(pose[1], exact[1]))
 
 
 def their_path(name):
@@ -197,7 +210,7 @@ def step14():
 
 def step15():
     path, z, u = step(15).example()
-    task = ms.make_task(their_path("side branch"))
+    task = ms.make_task(their_path("S-bend"))
     for name, options in (("inverse Jacobian", (1, False, False)), ("linear MPC", (15, True, False)), ("linear MPC, stability", (15, True, True))):
         mine, theirs = step(15).LinearController(path, options[0], options[2]), ms.LinearController(task, *options)
         there = z.copy()
@@ -212,7 +225,7 @@ def step15():
 def step16():
     s = step(16)
     path, z, u = step(15).example()
-    task, plan = ms.make_task(their_path("side branch")), s.plan_from(path, 0, np.array([z] * 241), np.array([u] * 241), "still")
+    task, plan = ms.make_task(their_path("S-bend")), s.plan_from(path, np.array([z] * 241), np.array([u] * 241), "still")
     for _ in range(3):
         yield "times of the stages", float(np.any(plan.times != task.stage_times(0)))
         stages = [ms.evaluate((state.z, state.u, ms.HEAD, None)) for state in plan.states]
@@ -227,7 +240,7 @@ def step19():
     path, z, u = step(15).example()
     model, theta = step(6).Model(walls=step(19).vessel_along(path, 3.5e-3)), step(10).theta_of(z)
     struct = ms.fast.Model.nominal(SCENE.p0, SCENE.q0)
-    struct.set_walls(ms.to_world(ad.vessel(their_path("side branch"))), 3.5e-3)
+    struct.set_walls(ms.to_world(ad.vessel(their_path("S-bend"))), 3.5e-3)
     for fed in np.arange(0.0, 0.021, 0.002):
         theta[6] = z[6] + fed
         mine, theirs = step(7).solve(theta, u, model), ms.fast.solve(struct, theta, u)

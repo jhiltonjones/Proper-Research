@@ -4,8 +4,8 @@ The multi-solution MPC
     1. looks up, before it starts, the best route to every kind of final pose (which side of the head, attracting or repelling) in the pose map of
        the path (dual_catheter_paths.py), and turns the cheapest one into a plan: joint motions to the end of the path, improved by SQP. If that
        fails, it takes the next one;
-    2. also makes the plan of the one-start MPC (below), and takes the cheaper of the two. If neither keeps the limits, because the tip leaves too
-       early for the magnet, the tip waits at its start, as briefly as possible;
+    2. also makes the plan of the one-start MPC (below), and takes the cheaper of the two. If neither keeps both the limits and the path, because the
+       tip leaves too early for the magnet, the tip waits at its start, as briefly as possible;
     3. at every step applies the first motion of the plan and improves it again from where the robot now is.
 It can also keep the plans of several routes, bring them up to date while it moves, and repeat the look-up, so that it can still change its mind
 (`first_plans`, and `NonlinearController` with `routes`). dual_catheter_route_search.py shows that this brings nothing.
@@ -444,6 +444,11 @@ def usable(branch: Branch, other: Branch | None = None) -> bool:
     return bool(np.isfinite(branch.cost)) and branch.parts.get("broken", 1.0) < most
 
 
+def follows(branch: Branch, task) -> bool:
+    """Whether a plan also keeps the tip on its path, up to the knee of the cost. A plan can keep all limits by letting the tip go."""
+    return usable(branch) and np.linalg.norm(np.array([s.tip for s in branch.stages]) - task.reference(branch.times), axis=1).max() < KNEE_M
+
+
 def same_solution(a: Branch, b: Branch) -> bool:
     x, y = a.stages[-1], b.stages[-1]
     turn = x.dipole @ y.dipole / (np.linalg.norm(x.dipole) * np.linalg.norm(y.dipole))
@@ -657,18 +662,18 @@ def values_of(routes: paths.RouteMap) -> dict:
 
 def plan_ahead(routes, values, z0, u0) -> tuple[paths.RouteMap, dict, Task, list[Branch]]:
     """What the multi-solution MPC does before it starts: it makes the cheapest route of the map that SQP can improve into a plan, and the local plan.
-    If neither of them keeps the limits, the tip waits at its start, as briefly as possible. Returns the map with that wait, its values, the task, and
-    the plans, the cheapest first; the robot follows that one. Without any, it must not start from here."""
+    If neither of them keeps both the limits and the path, the tip waits at its start, as briefly as possible. Returns the map with that wait, its
+    values, the task, and the plans, the cheapest first; the robot follows that one. Without any, it must not start from here."""
     here, first = solve_stage((z0, u0, HEAD, None)), (routes, values, make_task(routes.path))
     for wait in WAITS:
         if wait:
             routes = routes.waiting(wait)
             values = values_of(routes)
         task = make_task(routes.path)
-        plans = [plan for plan in [local_plan(z0, u0, task)] if usable(plan)]
+        plans = [plan for plan in [local_plan(z0, u0, task)] if follows(plan, task)]
         for kind, (_, route) in look_up(routes, values, 0, z0, here.a).items():
             plan = make_branch(paths.KINDS[kind], routes, route, 0, z0, u0, np.zeros(8), task, PLAN_ITERATIONS)
-            if plan is not None:
+            if plan is not None and follows(plan, task):
                 plans.append(plan)
                 break
         if plans:

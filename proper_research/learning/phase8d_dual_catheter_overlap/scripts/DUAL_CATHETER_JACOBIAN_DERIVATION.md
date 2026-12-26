@@ -6,8 +6,20 @@
   for the two tip magnets
 - MPC run using it: `dual_catheter_mpc_sim_analytic.py`
 
-All numbers are for the outer ring that fits over the inner catheter (3.5/2.5 mm, 1 mm long). The ring of the
-paper (2.0/1.2 mm) does not; `DUAL_CATHETER_RING=paper` brings it back (`instrument_spec_dual.py`).
+**What is new since the first version.** The two tip magnets have a weight, and each segment bends in its middle
+instead of at its end (Eq. 2). Section 10 has the two ways to hold the tip from one place of the magnet, and section 11
+the distance to a snap. `DUAL_CATHETER_SETUP` chooses what is modelled (`instrument_spec_dual.py`):
+
+| `DUAL_CATHETER_SETUP` | External magnet | Weight | Segments bend |
+|---|---|---|---|
+| `50mm` (if nothing is said) | 50 × 50 mm, 113.3 A m² | yes | in the middle |
+| `30mm` | 30 × 30 mm, 24.5 A m² (the paper's) | yes | in the middle |
+| `30mm_weightless` | 30 × 30 mm | no | in the middle |
+| `first_round` | 30 × 30 mm | no | at the end, as in `dual_catheter_model.py` |
+
+The numbers in sections 4 to 6 and under "Using it" are for `first_round`, because the older scripts that they
+compare with have no weight. The outer ring is the one that fits over the inner catheter (3.5/2.5 mm, 1 mm long). The
+ring of the paper (2.0/1.2 mm) does not; `DUAL_CATHETER_RING=paper` brings it back.
 
 The existing code does not use these files: the single-catheter model
 (`simulation/magnetic_beam/`), `dual_catheter_model.py` and
@@ -28,6 +40,7 @@ Everything that goes into it changes:
 |---|---|---|
 | Magnetic energy | $-\int m\cdot B\ ds$ along the magnetic tip | two magnets of opposite sign, plus their push on each other |
 | Magnetic load | force and torque per unit length | one force and one torque per magnet |
+| Weight | of the whole beam | of the two magnets. In blood, the tubes weigh nearly nothing |
 | Which sections are loaded | one continuous beam | overlap: both magnets, partly cancelling. Exposed tube: inner magnet only |
 | Stiffness | one profile $K(s)$ | $K_i + K_o$ in the overlap, $K_i$ beyond it (14 times softer in bending) |
 | Inputs $\theta$ | 7 (one length) | 8 (two lengths) |
@@ -54,19 +67,27 @@ curvatures), so $u$ has 72 entries. Segment lengths:
 h_j = \frac{L_o}{14} \quad (j < 14), \qquad h_j = \frac{L_i - L_o}{10} \quad (j \ge 14) \qquad (1)
 ```
 
-With $e = (-1, 0, 0)$ pointing towards the tip in the body frame:
+Each segment runs straight for half of its length, turns there by its whole bend, and runs straight again. With
+$e = (-1, 0, 0)$ pointing towards the tip in the body frame, and $\bar p_j$ for the place where it turns:
 
 ```math
-p_{j+1} = p_j + h_j R_j e, \qquad R_{j+1} = R_j \exp\left([h_j u_j]_\times\right) \qquad (2)
+\bar p_j = p_j + \tfrac{1}{2}h_j R_j e, \qquad R_{j+1} = R_j \exp\left([h_j u_j]_\times\right), \qquad
+p_{j+1} = \bar p_j + \tfrac{1}{2}h_j R_{j+1} e \qquad (2)
 ```
 
+(In the code, the part of the length before the turn is `BEND_AT` = 0.5. In the first version it was 1: the
+segment turned at its end.) Why the middle: a piece of a circle ends where two straight halves with one corner end, up
+to an error of the third order in the angle. With the corner at the end, the error is of the second order, and all
+segments add up in the same direction. Against 144 segments, the inner tip is now 0.005 to 0.08 mm off instead of 0.04 to 3.8 mm, and
+its stiffness 0 to 1 % instead of 1 to 30 % (four poses of the 50 mm magnet).
+
 Straining segment $j$ turns everything beyond it, as a rigid body, about
-$p_{j+1}$. So for any point $x$ fixed to node $n > j$, with $\phi_n$ the
+$\bar p_j$. So for any point $x$ fixed to node $n > j$, with $\phi_n$ the
 rotation of that node:
 
 ```math
 \frac{\partial \phi_n}{\partial u_j} = W_j = h_j R_j J_l(h_j u_j), \qquad
-\frac{\partial x}{\partial u_j} = -[x - p_{j+1}]_\times W_j \qquad (3)
+\frac{\partial x}{\partial u_j} = -[x - \bar p_j]_\times W_j \qquad (3)
 ```
 
 Both are zero for $j \ge n$. $J_l$ is the left Jacobian of the rotation:
@@ -87,11 +108,16 @@ M_i = +\mu R_{24} e, \qquad M_o = -\mu R_{14} e
 ```
 
 ```math
-\Pi = \frac{1}{2}\sum_j h_j u_j^T K_j u_j - M_i\cdot B(c_i) - M_o\cdot B(c_o) + \Pi_{io} \qquad (4)
+\Pi = \frac{1}{2}\sum_j h_j u_j^T K_j u_j - M_i\cdot B(c_i) - M_o\cdot B(c_o) + \Pi_{io} - w_i\cdot c_i - w_o\cdot c_o \qquad (4)
 ```
 
 $B$ is the field of the external magnet. $\Pi_{io}$ is the energy between the
-two tip magnets (section 6), which has no equivalent with one catheter. The
+two tip magnets (section 6), which has no equivalent with one catheter.
+$w_a = -(\varrho_{\text{magnet}} - \varrho_{\text{blood}})\,V_a\,g\,\hat z$ is the weight of a magnet in blood: 0.25 mN for the
+inner one, 0.30 mN for the outer one (7500 and 1060 kg/m³). That is as much as the forces of the external magnet, so
+it cannot be left out. The tubes can: silicone (1030 kg/m³) has nearly the density of blood. They even float a little,
+by 0.4 and 1.4 µN per mm, which would lift the tip by about 5 % of what the magnets pull it down. In air they would weigh 14 and
+48 µN per mm, more than the magnets, so the rig needs water or a fluid like blood. The
 opposite direction only enters through the sign of $M_o$ and of the charges of
 the outer magnet in $\Pi_{io}$; everything below inherits it.
 
@@ -124,23 +150,25 @@ Every load in this document has this form. Only the five quantities differ:
 |---|---|---|---|---|---|
 | A tip magnet in the external field | $GM$ | $M\times B$ | Eq. 5 | $G[M]_\times$ | $[M]_\times[B]_\times$ |
 | The inner tip magnet, pushed by the outer one (section 6) | $\sum F_a$ | $\sum \rho_a\times F_a$ | $\sum T_a$ | $\sum T_a[\rho_a]_\times$ | $\sum [\rho_a]_\times\left([F_a]_\times - T_a[\rho_a]_\times\right)$ |
+| The weight of a tip magnet | $w_a$ | 0 | 0 | 0 | 0 |
 | A point that touches a wall (section 9) | Eq. 15 | 0 | Eq. 16 | 0 | 0 |
 
 ## 4. Equilibrium
 
 ```math
 g_j = \frac{\partial \Pi}{\partial u_j} = h_j K_j u_j - W_j^T v_j = 0, \qquad
-v_j = \sum_{a:\, n_a > j} \left(\tau_a + (c_a - p_{j+1}) \times F_a\right) \qquad (6)
+v_j = \sum_{a:\, n_a > j} \left(\tau_a + (c_a - \bar p_j) \times F_a\right) \qquad (6)
 ```
 
-with $a$ over all loads.
+with $a$ over all loads. The weight is one of them: it adds $(c_a - \bar p_j)\times w_a$ here, and
+$-C_k^T[w_a]_\times W_j$ to the Hessian of the next section, because its lever turns with the beam.
 
 This is the single-catheter virtual-work gradient (`-∫(f·dp + τ·dθ)ds` in
 `magnetic_energy_gradient_u_virtual_work_analytic`), with the integral replaced
 by a sum over magnets. $v_j$ is the moment the magnets send through segment $j$.
 Only magnets beyond segment $j$ count, so the overlap carries both and the
 exposed tube carries only the inner one. In-plane values at the MPC start
-state (µN·m), without the push between the magnets:
+state (µN·m), without weight and without the push between the magnets:
 
 | | Base | End of overlap | Start of exposed | Tip |
 |---|---|---|---|---|
@@ -298,14 +326,15 @@ stretches the overlap ($h' = 1/14$) and shrinks the exposed part
 
 ```math
 \begin{aligned}
-\phi'_{j+1} &= \phi'_j + h'_j R_j u_j, \qquad p'_{j+1} = p'_j + h'_j R_j e + h_j \phi'_j \times R_j e \\
+\phi'_{j+1} &= \phi'_j + h'_j R_j u_j, \qquad \bar p\,'_j = p'_j + \tfrac{1}{2}\left(h'_j R_j e + h_j \phi'_j \times R_j e\right) \\
+p'_{j+1} &= \bar p\,'_j + \tfrac{1}{2}\left(h'_j R_{j+1} e + h_j \phi'_{j+1} \times R_{j+1} e\right) \\
 \frac{\partial g_j}{\partial L} &= h'_j\left(K_j u_j - R_{j+1}^T v_j\right) - W_j^T\left(v'_j - \phi'_j \times v_j\right)
 \end{aligned} \qquad (10)
 ```
 
 $v'_j$ is Eq. 6 differentiated. A magnet in the external field moves by
 $c'_a = p'_{n_a} + \tfrac{1}{2}\ell_a \phi'_{n_a} \times R_{n_a} e$ and turns by
-$\phi'_{n_a}$, and section 3 says how $F$ and $\tau$ follow. The push between the magnets
+$\phi'_{n_a}$, and section 3 says how $F$ and $\tau$ follow. A weight stays as it is, and only its lever changes. The push between the magnets
 only depends on how the inner one moves in the frame of the outer one:
 
 ```math
@@ -379,15 +408,15 @@ T_i = \frac{\partial F_i}{\partial x_i} = -\psi'' n_i n_i^T
 So a contact is a load like the magnets, only without a torque
 ($\tau = Q = V = 0$ in section 3). It joins the sums, and nothing else changes:
 
-- $v_j$ in Eq. 6 gets $(x_i - p_{j+1})\times F_i$;
+- $v_j$ in Eq. 6 gets $(x_i - \bar p_j)\times F_i$;
 - $H_{kj}$ in Eq. 7 gets $-C_k^T T_i C_j - C_k^T[F_i]_\times W_j$;
-- $v'_j$ in Eq. 10 gets $(x_i - p_{j+1})\times T_i x'_i + (x'_i - p'_{j+1})\times F_i$.
+- $v'_j$ in Eq. 10 gets $(x_i - \bar p_j)\times T_i x'_i + (x'_i - \bar p\,'_j)\times F_i$.
 
 Eq. 9 stays as it is, because the external magnet does not act on the wall. The
-Jacobian is Eq. 12 with these $H$ and $G_\theta$. A point at the fraction
-$\alpha$ between two nodes is $x_i = p_n + \alpha h_n R_n e$. It has the levers of
-node $n$ (Eq. 3) and $x'_i = p'_n + \alpha(p'_{n+1} - p'_n)$. The end of a magnet
-is the tip $y_a$.
+Jacobian is Eq. 12 with these $H$ and $G_\theta$. A point between two nodes lies on one of the two straight halves
+of segment $j$. In the first half it moves with node $n = j$, in the second with node $n = j + 1$. At the fraction $\alpha$ of the
+way from that node to the bend it is $x_i = p_n + \alpha(\bar p_j - p_n)$, with the levers of node $n$ (Eq. 3) and
+$x'_i = p'_n + \alpha(\bar p\,'_j - p'_n)$. The end of a magnet is the tip $y_a$.
 
 Two choices for $\psi$ are in use:
 
@@ -422,19 +451,19 @@ present force. $\lambda < 0$ then means that only the wall holds it.
 **Why it stays fast.** Taken literally, Eq. 7 needs a 72 × 72 matrix for each
 contact, and a beam along a wall has dozens of them. But strain in one segment
 moves everything beyond it as one rigid body. So the loads beyond segment $k$ can
-be added up first. With $r = x - p_{k+1}$ for each of them:
+be added up first. With $r = x - \bar p_k$ for each of them:
 
 ```math
 \begin{aligned}
 f &= \sum F, \quad S = \sum T, \quad Y = \sum Y_a, \quad Y_a = [r]_\times T - Q^T, \\
 X &= \sum\left(V - Y_a[r]_\times + [r]_\times\left([F]_\times - Q\right)\right) \\
-H_{kj} &= -W_k^T\left(X - Y\,[p_{k+1} - p_{j+1}]_\times\right)W_j \quad (k \ge j), \quad\text{and } \delta_{kj}(\ldots) \text{ as in Eq. 7}
+H_{kj} &= -W_k^T\left(X - Y\,[\bar p_k - \bar p_j]_\times\right)W_j \quad (k \ge j), \quad\text{and } \delta_{kj}(\ldots) \text{ as in Eq. 7}
 \end{aligned} \qquad (18)
 ```
 
 $S$, $Y$ and $X$ say how the total force and moment change when everything beyond
-is moved or turned. One segment nearer to the base, with $e = p_{k+1} - p_k$, they
-follow from the last ones, and only the loads at that node are new:
+is moved or turned. One segment nearer to the base, with $e = \bar p_k - \bar p_{k-1}$, they
+follow from the last ones, and only the loads at node $k$ are new:
 
 ```math
 Y_{new} = Y + [e]_\times S, \qquad X_{new} = X - Y_{new}[e]_\times + [e]_\times\left(Y^T + [f]_\times\right)
@@ -465,23 +494,98 @@ $\psi' = k_l\Delta s\,\tilde\varphi\tilde\varphi'$ and
 $\psi'' = k_l\Delta s\,(\tilde\varphi'^2 + \tilde\varphi\tilde\varphi'')$. That code is
 not changed.
 
+## 10. Two ways to hold the tip from one place of the magnet
+
+The external magnet stands at $r_s$, with a dipole of fixed strength $\mu_s$ and direction $d$, $|d| = 1$. The outer
+length is given. Which $d$ and which inner length $L_i$ bring the inner tip to the target $y^*$? These are three unknowns
+for three equations, so the solutions are separate points. How many are there, and where?
+
+**The natural shape.** Take the beam *without* the external magnet, with its tip held at $y^*$ by a force $f$ at the tip
+alone. Feeding the inner catheter moves the tip in the direction $y' = \partial y/\partial L_i$, so in this direction no
+force is needed: $f\cdot y' = 0$. The shape follows from Newton's method for $u$, $f$ and $L_i$:
+
+```math
+\begin{bmatrix} S C & y' \\ y'^T & 0 \end{bmatrix}\begin{bmatrix} f \\ \Delta L_i \end{bmatrix}
+= \begin{bmatrix} y^* - y + S H^{-1} g \\ 0 \end{bmatrix}, \qquad C = H^{-1}S^T, \qquad \Delta u = C f - H^{-1}g
+```
+
+with $S$ the first three rows of $P_u$. All shapes that hold the tip at $y^*$ with this outer length look nearly like this one, so its
+$H$, $S$ and $g_0 = g$ serve for all of them.
+
+**What the dipole has to do.** Now the magnet replaces the force. Eq. 5 and 6 are linear in the dipole, so the gradient
+becomes $g_0 - G_d\,d$ with
+
+```math
+G_d = \mu_s\sum_a\left(W^T [M_a]_\times \frac{\partial B_a}{\partial m} + C_a^T G(\rho_a; M_a)\right)
+```
+
+which is $-\mu_s\,\partial g/\partial m_s$ of Eq. 9. The beam gives way by $\Delta u = H^{-1}(G_d\,d - g_0)$. The tip stays where it is
+if $S\Delta u$ has no part across $y'$, because the feed takes care of the rest. With two unit vectors $n_1, n_2 \perp y'$:
+
+```math
+A\,d = b, \qquad A = X G_d, \quad b = X g_0, \quad X = \begin{bmatrix} n_1^T \\ n_2^T \end{bmatrix} S H^{-1} \qquad (19)
+```
+
+**A line and a sphere.** These are two equations for three numbers: a line. Its point nearest to zero is $m_0 = A^T(AA^T)^{-1}b$,
+and its direction the unit vector $n$ with $A n = 0$. Since $m_0 \perp n$ and $|d| = 1$:
+
+```math
+d = m_0 \pm \sqrt{1 - |m_0|^2}\ n \qquad (20)
+```
+
+($m_0$ is the least dipole that holds the beam, in units of $\mu_s$.)
+
+- $|m_0| < 1$: **two ways**. In one the field at the inner tip magnet points along its moment, so the external magnet
+  *pulls*. In the other it points against it, and the magnet *pushes*.
+- $|m_0| > 1$: none. From this place the magnet is too weak.
+- $|m_0| = 1$: both are the same. This is **the gate**. The poses that pull and those that push are two sheets over the
+  places of the magnet, and they are joined only along the edge where the whole dipole is needed. Without a snap, and
+  without letting go of the tip, the magnet gets from one sheet to the other only there.
+
+**How exact it is.** The two directions are starts for Newton's method (`hold_tip` in `dual_catheter_paths.py`), which
+then finds the exact pose, or finds that there is none. They are typically 5° to 30° off. Newton's method from both of them finds
+82 to 99 % of all poses that many random starts find at the same places (98.7 % with the 50 mm magnet after one try, 99.3 % after two), and
+following them to neighbouring places and to the next point of the path finds the rest: `dual_catheter_two_sheets.py`
+has these numbers. On all maps of the 20 paths, there are never more than two solutions at one place, except at 6 of 180,000.
+
+**Being in balance is not being stable.** Eq. 20 finds places where the gradient is zero. With the 50 mm magnet and weight, 92 % of the
+solutions that push are saddles, not minima. `dual_catheter_two_sheets.py census` counts this.
+
+## 11. How far a snap is
+
+Near a snap, two shapes meet and vanish: a fold. There $\lambda$ goes to zero like the square root of the distance $s$
+that is left, $\lambda \approx c\sqrt{s}$. So $|d\lambda/ds| = \lambda/2s$, and with the slope of $\lambda$, which the model has anyway,
+
+```math
+s \approx \frac{\lambda}{2\,|\nabla\lambda|} \qquad (21)
+```
+
+for a motion of the magnet in the worst direction. In control, this is the distance to the closest bifurcation of
+Dobson and Lu (1993). `dual_catheter_snap_margin.py` compares it with real snaps, found by moving the magnet of 800 poses until the beam
+jumps. The result is the reason for the limit $\lambda \ge 0.5$ in the plans.
+
 ## Checks
 
 | Compared with | Largest difference |
 |---|---|
-| Autograd: energy, $g$, $H$, $G_\theta$, $P_u$, $P_\theta$ at random 3D shapes, half of them with gaps of 0.5 to 4 mm | 3e-12 relative |
-| Finite differences of re-solved equilibria: $J_\theta$ | 3e-6 relative |
-| Existing LBFGS solver, both from a straight beam: tip positions | 3e-7 mm |
-| Model in C against the one in Python, 300 poses: tips, $J_\theta$ | 3e-12 relative |
-| In a vessel, 100 poses pushed with 0.2 to 2 mN, finite differences: $J_\theta$ | 1e-6 relative |
-| The same: $dN/d\theta$ | 1e-3 relative |
-| The same: change of the tip with stiffness and start of the beam | 6e-6 relative |
-| Along closed-loop runs in vessels, 517 poses pushed with up to 19 mN: $J_\theta$ and $dN/d\theta$ | 6e-7 and 5e-4 relative |
-| Exact tip magnets, 60 poses for each gap: inner tip | 0.16 mm, from a gap of 2 mm on 0.007 mm |
-| External magnet in the plane of the beam, 4700 poses: tip out of that plane | 1e-9 mm |
+| Autograd: energy, $g$, $H$, $G_\theta$, $P_u$, $P_\theta$ at random 3D shapes, half of them with gaps of 0.5 to 4 mm | 5e-12 relative |
+| Finite differences of re-solved equilibria: $J_\theta$ | 5e-7 relative |
+| Existing LBFGS solver, both from a straight beam: tip positions (`first_round`) | 3e-7 mm |
+| Model in C against the one in Python, 300 poses: tips, $J_\theta$ | 1e-11 relative |
+| In a vessel, 100 poses pushed with 0.1 to 5 mN, finite differences: $J_\theta$ | 6e-7 relative |
+| The same: $dN/d\theta$ | 9e-4 relative |
+| The same: change of the tip with stiffness and start of the beam | 2e-5 relative |
+| Along closed-loop runs in vessels, 517 poses pushed with up to 19 mN (`first_round`): $J_\theta$ and $dN/d\theta$ | 6e-7 and 5e-4 relative |
+| Exact tip magnets, 60 poses for each gap (`first_round`): inner tip | 0.16 mm, from a gap of 2 mm on 0.007 mm |
+| External magnet in the plane of the beam, no weight, 4700 poses: tip out of that plane | 1e-9 mm |
+| The equations of this document as the paper prints them, against finite differences of Eq. 4 (`../paper/check_equations.py`) | 4e-7 relative |
 
 Poses where a point just begins to touch are left out, because there are no
 finite differences there.
+
+**The plane of the beam.** Magnetic forces alone never push the beam out of a plane that contains the magnet, its dipole and
+the start of the beam. Weight does, unless that plane is upright: it pulls down. At the start of the example of the guides the beam
+sags by 5.5 mm without an external magnet.
 
 ## Using it
 
@@ -526,13 +630,8 @@ the magnet-to-magnet term is dropped, and the model matches
 - **Friction.** The walls of the model only push at right angles. The simulated
   real beam of `dual_catheter_adaptive.py` has friction, and the controller
   learns its effect from the measured tip.
-- **Gravity.** The single-catheter model supports it. It would be one more load at
-  each tip magnet, a constant force with T = Q = V = 0. It is not small: 0.25 and
-  0.30 mN in blood, against 0.1 to 1.2 mN from the external magnet (section 7 of
-  `DUAL_CATHETER_MULTISOLUTION_GUIDE.md`).
-- **Bending inside a segment.** Each of the 24 segments runs straight and bends at
-  its end. Bending in its middle costs the same and is much closer to a fine beam:
-  0.14 mm or less instead of up to 4.9 mm (`../from_scratch/IMPLEMENTATION_GUIDE.md`).
+- **The weight of the tubes.** In blood they float a little, and would lift the tip by about 5 % of what the weight of the
+  magnets lowers it (section 2). In air their weight is the largest force of all.
 - **Clearance between the tubes.** They always bend together, as if they were
   bonded.
 - **Stretching of the tubes.** Neither can stretch or slide in the other. Plain

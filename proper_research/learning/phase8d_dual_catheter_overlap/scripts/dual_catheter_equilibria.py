@@ -31,9 +31,11 @@ import dual_catheter_multisolution_mpc as ms
 import dual_catheter_multisolution_study as study
 import dual_catheter_paths as paths
 from dual_catheter_head_map import to_local
+from instrument_spec_dual import SETUP
 
-PREDICTED = (("down", (4, 0)), ("side branch", (3, 0)))  # path and start of the predictions that the figures show
-DRIVEN = (("S-bend", (3, 0), "inverse Jacobian"), ("S-bend", (3, 0), "multi-solution MPC"))
+# Path and start of the predictions that the figures show, and path, start and controller of the runs.
+PREDICTED = (("side branch", ("any", 0)), ("S-bend", ("any", 0))) if SETUP.weight else (("down", ("any", 1)), ("side branch", "stiffest"))
+DRIVEN = tuple((*PREDICTED[0], controller) for controller in ("inverse Jacobian", "multi-solution MPC"))
 STAGES = 24                                              # places along a plan at which the energy well is worked out
 STRENGTHS = np.r_[np.arange(0.0, 2.0, 0.1), np.arange(2.0, 6.01, 0.25)]       # of the external magnet, 1 is the real one
 SAME_TIP_M = 1e-4                                        # two shapes with tips and strains closer than this are one
@@ -138,10 +140,11 @@ def describe(found) -> dict:
 # ---------------------------------------------------------------------------
 def predict(job):
     """One predicted path, worked out in full: along the map's route to one kind of final pose or, for kind None, what the MPC finds from its
-    start alone. The MPC itself stops early on plans that stay far more expensive than the best one."""
+    start alone, even if that loses the tip. The MPC itself stops early on plans that stay far more expensive than the best one."""
     name, start, kind = job
-    _, routes, values, task = study.problem(name)
-    z0, u0 = ms.start_state(routes, study.start_pose(name, start))
+    first = study.first_plans(name, start)
+    _, routes, values, task = study.problem(name, first.wait)
+    z0, u0 = first.z0, first.u0
     if kind is None:
         branch = ms.local_plan(z0, u0, task)
     else:
@@ -149,7 +152,7 @@ def predict(job):
         if kind not in found:
             return None
         branch = ms.make_branch(paths.KINDS[kind], routes, found[kind][1], 0, z0, u0, np.zeros(8), task, ms.PLAN_ITERATIONS)
-    if branch is None or not ms.usable(branch):
+    if branch is None or kind is not None and not ms.follows(branch, task):
         return None
     return {"path": name, "start": start, **ms.summary(branch), "z": [s.z for s in branch.stages], "u": [s.u for s in branch.stages]}
 
@@ -196,10 +199,14 @@ def strength(z, u) -> list[dict]:
     return [out[s] for s in sorted(out)]
 
 
+def read_run(name, start, controller) -> dict:
+    return json.loads((study.FOLDER / "compare" / f"{study.label(name, start)}.json").read_text())["runs"][controller]
+
+
 def follow_run(job) -> dict:
     """All equilibria along a path that a controller really drove. The beam is moved again as in the simulation to get its strains."""
     name, start, controller, first, last = job
-    run = json.loads((study.FOLDER / "compare" / f"{study.label(name, start)}.json").read_text())["runs"][controller]
+    run = read_run(name, start, controller)
     z, (_, u0) = np.array(run["z"]), ms.start_state(study.problem(name)[1], study.start_pose(name, start))
     beam, places, stable, saddles = ms.Beam(z[0], u0), [], [], []
     snaps = sorted(s["step"] for s in run["snaps"])
@@ -220,11 +227,13 @@ def main() -> None:
     with Pool(workers) as pool:
         plans = [p for p in pool.imap_unordered(predict, [(*e, kind) for e in PREDICTED for kind in (None, *range(6))]) if p]
         print(f"[{time.time() - clock:.0f} s] {len(plans)} plans")
-        chosen = [p for name, start in PREDICTED for p in different([p for p in plans if p["path"] == name])]
+        chosen = [p for name, _ in PREDICTED for p in different([p for p in plans if p["path"] == name])]
         chosen = pool.map(follow_plan, chosen, chunksize=1)
-        steps = {name: study.PATHS[name].steps + paths.HOLD for name, _, _ in DRIVEN}
-        cuts = {name: np.linspace(0, n, workers + 1).astype(int) for name, n in steps.items()}
-        driven = pool.map(follow_run, [(*d, int(a), int(b)) for d in DRIVEN for a, b in zip(cuts[d[0]][:-1], cuts[d[0]][1:])], chunksize=1)
+        pieces = []
+        for name, start, controller in DRIVEN:
+            cuts = np.linspace(0, len(read_run(name, start, controller)["z"]) - 1, workers + 1).astype(int)
+            pieces += [(name, start, controller, int(a), int(b)) for a, b in zip(cuts[:-1], cuts[1:])]
+        driven = pool.map(follow_run, pieces, chunksize=1)
     runs = {}
     for part in driven:                                                    # the pieces of one run, put together again
         whole = runs.setdefault((part["path"], part["controller"]), {**part, "places": {}})

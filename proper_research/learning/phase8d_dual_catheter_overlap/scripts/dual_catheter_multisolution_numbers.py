@@ -1,19 +1,19 @@
-"""The numbers in DUAL_CATHETER_MULTISOLUTION_GUIDE.md, worked out from the results of the studies.
+"""The numbers in the paper and in the guides, worked out from the results of the studies.
 
     python3 dual_catheter_multisolution_numbers.py [comparison restarts weights tuned snaps learning elsewhere checks contact]
 
-comparison   section 3: how often each controller loses the tip, and how firmly the tip is held at the end
-restarts     section 3: random first guesses instead of the map
-weights      section 3: stability counts four times less or more
-tuned        section 3: stability counts more for the linear MPC that knows about it
-snaps        section 4: what a stronger magnet does, and what comes before a snap
-learning     section 5: what each level of learning brings
-elsewhere    section 5: predictions at poses where the robot has never been
-checks       section 6: the closed loops again with the model in Python, and the limits of the robot (1 minute)
-contact      section 8: the learning with contact.py as the real wall, and the Jacobian in contact
+comparison   how often each controller loses the tip, and how firmly the tip is held at the end
+restarts     random first guesses instead of the map
+weights      stability counts four times less or more
+tuned        stability counts more for the linear MPC that knows about it
+snaps        what a stronger magnet does, and what comes before a snap
+learning     what each level of learning brings
+elsewhere    predictions at poses where the robot has never been
+checks       the closed loops again with the model in Python, and the limits of the robot (1 minute)
+contact      the learning with contact.py as the real wall, and the Jacobian in contact
 
-Without a name it goes through all of them. It only reads the results; DUAL_CATHETER_RING=paper takes those with the ring of the paper. Errors
-count from step `SETTLED` (1.6 s) on, because the tip of a beam that is not the modelled one can start several mm off its path.
+Without a name it goes through all of them. It only reads the results; DUAL_CATHETER_SETUP chooses the magnet and the weight. Errors count from
+step `SETTLED` (1.6 s) on, because the tip of a beam that is not the modelled one can start several mm off its path.
 """
 from __future__ import annotations
 
@@ -51,13 +51,13 @@ def errors(run, until=None) -> np.ndarray:
 
 
 def moving(run) -> float:
-    """Tip error (rms, mm) until the path ends."""
-    return float(np.sqrt(np.mean(errors(run, run["path_steps"]) ** 2)))
+    """Tip error (rms, mm) until the path ends; a large number if the run could not be finished."""
+    return 30.0 if "failed" in run else float(np.sqrt(np.mean(errors(run, run["path_steps"]) ** 2)))
 
 
 def snapped(run) -> bool:
     """A jump in the first step does not count: there, a beam that is not the modelled one takes its own shape."""
-    return any(s["step"] > 0 for s in run["snaps"])
+    return "failed" not in run and any(s["step"] > 0 for s in run["snaps"])
 
 
 def lowest(run) -> float:
@@ -80,10 +80,10 @@ def compared(a, b) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Section 3
+# Five controllers and a perfect model
 # ---------------------------------------------------------------------------
 def lost(run) -> bool:
-    return snapped(run) or errors(run).max() > LOST_MM
+    return "failed" in run or snapped(run) or errors(run).max() > LOST_MM
 
 
 def closed_up(run) -> bool:
@@ -104,99 +104,97 @@ def firmest(data) -> dict:
 
 def comparison() -> None:
     data = results("compare")
-    best, repelled = firmest(data), [name for name, d in data.items() if "repel" in d["kind"]]
-    poses = [d["poses_on_map"] for d in data.values()]
-    print(f"{len(data)} runs on {len(best)} paths, {len(repelled)} start in repulsion; {min(poses)} to {max(poses)} poses on a map")
+    best, pushed = firmest(data), [name for name, d in data.items() if d["alignment_start"] < 0]
+    poses, waits = [d["poses_on_map"] for d in data.values()], {n: 0.1 * d["wait"] for n, d in data.items() if d["wait"]}
+    print(f"{len(data)} starts on {len(best)} paths, {len(pushed)} of them with the tip repelled; {min(poses)} to {max(poses)} poses on a map")
+    print(f"  {OURS}: the tip waits in {len(waits)}" + (f", {min(waits.values()):.1f} to {max(waits.values()):.1f} s" if waits else "") + f"; no plan at all in "
+          f"{sum(d['plan'] is None for d in data.values())}; planning takes {spread([d['planning_seconds'] for d in data.values()], digits=1)} s, for the local plan alone "
+          f"{spread([d['local_seconds'] for d in data.values()], digits=1)} s")
+    local, mapped = (np.array([min((c for plan, c in d["costs"].items() if (plan == "local plan") == is_local), default=np.inf) for d in data.values()]) for is_local in (True, False))
+    both = np.isfinite(local) & np.isfinite(mapped)
+    print(f"  its plan is the local one in {sum(d['plan'] == 'local plan' for d in data.values())}. Usable: both plans in {both.sum()}, only the local one in {np.sum(np.isfinite(local) & ~both)}, only that "
+          f"from the map in {np.sum(np.isfinite(mapped) & ~both)}. Where both are, the one from the map costs over 2 % less in {np.sum(mapped[both] < 0.98 * local[both])}, over 2 % more in "
+          f"{np.sum(local[both] < 0.98 * mapped[both])}, over 10 % less in {np.sum(mapped[both] < 0.9 * local[both])}")
     runs = {c: {name: d["runs"][c] for name, d in data.items()} for c in CONTROLLERS}
     share = lambda name, run: 0.0 if lost(run) else run["k"][-1] / best[data[name]["path"]]             # of the firmest end pose
     for c, some in runs.items():
-        gaps = np.concatenate([np.array(r["z"])[:, 6] - np.array(r["z"])[:, 7] for r in some.values()])
-        seconds = np.concatenate([r["seconds_per_step"]["main"] for r in some.values()])
-        print(f"  {c:20s} lost or snapped {sum(map(lost, some.values())):2d} (snapped {sum(map(snapped, some.values()))}; "
-              f"from repulsion {sum(lost(some[n]) for n in repelled)}) | within 10 % of the firmest {sum(share(n, r) >= 0.9 for n, r in some.items()):2d} "
-              f"(from repulsion {sum(share(n, some[n]) >= 0.9 for n in repelled)}) | "
-              f"repulsion to attraction {sum(some[n]['alignment'][-1] > 0.5 for n in repelled):2d} | "
-              f"tips closer than 3 mm {100 * np.mean(gaps < CLOSE_M):.1f} % of the time | step {spread(1e3 * seconds)} ms")
-        stuck = [r for r in some.values() if closed_up(r)]
-        print(f"  {'':20s} lost with the tips within 3 mm of each other {len(stuck)}, of them still off at the end {sum(r['error_mm'][-1] > LOST_MM for r in stuck)}")
+        done = [r for r in some.values() if "failed" not in r]
+        gaps = np.concatenate([np.array(r["z"])[:, 6] - np.array(r["z"])[:, 7] for r in done])
+        seconds, held = np.concatenate([r["seconds_per_step"]["main"] for r in done]), {n: r for n, r in some.items() if not lost(r)}
+        print(f"  {c:20s} lost or snapped {sum(map(lost, some.values())):2d} (snapped {sum(map(snapped, done))}; pushed at the start {sum(lost(some[n]) for n in pushed)}; "
+              f"starts where the tip has to wait {sum(lost(some[n]) for n in waits)}) | within 10 % of the firmest {sum(share(n, r) >= 0.9 for n, r in some.items()):2d} "
+              f"(pushed at the start {sum(share(n, some[n]) >= 0.9 for n in pushed)}) | from push to pull {sum(not lost(some[n]) and some[n]['alignment'][-1] > 0.5 for n in pushed):2d}")
+        print(f"  {'':20s} last tip stiffness of the others: median {1e3 * np.median([r['k'][-1] for r in held.values()]):.0f} mN/m, {100 * np.median([share(n, r) for n, r in held.items()]):.0f} % "
+              f"of the firmest; tip error {np.mean([errors(r).mean() for r in held.values()]):.3f} mm (mean), largest of a run {spread([errors(r).max() for r in held.values()], digits=2)} mm; "
+              f"lowest ratio on the way {np.min([lowest(r) for r in held.values()]):.2f}, median {np.median([lowest(r) for r in held.values()]):.2f}")
+        stuck = [r for r in done if closed_up(r)]
+        print(f"  {'':20s} tips closer than 3 mm {100 * np.mean(gaps < CLOSE_M):.1f} % of the time; lost there {len(stuck)}, of them still off at the end "
+              f"{sum(r['error_mm'][-1] > LOST_MM for r in stuck)} | step {spread(1e3 * seconds)} ms")
 
-    ours, other = runs[OURS], runs[ONE_START]
-    gain = np.array([ours[n]["k"][-1] / other[n]["k"][-1] for n in data])
-    worst = {n: errors(r).max() for n, r in ours.items()}
-    largest = sorted(worst, key=worst.get)[-3:]
-    print(f"  against the {ONE_START}: over 10 % firmer at the end in {np.sum(gain > 1.1)} runs, softer in {np.sum(gain < 0.9)}")
-    print(f"  tip error below 0.1 mm in {sum(e < 0.1 for e in worst.values())} runs; largest: " + names(f"{n} {worst[n]:.2f} mm" for n in largest))
+    ours = runs[OURS]
+    for c in CONTROLLERS[:-1]:
+        both = [n for n in data if not lost(ours[n]) and not lost(runs[c][n])]
+        gain = np.array([ours[n]["k"][-1] / runs[c][n]["k"][-1] for n in both])
+        only = sum(lost(runs[c][n]) and not lost(ours[n]) for n in data), sum(lost(ours[n]) and not lost(runs[c][n]) for n in data)
+        chance = f" (p = {binomtest(only[0], sum(only)).pvalue:.1g})" if sum(only) else ""
+        print(f"  against {c}: only that one loses the tip in {only[0]}, only ours in {only[1]}{chance}. Where none does ({len(both)}), ours ends firmer by a factor of {np.median(gain):.2f} "
+              f"(median), over 10 % firmer in {np.sum(gain > 1.1)}, softer in {np.sum(gain < 0.9)}")
     soft = {n: share(n, r) for n, r in ours.items() if share(n, r) < 0.9}
-    print("  not within 10 % of the firmest: " + names(f"{n} ({'lost' if x == 0 else f'{x:.2f} of it'})" for n, x in soft.items()))
+    print("  ours, not within 10 % of the firmest on its path: " + names(f"{n} ({'lost' if x == 0 else f'{x:.2f} of it'})" for n, x in soft.items()))
     ends = defaultdict(list)                                               # tip stiffness and alignment of all poses that hold the tip at the end
     for some in runs.values():
         for n, r in some.items():
-            if max(r["error_mm"][-40:]) < 0.2:
+            if "failed" not in r and max(r["error_mm"][-40:]) < 0.2:
                 ends[data[n]["path"]].append((r["k"][-1], r["alignment"][-1]))
     times = np.array([max(some)[0] / min(some)[0] for some in ends.values()])
     print(f"  firmest against softest pose that holds the tip at the end of the same path: {np.median(times):.0f} times (median), over 10 times on "
           f"{np.sum(times > 10)} paths; lowest alignment of a firmest one {min(max(some)[1] for some in ends.values()):.2f}")
 
-    away = {n: d for n, d in data.items() if not d["map_costs"]}
-    guessed = [n for n, d in away.items() if min(d["plans"], key=d["plans"].get) != "local plan"]
-    print(f"  no route on the map from {len(away)} starts, {sum(n in repelled for n in away)} of them in repulsion; {sum(n not in soft for n in away)} "
-          "end within 10 % of the firmest. A random guess gives the best plan in: " + names(guessed))
-    print(f"  first plans {spread([d['planning_seconds'] for d in data.values()])} s")
-    search = 1e3 * np.concatenate([r["seconds_per_step"]["background"] for r in ours.values()])
-    print(f"  search beside the control, where there is one: {spread(search[search > 50])} ms")
-    for name in ("down 4 0", "side branch 3 0", "S-bend 3 0"):
-        last = [(1e3 * some[name]["k"][-1], some[name]["snaps"]) for some in runs.values()]
-        print(f"  {name}, tip stiffness at the end: " + ", ".join(f"{k:.1f}" + (f" ({len(s)} snaps, first {s[0]['jump_mm']:.0f} mm)" if s else "")
-                                                                 for k, s in last) + " mN/m")
-
 
 def restarts() -> None:
-    routes = {name: bool(d["map_costs"]) for name, d in results("compare").items()}
-    for wanted, title, planned in ((True, "with a route on the map", "map"), (False, "without a route", "local_plan")):
-        data = {n: d for n, d in results("restarts").items() if routes[n] == wanted}
-        usual, local = (np.array([float(d[key]) for d in data.values()]) for key in (planned, "local_plan"))
-        costs = np.array([[r["cost"] for r in d["restarts"]] for d in data.values()], float)
-        best = np.minimum(local, costs.min(axis=1))                        # of the guesses and of what an ordinary MPC plans
-        gain = {n: 100 * (1 - b / u) for n, b, u in zip(data, best, usual) if b < 0.98 * u}
-        print(f"{len(data)} starts {title}, the best of {costs.shape[1]} random guesses and the ordinary plan against the plan from the "
-              f"{'map' if wanted else 'ordinary MPC'}:\n  over 10 % more expensive in {np.sum(best > 1.1 * usual)}; cheaper in: "
-              + names(f"{n} ({x:.0f} %)" for n, x in gain.items()))
-        print(f"  the ordinary plan alone is over 10 % more expensive than the best in {np.sum(local > 1.1 * np.minimum(usual, best))}; "
-              f"{100 * np.mean(np.isfinite(costs)):.0f} % of the guesses lead to a plan; the guesses take "
-              f"{spread([sum(r['seconds'] for r in d['restarts']) for d in data.values()])} s, the first plans {spread([d['map_seconds'] for d in data.values()])} s")
+    data = {n: d for n, d in results("restarts").items() if np.isfinite(d["ours"])}
+    ours, mapped, local = (np.array([float(d[key]) for d in data.values()]) for key in ("ours", "map", "local_plan"))
+    costs = np.array([[r["cost"] for r in d["restarts"]] for d in data.values()], float)
+    guessed = costs.min(axis=1)
+    best, gain = np.minimum(ours, guessed), {n: 100 * (1 - b / u) for n, b, u in zip(data, guessed, ours) if b < 0.98 * u}
+    print(f"{len(data)} starts, the best of {costs.shape[1]} random guesses against the plan of the multi-solution MPC:\n"
+          f"  over 10 % more expensive in {np.sum(guessed > 1.1 * ours)} (no plan at all in {np.sum(~np.isfinite(guessed))}); over 2 % cheaper in {len(gain)}: " + names(f"{n} ({x:.0f} %)" for n, x in gain.items()))
+    print(f"  over 10 % more expensive than the cheapest of all: the local plan alone in {np.sum(local > 1.1 * best)}, the one from the map alone in {np.sum(mapped > 1.1 * best)}, the best guess alone in "
+          f"{np.sum(guessed > 1.1 * best)}, ours in {np.sum(ours > 1.1 * best)}; {100 * np.mean(np.isfinite(costs)):.0f} % of the guesses lead to a plan; the guesses take "
+          f"{spread([sum(r['seconds'] for r in d['restarts']) for d in data.values()])} s, the plan of the MPC {spread([d['seconds'][1] for d in data.values()], digits=1)} s, the local plan "
+          f"{spread([d['seconds'][0] for d in data.values()], digits=1)} s")
 
 
 def weights() -> None:
     data = results("weights").values()
     for factor in sorted({d["factor"] for d in data}):
         some = [d for d in data if d["factor"] == factor]
-        before, after = (sum(d[which]["alignment"] >= 0.5 for d in some) for which in ("usual", "new"))
-        softer = [d for d in some if d["new"]["k"] < 0.9 * d["usual"]["k"]]
-        print(f"stability counts {factor:g} times as much: {after} instead of {before} of {len(some)} first plans from repulsion end in attraction; over 10 % "
-              f"softer at the end in {len(softer)}: " + names(f"{d['path']} {d['start']} {1e3 * d['usual']['k']:.0f} -> {1e3 * d['new']['k']:.0f} mN/m" for d in softer))
+        both, same = [d for d in some if d["usual"] and d["new"]], sum(d["same"] for d in some)
+        change = np.array([d["new"]["k"] / d["usual"]["k"] for d in both])
+        softer = [d for d, x in zip(both, change) if x < 0.9]
+        print(f"stability counts {factor:g} times as much: the plan ends like the usual one in {same} of {len(some)} starts (no plan in {sum(not d['new'] for d in some)}, with the usual weight in "
+              f"{sum(not d['usual'] for d in some)}); last tip stiffness, new / usual: {spread(change, (0, 50, 100), 2)}; over 10 % softer in {len(softer)}: "
+              + names(f"{d['path']} {d['start']} {1e3 * d['usual']['k']:.0f} -> {1e3 * d['new']['k']:.0f} mN/m" for d in softer))
 
 
-# ---------------------------------------------------------------------------
-# Section 4
 # ---------------------------------------------------------------------------
 def tuned() -> None:
-    data, usual, runs = results("compare"), {}, defaultdict(dict)
+    data, runs = results("compare"), defaultdict(dict)
     best = firmest(data)
     for name, d in results("tuned").items():
         runs[d["factor"]][name.rsplit(" ", 1)[0]] = d["run"]
     runs[1.0] = {name: d["runs"]["stable linear MPC"] for name, d in data.items()}
     for factor, some in sorted(runs.items()):
-        repelled = [name for name in some if "repel" in data[name]["kind"]]
         share = [0.0 if lost(r) else r["k"][-1] / best[data[n]["path"]] for n, r in some.items()]
-        print(f"  stability counts {factor:4g} times as much, {len(some)} runs: lost or snapped {sum(map(lost, some.values()))} | "
-              f"within 10 % of the firmest {np.sum(np.array(share) >= 0.9)} | repulsion to attraction {sum(some[n]['alignment'][-1] > 0.5 for n in repelled)} of "
-              f"{len(repelled)} | largest tip error of a run {spread([errors(r).max() for r in some.values() if not lost(r)], digits=2)} mm")
-    share = {n: max(0.0 if lost(some[n]) else some[n]["k"][-1] / best[data[n]["path"]] for some in runs.values()) for n in data}
-    out = [any(some[n]["alignment"][-1] > 0.5 for some in runs.values()) for n in data if "repel" in data[n]["kind"]]
-    print(f"  with the best of these weights chosen for every single run afterwards: lost {sum(x == 0 for x in share.values())} | "
-          f"within 10 % of the firmest {sum(x >= 0.9 for x in share.values())} | repulsion to attraction {sum(out)} of {len(out)}")
+        print(f"  stability counts {factor:4g} times as much, {len(some)} runs: lost or snapped {sum(map(lost, some.values()))} | within 10 % of the firmest {np.sum(np.array(share) >= 0.9)} | "
+              f"tip error of the others {np.mean([errors(r).mean() for r in some.values() if not lost(r)]):.3f} mm (mean), largest of a run {spread([errors(r).max() for r in some.values() if not lost(r)], digits=2)} mm")
+    share = {n: max(0.0 if n not in some or lost(some[n]) else some[n]["k"][-1] / best[data[n]["path"]] for some in runs.values()) for n in data}
+    print(f"  with the best of these weights chosen for every single run afterwards: lost {sum(x == 0 for x in share.values())} | within 10 % of the firmest {sum(x >= 0.9 for x in share.values())}")
 
 
+# ---------------------------------------------------------------------------
+# Energies
+# ---------------------------------------------------------------------------
 def snaps() -> None:
     data = json.loads((FOLDER / "equilibria.json").read_text())
     most = lambda places: max(len(e["stable"]) for e in places)
@@ -217,7 +215,7 @@ def snaps() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Section 5
+# A beam that is not the one in the model
 # ---------------------------------------------------------------------------
 def group_of(d) -> str:
     return GROUPS[0] if d["truth_name"] in ("parameters", "feed", "softer") else GROUPS[2 if d["vessel_known"] else 1]
@@ -233,17 +231,18 @@ def cases_of(study) -> dict:
 
 
 def learning(study="adapt", levels=LEVELS) -> None:
-    cases, away = cases_of(study), lambda run: bool(errors(run).max() > FAR_MM)
+    cases, away = cases_of(study), lambda run: "failed" in run or bool(errors(run).max() > FAR_MM)
     groups = [g for g in GROUPS if any(key[0] == g for key in cases)]
     print(f"{len(cases)} cases. Numbers in brackets: " + ", ".join(f"{g} ({sum(key[0] == g for key in cases)})" for g in groups))
     for level in levels:
         parts = [[case[level] for key, case in cases.items() if key[0] == g] for g in groups]
         each = lambda value, digits=0: "[" + ", ".join(f"{value(p):.{digits}f}" for p in parts) + "]"
-        every = [run for part in parts for run in part]
+        parts_done = [[run for run in p if "failed" not in run] for p in parts]
+        every, done = [run for part in parts for run in part], [run for part in parts_done for run in part]
         print(f"  {level:20s} lost {sum(map(away, every)):2d} {each(lambda p: sum(map(away, p)))} | snapped {sum(map(snapped, every))} | "
-              f"tip error {each(lambda p: np.median(list(map(moving, p))), 2)} mm, most {max(errors(r).max() for r in every):.1f} | "
-              f"lowest ratio {each(lambda p: min(map(lowest, p)), 2)}, below 0 in {each(lambda p: sum(lowest(r) < 0 for r in p))} | step "
-              + "; ".join(spread(1e3 * np.concatenate([r["seconds_per_step"]["main"] for r in p]), (50, 95)) for p in parts) + " ms")
+              f"tip error {each(lambda p: np.median(list(map(moving, p))), 2)} mm, most {max(errors(r).max() for r in done):.1f} | "
+              f"lowest ratio [" + ", ".join(f"{min(map(lowest, p)):.2f}" for p in parts_done) + "], below 0 in " + str([sum(lowest(r) < 0 for r in p) for p in parts_done]) + " | step "
+              + "; ".join(spread(1e3 * np.concatenate([r["seconds_per_step"]["main"] for r in p]), (50, 95)) for p in parts_done) + f" ms | not finished {len(every) - len(done)}")
     for a, b in (("offset", BEST_LEVEL), ("offset", "offset + dJ"), (BEST_LEVEL, "all")):
         if a in levels and b in levels:
             only = [sum(away(c[x]) and not away(c[y]) for c in cases.values()) for x, y in ((a, b), (b, a))]
@@ -251,7 +250,7 @@ def learning(study="adapt", levels=LEVELS) -> None:
             print(f"  {a} -> {b}: only the first loses the tip in {only[0]}, only the second in {only[1]}{chance}; tip error "
                   + compared(*([moving(c[x]) for c in cases.values()] for x in (a, b))))
 
-    best = {key: case[BEST_LEVEL] for key, case in cases.items()}
+    best = {key: case[BEST_LEVEL] for key, case in cases.items() if "failed" not in case[BEST_LEVEL]}
     title = lambda key: f"{key[1]} ({key[0]}, {key[2]})"
     top = lambda value, some: sorted(((value(r), title(key)) for key, r in some.items()), reverse=True)
     vessels = {key: r for key, r in best.items() if key[0] != GROUPS[0]}
@@ -283,7 +282,7 @@ def elsewhere() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Section 6
+# Checks
 # ---------------------------------------------------------------------------
 def check_run(job) -> tuple:
     """How far the tip (mm) and the tip stiffness of a stored run are from the model in Python at every 48th step, and by how much the run breaks a
@@ -305,8 +304,8 @@ def check_run(job) -> tuple:
 
 
 def checks() -> None:
-    jobs = [(c, run, True) for d in results("compare").values() for c, run in d["runs"].items()]
-    jobs += [("runs with learning", d["run"], False) for d in results("adapt").values() if "run" in d]
+    jobs = [(c, run, True) for d in results("compare").values() for c, run in d["runs"].items() if "failed" not in run]
+    jobs += [("runs with learning", d["run"], False) for d in results("adapt").values() if "failed" not in d.get("run", {"failed": 0})]
     with Pool(8) as pool:
         rows = pool.map(check_run, jobs, chunksize=4)
     for name in dict.fromkeys(row[0] for row in rows):
@@ -317,7 +316,7 @@ def checks() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Section 8
+# Contact
 # ---------------------------------------------------------------------------
 def contact() -> None:
     learning("contact", [level for level in LEVELS if level != "all"])

@@ -66,7 +66,7 @@ class NaturalShape:
         self.beam, self.S, self.H, self.along, self.g = beam, S, H, along, beam.gradient()
 
     def two_ways(self, place):
-        """Eq. 21, for a magnet at `place`: how much of the dipole it takes to hold the beam in this shape. Then,
+        """Eq. 32, for a magnet at `place`: how much of the dipole it takes to hold the beam in this shape. Then,
         for the dipole that pulls at the tip and for the one that pushes: its direction, the length of the inner
         catheter, and the strains."""
         beam, (L_inner, L_outer) = self.beam, self.beam.theta[6:]

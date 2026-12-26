@@ -1,6 +1,6 @@
 """Step 18. The multi-solution MPC. Before the robot moves, the map tells which ways to hold the tip there are at the
-end of the path, and how to get to each of them. The cheapest becomes the plan. If there is no way yet, the tip
-waits."""
+end of the path, and how to get to each of them. The cheapest becomes a plan. The robot follows it if it costs less
+than the local plan of step 16. If neither is any good, the tip waits."""
 import os
 import pickle
 import tempfile
@@ -10,7 +10,7 @@ from time import perf_counter
 
 import numpy as np
 
-from step01_instrument import to_local
+from step01_instrument import LIGHT, to_local
 from step14_state import look
 from step15_linear import RealBeam, example, run, summary
 from step16_plan import PlanController, local_plan, plan_from, settle, usable
@@ -34,21 +34,25 @@ def plan_along(the_map, kind, way, z, u):
 
 
 def plan_ahead(the_map, z, u, run):
-    """The plan that the robot follows. If the map has no way, however long the tip waits, it is the plan that needs
-    no map (step 16). None: the robot must not start from here."""
-    a = look(z, u).alignment
+    """The local plan, and the cheapest way on the map that makes a plan: those of them that keep all limits, the
+    cheapest first. The robot follows that one. If there is none, the tip waits, as briefly as possible. If that does
+    not help either, the list is empty, and the robot must not start from here."""
+    a, plans = look(z, u).alignment, []
     for wait in WAITS:
         later = the_map.waiting(wait)
+        plans = [plan for plan in [local_plan(later.path, z, u)] if usable(plan)]
         for _, kind, way in routes_from(later, z, a, run):
             plan = plan_along(later, kind, way, z, u)
             if plan is not None:
-                return plan
-    plan = local_plan(the_map.path, z, u)
-    return plan if usable(plan) else None
+                plans.append(plan)
+                break
+        if plans:
+            break
+    return sorted(plans, key=lambda plan: plan.cost)
 
 
 # the plan and the map of the example, for step 20 and for the figures
-FILE = Path(tempfile.gettempdir()) / f"from_scratch_plan{os.environ.get('COMPILED', '')}.pkl"
+FILE = Path(tempfile.gettempdir()) / f"from_scratch_plan{'_light' * LIGHT}{os.environ.get('COMPILED', '')}.pkl"
 
 
 def describe(plan):
@@ -65,15 +69,20 @@ if __name__ == "__main__":
         the_map = Map(path, run_all)
         print(f"map: {len(the_map.cost)} poses ({perf_counter() - clock:.0f} s)")
         clock = perf_counter()
-        plan = plan_ahead(the_map, z, u, run_all)
-        print(f"plan: '{plan.name}' after a wait of {0.1 * plan.path.wait:.1f} s ({perf_counter() - clock:.0f} s)")
+        plans = plan_ahead(the_map, z, u, run_all)
+        plan = plans[0]
+        print(f"plans if the tip waits for {0.1 * plan.path.wait:.1f} s ({perf_counter() - clock:.0f} s):")
+        for found in plans:
+            print(f"   {found.name:15s}: {describe(found)}")
         pickle.dump((plan.path, z, u, plan, the_map), open(FILE, "wb"))
-        print("all solutions with this wait:")
-        later = the_map.waiting(plan.path.wait)
-        routes = routes_from(later, z, look(z, u).alignment, run_all)
-        plans = run_all(plan_along, [(later, kind, way, z, u) for _, kind, way in routes])
-    for (_, kind, _), found in zip(routes, plans):
-        print(f"   {KINDS[kind]:15s}: {describe(found) if found else 'SQP finds no plan'}")
+        print("all ways on the map, made into plans:")
+        for wait in sorted({plan.path.wait, 16}):
+            later = the_map.waiting(wait)
+            routes = routes_from(later, z, look(z, u).alignment, run_all)
+            ways = run_all(plan_along, [(later, kind, way, z, u) for _, kind, way in routes])
+            print(f"   wait {0.1 * wait:.1f} s:" + " none" * (not routes))
+            for (_, kind, _), found in zip(routes, ways):
+                print(f"      {KINDS[kind]:15s}: {describe(found) if found else 'SQP finds no plan'}")
     clock = perf_counter()
     log = run(PlanController(plan.path, plan), plan.path, RealBeam(z, u))
     print(f"multi-solution MPC: {summary(log)}  ({perf_counter() - clock:.0f} s)")

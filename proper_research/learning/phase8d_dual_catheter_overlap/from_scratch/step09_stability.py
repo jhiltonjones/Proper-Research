@@ -51,8 +51,8 @@ if os.environ.get("COMPILED"):  # step 21: the same in C
 
 
 def distance_to_snap(beam):
-    """About how little the external magnet has to move (m), or its dipole to turn (rad), for a snap. Close to
-    one, the ratio falls like the square root of the distance, so the distance is ratio / (2 |slope|)."""
+    """About how little the external magnet has to move (m), or its dipole to turn (rad), for a snap (Eq. 33).
+    Close to one, the ratio falls like the square root of the distance, so that is ratio / (2 |slope|)."""
     slope, m = stability_slopes(beam)[1], beam.theta[3:6]
     for_turning = np.linalg.norm(np.cross(m, slope[3:6]))  # only what is across the dipole turns it
     return beam.ratios[0] / 2.0 / np.linalg.norm(slope[:3]), beam.ratios[0] / 2.0 / for_turning

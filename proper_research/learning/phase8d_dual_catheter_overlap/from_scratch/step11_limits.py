@@ -2,7 +2,7 @@
 and the insertion point."""
 import numpy as np
 
-from step01_instrument import AXES, P0, to_local
+from step01_instrument import AXES, P0, SIZE, to_local
 from step02_rotations import cross
 from step10_arm import arm
 
@@ -24,7 +24,7 @@ class Head:
     """An ellipsoid that the magnet may not enter. Places are (forward, sideways, up)."""
     # m: a head of 220 x 152 x 194 mm
     centre, axes = np.array([0.100, 0.0, 0.0]), np.array([0.110, 0.076, 0.097])
-    clearance = 0.036  # m from the skin to the middle of the magnet
+    clearance = 1e-3 * np.ceil(1e3 * np.hypot(SIZE, SIZE) / 2)  # 36 mm from the skin to the middle of the magnet
 
     def distance(self, place):
         """Distance to the skin, negative inside, and the direction away from it. The closest point of the

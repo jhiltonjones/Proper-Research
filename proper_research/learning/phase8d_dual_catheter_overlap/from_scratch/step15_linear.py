@@ -8,6 +8,7 @@ import numpy as np
 import scipy.sparse as sp
 from scipy.spatial.transform import Rotation
 
+from step01_instrument import LIGHT
 from step07_solve import solve
 from step09_stability import alignment, tip_stiffness
 from step10_arm import arm, theta_of
@@ -168,11 +169,11 @@ def summary(log):
 
 
 def example():
-    """The path and the start that the next steps share: the S-bend, and the magnet above the head, in the pose
-    that pushes."""
+    """The path and the start that the next steps share, with the magnet above the head: the S-bend, in the pose that
+    pushes. With LIGHT=1 (step 1) it is the side branch, in the pose that pulls."""
     from step13_hold import start_state
-    path = PATHS["S-bend"]
-    return path, *start_state(HEAD.touching([0.3, 0.0, 1.0]), path.at([0.0])[0], 0.060, pull=False)
+    path = PATHS["side branch" if LIGHT else "S-bend"]
+    return path, *start_state(HEAD.touching([0.3, 0.0, 1.0]), path.at([0.0])[0], 0.060, pull=LIGHT)
 
 
 def try_out(name, options):

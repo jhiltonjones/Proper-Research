@@ -8,7 +8,7 @@ of the distance, ratio^2 = c (x_snap - x). So the slope of the ratio, which the 
 A straight line through the ratio would give twice as much. Power networks use the same question, the distance to the closest saddle-node
 bifurcation, as their margin to a collapse of the voltage (Dobson and Lu, IEEE Trans. Power Systems 8, 1993).
 
-Run: python3 dual_catheter_snap_margin.py [poses] [push] [closer] [runs]     without names: all four
+Run: python3 dual_catheter_snap_margin.py [poses] [push] [closer] [runs] [workers]     without names: all four
     poses   the estimate against the distance found by following the beam, for poses of the stored maps; and whether the magnet can be taken away
     push    how hard the tip can be pushed before it snaps, and whether the tip stiffness says the same
     closer  how close the magnet could come before the tip snaps onto it, as if the head were not there
@@ -31,10 +31,10 @@ import dual_catheter_multisolution_study as st
 import dual_catheter_paths as paths
 from dual_catheter_head_map import AXES, to_local
 from dual_catheter_two_sheets import stored_poses
+from instrument_spec_dual import SETUP
 
 FAR_TURN, FAR_SHIFT = np.radians(90), 0.060              # not looked for a snap further away than this
 JUMP = 2.5e-3                                            # m: a tip that moves by more than this, however small the step, has snapped
-WORKERS = 12
 
 
 def across(dipole) -> np.ndarray:
@@ -156,13 +156,14 @@ def _push(job) -> tuple:
                 self.loads.append(Load("push", beam.N, 0.0, self.tips[0], F=F, energy=-float(F @ self.tips[0])))
         beam.Beam.__init__ = with_force
     theta, u, _ = job
-    start = solve(theta, u)
+    model = beam.Model(weight=SETUP.weight)
+    start = solve(theta, u, model)
     (k, weak), sides, least = tip_stiffness(start), across(start.t[-1]), (np.inf, False)
     for e in [weak, -weak, *(np.cos(b) * sides[0] + np.sin(b) * sides[1] for b in np.linspace(0, 2 * np.pi, 8, endpoint=False))]:
         force, more, now, snapped = 0.0, 0.3e-3 * k, start, None
         while snapped is None:
             beam.Beam.force = (force + more) * e
-            new = solve(theta, now.u)
+            new = solve(theta, now.u, model)
             moved = np.inf if new is None or new.ratios[0] <= 0 else np.linalg.norm(new.tips[0] - now.tips[0])
             if moved > 1.2e-3:                                             # too much at once, or a snap
                 more *= 0.5
@@ -199,6 +200,8 @@ def last_poses() -> list[tuple]:
     jobs = []
     for file in sorted((st.FOLDER / "compare").glob("*.json")):
         run = json.loads(file.read_text())["runs"]["multi-solution MPC"]
+        if "failed" in run:
+            continue
         T, m, _, _ = ms.magnet(np.array(run["z"][-1][:6]))
         jobs.append((np.r_[T[:3, 3], m, run["z"][-1][6:8]], None, file.stem))
     return jobs
@@ -222,6 +225,8 @@ def _along_run(name) -> tuple:
     _, u0 = ms.start_state(st.problem(data["path"])[1], st.start_pose(data["path"], start))
     out = {}
     for controller, run in data["runs"].items():
+        if "failed" in run:
+            continue
         u, rows = u0, []
         for n, z in enumerate(np.array(run["z"])):
             T, m, _, _ = ms.magnet(z[:6])
@@ -241,8 +246,9 @@ def study_runs(pool) -> dict:
     for label, repelled in (("starts in repulsion", True), ("other starts", False)):
         some = [r for r in rows if r[1] == repelled]
         print(f"{len(some)} {label}: runs in which an error of the magnet below 3, 5 and 10 mm would have made the tip snap; and at the end below 10 mm")
-        for controller in some[0][2]:
-            least, last = np.array([min(x[2] for x in r[2][controller]) for r in some]), np.array([r[2][controller][-1][2] for r in some])
+        for controller in ms.CONTROLLERS if some else ():
+            done = [r[2][controller] for r in some if controller in r[2]]
+            least, last = np.array([min(x[2] for x in rows) for rows in done]), np.array([rows[-1][2] for rows in done])
             print(f"   {controller:20s} {np.sum(least < 3):3d} {np.sum(least < 5):3d} {np.sum(least < 10):3d};  {np.sum(last < 10):3d}")
     return {name: dict(repelled=repelled, runs=out) for name, repelled, out in rows}
 
@@ -251,7 +257,7 @@ def main() -> None:
     studies = dict(poses=study_poses, push=study_push, closer=study_closer, runs=study_runs)
     wanted, folder = [w for w in sys.argv[1:] if w in studies] or list(studies), st.FOLDER / "margins"
     folder.mkdir(parents=True, exist_ok=True)
-    with Pool(WORKERS) as pool:
+    with Pool(next((int(a) for a in sys.argv[1:] if a.isdigit()), 12)) as pool:
         for name in wanted:
             clock = time.perf_counter()
             (folder / f"{name}.json").write_text(json.dumps(studies[name](pool)))

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from step01_instrument import AXES, N
+from step01_instrument import AXES, BEND_AT, INNER, N, OUTER
 from step02_rotations import cross, rotation
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -20,7 +20,8 @@ def translated(model):
     """The Model of step 6 as the structure that the C code reads."""
     if id(model) not in TRANSLATED:
         struct = fast.Model.nominal(model.p0, [1.0, 0.0, 0.0, 0.0], model.stiffness)
-        struct.set(R0=model.R0)
+        struct.set(R0=model.R0, weight=[[0.0, 0.0, -model.weight * m.weight] for m in (INNER, OUTER)])
+        struct.bend_at = BEND_AT
         if model.walls is not None:
             struct.set_walls(model.walls.points, model.walls.radius)
         TRANSLATED[id(model)] = struct, model  # the model is kept too, so that its id is not used again

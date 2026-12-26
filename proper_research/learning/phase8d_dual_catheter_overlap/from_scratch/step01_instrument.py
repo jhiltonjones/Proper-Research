@@ -1,7 +1,10 @@
 """Step 1. Every number of the instrument and the scene, in SI units (m, N, Pa, T, A m^2)."""
+import os
 from dataclasses import dataclass
 
 import numpy as np
+
+LIGHT = "LIGHT" in os.environ  # LIGHT=1: a second scene for step 18, with a smaller magnet and rings without weight
 
 KAPPA = 1e-7  # mu_0 / (4 pi), T m / A
 MU_0 = 4.0 * np.pi * KAPPA
@@ -30,7 +33,7 @@ DH_DL = np.vstack([np.tile([0.0, 1.0 / N_OVERLAP], (N_OVERLAP, 1)),
 
 # --- the magnets -------------------------------------------------------------------------------
 REMANENCE = 1.45  # T
-MAGNET_DENSITY, BLOOD_DENSITY, GRAVITY = 7500.0, 1060.0, 9.81  # kg/m^3, kg/m^3, m/s^2
+MAGNET_DENSITY, BLOOD_DENSITY, GRAVITY = 7500.0, 1060.0, 0.0 if LIGHT else 9.81  # kg/m^3, kg/m^3, m/s^2
 
 
 def volume(outside, inside, length):
@@ -64,7 +67,8 @@ class TipMagnet:
 
 INNER = TipMagnet(2.0e-3, 1.2e-3, 2.0e-3, node=N, sign=+1.0)
 OUTER = TipMagnet(3.5e-3, 2.5e-3, 1.0e-3, node=N_OVERLAP, sign=-1.0)
-SOURCE = magnet_moment(50e-3, 0.0, 50e-3)  # the external magnet that the robot holds
+SIZE = 30e-3 if LIGHT else 50e-3  # m, diameter and length of the external magnet that the robot holds
+SOURCE = magnet_moment(SIZE, 0.0, SIZE)  # and its strength
 
 # --- the scene, in the frame of the robot's base --------------------------------------------------
 P0 = np.array([0.670575, -0.719727, -0.039627])  # where the beam starts,

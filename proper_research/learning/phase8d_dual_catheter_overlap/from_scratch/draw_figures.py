@@ -1,9 +1,10 @@
 """Draws the figures of the two guides, using only the files in this folder.
 
-    COMPILED=1 python3 draw_figures.py              all of them (about 2 minutes, most of it for the closed loops)
-    COMPILED=1 python3 draw_figures.py rod snap     only these
+    COMPILED=1 python3 draw_figures.py                         all of them (about 2 minutes, most of it for the closed loops)
+    COMPILED=1 python3 draw_figures.py rod snap                only these
+    LIGHT=1 COMPILED=1 python3 draw_figures.py controllers     controllers, round_the_head or landscape for the second scene (step 1)
 
-Run step 18 first: the figures of the controllers start from the plans that it stores."""
+Run step 18 first, in the same way: the figures of the controllers start from the plan that it stores."""
 import os
 import pickle
 import subprocess
@@ -22,7 +23,7 @@ from matplotlib.patches import Ellipse, FancyArrowPatch, FancyBboxPatch, Polygon
 from matplotlib.patheffects import withStroke
 
 import step20_adapt
-from step01_instrument import (AXES, INNER, K_INNER, MU_0, N, N_OVERLAP, OUTER, P0, SOURCE, magnet_moment, to_local, to_world)
+from step01_instrument import (AXES, INNER, K_INNER, LIGHT, MU_0, N, N_OVERLAP, OUTER, P0, SOURCE, magnet_moment, to_local, to_world)
 from step03_rod import Rod
 from step04_dipole import dipole
 from step05_loads import CLOSE, CLOSE_CHARGES, FAR_CHARGES, Load, push_between_magnets
@@ -41,7 +42,7 @@ from step18_multi_solution import FILE, routes_from
 from step19_walls import vessel_along
 
 FOLDER = Path(__file__).resolve().parent / "figures"
-STORE = Path(tempfile.gettempdir()) / "from_scratch_runs.pkl"
+STORE = Path(tempfile.gettempdir()) / f"from_scratch_runs{'_light' * LIGHT}.pkl"
 INK, MUTED, GRID, SKIN = "#1C1C1E", "#6B6B70", "#E4E6EA", "#E3C9B3"
 BLUE, ORANGE, YELLOW, SKY, GREEN, PINK = "#0B5FA5", "#D55E00", "#E69F00", "#56B4E9", "#009E73", "#CC79A7"
 KIND_COLOR = {"attract": GREEN, "repel": PINK, "torque": YELLOW}
@@ -275,6 +276,31 @@ def two_ways():
     save(fig, "two_ways")
 
 
+def through_the_gate():
+    """The first moments of the S-bend with the linear MPC that knows about stability: both ways to hold the tip from where the magnet is, and the one
+    that the robot is in."""
+    path, z, u = example()
+    path.last = 24
+    log = run(LinearController(path, stable=True), path, RealBeam(z, u))
+    rows = []
+    for t in range(path.last + 1):
+        _, poses = ways_to_hold(log["magnet"][t], log["tip"][t], log["z"][t, 7])
+        rows.append([value for _, _, beam in poses for value in (alignment(beam), 1e3 * tip_stiffness(beam)[0])])
+    rows, time = np.array(rows), 0.1 * np.arange(path.last + 1)
+    gate = int(np.argmin(np.abs(rows[:, 0] - rows[:, 2])))
+    fig, axes = plt.subplots(1, 2, figsize=(6.9, 2.6))
+    for ax, column, name, title in ((axes[0], 0, "alignment", "Alignment"), (axes[1], 1, "k", "Tip stiffness (mN/m)")):
+        ax.plot(time, rows[:, column], color=GREEN, lw=1.8, label="the way that pulls")
+        ax.plot(time, rows[:, column + 2], color=PINK, lw=1.8, label="the way that pushes")
+        ax.plot(time, log[name] * (1e3 if name == "k" else 1), color=INK, lw=3.4, alpha=0.32, label="the robot")
+        ax.plot(time[gate], rows[gate, column], "o", color=INK, ms=5, zorder=6)
+        ax.set(title=title, xlabel="time (s)", xlim=(0, 2.4))
+    axes[0].annotate("gate", (time[gate], rows[gate, 0]), (time[gate] + 0.02, 0.33), fontsize=8.6, ha="center", arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8, shrinkB=4))
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.09), handlelength=1.8, columnspacing=1.6)
+    fig.tight_layout(w_pad=1.4)
+    save(fig, "through_the_gate")
+
+
 def the_dip():
     """The tip has to dip by 15 mm: with the magnet above the head, and past the crown."""
     crown = HEAD.touching([1, 0, 0])
@@ -353,12 +379,12 @@ def rod():
     c = turns[j, :2]
     ax.plot(*c, "o", mfc="white", mec=GREEN, ms=4.6, mew=1.4, zorder=7)
     arrow(ax, c, tip, GREEN, 1.4, 9)
-    ax.text(52, 14.2, "lever  $x-c_j$", color="#00795A", fontsize=8.8, ha="center")
+    ax.text(52, 14.2, r"lever  $x-\bar{p}_j$", color="#00795A", fontsize=8.8, ha="center")
     turn = np.array([-(tip[1] - c[1]), tip[0] - c[0]])
     arrow(ax, tip, tip + 0.22 * turn, PINK, 1.6, 10)
     ax.text(tip[0] - 6, tip[1] + 11, "motion of $x$ when\nsegment $j$ bends more", color=PINK, ha="right", va="center", fontsize=8.6)
     ax.annotate("node $j$", (x[j], y[j]), (x[j] - 14, y[j] + 8), arrowprops=dict(arrowstyle="-", lw=0.7, color=INK), fontsize=8.8)
-    ax.annotate("$c_j$: here segment $j$ turns", c, (c[0] - 4, c[1] - 7.5), arrowprops=dict(arrowstyle="-", lw=0.7, color=GREEN), fontsize=8.8, color="#00795A")
+    ax.annotate(r"$\bar{p}_j$: here segment $j$ turns", c, (c[0] - 4, c[1] - 7.5), arrowprops=dict(arrowstyle="-", lw=0.7, color=GREEN), fontsize=8.8, color="#00795A")
     ax.text(-1, 4.5, "start, node 0", fontsize=8.8)
     ax.annotate("node 14: end of the outer catheter\nand its ring magnet", (x[14], y[14]), (56, -11), fontsize=8.6, color=ORANGE, ha="left", va="center",
                 arrowprops=dict(arrowstyle="-", lw=0.7, color=ORANGE))
@@ -421,11 +447,18 @@ def snap():
     forward, back = np.array(forward), np.array(back)[::-1]
     fig, (left, right) = plt.subplots(1, 2, figsize=(6.9, 2.85), gridspec_kw={"width_ratios": (1, 1.12)})
     jump = int(np.argmax(np.abs(np.diff(forward[:, 0]))))
-    left.plot(angles[:jump + 1], forward[:jump + 1, 0], color=PINK, lw=2.1)
+    u = forward_u
+    for angle in np.r_[angles[:jump + 1], np.arange(angles[jump], angles[jump + 1], 0.02)]:  # on in small steps, up to the snap
+        beam = solve(example_theta(angle), u)
+        sideways = 1e3 * to_local(beam.tips[0])[1]
+        if sideways > 10:
+            break
+        last, tip_there, u = angle, sideways, beam.u
+    left.plot(np.r_[angles[:jump + 1], last], np.r_[forward[:jump + 1, 0], tip_there], color=PINK, lw=2.1)
     left.plot(angles, back[:, 0], color=GREEN, lw=2.1)
-    arrow(left, (angles[jump], forward[jump, 0]), (angles[jump + 1], forward[jump + 1, 0] - 1.5), ORANGE, 1.4, 10, ls=(0, (3, 2)))
-    left.plot(angles[jump], forward[jump, 0], "o", color=ORANGE, ms=5, zorder=6)
-    left.text(angles[jump] + 3, 20, f"snap at {angles[jump]:.0f}°", color=ORANGE, fontsize=8.6)
+    arrow(left, (last, tip_there), (last, np.interp(last, angles, back[:, 0]) - 1.5), ORANGE, 1.4, 10, ls=(0, (3, 2)))
+    left.plot(last, tip_there, "o", color=ORANGE, ms=5, zorder=6)
+    left.text(last + 3, 20, f"snap at {last:.1f}°", color=ORANGE, fontsize=8.6)
     left.text(1, 1, "pushed", color=PINK, fontsize=8.8)
     left.text(52, 45, "pulled", color=GREEN, fontsize=8.8)
     left.set(xlabel="direction of the dipole (degrees)", ylabel="inner tip, sideways (mm)", title="Turning the magnet slowly", xlim=(0, 90))
@@ -435,8 +468,7 @@ def snap():
         free = Beam(beam.u, example_theta(angle))
         return 1e3 * to_local(beam.tips[0])[1], 1e6 * free.energy(), beam.u
 
-    last = angles[jump]
-    for angle, shade in ((0, 0.35), (np.round(0.6 * last), 0.6), (last, 1.0), (last + 8, 1.0)):
+    for angle, shade in ((0, 0.35), (np.round(0.6 * last), 0.6), (last, 1.0), (np.round(last + 8), 1.0)):
         rows, start = [], solve(example_theta(angle), forward_u).u
         for sideways in np.arange(-16, 52.1, 1.0):
             y, e, start = energy(angle, 1e-3 * sideways, start)
@@ -448,7 +480,7 @@ def snap():
         right.text(rows[inside, 0][-1] + 0.8, rows[inside, 1][-1] - rows[0, 1] + (1.2 if angle == last else -1.8 if angle > last else 0),
                    f"{angle:.0f}°", color=color, fontsize=8.4, va="center")
         if angle <= last:
-            i = int(np.argmin(np.abs(rows[:, 0] - forward[int(angle), 0])))
+            i = int(np.argmin(np.abs(rows[:, 0] - (tip_there if angle == last else forward[int(angle), 0]))))
             right.plot(rows[i, 0], rows[i, 1] - rows[0, 1], "o", color=color, alpha=shade, ms=5, zorder=6)
     right.set(xlabel="inner tip, held at this place sideways (mm)", ylabel="energy (µJ)", title="Why: the well disappears", xlim=(-17, 53), ylim=(-23, 11.5))
     fig.tight_layout(w_pad=1.6)
@@ -750,17 +782,20 @@ def runs():
         stored = pickle.load(open(STORE, "rb"))
         if stored["version"] == version:
             return stored["runs"]
-    names = [*CONTROLLERS, "nothing", "offset", "parameters and offset"]
+    names = [*CONTROLLERS] if LIGHT else [*CONTROLLERS, "nothing", "offset", "parameters and offset"]
     with Pool(8) as pool:
         logs = dict(pool.imap_unordered(one_run, names))
     pickle.dump({"version": version, "runs": logs}, open(STORE, "wb"))
     return logs
 
 
+def longest_wait():
+    return pickle.load(open(FILE, "rb"))[0].wait
+
+
 def since_start(name, log):
     """Time in seconds since the tip set off."""
-    waited = pickle.load(open(FILE, "rb"))[0].wait if name == "multi-solution MPC" else 0
-    return 0.1 * (np.arange(len(log["k"])) - waited)
+    return 0.1 * (np.arange(len(log["k"])) - (longest_wait() if name == "multi-solution MPC" else 0))
 
 
 def controllers():
@@ -777,14 +812,13 @@ def controllers():
     axes[1].set_yticks([1, 3, 10, 30, 100], ["1", "3", "10", "30", "100"])
     axes[1].minorticks_off()
     axes[2].axhline(LEAST_RATIO, color=MUTED, lw=1.0, ls=(0, (3, 2)))
-    axes[2].text(12, LEAST_RATIO - 0.02, f"limit {LEAST_RATIO}", ha="center", va="top", fontsize=8, color=MUTED)
-    axes[2].set(title="Stiffness ratio", xlabel="time (s)", ylim=(0, 1))
+    axes[2].set(title=f"Stiffness ratio (limit: {LEAST_RATIO})", xlabel="time (s)", ylim=(0, 1))
     for ax in axes:
         ax.axvspan(19.2, 24, color=GRID, zorder=0, alpha=0.7)
-        ax.set_xlim(-1.6, 24)
+        ax.set_xlim(-0.1 * longest_wait(), 24)
     fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.15), handlelength=1.8, columnspacing=1.6)
     fig.tight_layout(w_pad=1.0)
-    save(fig, "controllers")
+    save(fig, "controllers" + "_light" * LIGHT)
 
 
 def round_the_head():
@@ -805,13 +839,13 @@ def round_the_head():
         end = logs["multi-solution MPC"]["beam"][-1]
         draw_beam(ax, type("Beam", (), {"p": end}), i, j)
         ax.set_title(title)
-    axes[0].text(start_x(logs) - 3, -15, "start", fontsize=8.4, ha="right")
+    axes[0].text(start_x(logs) + (8 if LIGHT else -3), -15, "start", fontsize=8.4, ha="left" if LIGHT else "right")
     frame(axes[0], 0, 1, (-15, 262), (-138, 138))
     frame(axes[1], 1, 2, (138, -138), (-105, 171))
     handles = dict(zip(*axes[0].get_legend_handles_labels()[::-1]))
     fig.legend([handles[n] for n in CONTROLLERS], list(CONTROLLERS), loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.12), handlelength=1.8, columnspacing=1.6)
     fig.tight_layout(w_pad=1.2)
-    save(fig, "round_the_head")
+    save(fig, "round_the_head" + "_light" * LIGHT)
 
 
 def start_x(logs):
@@ -867,8 +901,9 @@ def plan_start(z):
 def sqp():
     """The cost of one plan, iteration by iteration, with and without two of the tricks of step 16."""
     import step16_plan as plans
-    path, z, u, _, m = pickle.load(open(FILE, "rb"))
-    m, learn, solve_one, solved = m.waiting(path.wait), plans.learn_bend, plans.best_change, [0]
+    _, z, u, _, m = pickle.load(open(FILE, "rb"))
+    m, learn, solve_one, solved = m.waiting(16), plans.learn_bend, plans.best_change, [0]
+    path = m.path
 
     def counted(*problem):
         solved[0] += 1
@@ -926,8 +961,8 @@ def vessel():
             arrow(ax, at, at + 8.0 * d, color, 1.9, 11, zorder=8)
         ax.set_title(title)
         frame(ax, 0, j, (48, 122), (-24, 20) if j == 1 else (-8, 42))
-    axes[1].text(100, 38, "without the vessel", color=INK, fontsize=8.2, ha="left", va="center")
-    axes[1].text(103, 3, "in the vessel", color=BLUE, fontsize=8.2, ha="left", va="center")
+    axes[1].text(89.5, 34.5, "without the vessel", color=INK, fontsize=8.2, ha="left", va="center")
+    axes[1].text(97, -2, "in the vessel", color=BLUE, fontsize=8.2, ha="left", va="center")
     fig.tight_layout(w_pad=1.2)
     save(fig, "vessel")
     for name, beam in (("in the vessel", held), ("without it", free)):
@@ -984,14 +1019,14 @@ def landscape():
     ax.grid(False)
     for at, text in ((0.0, "the tip sets off"), (19.2, "the tip arrives")):
         ax.axvline(at, color=INK, lw=0.8, ls=(0, (3, 2)))
-        ax.text(at, edges[-1] + 3, text, ha="center", fontsize=8.2)
+        ax.text(at, edges[-1] + 3, text, ha="left" if at <= 0.1 * path.wait and not path.wait else "center", fontsize=8.2)
     bar = fig.colorbar(mesh, ax=ax, pad=0.02, aspect=24, ticks=[5, 10, 20, 40, 80])
     bar.ax.set_yticklabels(["5", "10", "20", "40", "80"])
     bar.ax.minorticks_off()
     bar.outline.set_visible(False)
     bar.set_label("firmest hold there (mN/m)")
     fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=3, bbox_to_anchor=(0.45, -0.24), handlelength=1.8, columnspacing=1.6)
-    save(fig, "landscape")
+    save(fig, "landscape" + "_light" * LIGHT)
 
 
 def fit():
@@ -1018,7 +1053,7 @@ def fit():
     save(fig, "fit")
 
 
-MODEL_FIGURES = needle, chain, scene, two_ways, the_dip, weight, rod, tip_magnets, snap, differences, field, shapes_of_the_cost, qp, bellman, bending, fold, wall
+MODEL_FIGURES = needle, chain, scene, two_ways, through_the_gate, the_dip, weight, rod, tip_magnets, snap, differences, field, shapes_of_the_cost, qp, bellman, bending, fold, wall
 RUN_FIGURES = controllers, round_the_head, the_map, sqp, vessel, learning, landscape, fit
 
 

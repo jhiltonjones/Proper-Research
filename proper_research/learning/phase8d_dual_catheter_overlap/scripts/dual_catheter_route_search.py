@@ -1,26 +1,27 @@
-"""When and how should the MPC look for other solutions: before it starts, or while the robot moves? With the map, or with random configurations?
+"""Is one plan enough for the MPC, or should it keep several? And can it find better plans while the robot moves, with the map or with random
+configurations?
 
-first   One plan from the map, and nothing else. From all starts of `compare` (dual_catheter_multisolution_study.py), the cheapest way on the map is
-        made into a plan, or the next one if that fails, and the MPC follows it. If the map has no way in time, the tip waits at the start until there
-        is one.
-way     Search on the way. From the starts in repulsion, the MPC sets off with the plan that it finds without the map. A second core makes one
-        candidate after the other into a plan, and a plan can be used only after the time that it took to compute. The candidates are
-            random   a random place of the magnet round the head and a random direction of its dipole (the idea of random configurations)
-            sheets   a random place, with the direction that pulls there from the closed form of dual_catheter_two_sheets.py
-            map      the cheapest way on the map from where the robot will be then
-wrong   The first plan only, with a wrong model. The 60 cases of the study on learning (wrong beam and magnet, slack, vessel walls), with the cheapest
-        of the plans made before the start, and no look at the map on the way.
+several  From all starts of `compare` (dual_catheter_multisolution_study.py), and with the same wait, the MPC keeps up to four plans that end in
+         different ways. It brings them up to date while the robot moves, looks for new ones on the map, and changes to the cheapest.
+wait     Would the other controllers with stability have been as good if they could wait? From the starts in which our tip waits, the linear MPC with
+         stability and the one-start MPC with the same wait.
+way      Search on the way. From the starts in repulsion, the MPC sets off with the plan that it finds without the map. A second core makes one
+         candidate after the other into a plan, and a plan can be used only after the time that it took to compute. The candidates are
+             random   a random place of the magnet round the head and a random direction of its dipole (the idea of random configurations)
+             formula  a random place, with the direction that pulls there from the closed form of dual_catheter_two_sheets.py
+             map      the cheapest way on the map from where the robot will be then
+wrong    Several plans with a wrong model: the 60 cases of `adapt` (wrong beam and magnet, slack, vessel walls).
+table    All of this next to the runs with one plan.
 
-Run: python3 dual_catheter_route_search.py [first] [way] [wrong] [table] [workers]
+Run: python3 dual_catheter_route_search.py [several] [wait] [way] [wrong] [table] [workers]
 Every run is stored as soon as it is done, and is not repeated.
 """
 from __future__ import annotations
 
 import json
-import pickle
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import replace
 from multiprocessing import Pool
 
 import numpy as np
@@ -33,21 +34,11 @@ from dual_catheter_head_map import AXES, to_local
 from dual_catheter_paths import NaturalShape
 
 OUT, mb = st.FOLDER / "search", ms.mb
-SOURCES = ("random", "sheets", "map")
-WAITS = (0, 8, 16, 24, 32, 40, 48, 64, 96, 128)          # steps of 0.1 s that the tip may wait at the start
+SOURCES = ("random", "formula", "map")
+WAITING = "stable linear MPC", "one-start MPC"             # the controllers of `wait`
 LEAD = 48                                                # steps ahead of the robot from which a candidate starts
 LEARNS, WRONG_LOST_MM = "parameters + offset", 5.0       # what the MPC learns in `wrong`, and the error from which that study calls the tip lost
 FIRM, LOST_MM = 0.9, 1.0                                 # as in the paper: within 10 % of the firmest final pose; and lost above this error or after a snap
-
-
-@dataclass(frozen=True)
-class WaitingPath(paths.TipPath):
-    """The same path, with the tip held at its start for some steps first."""
-    wait: int = 0
-
-    @property
-    def travelled(self) -> np.ndarray:
-        return np.r_[np.zeros(self.wait), paths.TipPath.travelled.fget(self)]
 
 
 # ---------------------------------------------------------------------------
@@ -86,15 +77,13 @@ def improved(branch, now, z, u, v_prev, task, best=np.inf, other=None) -> ms.Bra
     return branch
 
 
-def from_map(routes, values, now, z, u, a, v_prev, task, most=3, best=np.inf, other=None) -> ms.Branch | None:
-    """The cheapest way on the map that SQP can make into a plan, of the `most` cheapest."""
-    for _, route in list(ms.look_up(routes, values, now, z, a).values())[:most]:
+def from_map(routes, values, now, z, u, a, v_prev, task, best, other) -> ms.Branch | None:
+    """The cheapest way on the map as a plan."""
+    for _, route in list(ms.look_up(routes, values, now, z, a).values())[:1]:
         motion, strains = ms.along_route(routes, route, now, z, u)
         times = task.stage_times(now)
         pick = np.minimum(times - now, len(motion) - 1)
-        plan = improved(exact(np.clip(motion[pick], ms.Z_MIN, ms.Z_MAX), strains[pick].copy(), times, now, z, task), now, z, u, v_prev, task, best, other)
-        if plan is not None:
-            return plan
+        return improved(exact(np.clip(motion[pick], ms.Z_MIN, ms.Z_MAX), strains[pick].copy(), times, now, z, task), now, z, u, v_prev, task, best, other)
     return None
 
 
@@ -139,7 +128,7 @@ def random_way(rng, path, task, now, z, u, closed_form) -> ms.Branch | None:
 
 
 # ---------------------------------------------------------------------------
-# The two studies
+# The studies
 # ---------------------------------------------------------------------------
 class Searcher(ms.NonlinearController):
     """The MPC with a second core that makes one candidate after the other into a plan while the robot moves."""
@@ -160,9 +149,9 @@ class Searcher(ms.NonlinearController):
             return []
         rest = self.v_prev, self.task, self.active.cost, self.active
         if self.source == "map":
-            plan = from_map(self.routes, self.values, start, ahead, here.u, here.a, self.v_prev, self.task, 1, self.active.cost, self.active)
+            plan = from_map(self.routes, self.values, start, ahead, here.u, here.a, *rest)
         else:
-            plan = improved(random_way(self.rng, self.path, self.task, start, ahead, here.u, self.source == "sheets"), start, ahead, here.u, *rest)
+            plan = improved(random_way(self.rng, self.path, self.task, start, ahead, here.u, self.source == "formula"), start, ahead, here.u, *rest)
         self.free = now + int(np.ceil((time.process_time() - clock) / 0.1))
         self.tried, self.made = self.tried + 1, self.made + (plan is not None)
         if plan is not None:
@@ -178,29 +167,29 @@ def start_of(data):
     return data["start"] if isinstance(data["start"], str) else tuple(data["start"])
 
 
-def run_first(name) -> str:
-    file, data = OUT / "first" / f"{name}.json", json.loads((st.FOLDER / "compare" / f"{name}.json").read_text())
+def run_several(name) -> str:
+    file, data = OUT / "several" / f"{name}.json", json.loads((st.FOLDER / "compare" / f"{name}.json").read_text())
+    if file.exists() or data["plan"] is None:
+        return ""
+    s, plans = st.first_plans(data["path"], start_of(data)), st.several_plans(data["path"], start_of(data))
+    _, routes, values, task = st.problem(data["path"], s.wait)
+    run = st.attempt(lambda: ms.simulate(ms.NonlinearController(task, s.z0, s.u0, plans, routes, values), task, ms.Beam(s.z0, s.u0)))
+    st.save(file, dict(name=name, plans={p.name: p.cost for p in plans}, run=run))
+    return f"{name}: {len(plans)} plans, " + st.one_line(run)
+
+
+def run_wait(job) -> str:
+    name, controller = job
+    file, data = OUT / "wait" / f"{controller} {name}.json", json.loads((st.FOLDER / "compare" / f"{name}.json").read_text())
     if file.exists():
         return ""
-    path, routes, values, task = st.problem(data["path"])
-    z0, u0 = ms.start_state(routes, st.start_pose(data["path"], start_of(data)))
-    a, clock, plan = ms.solve_stage((z0, u0, task.head, None)).a, time.process_time(), None
-    for wait in WAITS:
-        if wait:
-            slower = WaitingPath(path.name, path.corners, path.steps, wait)
-            routes = paths.RouteMap(slower, *pickle.loads((st.CACHE / f"map {data['path']} {st.MAP_VERSION}.pkl").read_bytes()))
-            values = {kind: routes.value(kind, mb.END_WEIGHT) for kind in range(6)}
-            task = ms.Task(ms.to_world(slower.point(slower.travelled)), slower.steps + wait, ms.HEAD)
-        plan = from_map(routes, values, 0, z0, u0, a, np.zeros(8), task)
-        if plan is not None:
-            break
-    seconds = time.process_time() - clock
-    if plan is None:
-        st.save(file, dict(name=name, seconds=seconds, run=None))
-        return f"{name}: no plan"
-    run = st.kept(ms.simulate(ms.NonlinearController(task, z0, u0, [plan]), task, ms.Beam(z0, u0)))
-    st.save(file, dict(name=name, wait=wait, seconds=seconds, run=run))
-    return f"{name}: waits {0.1 * wait:.1f} s, planned in {seconds:.1f} s, ends with {1e3 * run['k'][-1]:.1f} mN/m of {1e3 * data['k_best_end']:.1f}"
+    s = st.first_plans(data["path"], start_of(data))
+    path = replace(st.PATHS[data["path"]], wait=s.wait)
+    task = ms.make_task(path)
+    plan = ms.local_plan(s.z0, s.u0, task) if controller == "one-start MPC" else None
+    run = st.attempt(lambda: ms.simulate(ms.make_controller(controller, task, s.z0, s.u0, plan), task, ms.Beam(s.z0, s.u0)))
+    st.save(file, dict(name=name, controller=controller, wait=s.wait, run=run))
+    return f"{name}, {controller} after {0.1 * s.wait:.1f} s: " + st.one_line(run)
 
 
 def run_way(job) -> str:
@@ -208,92 +197,96 @@ def run_way(job) -> str:
     file, data = OUT / "way" / f"{source} {name}.json", json.loads((st.FOLDER / "compare" / f"{name}.json").read_text())
     if file.exists():
         return ""
-    path, routes, values, task = st.problem(data["path"])
-    z0, u0, _, local, *_ = st.first_plans(data["path"], start_of(data))
-    controller = Searcher(source, path, task, z0, u0, [local], routes, values)
-    run = st.kept(ms.simulate(controller, task, ms.Beam(z0, u0)))
+    s, (path, routes, values, task) = st.first_plans(data["path"], start_of(data)), st.problem(data["path"])
+    controller = Searcher(source, path, task, s.z0, s.u0, [s.local], routes, values)
+    run = st.attempt(lambda: ms.simulate(controller, task, ms.Beam(s.z0, s.u0)))
     st.save(file, dict(name=name, source=source, tried=controller.tried, made=controller.made, run=run))
-    return f"{name}, {source}: {controller.made} plans from {controller.tried} candidates, {len(run['events'])} changes, ends with {1e3 * run['k'][-1]:.1f} mN/m of {1e3 * data['k_best_end']:.1f}"
+    return f"{name}, {source}: {controller.made} plans from {controller.tried} candidates, " + st.one_line(run)
 
 
 def run_wrong(case) -> str:
     file = OUT / "wrong" / st.adapt_file(case, LEARNS).name
     if file.exists():
         return ""
-    path, _, _, task = st.problem(case[1])
-    base, z0, u0, plans, real = st.set_up(case)
-    run = st.attempt(lambda: ad.simulate(LEARNS, real, path, task, z0, u0, None, None, plans[:1], base))
-    st.save(file, dict(name=file.stem, vessel=st.TRUTHS[case[3]].wall_mm is not None, plans=len(plans), run=run))
-    return f"{file.stem}: {st.one_line(run)}"
+    _, name, start, truth, known = case
+    path, base, z0, u0, _, real = st.set_up(case)
+    _, routes, values, task = st.problem(name, path.wait)
+    plans = st.several_plans(name, start)
+    if known:
+        ms.BELIEF = ms.Belief(base)
+        plans = [st.unpack(p, z0, task) for p in st.vessel_plans(name, start)[1]]
+        ms.BELIEF = ms.Belief(paths.MODEL)
+    run = st.attempt(lambda: ad.simulate(LEARNS, real, path, task, z0, u0, plans, base, routes, values))
+    st.save(file, dict(name=file.stem, vessel=st.TRUTHS[truth].wall_mm is not None, plans=len(plans), run=run))
+    return f"{file.stem}: {len(plans)} plans, " + st.one_line(run)
 
 
 def table_wrong() -> None:
     files = sorted((OUT / "wrong").glob("*.json"))
     pairs = [(json.loads(f.read_text()), json.loads((st.FOLDER / "adapt" / f.name).read_text())["run"]) for f in files]
-    failed = sum("failed" in run or "failed" in one["run"] for one, run in pairs)
-    print(f"{len(pairs)} cases with a wrong model ({failed} without a result): the cheapest plan only, against all plans and the map on the way")
+    failed = sum("failed" in run or "failed" in more["run"] for more, run in pairs)
+    print(f"{len(pairs)} cases with a wrong model ({failed} without a result), one plan against several and the map on the way")
     for label, vessel in (("without a vessel", False), ("in a vessel", True)):
-        some = [(one["run"], run) for one, run in pairs if one["vessel"] == vessel and "failed" not in run and "failed" not in one["run"]]
-        for name, runs in (("one plan", [r[0] for r in some]), ("all plans", [r[1] for r in some])):
+        some = [(run, more["run"]) for more, run in pairs if more["vessel"] == vessel and "failed" not in run and "failed" not in more["run"]]
+        for name, runs in (("one plan", [r[0] for r in some]), ("several", [r[1] for r in some])):
             error = np.array([max(r["error_mm"][ms.SETTLED:]) for r in runs])
             print(f"   {label:17s} {name:10s} {len(runs)} runs, lost {np.sum(error > WRONG_LOST_MM)}, largest error {error.max():.2f} mm (median {np.median(error):.2f}), runs with a snap "
                   f"{sum(bool(r['snaps']) for r in runs)}, with a change of plan {sum(bool(r['events']) for r in runs)}")
-        ratio = np.array([one["k"][-1] / max(all_["k"][-1], 1e-9) for one, all_ in some if max(one["k"][-1], all_["k"][-1]) > 1e-4])
-        print(f"   {label:17s} last tip stiffness, one plan / all plans: median {np.median(ratio):.2f}, over 10 % softer in {np.sum(ratio < 0.9)}, over 10 % firmer in {np.sum(ratio > 1.1)} of {len(ratio)}")
+        ratio = np.array([one["k"][-1] / max(more["k"][-1], 1e-9) for one, more in some if max(one["k"][-1], more["k"][-1]) > 1e-4])
+        print(f"   {label:17s} last tip stiffness, one plan / several: median {np.median(ratio):.2f}, over 10 % softer in {np.sum(ratio < 0.9)}, over 10 % firmer in {np.sum(ratio > 1.1)} of {len(ratio)}")
 
 
 def outcome(run, best) -> tuple[bool, bool, float]:
     """Whether the tip is lost, whether it is held firmly at the end, and the last stiffness over that of the firmest pose there."""
+    if "failed" in run:
+        return True, False, 0.0
     lost = len(run["snaps"]) > 0 or max(run["error_mm"][ms.SETTLED:]) > LOST_MM
     return lost, not lost and run["k"][-1] >= FIRM * best, run["k"][-1] / best
 
 
 def table() -> None:
-    data = starts()
-    read = lambda *parts: json.loads(OUT.joinpath(*parts).read_text())
+    data, read = starts(), lambda *parts: json.loads(OUT.joinpath(*parts).read_text()) if OUT.joinpath(*parts).exists() else None
+    best = {d["name"]: max([r["k"][-1] for r in d["runs"].values() if "failed" not in r and not outcome(r, 1.0)[0]], default=d["k_best_end"]) for d in data}
     for label, some in (("starts in repulsion", [d for d in data if d["alignment_start"] < 0]), ("other starts", [d for d in data if d["alignment_start"] >= 0])):
         print(f"{len(some)} {label}")
-        methods = {"local plan only": [d["runs"]["one-start MPC"] for d in some]}
-        extra = {}
-        if some[0]["alignment_start"] < 0:
-            for source in SOURCES:
-                files = [read("way", f"{source} {d['name']}.json") for d in some]
-                methods[f"local plan, {source} on the way"] = [f["run"] for f in files]
-                extra[f"local plan, {source} on the way"] = f"; {sum(f['made'] for f in files)} plans from {sum(f['tried'] for f in files)} candidates"
-        files = [read("first", f"{d['name']}.json") for d in some]
-        methods["one plan from the map"] = [f["run"] for f in files]
-        waits = [f["wait"] for f in files if f["run"] and f["wait"]]
-        extra["one plan from the map"] = f"; {len(waits)} starts with a wait of {0.1 * min(waits):.1f} to {0.1 * max(waits):.1f} s"
-        methods["all plans before the start"] = [d["runs"]["multi-solution MPC"] for d in some]
+        methods, extra = {"the plan made without the map": [d["runs"]["one-start MPC"] for d in some]}, {}
+        for source in SOURCES:
+            files = [f for d in some if (f := read("way", f"{source} {d['name']}.json"))]
+            if files:
+                methods[f"the same, {source} on the way"] = [f["run"] for f in files]
+                extra[f"the same, {source} on the way"] = f"; {sum(f['made'] for f in files)} plans from {sum(f['tried'] for f in files)} candidates"
+        methods["one plan"] = [d["runs"]["multi-solution MPC"] for d in some]
+        waits = [0.1 * d["wait"] for d in some if d["wait"]]
+        extra["one plan"] = f"; the tip waits in {len(waits)}" + (f", {min(waits):.1f} to {max(waits):.1f} s" if waits else "")
+        files = [read("several", f"{d['name']}.json") for d in some]
+        if any(files):
+            methods["several plans"] = [f["run"] if f else {"failed": "no plan"} for f in files]
+            extra["several plans"] = f"; {np.mean([len(f['plans']) for f in files if f]):.1f} plans at the start (mean)"
+        for c in WAITING:
+            files = [f for d in some if (f := read("wait", f"{c} {d['name']}.json"))]
+            if files:
+                there = {f["name"]: f["run"] for f in files}
+                methods[f"{c}, may wait"] = [there.get(d["name"], d["runs"][c]) for d in some]
         for method, runs in methods.items():
-            result = [outcome(r, d["k_best_end"]) if r else (True, False, 0.0) for r, d in zip(runs, some)]
-            changed = sum(bool(r and r["events"]) for r in runs)
+            result = [outcome(r, best[d["name"]]) for r, d in zip(runs, some)]
             last = np.array([r[2] for r in result])
-            print(f"   {method:32s} firm at the end {sum(r[1] for r in result):2d}, lost {sum(r[0] for r in result)}, last k / best: median {np.median(last):.2f}, least {last.min():.2f}; "
-                  f"changes of plan in {changed} runs{extra.get(method, '')}")
-    first = [read("first", f"{d['name']}.json")["seconds"] for d in data]
-    print("seconds of computing before the start (median, 90 %, most): one plan from the map", np.round(np.percentile(first, [50, 90, 100]), 1),
-          "; all plans", np.round(np.percentile([d["planning_seconds"] for d in data], [50, 90, 100]), 1))
+            print(f"   {method:32s} firm at the end {sum(r[1] for r in result):2d}, lost {sum(r[0] for r in result):2d}, last k / best: median {np.median(last):.2f}, least {last.min():.2f}; "
+                  f"changes of plan in {sum(bool(r.get('events')) for r in runs)} runs{extra.get(method, '')}")
 
 
 def main() -> None:
     workers, clock = next((int(a) for a in sys.argv[1:] if a.isdigit()), 12), time.perf_counter()
-    for part in ("first", "way", "wrong"):
-        (OUT / part).mkdir(parents=True, exist_ok=True)
     data = starts()
+    jobs = {"several": (run_several, [d["name"] for d in data]), "wait": (run_wait, [(d["name"], c) for d in data if d["wait"] for c in WAITING]),
+            "way": (run_way, [(d["name"], source) for d in data if d["alignment_start"] < 0 for source in SOURCES]), "wrong": (run_wrong, st.adapt_cases())}
     with Pool(workers) as pool:
-        if "first" in sys.argv:
-            [print(text, flush=True) for text in pool.imap_unordered(run_first, [d["name"] for d in data]) if text]
-        if "way" in sys.argv:
-            jobs = [(d["name"], source) for d in data if d["alignment_start"] < 0 for source in SOURCES]
-            [print(text, flush=True) for text in pool.imap_unordered(run_way, jobs) if text]
-        if "wrong" in sys.argv:
-            [print(text, flush=True) for text in pool.imap_unordered(run_wrong, st.adapt_cases()) if text]
+        for part in [a for a in sys.argv[1:] if a in jobs]:
+            run, some = jobs[part]
+            [print(f"[{time.perf_counter() - clock:.0f} s] {text}", flush=True) for text in pool.imap_unordered(run, some) if text]
     if "table" in sys.argv:
         table()
         if any((OUT / "wrong").glob("*.json")):
             table_wrong()
-    print(f"({time.perf_counter() - clock:.0f} s)")
 
 
 if __name__ == "__main__":

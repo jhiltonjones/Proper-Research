@@ -2,8 +2,10 @@
 
 The multi-solution MPC
     1. looks up, before it starts, the best route to every kind of final pose (which side of the head, attracting or repelling) in the pose map of
-       the path (dual_catheter_paths.py). If there is no route from the start, because the tip leaves too early for the magnet, the tip waits;
-    2. turns the cheapest route into a plan: joint motions to the end of the path, improved by SQP. If that fails, it takes the next one;
+       the path (dual_catheter_paths.py), and turns the cheapest one into a plan: joint motions to the end of the path, improved by SQP. If that
+       fails, it takes the next one;
+    2. also makes the plan of the one-start MPC (below), and takes the cheaper of the two. If neither keeps the limits, because the tip leaves too
+       early for the magnet, the tip waits at its start, as briefly as possible;
     3. at every step applies the first motion of the plan and improves it again from where the robot now is.
 It can also keep the plans of several routes, bring them up to date while it moves, and repeat the look-up, so that it can still change its mind
 (`first_plans`, and `NonlinearController` with `routes`). dual_catheter_route_search.py shows that this brings nothing.
@@ -653,22 +655,25 @@ def values_of(routes: paths.RouteMap) -> dict:
     return {kind: routes.value(kind, mb.END_WEIGHT) for kind in range(len(paths.KINDS))}
 
 
-def plan_ahead(routes, values, z0, u0) -> tuple[paths.RouteMap, dict, Task, Branch | None]:
-    """What the multi-solution MPC does before it starts: the shortest wait after which the map has a route from the start, and the cheapest route that
-    SQP can make into a plan. If the map has none, however long the tip waits, it takes the local plan. Returns the map with that wait, its values, the
-    task, and the plan: None if the robot must not start from here."""
+def plan_ahead(routes, values, z0, u0) -> tuple[paths.RouteMap, dict, Task, list[Branch]]:
+    """What the multi-solution MPC does before it starts: it makes the cheapest route of the map that SQP can improve into a plan, and the local plan.
+    If neither of them keeps the limits, the tip waits at its start, as briefly as possible. Returns the map with that wait, its values, the task, and
+    the plans, the cheapest first; the robot follows that one. Without any, it must not start from here."""
     here, first = solve_stage((z0, u0, HEAD, None)), (routes, values, make_task(routes.path))
     for wait in WAITS:
         if wait:
             routes = routes.waiting(wait)
             values = values_of(routes)
         task = make_task(routes.path)
+        plans = [plan for plan in [local_plan(z0, u0, task)] if usable(plan)]
         for kind, (_, route) in look_up(routes, values, 0, z0, here.a).items():
             plan = make_branch(paths.KINDS[kind], routes, route, 0, z0, u0, np.zeros(8), task, PLAN_ITERATIONS)
             if plan is not None:
-                return routes, values, task, plan
-    plan = local_plan(z0, u0, first[2])
-    return *first, plan if usable(plan) else None
+                plans.append(plan)
+                break
+        if plans:
+            return routes, values, task, sorted(plans, key=lambda plan: plan.cost)
+    return *first, []
 
 
 def local_plan(z0, u0, task) -> Branch:
@@ -848,7 +853,7 @@ CONTROLLERS = ("inverse Jacobian", "linear MPC", "stable linear MPC", "one-start
 
 
 def make_controller(name, task, z0, u0, plan=None):
-    """`plan` is the one of `local_plan` for the one-start MPC, and that of `plan_ahead` for the multi-solution MPC."""
+    """`plan` is the one of `local_plan` for the one-start MPC, and the first of `plan_ahead` for the multi-solution MPC."""
     if name == "inverse Jacobian":
         return LinearController(task, 1, smooth=False, stable=False)
     if name in ("linear MPC", "stable linear MPC"):

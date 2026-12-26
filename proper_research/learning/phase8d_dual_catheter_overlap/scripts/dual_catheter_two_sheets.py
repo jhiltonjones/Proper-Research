@@ -1,8 +1,8 @@
 """The two ways to hold the tip from one place of the magnet, from the model instead of from random guesses.
 
 At a fixed place of the external magnet, its forces and torques on both tip rings are linear in the direction d of its dipole (a unit
-vector). Take the "natural shape": the beam that has its tip on the target under a sideways force at the tip alone. Close to that shape the
-tip stays where it is if
+vector). Take the "natural shape": the beam that has its tip on the target under its weight, the push between the two tip magnets, and a sideways
+force at the tip. Close to that shape the tip stays where it is if
 
     A d = b        two equations, one for each direction across the end of the beam,
 
@@ -11,12 +11,14 @@ because the feed of the inner catheter takes care of the direction along it. A l
     d = m0 + sqrt(1 - |m0|^2) n    pulls at the tip,
     d = m0 - sqrt(1 - |m0|^2) n    pushes it,          m0 = A^+ b,   n along a1 x a2 (the rows of A).
 
-|m0| is the share of the dipole that is needed to bend the beam. All poses that pull form one sheet over the places of the magnet, all that push
-another, and the two meet only where |m0| = 1, where the magnet is only just strong enough. So a way from push to pull has to pass there.
+|m0| is the share of the dipole that is needed to hold the beam in this shape. All poses that pull form one sheet over the places of the magnet,
+all that push another, and the two meet only where |m0| = 1, where the magnet is only just strong enough. So a way from push to pull has to pass
+there. Beyond, the magnet is too weak: it cannot hold the tip from there at all.
 
 Newton's method (dual_catheter_paths.hold_tip) then makes both directions exact.
 
-Run: python3 dual_catheter_two_sheets.py [guesses] [changes] [workers]     without names: both
+Run: python3 dual_catheter_two_sheets.py [census] [guesses] [changes] [workers]     without names: all
+    census    at random places of the magnet: is it strong enough, and which of the two directions can be used?
     guesses   how many tries the closed form, random directions and codebooks (vector quantization) need to find the poses that hold the tip
     changes   where the runs of the multi-solution MPC change from one sheet to the other
 """
@@ -26,10 +28,12 @@ import json
 import pickle
 import sys
 import time
+from dataclasses import replace
 from multiprocessing import Pool
 
 import numpy as np
 
+import dual_catheter_analytic as an
 import dual_catheter_multisolution_mpc as ms
 import dual_catheter_multisolution_study as st
 import dual_catheter_paths as paths
@@ -40,10 +44,67 @@ PLACES = np.array(list(paths.GRID.values()))             # of the magnet on the 
 SAME = np.cos(np.radians(4))                             # poses at one place are the same if their dipoles are closer than this
 
 
+OUT = st.FOLDER / "search"
+
+
+# ---------------------------------------------------------------------------
+# What becomes of the two directions
+# ---------------------------------------------------------------------------
+CASES = ("magnet too weak", "not stable", "not found", "beyond what the robot can do", "ratio below 0.3", "ratio 0.3 to 0.5", "allowed")
+PER_LENGTH, PER_POINT = 5, 60                            # points of each path for every outer length, and places of the magnet for each of them
+
+
+def verdict(place, d, L_inner, L_outer, u, target) -> tuple:
+    """Newton's method from one direction of the closed form: (place in CASES, stiffness ratio, k, alignment). Where it finds nothing, the Hessian at
+    the start says why: with a negative eigenvalue, the balance that is there is not stable."""
+    pose = paths.hold_tip(place, d, L_inner, L_outer, u, target, 15)
+    if pose is None:
+        beam = an.Configuration(u, L_inner, L_outer, paths.to_world(place), paths.SCENE.moment * (d @ AXES), paths.SCENE.p0, np.array(paths.MODEL.R0))
+        scale = 1.0 / np.sqrt((beam.h[:, None] * an.K_SEG).reshape(-1))
+        ratio = np.linalg.eigvalsh(scale[:, None] * beam.hessian() * scale)[0]
+        return 1 if ratio <= 0.0 else 2, ratio, np.nan, np.nan
+    shape = paths.fast.solve(paths.MODEL, pose[2].theta, pose[2].u)
+    ratio = shape.ratios[0]
+    if abs(pose[0][2]) > paths.hm.MAX_DIPOLE_UP or not paths.tool_clear(place, pose[0]):
+        return 3, ratio, shape.tip_stiffness, shape.alignment
+    return 4 if ratio < 0.3 else 5 if ratio < 0.5 else 6, ratio, shape.tip_stiffness, shape.alignment
+
+
+def look_at_places(name) -> list[tuple]:
+    """(|m0|, verdict on the direction that pulls, verdict on the one that pushes) at random places of the magnet, for points of one path."""
+    rng, targets, rows = np.random.default_rng(list(st.PATHS).index(name)), st.PATHS[name].point(st.PATHS[name].slices), []
+    for L_outer in paths.OUTER_LENGTHS_M:
+        for target in targets[rng.choice(len(targets), min(PER_LENGTH, len(targets)), replace=False)]:
+            if np.linalg.norm(target) < L_outer + 0.004:
+                continue
+            some = PLACES[rng.choice(len(PLACES), PER_POINT, replace=False)]
+            d, share, u, feed = NaturalShape(target, L_outer).two_ways(some)
+            for p, place in enumerate(some):
+                ways = [(0, np.nan, np.nan, np.nan)] * 2 if share[p] >= 1.0 else [verdict(place, d[p, i], feed[p, i], L_outer, u[p, i], target) for i in range(2)]
+                rows.append((float(share[p]), *ways))
+    return rows
+
+
+def study_census(pool) -> None:
+    rows = [row for part in pool.map(look_at_places, list(st.PATHS), chunksize=1) for row in part]
+    share, strong = np.array([r[0] for r in rows]), [r for r in rows if r[0] < 1.0]
+    print(f"{len(rows)} random combinations of magnet place, point of a path and outer length. |m0|: median {np.median(share):.2f}, least {share.min():.2f}; "
+          f"magnet too weak (|m0| >= 1) in {100 * np.mean(share >= 1.0):.0f} %. Of the other {len(strong)}:")
+    out = {"combinations": len(rows), "too weak": float(np.mean(share >= 1.0)), "share": share.tolist()}
+    for way, i in (("pull", 1), ("push", 2)):
+        case, ratio, k, a = np.array([r[i] for r in strong], float).T
+        out[way] = {name: float(np.mean(case == n)) for n, name in enumerate(CASES)} | {"k": k[case == 6].tolist(), "alignment": a[case == 6].tolist()}
+        print(f"   {way}: " + ", ".join(f"{name} {100 * np.mean(case == n):.1f} %" for n, name in enumerate(CASES) if n) +
+              (f"; allowed ones: k {1e3 * np.median(k[case == 6]):.0f} mN/m, alignment {np.median(a[case == 6]):+.2f} (medians)" if np.any(case == 6) else ""))
+    both = {least: float(np.mean([min(r[1][0], r[2][0]) >= least for r in strong])) for least in (5, 6)}
+    print(f"   both directions allowed: {100 * both[6]:.1f} %, with a ratio from 0.3 on {100 * both[5]:.1f} %")
+    (OUT / "census.json").write_text(json.dumps(out | {"both": both[6], "both from 0.3": both[5]}))
+
+
 # ---------------------------------------------------------------------------
 # Compared with other ways of guessing
 # ---------------------------------------------------------------------------
-CODES, TRIES, OUT = (2, 4, 8, 16), 16, st.FOLDER / "search"
+CODES, TRIES = (2, 4, 8, 16), 16
 
 
 def pair_frame(place, target, tip_direction) -> np.ndarray:
@@ -89,7 +150,7 @@ def within_limits(place, pose) -> bool:
     if pose is None or abs(pose[0][2]) > paths.hm.MAX_DIPOLE_UP or not paths.tool_clear(place, pose[0]):
         return False
     shape = paths.fast.solve(paths.MODEL, pose[2].theta, pose[2].u)
-    return shape is not None and shape.ratios[0] >= paths.MIN_RATIO
+    return shape is not None and shape.ratios[0] >= paths.STORED_RATIO
 
 
 def compare_guesses(name) -> list[tuple]:
@@ -122,7 +183,7 @@ def compare_guesses(name) -> list[tuple]:
 
 
 def count_ways(name) -> list[int]:
-    """How many poses the stored map has for each place, point of the path and outer length, and how many of the pairs are a pull and a push."""
+    """How many poses the stored map has for each place, point of the path and outer length, and how many of the pairs attract the tip and repel it."""
     poses, groups = stored_poses(name), {}
     for i, key in enumerate(zip(map(tuple, np.round(poses["position"], 6)), poses["slice"], np.round(poses["L_outer"], 4))):
         groups.setdefault(key, []).append(poses["a"][i])
@@ -133,7 +194,7 @@ def count_ways(name) -> list[int]:
 def study_guesses(pool) -> None:
     one, two, more, mixed = np.sum(pool.map(count_ways, list(st.PATHS)), axis=0)
     print(f"On the stored maps, {one + two + more} combinations of magnet place, point of the path and outer length hold the tip: in one way {one}, "
-          f"in two {two} ({100 * mixed / two:.0f} % of them one pull and one push), in more {more}")
+          f"in two {two} ({100 * mixed / max(two, 1):.0f} % of them one that attracts it and one that repels it), in more {more}")
     rows = [row for part in pool.imap_unordered(compare_guesses, list(st.PATHS)) for row in part]
     exist = [(ok, hits) for ok, hits in rows if any(ok)]
     total = int(sum(sum(ok) for ok, _ in exist))
@@ -152,8 +213,10 @@ def along_run(name) -> dict:
     """At every step of a stored run of the multi-solution MPC: on which sheet it is (+1 or -1, from the sign of the determinant of the Jacobian of
     the tip over the two turns of the dipole and the feed, which is 0 where the sheets meet), and |m0|."""
     data = json.loads((st.FOLDER / "compare" / f"{name}.json").read_text())
-    run, path = data["runs"]["multi-solution MPC"], st.PATHS[data["path"]]
+    run, path = data["runs"]["multi-solution MPC"], replace(st.PATHS[data["path"]], wait=data["wait"])
     goals, u, natural, sheet, share = path.point(path.travelled), None, None, [], []
+    if "failed" in run:
+        return dict(name=name, repelled=data["alignment_start"] < 0, change=None, sheet=[0.0], share=[np.nan], steps=0, travelled=[0.0])
     for step, z in enumerate(np.array(run["z"])):
         T, m, _, _ = ms.magnet(z[:6])
         shape = paths.fast.solve(paths.MODEL, np.r_[T[:3, 3], m, z[6:8]], u, ratios=False)
@@ -167,7 +230,7 @@ def along_run(name) -> dict:
         natural = NaturalShape(goals[min(step, len(goals) - 1)], z[7], natural)
         share.append(float(natural.two_ways(to_local(T[:3, 3]))[1][0]))
     change = next((t for t in range(len(sheet) - 1, 0, -1) if sheet[t] != sheet[t - 1]), None) if sheet[0] != sheet[-1] else None
-    return dict(name=name, repelled=data["alignment_start"] < 0, change=change, sheet=sheet, share=share, steps=path.steps,
+    return dict(name=name, repelled=data["alignment_start"] < 0, change=change, sheet=sheet, share=share, steps=path.wait + path.steps,
                 travelled=(path.travelled / path.length).tolist())
 
 
@@ -184,7 +247,7 @@ def study_changes(pool) -> None:
 
 
 def main() -> None:
-    studies, workers = dict(guesses=study_guesses, changes=study_changes), next((int(a) for a in sys.argv[1:] if a.isdigit()), 10)
+    studies, workers = dict(census=study_census, guesses=study_guesses, changes=study_changes), next((int(a) for a in sys.argv[1:] if a.isdigit()), 10)
     OUT.mkdir(parents=True, exist_ok=True)
     with Pool(workers) as pool:
         for name in [w for w in sys.argv[1:] if w in studies] or studies:

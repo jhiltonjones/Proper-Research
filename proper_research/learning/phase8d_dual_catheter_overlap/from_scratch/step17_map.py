@@ -50,7 +50,7 @@ def poses_for(point, target, L_outer):
     natural, poses = NaturalShape(to_world(target), L_outer), []
     for place in magnet_places():
         share, ways = natural.two_ways(to_world(place))
-        for dipole, L_inner, u in ways if share < 1.1 else []:  # Eq. 21 is not exact, so try a little beyond
+        for dipole, L_inner, u in ways if share < 1.1 else []:  # Eq. 32 is not exact, so try a little beyond
             pose = hold_tip(to_world(place), dipole, L_inner, L_outer, to_world(target), u, iterations=10)
             if pose is None or pose[2].ratios[0] < LEAST_RATIO:
                 continue

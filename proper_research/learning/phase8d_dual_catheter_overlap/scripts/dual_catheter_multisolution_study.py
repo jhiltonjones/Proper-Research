@@ -3,9 +3,9 @@
 compare   The five controllers of dual_catheter_multisolution_mpc.py, with a perfect model. 4 designed and 16 random paths, each from
           five poses: the stiffest one at the start from which the map has a route to the end, and four drawn at random, first the
           kind of pose and then the pose. Every start that is drawn is run and reported.
-restarts  From the same starts, plans from random first guesses instead of the map: 20 for each start, with the same SQP.
+restarts  From the same starts, plans from random first guesses: 20 for each start, with the same SQP.
 weights   From the same starts, the first plans when stability counts four times less or more than usual.
-tuned     The runs of `compare` again with the linear MPC that knows about stability, when stability counts 3, 10 and 30 times more for it.
+tuned     The runs of `compare` again with the linear MPC that knows about stability, when stability counts 10 or 3 times less, or 3 or 10 times more.
 adapt     The multi-solution MPC on beams that are not the one in its model, with the five levels of learning of
           dual_catheter_adaptive.py, with and without the vessel walls in its model:
               designed    four paths, with each kind of error alone and all together;
@@ -139,7 +139,8 @@ class Start:
     local: ms.Branch                                     # the plan of the one-start MPC
     wait: int                                            # steps for which the tip waits first with the multi-solution MPC,
     plan: ms.Branch | None                               # and the plan of that; None if it does not start from here
-    seconds: float                                       # of computing for this plan
+    costs: dict                                          # of the plans that it could choose from: the local one, and the one from the map
+    seconds: tuple[float, float]                         # of computing on one core, for the one-start MPC and for the multi-solution MPC
 
 
 def first_plans(name, start) -> Start:
@@ -148,13 +149,16 @@ def first_plans(name, start) -> Start:
 
     def make():
         _, routes, values, task = problem(name)
-        local, clock = ms.local_plan(z0, u0, task), time.process_time()
-        routes, _, _, plan = ms.plan_ahead(routes, values, z0, u0)
-        return pack(local), routes.path.wait, None if plan is None else pack(plan), time.process_time() - clock
+        clock = [time.process_time()]
+        local = ms.local_plan(z0, u0, task)
+        clock.append(time.process_time())
+        routes, _, _, plans = ms.plan_ahead(routes, values, z0, u0)
+        clock.append(time.process_time())
+        return pack(local), routes.path.wait, pack(plans[0]) if plans else None, {p.name: p.cost for p in plans}, tuple(np.diff(clock))
 
-    local, wait, plan, seconds = _cached(f"plans {name} {start_pose(name, start)} {PLAN_VERSION}", make)
+    local, wait, plan, costs, seconds = _cached(f"plans {name} {start_pose(name, start)} {PLAN_VERSION}", make)
     task = ms.make_task(replace(PATHS[name], wait=wait))
-    return Start(z0, u0, unpack(local, z0, ms.make_task(PATHS[name])), wait, None if plan is None else unpack(plan, z0, task), seconds)
+    return Start(z0, u0, unpack(local, z0, ms.make_task(PATHS[name])), wait, None if plan is None else unpack(plan, z0, task), costs, seconds)
 
 
 def several_plans(name, start) -> list[ms.Branch]:
@@ -246,12 +250,12 @@ def compare(job) -> str:
         task, plan = ms.make_task(replace(PATHS[name], wait=s.wait if ours else 0)), s.plan if ours else s.local
         runs[c] = {"failed": "no plan"} if plan is None else attempt(
             lambda: ms.simulate(ms.make_controller(c, task, s.z0, s.u0, plan), task, ms.Beam(s.z0, s.u0)))
-    save(file, {**describe_start(name, start), "wait": s.wait, "plan": s.plan and s.plan.name, "cost": s.plan and s.plan.cost, "local_plan": s.local.cost,
-                "planning_seconds": s.seconds, "runs": runs})
+    save(file, {**describe_start(name, start), "wait": s.wait, "plan": s.plan and s.plan.name, "cost": s.plan and s.plan.cost, "costs": s.costs,
+                "local_plan": s.local.cost, "local_usable": ms.usable(s.local), "planning_seconds": s.seconds[1], "local_seconds": s.seconds[0], "runs": runs})
     return f"{file.stem}: " + ", ".join(f"{c} {one_line(r)}" for c, r in runs.items())
 
 
-RESTARTS = 20                                            # random first guesses; they take about as long as the plans from the map
+RESTARTS = 20                                            # random first guesses
 
 
 def restarts(job) -> str:
@@ -272,8 +276,9 @@ def restarts(job) -> str:
             cost = plan.cost if ms.usable(plan) else np.inf
         found.append({"cost": cost, "seconds": time.process_time() - clock})
     local = s.local.cost if s.wait == 0 and ms.usable(s.local) else np.inf                             # with a wait, the costs are not those of the same task
-    save(file, {**describe_start(name, start), "wait": s.wait, "map": usual, "local_plan": local, "map_seconds": s.seconds, "restarts": found})
-    return f"{file.stem}: map {usual:.2f}, local {local:.2f}, best restart {min(f['cost'] for f in found):.2f}"
+    from_map = min((cost for plan, cost in s.costs.items() if plan != ms.LOCAL), default=np.inf)
+    save(file, {**describe_start(name, start), "wait": s.wait, "ours": usual, "map": from_map, "local_plan": local, "seconds": s.seconds, "restarts": found})
+    return f"{file.stem}: ours {usual:.2f}, map {from_map:.2f}, local {local:.2f}, best restart {min(f['cost'] for f in found):.2f}"
 
 
 STARTS = ("stiffest", *(("any", n) for n in range(4)))
@@ -295,7 +300,7 @@ def weights(job) -> str:
         return f"{label(name, factor)}: there already"
     set_stability_weight(factor)
     try:
-        new = {start: ms.plan_ahead(*problem(name)[1:3], s.z0, s.u0)[-1] for start, s in usual.items()}
+        new = {start: next(iter(ms.plan_ahead(*problem(name)[1:3], s.z0, s.u0)[-1]), None) for start, s in usual.items()}
     finally:
         set_stability_weight(1.0)
     for start, s in usual.items():
@@ -305,7 +310,7 @@ def weights(job) -> str:
                                                   for k, s in usual.items() if s.plan and new[k]) + " mN/m at the end"
 
 
-TUNED = (3.0, 10.0, 30.0)                                # would another weight have made the linear MPC with stability as good?
+TUNED = (0.1, 0.3, 3.0, 10.0)                            # would another weight have made the linear MPC with stability as good?
 
 
 def tuned(job) -> str:

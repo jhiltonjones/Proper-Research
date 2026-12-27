@@ -7,12 +7,14 @@
 - MPC run using it: `dual_catheter_mpc_sim_analytic.py`
 
 **What is new since the first version.** The two tip magnets have a weight, and each segment bends in its middle
-instead of at its end (Eq. 2). Section 10 has the two ways to hold the tip from one place of the magnet, and section 11
-the distance to a snap. `DUAL_CATHETER_SETUP` chooses what is modelled (`instrument_spec_dual.py`):
+instead of at its end (Eq. 2). Section 10 has the two ways to hold the tip from one place of the magnet, and where the two
+tip magnets cancel each other. Section 11 has the distance to a snap. `DUAL_CATHETER_SETUP` chooses what is modelled
+(`instrument_spec_dual.py`):
 
 | `DUAL_CATHETER_SETUP` | External magnet | Weight | Segments bend |
 |---|---|---|---|
 | `50mm` (if nothing is said) | 50 × 50 mm, 113.3 A m² | yes | in the middle |
+| `50mm_weightless` | 50 × 50 mm | no | in the middle |
 | `30mm` | 30 × 30 mm, 24.5 A m² (the paper's) | yes | in the middle |
 | `30mm_weightless` | 30 × 30 mm | no | in the middle |
 | `first_round` | 30 × 30 mm | no | at the end, as in `dual_catheter_model.py` |
@@ -542,11 +544,33 @@ d = m_0 \pm \sqrt{1 - |m_0|^2}\ n \qquad (20)
   places of the magnet, and they are joined only along the edge where the whole dipole is needed. Without a snap, and
   without letting go of the tip, the magnet gets from one sheet to the other only there.
 
+**Letting go of the tip.** Now move the two tip magnets closer together. Their moments are opposite, so their effects on
+the tip work against each other. For a uniform field that turns the inner one with the torque $\tau$ and the outer one,
+which is 17 % stronger, with $-1.17\,\tau$, small bends of a straight beam move the tip by
+
+```math
+y = \tau\left[\frac{L_e(L_e/2+e)}{EI_i} - 0.17\,\frac{L_o(L_o/2+L_e+e)}{EI_i+EI_o}\right], \qquad L_e = L_i - L_o
+```
+
+with $e = 2$ mm for the inner tip magnet itself. The first term wins for a long free part, the second for a short one. In
+between they cancel, and then $A$ vanishes: the catheter is **switched off**. With the real field of the magnet this
+happens at $L_e \approx 5.5$ mm. There, the 50 mm magnet moves the tip by 0.3 mm at most whichever way it turns, and the
+30 mm magnet by 0.1 mm (medians over the places round the head; at $L_e = 20$ mm it is 7.1 and 2.1 mm). So the magnet can
+turn from a push to a pull right at the head. The price is that only the tubes hold the tip meanwhile
+(`dual_catheter_two_sheets.py neutral`; the controller's plan for it is `regrasp` in `dual_catheter_multisolution_mpc.py`).
+
 **How exact it is.** The two directions are starts for Newton's method (`hold_tip` in `dual_catheter_paths.py`), which
-then finds the exact pose, or finds that there is none. They are typically 5° to 30° off. Newton's method from both of them finds
-82 to 99 % of all poses that many random starts find at the same places (98.7 % with the 50 mm magnet after one try, 99.3 % after two), and
-following them to neighbouring places and to the next point of the path finds the rest: `dual_catheter_two_sheets.py`
-has these numbers. On all maps of the 20 paths, there are never more than two solutions at one place, except at 6 of 180,000.
+then finds the exact pose, or finds that there is none. The exact dipoles are 3° to 10° away (medians of the four
+settings). Newton's method from both directions finds 98 to 99.7 % of all poses that 48 different starts find at the same places.
+Random directions find 40 to 49 % after two tries, and need 16 tries for 98 to 99 %. Following the poses to neighbouring places and
+to the next point of the path finds the rest (`dual_catheter_two_sheets.py guesses`).
+
+**Two at most?** That is a statement to first order. On the maps of the 20 paths in all four settings, 99 of 699,778
+combinations of place, target and outer length have more than two solutions. With 48 different starts at each of 11,920 random
+combinations, it was 2.
+
+**Do the runs pass there?** In 108 of the first 400 runs of the multi-solution MPC, the magnet changes from one sheet to the other: 43 times with
+$L_e < 10$ mm, and in 63 of the other 65 where $0.83 \le |m_0| \le 1.18$ (`dual_catheter_two_sheets.py changes`).
 
 **Being in balance is not being stable.** Eq. 20 finds places where the gradient is zero. With the 50 mm magnet and weight, 92 % of the
 solutions that push are saddles, not minima. `dual_catheter_two_sheets.py census` counts this.
@@ -561,8 +585,10 @@ s \approx \frac{\lambda}{2\,|\nabla\lambda|} \qquad (21)
 ```
 
 for a motion of the magnet in the worst direction. In control, this is the distance to the closest bifurcation of
-Dobson and Lu (1993). `dual_catheter_snap_margin.py` compares it with real snaps, found by moving the magnet of 800 poses until the beam
-jumps. The result is the reason for the limit $\lambda \ge 0.5$ in the plans.
+Dobson and Lu (1993). `dual_catheter_snap_margin.py` compares it with real snaps, found by moving the magnet from 840 to 1600 poses
+in each setting until the beam jumps. The result is the reason for the limit $\lambda \ge 0.5$ in the plans: with the 50 mm
+magnet, no pose above it is closer to a snap than 7 mm or 7°. With the 30 mm magnet and weight, every fifth pose between 0.5 and 0.6 still
+snaps within 5 mm.
 
 ## Checks
 

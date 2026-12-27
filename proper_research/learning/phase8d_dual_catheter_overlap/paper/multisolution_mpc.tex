@@ -2,7 +2,7 @@
 % Choosing Between Equilibria: Multi-Solution Predictive Control of a
 % Telescoping Two-Magnet Catheter
 %
-% State: 26 December 2026. The numbers come from the stored simulation runs of four settings,
+% State: 27 December 2026. The numbers come from the stored simulation runs of four settings,
 %   runs/phase8d_dual_catheter_overlap_wide_ring_weight_50mm/multisolution/      strong magnet, with weight
 %   runs/phase8d_dual_catheter_overlap_wide_ring_no_weight_50mm/multisolution/   strong magnet, balanced
 %   runs/phase8d_dual_catheter_overlap_wide_ring_weight_30mm/multisolution/      small magnet, with weight
@@ -77,7 +77,7 @@
 \title{Choosing Between Equilibria:\\ Multi-Solution Predictive Control\\ of a Telescoping Two-Magnet Catheter}
 
 \author{Anonymous Authors%
-\thanks{Draft of 26 December 2026. All results are simulations.}}
+\thanks{Draft of 27 December 2026. All results are simulations.}}
 
 \markboth{Draft for IEEE Transactions on Robotics}{Choosing Between Equilibria}
 
@@ -571,9 +571,10 @@ one way to the other where the robot cannot pass the gate.
 \end{itemize}
 
 The exact dipoles are $3^\circ$ to $10^\circ$ away from (\ref{eq:twoways}) (medians of the four settings).
-But as first guesses for Newton's method the closed form is nearly perfect. For 2,980 random combinations
-in each setting we searched all poses within the limits of Table~\ref{tab:parameters}. Two starts, one for
-each way, find at least 98\,\% of them. Random directions need 16 starts for as many.
+But as first guesses for Newton's method the closed form is nearly perfect. At 2,980 random combinations
+in each setting we tried 48 starts. Of the poses found within the limits of Table~\ref{tab:parameters},
+the closed form alone, with one start for each way, finds at least 98\,\%. Random directions need 16
+starts for as many. More than two solutions turned up at only 2 of the 11,920 combinations.
 
 \subsection{When Is There a Push?}
 \label{sec:push}
@@ -954,7 +955,10 @@ magnet repels the tip, ours always gets to a pull, the NMPC with one solution fr
 with stability from 58.
 
 The closed form explains why this is hard. From push to pull, the robot has to pass the gate or switch the
-catheter off, and nothing in the slope of the cost at the start says that a better hold lies beyond.
+catheter off, and nothing in the slope of the cost at the start says that a better hold lies beyond. The
+runs confirm these two ways through. In 108 of ours the magnet changes from one family to the other: in 43
+with the rings less than 10\,mm apart, 21 of them regrasps, and in 63 of the other 65 where
+$0.83\le\norm{\bm_0}\le1.18$.
 
 In Fig.~\ref{fig:loops}, top, the inverse Jacobian and the linear MPC leave the magnet near its start.
 They follow the path without a visible error for 8\,s and then snap 30 and 20 times. The other three
@@ -978,12 +982,12 @@ of our runs end firm (that one at 89\,\%). By the same test, the others are wors
 
 \emph{Instead of the map,} we gave SQP 20 random first guesses. From 63 of the 400 starts none of them
 leads to a plan within the limits. From 6, all with the strong magnet and balanced rings, the best one is
-4 to 18\,\% cheaper than ours. In the two clearest of them the magnet turns while the tip already moves,
+4 to 18\,\% cheaper than ours. In the two clearest, the magnet turns while the tip already moves,
 with the rings 6\,mm apart, whereas ours lets the tip wait for such a turn. Elsewhere, ours is never dearer
 by more than about 2\,\%. The local plan alone is good and within 10\,\% of the cheapest from 364 starts,
 the plan from the map alone from 345, and ours from 398.
-\emph{Several plans on the way:} an earlier version kept up to four plans alive while the robot moved, to
-change over to a cheaper one. It never did. \emph{The weight of stability:} with $w_k$ a quarter of or four
+\emph{Several plans on the way:} an earlier version kept up to four plans alive while the robot moved. It
+never changed over to another one. \emph{The weight of stability:} with $w_k$ a quarter of or four
 times its usual value, 762 of 800 plans end like the usual ones. The linear MPC with stability also drove
 all starts with $w_k$ 0.1, 0.3, 3 and 10 times as large. In the three settings in which it loses tips, even
 the best of the five for each run, picked afterwards, loses 13 of 300.
@@ -1233,7 +1237,7 @@ Q.~McNemar, ``Note on the sampling error of the difference between correlated pr
 \onecolumn
 \section*{For the Authors: What Is Still Missing (Not Part of the Paper)}
 
-\noindent This draft shows the project as it is on 26 December 2026. All numbers come from the stored
+\noindent This draft shows the project as it is on 27 December 2026. All numbers come from the stored
 simulation runs and from checks in the project. In the folder of the paper, \texttt{make\_figures.py}
 draws the figures, and \texttt{check\_equations.py} compares the equations of
 Sections~\ref{sec:model} and~\ref{sec:equilibria}, as they are printed, with finite differences of the

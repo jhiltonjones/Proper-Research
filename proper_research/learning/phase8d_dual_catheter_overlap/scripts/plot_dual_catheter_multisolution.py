@@ -616,7 +616,9 @@ def plot_controllers() -> Path:
     names = list(dict.fromkeys(d["path"] for d in data))
     results = {c: [(d, outcome(d["runs"][c])) for d in data] for c in CONTROLLERS}
     best = {name: max(o["k"] for c in CONTROLLERS for d, o in results[c] if d["path"] == name and not o["lost"]) for name in names}
-    fig, (left, *bars) = plt.subplots(1, 3, figsize=(18, 5.6), width_ratios=[2.6, 1, 1], layout="constrained")
+    repelled = [d for d in data if "repel" in d["kind"]]
+    panels = 2 + bool(repelled)
+    fig, (left, *bars) = plt.subplots(1, panels, figsize=(18, 5.6), width_ratios=[2.6, 1, 1][:panels], layout="constrained")
     rng = np.random.default_rng(0)
     for n, c in enumerate(CONTROLLERS):
         good = [o["k"] / best[d["path"]] for d, o in results[c] if not (o["lost"] or o["snapped"])]
@@ -634,10 +636,9 @@ def plot_controllers() -> Path:
     left.legend(handles=[Line2D([], [], color=MUTED, marker="o", ls="", ms=7, label="tip held all the way"),
                          Line2D([], [], color=MUTED, marker="x", ls="", ms=7, mew=1.8, label="tip snapped, or was more than 1 mm off"),
                          Line2D([], [], color=INK, lw=2.4, label="median")], loc="upper left", bbox_to_anchor=(0.0, -0.14), ncol=3, fontsize=11)
-    repelled = [d for d in data if "repel" in d["kind"]]
     counts = [[sum(o["lost"] or o["snapped"] for _, o in results[c]) for c in CONTROLLERS],
-              [sum("failed" not in d["runs"][c] and d["runs"][c]["alignment"][-1] >= 0.5 for d in repelled) for c in CONTROLLERS]]
-    titles = "b  Tip snapped or lost", "c  From repulsion to attraction"
+              [sum(not (o["lost"] or o["snapped"]) and d["runs"][c]["alignment"][-1] >= 0.5 for d, o in results[c] if "repel" in d["kind"]) for c in CONTROLLERS]]
+    titles = "b  Tip snapped or lost", "c  From repulsion to attraction, tip held"
     for ax, values, title, of in zip(bars, counts, titles, (f"of all {len(data)} runs", f"of the {len(repelled)} runs that start in repulsion")):
         ax.barh(range(len(CONTROLLERS)), values, height=0.6, color=list(CONTROLLERS.values()))
         for n, value in enumerate(values):
@@ -659,9 +660,10 @@ def adapt_runs(group) -> list[dict]:
 
 
 def rms(run) -> float:
-    """Tip error (mm) while the tip moves, without the first 1.6 s in which the robot brings the tip to its path."""
+    """Tip error (mm) while the tip moves, without the first 1.6 s in which the robot brings the tip to its path. LOST if the run could not be
+    finished."""
     if "failed" in run:
-        return np.nan
+        return LOST
     e = np.array(run["error_mm"][ms.SETTLED:run["path_steps"]])
     return float(np.sqrt(np.mean(e**2)))
 
@@ -682,9 +684,9 @@ def plot_adaptation() -> Path:
             for m, level in enumerate(LEVELS):
                 values = np.array([rms(d["run"]) for d in runs if d["level"] == level])
                 y = n + wide * (m - 2)
-                ax.plot(np.maximum(np.nan_to_num(values, nan=LOST), 0.06), [y] * len(values), "o", color=LEVELS[level], ms=8, mec="white", mew=0.8, alpha=0.85, zorder=3)
+                ax.plot(np.maximum(values, 0.06), [y] * len(values), "o", color=LEVELS[level], ms=8, mec="white", mew=0.8, alpha=0.85, zorder=3)
                 if len(values):
-                    middle = np.median(np.nan_to_num(values, nan=LOST))
+                    middle = np.median(values)
                     ax.plot([middle] * 2, [y - 0.45 * wide, y + 0.45 * wide], color=INK, lw=2.4, zorder=4)
                     if ax is axes[0, 1]:
                         ax.annotate(f"{middle:.2f}" if middle < LOST else "lost", (0.058, y), va="center", fontsize=11.5)
@@ -931,8 +933,8 @@ def plot_contact() -> Path:
         for j, level in enumerate(sorted(LEARNT, key=list(LEVELS).index)):
             values = [rms(d["run"]) for d in runs if d["level"] == level and d["vessel_known"] == known]
             y = i + 0.21 * (j - 1.5)
-            dots(ax, y, np.nan_to_num(values, nan=LOST), LEVELS[level], height=0.05, low=0.06)
-            ax.annotate(f"{np.nanmedian(values):.2f} mm", (1.01, y), xycoords=("axes fraction", "data"), va="center", fontsize=12)
+            dots(ax, y, values, LEVELS[level], height=0.05, low=0.06)
+            ax.annotate(f"{np.median(values):.2f} mm", (1.01, y), xycoords=("axes fraction", "data"), va="center", fontsize=12)
     ax.set_yticks((0, 1), ["vessel not in\nthe model", "vessel in\nthe model"])
     ax.set(xscale="log", xlim=(0.05, 40), ylim=(1.5, -0.5), xlabel="tip error while moving (mm, rms); one mark per path, line and number: median")
     ax.set_xticks([0.1, 0.3, 1, 3, 10], ["0.1", "0.3", "1", "3", "10"])

@@ -363,8 +363,12 @@ def unseen() -> None:
 
 
 PARTS = {part.__name__: part for part in (comparison, unseen, restarts, weights, tuned, snaps, learning, elsewhere, checks, contact)}
+NOT_ALWAYS = dict(unseen="unseen", snaps="equilibria.json", contact="contact_slopes.json")      # what these need was not made in every setting
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or PARTS:
         print(f"\n== {name}")
-        PARTS[name]()
+        if (FOLDER / NOT_ALWAYS.get(name, "")).exists():
+            PARTS[name]()
+        else:
+            print("not studied in this setting")

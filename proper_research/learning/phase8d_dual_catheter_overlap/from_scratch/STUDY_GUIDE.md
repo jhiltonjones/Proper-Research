@@ -1402,6 +1402,8 @@ So $|m_0|$ is the *share of the magnet that is needed to hold the beam*. It is a
 
 (With the large magnet. The better of its two ways is tried first.)
 
+**Are there never more than two?** The proof only holds to first order. So 48 different starts were tried at each of 11,920 combinations, in all four settings. More than two solutions turned up at 2 of them.
+
 ### How often are there two ways?
 
 29,760 random combinations, on 20 paths:
@@ -1443,6 +1445,8 @@ With a long free part the first term wins, with a short one the second. In betwe
 At this distance the catheter is as good as *switched off*. The magnet can turn from pushing to pulling right at the head, and the tip hardly notices. The price: nobody holds it meanwhile but the tubes. A balanced tip stays where it is. One with weight sags by 7 mm, if the magnet does not carry it.
 
 This was not planned. SQP had a plan to improve in which the magnet went far away from the head to turn there. What came back was a plan in which it turned at the head, with the tips 4 to 6 mm apart. The explanation came afterwards. (Others had seen the effect: Xu, Li and Zuo (2026) park a catheter in this way while they steer another one.)
+
+**Do the runs use these two doors?** Yes. In 108 of the project's first 400 runs, the magnet changes from pushing to pulling. In 43 of them it does so with the tips less than 10 mm apart. In 63 of the other 65, $|m_0|$ is between 0.83 and 1.18 at that moment: the gate.
 
 
 ### The cheapest way
@@ -2011,7 +2015,7 @@ Yes. Edelmann, Petruska and Nelson (2017) raise the stability step by step with 
 Yes. Lin et al. (2024) and Peyron et al. (2018, 2022) compute them and predict the snaps. They avoid snaps, but do not choose between solutions. And theirs are several *shapes* for one pose of the magnet. Ours are several *poses of the magnet* for one place of the tip.
 
 **Is the closed form exact?**
-No. It treats the beam as linear near the shape in which a small push holds the tip. Its two answers are starts for Newton's method, and lead to 99 % of all poses that many random starts find. That there are at most two families, and that they meet where the whole dipole is needed, is what it explains.
+No. It treats the beam as linear near the shape in which a small push holds the tip. Its two answers are starts for Newton's method, and lead to 99 % of all poses that many random starts find. That there are at most two families, and that they meet where the whole dipole is needed, is what it explains. (A test with 48 starts at each of 11,920 places found more than two only twice.)
 
 **What is new about the Jacobian?**
 Not its principle. New, as far as we found, are the two catheters that slide in each other with tip magnets that act on each other, the slopes of the tip *stiffness* and of the margin to the snap, and the contact with a wall in the same form.

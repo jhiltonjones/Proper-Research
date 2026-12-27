@@ -816,7 +816,7 @@ The magnet is easily a millimetre or two away from where the model has it, if on
 
 With the small magnet, 0.5 is *not* enough by itself: every fifth pose with a ratio between 0.5 and 0.6 snaps within 5 mm. Two things help there. The controller also pays for a soft hold, so it goes to firm poses: none of its first 100 runs with the small magnet and weight came within 10 mm of a snap. (With balanced tips two did, but none within 5 mm.) And Eq. 33 says which poses are close. A limit on that distance would be the better limit, and it is a good next step.
 
-**What if the robot has to pull back in an emergency?** Then the direction matters. The project took the magnet 40 cm away from each of 10,346 poses along its first 400 runs. *Straight away from the middle of the head*, the tip never snapped. On this way the field at the tip only gets weaker and hardly turns (4° after 10 cm, median). *Straight up*, the tip snapped from 7 % of the poses with the small magnet and weight, all with the magnet beside the head. On this way the field turns, by 43° after 10 cm.
+**What if the robot has to pull back in an emergency?** Then the direction matters. The project took the magnet 40 cm away from each of 10,346 poses along its first 400 runs. *Straight away from the middle of the head*, the tip never snapped. On this way the field at the tip only gets weaker and hardly turns (4° after 10 cm, median). *Straight up*, the tip snapped from 7 % of the poses with the small magnet and weight, all with the magnet to the side of the crown. On this way the field turns, by 43° after 10 cm.
 
 > **Check yourself**
 > 1. A tip is held at 10 mN/m. How far does a force of 0.1 mN push it?

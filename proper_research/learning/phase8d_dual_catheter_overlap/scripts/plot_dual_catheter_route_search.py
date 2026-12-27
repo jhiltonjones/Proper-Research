@@ -1,4 +1,4 @@
-"""Figures for ROUTE_FINDING_AND_GAPS.md: the two ways to hold the tip, and the distance to a snap against the stiffness ratio.
+"""Figures for ROUTE_FINDING_AND_GAPS.md: the two ways to hold the tip (setting 30mm_weightless), and the distance to a snap (50mm).
 
 Run, after dual_catheter_two_sheets.py and dual_catheter_snap_margin.py:  python3 plot_dual_catheter_route_search.py [ways] [margin]
 """

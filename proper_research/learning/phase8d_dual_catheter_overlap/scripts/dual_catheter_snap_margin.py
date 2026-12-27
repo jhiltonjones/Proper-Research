@@ -8,11 +8,12 @@ of the distance, ratio^2 = c (x_snap - x). So the slope of the ratio, which the 
 A straight line through the ratio would give twice as much. Power networks use the same question, the distance to the closest saddle-node
 bifurcation, as their margin to a collapse of the voltage (Dobson and Lu, IEEE Trans. Power Systems 8, 1993).
 
-Run: python3 dual_catheter_snap_margin.py [poses] [push] [closer] [runs] [workers]     without names: all four
+Run: python3 dual_catheter_snap_margin.py [poses] [push] [closer] [runs] [stop] [workers]     without names: all five
     poses   the estimate against the distance found by following the beam, for poses of the stored maps; and whether the magnet can be taken away
     push    how hard the tip can be pushed before it snaps, and whether the tip stiffness says the same
     closer  how close the magnet could come before the tip snaps onto it, as if the head were not there
     runs    how close the controllers of dual_catheter_multisolution_study.py came to a snap
+    stop    whether the robot could take the magnet away in an emergency, at any moment of the runs of the multi-solution MPC
 """
 from __future__ import annotations
 
@@ -218,26 +219,25 @@ def study_closer(pool) -> dict:
     return out
 
 
+def shapes_along(data, run, every):
+    """(step, shape) every so many steps of a stored run, and at its end. The beam slides from shape to shape, as it did in the run."""
+    start = data["start"] if isinstance(data["start"], str) else tuple(data["start"])
+    _, u = ms.start_state(st.problem(data["path"])[1], st.start_pose(data["path"], start))
+    for n, z in enumerate(np.array(run["z"])):
+        T, m, _, _ = ms.magnet(z[:6])
+        shape = paths.fast.solve(paths.MODEL, np.r_[T[:3, 3], m, z[6:8]], u)
+        if shape is None or not shape.add_slopes():
+            return
+        u = shape.u.copy()
+        if n % every == 0 or n == len(run["z"]) - 1:
+            yield n, shape
+
+
 def _along_run(name) -> tuple:
     """For every controller, (step, least turn, least shift) every 20 steps along its stored run."""
     data = json.loads((st.FOLDER / "compare" / f"{name}.json").read_text())
-    start = data["start"] if isinstance(data["start"], str) else tuple(data["start"])
-    _, u0 = ms.start_state(st.problem(data["path"])[1], st.start_pose(data["path"], start))
-    out = {}
-    for controller, run in data["runs"].items():
-        if "failed" in run:
-            continue
-        u, rows = u0, []
-        for n, z in enumerate(np.array(run["z"])):
-            T, m, _, _ = ms.magnet(z[:6])
-            shape = paths.fast.solve(paths.MODEL, np.r_[T[:3, 3], m, z[6:8]], u)
-            if shape is None or not shape.add_slopes():
-                break
-            u = shape.u.copy()
-            if n % 20 == 0 or n == len(run["z"]) - 1:
-                turn, shift = followed(shape, turns=8, shifts=20)
-                rows.append((n, float(np.degrees(turn)), float(1e3 * shift)))
-        out[controller] = rows
+    out = {controller: [(n, float(np.degrees(turn)), float(1e3 * shift)) for n, shape in shapes_along(data, run, 20) for turn, shift in [followed(shape, turns=8, shifts=20)]]
+           for controller, run in data["runs"].items() if "failed" not in run}
     return name, data["alignment_start"] < 0, out
 
 
@@ -253,8 +253,22 @@ def study_runs(pool) -> dict:
     return {name: dict(repelled=repelled, runs=out) for name, repelled, out in rows}
 
 
+def _taken_away(name) -> tuple:
+    """Once a second along the stored run of the multi-solution MPC: (step, stiffness ratio, and the three answers of way_off)."""
+    data = json.loads((st.FOLDER / "compare" / f"{name}.json").read_text())
+    return name, [(n, float(shape.ratios[0]), *map(bool, way_off(shape.theta, shape.u))) for n, shape in shapes_along(data, data["runs"]["multi-solution MPC"], 10)]
+
+
+def study_stop(pool) -> dict:
+    runs = dict(pool.map(_taken_away, sorted(f.stem for f in (st.FOLDER / "compare").glob("*.json")), chunksize=1))
+    for label, x in (("poses along the runs", np.array([row for rows in runs.values() for row in rows])), ("last poses", np.array([rows[-1] for rows in runs.values()]))):
+        out, up, fade = x[:, 2:].astype(int).sum(axis=0)
+        print(f"{len(x)} {label} ({len(runs)} runs): the tip snaps when the magnet is taken straight away from the middle of the head in {out}, straight up in {up}, when its field fades in {fade}")
+    return runs
+
+
 def main() -> None:
-    studies = dict(poses=study_poses, push=study_push, closer=study_closer, runs=study_runs)
+    studies = dict(poses=study_poses, push=study_push, closer=study_closer, runs=study_runs, stop=study_stop)
     wanted, folder = [w for w in sys.argv[1:] if w in studies] or list(studies), st.FOLDER / "margins"
     folder.mkdir(parents=True, exist_ok=True)
     with Pool(next((int(a) for a in sys.argv[1:] if a.isdigit()), 12)) as pool:

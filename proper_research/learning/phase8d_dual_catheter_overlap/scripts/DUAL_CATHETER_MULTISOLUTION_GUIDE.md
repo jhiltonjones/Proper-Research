@@ -49,7 +49,7 @@ weight changes.
 | `dual_catheter_lumen_contact.py` | the learning runs again, with the project's own `contact.py` as the real wall (15 min) |
 | `dual_catheter_equilibria.py` | energies, stable shapes and snaps (2 min) |
 | `dual_catheter_two_sheets.py` | the formula for the two ways; the gate; where the two rings cancel (6 min) |
-| `dual_catheter_snap_margin.py` | how far a pose is from a snap, in mm and degrees (6 min) |
+| `dual_catheter_snap_margin.py` | how far a pose is from a snap, in mm and degrees; how to pull back in an emergency (6 min) |
 | `dual_catheter_route_search.py` | several plans, and searching on the way, against one plan |
 | `check_lumen_contact.py`, `check_tip_magnets.py` | tests of `contact.py` (5 min) and of the push between the two tip magnets (1 min) |
 | `dual_catheter_multisolution_numbers.py` | the numbers in this guide and in the paper, from the stored results (1 min) |
@@ -180,6 +180,8 @@ shows the same for *side branch*. In the settings with weight, the starts that w
 - **A snap announces itself** (`snaps.png`, strong magnet with weight, *random 11*, inverse Jacobian). After 6.1 s a second stable shape appears.
   The ridge between the two moves towards the beam, and the energy that keeps the beam in its shape falls from 66 to
   0.005 nJ within a second. Then the tip jumps by 24 mm. Along the path of this MPC the beam has one stable shape only.
+- **In an emergency, take the magnet straight away from the middle of the head.** From none of 10,346 poses along the first 400 runs does the tip then snap (`dual_catheter_snap_margin.py stop`).
+  Straight up, it snaps from 7 % of the poses with the small magnet and weight, because the field at the tip turns on this way.
 
 ## 5. A beam that is not the one in the model
 

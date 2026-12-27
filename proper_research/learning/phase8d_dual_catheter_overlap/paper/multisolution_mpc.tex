@@ -1071,16 +1071,20 @@ just strong enough, and what helps is to let it get into place before the tip le
 carries itself can also be held by a push, well enough to stay there. Then a controller has to look beyond
 its pose or let go.
 
+\emph{Pulling back.} In an emergency the magnet should go straight away from the middle of the head. Its
+field then weakens but hardly turns, and from 10,346 poses along the runs of Fig.~\ref{fig:runs} the tip
+never snaps. Straight up, the field turns, and it snaps from 7\,\% of the poses with the small magnet and
+weight.
+
 \emph{What is left out.} There are no experiments yet. In the model, the tubes do not stretch, which matters
 at $L_e$ below about 3\,mm, and they always bend together, although the inner one has 0.35\,mm of play on each
-side. The delay of the arm is not simulated. The controller needs the tip in 3D, which takes two views. The
-vessels are made up, wide and partly sharp-edged, there is no blood flow, and only our controller was tested
+side. The delay of the arm is not simulated. The controller needs the tip in 3D, so two views. The
+vessels are made up, wide and partly sharp-edged, without blood flow, and only our controller was tested
 in them. The strong magnet weighs 0.74 instead of 0.16\,kg.
 
-\emph{What the controller does not promise.} It compares the solutions that it finds, and there may
-be better ones. The map only has poses with the magnet as close to the head as allowed, one route for each
-kind of final pose, and one regrasp. If it finds no good plan, there may still be one. There is no proof that
-the closed loop is stable.
+\emph{What the controller does not promise.} There may be better solutions. The map only has poses with the
+magnet as close to the head as allowed, one route for each kind of final pose, and one regrasp. That the closed
+loop is stable is not proven.
 
 % =============================================================
 \section{Conclusion}
@@ -1091,7 +1095,7 @@ For two telescoping catheters with opposite tip magnets, we gave the shape, the 
 the stability in closed form, with weight and contact, and showed that, to first order, each place of the
 magnet offers two ways to hold the tip at most. A predictive controller that compares them all, and lets go
 of the tip where that is better, lost no tip in 800 simulated runs. Fitted physical parameters kept
-this working for catheters that differ from the model. Next comes a robot with a real catheter.
+this working for catheters unlike the model. Next comes a real one.
 
 \begin{thebibliography}{99}
 \footnotesize
